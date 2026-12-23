@@ -17,31 +17,29 @@ const svg = (body) => `<svg style="position:absolute;left:0;top:0;overflow:visib
 export const letters = (text) => [...text].map((c) => (c === ' ' ? '<i class="lq-sp"></i>' : `<i>${esc(c)}</i>`)).join('');
 
 /* ------------------------------------------------------------------ Pinceladas */
-/** Textura: frequência do ruído (x, y), quanto a borda se desfaz e o tipo de grão. */
-const TEXTURES = { seca: [0.012, 0.09, 46, 1], nanquim: [0.004, 0.02, 34, 0], aquarela: [0.018, 0.03, 40, 1], giz: [0.05, 0.7, 30, 2], spray: [0.55, 0.55, 58, 0] };
+/**
+ * Os traços já vêm prontos em styles/leque/<textura>-tracos.webp (tools/pinceladas.cjs): três comuns e o do escolhido.
+ * Aqui cada um só ganha lugar, ângulo e cor. Nada de filtro na hora: abrir um comando não pode travar a mesa.
+ */
 const BRUSH = [-420, 790];
+const REACH = [1230, 1300, 1290, 1270, 1290, 1250, 1290];
 
-function brushArt({ s, lo, n, texture }) {
-  const [fx, fy, rough, grain] = TEXTURES[texture] ?? TEXTURES.seca;
-  const wash = texture === 'aquarela';
-  const strokes = (css, w, dx, cls) => [-20, -15, -10, -5, 0, 5, 10].map((a, i) => {
-    if (i < lo || i >= lo + n) return '';
+function brushArt({ s, lo, n }) {
+  const strokes = (off, cls, grain = '') => range(7).filter((i) => i >= lo && i < lo + n).map((i) => {
     const big = i === s;
-    const L = big ? 1440 : [1230, 1300, 1290, 1270, 1290, 1250, 1290][i];
-    return `<path class="lq-s lq-s${big ? 2 : 'n'} ${cls}" transform="translate(${BRUSH[0] + dx},${BRUSH[1] + dx}) rotate(${a + (i < s ? -2.6 : i > s ? 2.2 : 0)})" d="M300 ${-w * 0.5} L${L - 90} ${-w * (big ? 0.98 : 0.72)} L${L} ${-w * 0.25} L${L - 40} ${w * 0.05} L${L + 16} ${w * 0.4} L${L - 110} ${w * (big ? 0.95 : 0.7)} L300 ${w * 0.5}Z" style="${css}"/>`;
+    const x = 240 + (big ? 0 : REACH[i] - 1290);
+    const a = -20 + i * 5 + (i < s ? -2.6 : i > s ? 2.2 : 0);
+    return `<i class="lq-s${big ? ' lq-s2' : ''} ${cls}" style="--lq-fila:${big ? 3 : i % 3};transform:translate(${BRUSH[0] + off}px,${BRUSH[1] + off}px) rotate(${a}deg) translate(${x}px,-50%)">${grain}</i>`;
   }).join('');
-  const dark = grain === 2;
-  return svg(`<defs><filter id="lq-ro" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="${fx} ${fy}" numOctaves="3" seed="3"/><feDisplacementMap in="SourceGraphic" scale="${rough}" xChannelSelector="R" yChannelSelector="G"/></filter>
-    <filter id="lq-tx" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="${dark ? '.02 .5' : wash ? '.004 .008' : '.006 .05'}" numOctaves="4" seed="9"/><feColorMatrix values="${dark ? '0 0 0 0 .04  0 0 0 0 .03  0 0 0 0 .09  5 0 0 0 -2.7' : '0 0 0 0 .5  0 0 0 0 .7  0 0 0 0 1  2.2 0 0 0 -.9'}"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>
-    <g filter="url(#lq-ro)">${strokes('', 74, 12, 'lq-kk')}${strokes(`fill:var(--lq-b)${wash ? ';fill-opacity:.8;stroke:var(--lq-b);stroke-width:9' : ''}`, 62, 0, '')}</g>
-    ${grain ? `<g filter="url(#lq-ro)"><g class="lq-tx" filter="url(#lq-tx)" opacity="${dark ? 0.8 : 0.6}">${strokes('fill:#fff', 62, 0, '')}</g></g>` : ''}`);
+  return strokes(12, 'lq-kk') + strokes(0, '', '<i class="lq-tx"></i>');
 }
 
 /* ------------------------------------------------------------------ Pixel */
 const TOWER = 'M0 400h120v-40h120v-40h160v40h60v60h40v80h24v160h16v220h-24v120h-40v80H0z';
-const pixelArt = () => svg(`<defs><pattern id="lq-pt" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="8" cy="8" r="4.2" fill="#0a0716"/></pattern><linearGradient id="lq-mg" x1="0" y1="1" x2=".7" y2="0"><stop offset=".1" stop-color="#fff"/><stop offset=".7" stop-color="#000"/></linearGradient><mask id="lq-mk"><rect width="1100" height="1080" fill="url(#lq-mg)"/></mask><filter id="lq-pn" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".006 .011" numOctaves="4" seed="7"/><feColorMatrix values="0 0 0 0 .55  0 0 0 0 .75  0 0 0 0 1  1.9 0 0 0 -.75"/></filter><clipPath id="lq-cx"><path d="${TOWER}"/></clipPath></defs>
+const MIST = new URL('../../../styles/leque/pixel-nevoa.webp', import.meta.url).href;
+const pixelArt = () => svg(`<defs><pattern id="lq-pt" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="8" cy="8" r="4.2" fill="#0a0716"/></pattern><linearGradient id="lq-mg" x1="0" y1="1" x2=".7" y2="0"><stop offset=".1" stop-color="#fff"/><stop offset=".7" stop-color="#000"/></linearGradient><mask id="lq-mk"><rect width="1100" height="1080" fill="url(#lq-mg)"/></mask><clipPath id="lq-cx"><path d="${TOWER}"/></clipPath></defs>
   <path d="${TOWER}" fill="#0a0716" transform="translate(16 12)"/><path d="${TOWER}" fill="none" stroke="#ff9c86" stroke-width="20"/><path d="${TOWER}" fill="none" style="stroke:var(--lq-p)" stroke-width="8"/>
-  <g clip-path="url(#lq-cx)"><rect width="1100" height="1080" style="fill:var(--lq-b)"/><rect width="1100" height="1080" filter="url(#lq-pn)" opacity=".4"/><rect width="1100" height="1080" fill="url(#lq-pt)" mask="url(#lq-mk)" opacity=".75"/></g>`);
+  <g clip-path="url(#lq-cx)"><rect width="1100" height="1080" style="fill:var(--lq-b)"/><image href="${MIST}" width="1100" height="1080" preserveAspectRatio="none" opacity=".4"/><rect width="1100" height="1080" fill="url(#lq-pt)" mask="url(#lq-mk)" opacity=".75"/></g>`);
 
 /* ------------------------------------------------------------------ Constelação */
 /** Signos: linhas de estrelas. Cada herói do grupo usa um, pela ordem no grupo. */

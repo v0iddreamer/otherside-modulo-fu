@@ -10,6 +10,7 @@ import * as FU from './fu.mjs';
 import { fitArt, frameAttr } from './art-fit.mjs';
 import { sfx } from './sfx.mjs';
 import { highlights, forget, outcomeOf } from './battle-stats.mjs';
+import { bannerHtml, placeBanner, clearBanner, dressBanner } from './features/leque/banners.mjs';
 
 const W = 1280;
 const H = 720;
@@ -118,6 +119,7 @@ export class CutIn {
     const total = Math.max(1, num(c.totalTurns));
     const data = {
       kind,
+      actor: a,
       name: (FU.isHero(c) ? a.name : c.token?.name ?? c.name ?? a.name).toUpperCase(),
       art: FU.artOf(a, c),
       frame: FU.isHero(c) ? frameAttr(a) : '',
@@ -345,9 +347,14 @@ export class CutIn {
     const calm = reduceFx();
     const dur = { hero: 2125, foe: 2125, short: 1375, skill: calm ? 1560 : Math.min(2800, 1560 / attackRate()), crit: 2300, fumble: 1625, encounter: 2600, result: 5600 }[kind] * (calm ? 0.65 : 1); // 20% mais lentos
     sfx({ hero: 'turn', foe: 'foe', short: 'short', skill: 'skill', crit: 'crit', fumble: 'fumble', encounter: 'encounter', result: d?.outcome === 'lose' ? 'defeat' : d?.outcome === 'win' ? 'victory' : 'short' }[kind]);
-    this.#fit(kind);
+    const leque = setting('tableLayout') === 'leque';
+    if (leque) placeBanner(this.layer);
+    else {
+      clearBanner(this.layer);
+      this.#fit(kind);
+    }
     const frame = this.layer.firstElementChild;
-    frame.innerHTML = this.#html(kind, d);
+    frame.innerHTML = leque ? bannerHtml(kind, d) : this.#html(kind, d);
     frame.style.setProperty('--scene-tone', d.tone || '#bb98ff');
     this.layer.dataset.calm = calm ? '1' : '0';
     this.layer.style.setProperty('--osc-ci-dur', `${dur}ms`);
@@ -359,6 +366,10 @@ export class CutIn {
     }) : Promise.resolve();
     return ready.then(
       () => {
+        if (leque) {
+          placeBanner(this.layer); // no começo do combate as barras do Foundry somem entre um passo e outro
+          return dressBanner(this.layer, d);
+        }
         if (img && kind === 'hero') return Promise.race([fitArt(img, { fill: .99, maxW: 2.4 }), new Promise(resolve => setTimeout(resolve, 250))]);
       }).then(
       () =>

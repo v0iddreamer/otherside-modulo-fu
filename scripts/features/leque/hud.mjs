@@ -300,12 +300,29 @@ export const Leque = {
       return `<${tag} class="${cls(o.off && 'lq-fora', o.end && 'lq-fim')}"${o.off ? '' : press(o)}${o.title ? ` title="${esc(o.title)}"` : ''}>${esc(upper(o.label))}</${tag}>`;
     }).join(''));
     this.els.ok.className = fan?.so || !fan ? '' : 'lq-alto';
+    this._okBesideGroup();
     const tab = gm && v.tools !== false ? `<div data-lq="mesa" role="button" tabindex="0" title="${this.toolsOpen ? 'Guardar as' : 'Abrir as'} ferramentas da mesa">${this.toolsOpen ? 'MESTRE ✕' : 'MESTRE'}</div>` : '';
     this._set('aba', tab);
     this._set('gav', this.canHide ? `<div data-lq="bars" role="button" tabindex="0" title="${this.barsOpen ? 'Guardar' : 'Mostrar'} as barras e o chat do Foundry" aria-label="Barras do Foundry">${this.barsOpen ? '›' : '‹'}</div>` : '');
     this.host.dataset.lqClassico = v.classic ? '1' : '0';
     if (!v.more) this.full = false;
     this._setFan(fan);
+  },
+
+  /** Os botões da jogada ficam entre o grupo e o retrato: sem lugar para todos numa linha, quebram em duas. */
+  _okBesideGroup() {
+    const { ok, gr } = this.els;
+    ok.style.maxWidth = '';
+    ok.style.fontSize = '';
+    const end = gr.lastElementChild;
+    if (ok.hidden || !end) return;
+    const edge = gr.offsetLeft + (end.offsetLeft + end.offsetWidth) * this._groupScale + 24;
+    const low = ok.offsetTop + ok.offsetHeight > this.root.offsetHeight - 24 - gr.offsetHeight * this._groupScale;
+    if (!low || ok.offsetLeft >= edge) return;
+    const room = ok.offsetLeft + ok.offsetWidth - edge;
+    ok.style.maxWidth = `${room.toFixed(0)}px`;
+    const need = Math.max(...[...ok.children].map((b) => b.offsetWidth));
+    if (need > room) ok.style.fontSize = `${((parseFloat(getComputedStyle(ok).fontSize) * room) / need).toFixed(1)}px`;
   },
 
   /** Ferramentas da mesa ou o leque do modo. */

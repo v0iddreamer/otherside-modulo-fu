@@ -24,3 +24,10 @@ Nomes de magia, alvos em escolha, anotações da cidade e salas não reveladas n
 ## Conferência
 
 `node prototype/hud-2/verify-leque.cjs` confere encaixe em três tamanhos de tela, sigilo por papel, descanso, prévia e retratos, com o Foundry simulado. Uma palavra depois do comando filtra os testes. Artes de exemplo ficam fora do repositório (`ART=<pasta>`).
+
+## Banners, janelas e foco (0.11.0)
+
+- Banners: `scripts/features/leque/banners.mjs` e `styles/leque-banners.css`. Só `transform` e `opacity` se mexem.
+- Traços das Pinceladas e névoa do Pixel são imagens prontas, geradas por `node tools/pinceladas.cjs`. Não use filtro SVG na hora: trava a mesa ao abrir um comando.
+- Janelas (preparar encontro, dano, eventos, menu do herói) e cura nos cartões: `styles/leque-janelas.css`.
+- Criatura da vez ou na mira: `popFoes` em `scripts/foe-idle.mjs` aumenta, ergue e contorna o próprio token.

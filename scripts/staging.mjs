@@ -30,14 +30,22 @@ export async function arrange(c, face=true) {
   if(updates.length) await scene.updateEmbeddedDocuments('Token',updates,{animate:false});
 }
 
-let original, args=[], busy=false;
+let original, args=[], busy=false, folded=false;
 export function renderPreparation(){
   const state=setting('staging') || {};
   document.getElementById('osc-prep')?.remove();
   if(!state.scene) return;
   const panel=document.createElement('section');
   panel.id='osc-prep';
-  applyLeque(panel);
+  // a mesma escala da HUD, também numa janela pequena
+  if(applyLeque(panel)){
+    const k=Math.min(innerWidth/1920,innerHeight/1000);
+    const side=document.getElementById('sidebar')?.getBoundingClientRect();
+    const free=side?.width && side.left>innerWidth*.4 ? side.left : innerWidth;
+    panel.style.setProperty('--lq-janela',k.toFixed(3));
+    panel.style.setProperty('--lq-meio',(free/2/k).toFixed(0)+'px');
+    panel.style.setProperty('--lq-livre',(free/k-40).toFixed(0)+'px');
+  }
   const combat=game.combats.get(state.combat);
   if(!game.user.isGM || streamOn()){
     panel.className='waiting';
@@ -47,13 +55,25 @@ export function renderPreparation(){
     const owned=!!pending?.attempt && state.attempt===pending.attempt;
     const tokens=tokensOf(combat);
     const rows=tokens.map((t,i)=>`<button data-flip="${esc(t.id)}" title="Inverter direção">↔ ${i+1} · ${esc(t.name)}</button>`).join('');
-    panel.innerHTML=combat&&explorationMap(combat.scene)?`<strong>ENCONTRO NO MAPA</strong><small>Abra uma arena com os participantes selecionados. O registro antigo será preservado.</small><button data-do="roster">Abrir na arena</button><button data-do="cancel">Encerrar espera</button>`:`<strong>PREPARAR ENCONTRO</strong>
+    const leque=panel.dataset.layout==='leque';
+    const hud=`<label>HUD <select>${Object.entries(layouts).map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</select></label>`;
+    const leave=`<button data-do="cancel">${owned?"Cancelar e voltar":"Encerrar espera"}</button>`;
+    const absent=state.interrupted ? '<small>Preparação interrompida. Volte ao mapa e tente novamente.</small>' : '<small>Carregando a arena…</small>';
+    panel.innerHTML=combat&&explorationMap(combat.scene)?`<strong>ENCONTRO NO MAPA</strong><small>Abra uma arena com os participantes selecionados. O registro antigo será preservado.</small><button data-do="roster">Abrir na arena</button><button data-do="cancel">Encerrar espera</button>`
+      : leque&&combat ? `<header><strong>PREPARAR ENCONTRO</strong><button data-do="fold" aria-expanded="${!folded}">${folded?'Abrir':'Recolher'}</button></header>
+      <div class="lq-prep"><section><h4>Arena</h4><button data-do="bg">Cenário e chão</button>${hud}
+        <h4>Criaturas</h4><button data-do="roster">Adicionar criaturas</button><button data-do="forge">Forja de Criaturas</button><button data-do="arrange">Organizar na arena</button></section>
+      <section><h4>Em campo (${tokens.length})</h4><div class="lq-prep-lista">${rows||'<small>Nenhuma criatura ainda.</small>'}</div>
+        <small>Clique no nome para virar a criatura. Recolha este painel para arrastar os tokens.</small></section></div>
+      <footer>${leave}<button data-do="release">Liberar combate</button></footer>`
+      : `<strong>PREPARAR ENCONTRO</strong>
       ${combat ? `<button data-do="bg">Cenário e chão</button>
-      <label>HUD <select>${Object.entries(layouts).map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</select></label>
+      ${hud}
       <button data-do="roster">Adicionar criaturas</button><button data-do="forge">Forja de Criaturas</button><button data-do="arrange">Organizar criaturas</button>
       <small>Arraste tokens para posicionar. Clique no nome para inverter a direção. Use o rastreador para editar participantes.</small>
-      <details open><summary>Criaturas (${tokens.length})</summary>${rows}</details><button data-do="release">Liberar combate</button>` : state.interrupted ? '<small>Preparação interrompida. Volte ao mapa e tente novamente.</small>' : '<small>Carregando a arena…</small>'}
-      <button data-do="cancel">${owned?"Cancelar e voltar":"Encerrar espera"}</button>`;
+      <details open><summary>Criaturas (${tokens.length})</summary>${rows}</details><button data-do="release">Liberar combate</button>` : absent}
+      ${leave}`;
+    panel.classList.toggle('lq-recolhido',leque&&!!combat&&folded);
     const select=panel.querySelector('select');
     if(select){
       select.value=Object.hasOwn(layouts,setting('tableLayout'))?setting('tableLayout'):'original';
@@ -62,6 +82,7 @@ export function renderPreparation(){
     panel.onclick=async ev=>{
       const b=ev.target.closest('button');
       if(!b || busy) return;
+      if(b.dataset.do==='fold'){folded=!folded;renderPreparation();return;}
       busy=true;
       try{
         requireHost();

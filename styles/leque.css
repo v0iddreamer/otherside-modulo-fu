@@ -7,11 +7,11 @@
 @font-face { font-family: 'LQ Barlow'; src: url("../fonts/BarlowCondensed.woff2"); }
 @font-face { font-family: 'LQ Philo'; src: url("../fonts/Philosopher.woff2"); }
 :root { --lq-k: #0a0716; --lq-w: #fff; --lq-pn: #0a0a26; --lq-r-tira-fora: url("leque/papel-tira-fora.webp"); --lq-r-tira-dentro: url("leque/papel-tira-dentro.webp"); --lq-r-folha-fora: url("leque/papel-folha-fora.webp"); --lq-r-folha-dentro: url("leque/papel-folha-dentro.webp"); --lq-r-barra-fora: url("leque/papel-barra-fora.webp"); --lq-r-barra-dentro: url("leque/papel-barra-dentro.webp"); }
-:root, [data-lq-tx="seca"] { --lq-m-barra: url("leque/seca-barra.webp"); --lq-m-linha: url("leque/seca-linha.webp"); --lq-m-carta: url("leque/seca-carta.webp"); --lq-m-olho: url("leque/seca-olho.webp"); }
-[data-lq-tx="nanquim"] { --lq-m-barra: url("leque/nanquim-barra.webp"); --lq-m-linha: url("leque/nanquim-linha.webp"); --lq-m-carta: url("leque/nanquim-carta.webp"); --lq-m-olho: url("leque/nanquim-olho.webp"); }
-[data-lq-tx="aquarela"] { --lq-m-barra: url("leque/aquarela-barra.webp"); --lq-m-linha: url("leque/aquarela-linha.webp"); --lq-m-carta: url("leque/aquarela-carta.webp"); --lq-m-olho: url("leque/aquarela-olho.webp"); }
-[data-lq-tx="giz"] { --lq-m-barra: url("leque/giz-barra.webp"); --lq-m-linha: url("leque/giz-linha.webp"); --lq-m-carta: url("leque/giz-carta.webp"); --lq-m-olho: url("leque/giz-olho.webp"); }
-[data-lq-tx="spray"] { --lq-m-barra: url("leque/spray-barra.webp"); --lq-m-linha: url("leque/spray-linha.webp"); --lq-m-carta: url("leque/spray-carta.webp"); --lq-m-olho: url("leque/spray-olho.webp"); }
+:root, [data-lq-tx="seca"] { --lq-m-barra: url("leque/seca-barra.webp"); --lq-m-tracos: url("leque/seca-tracos.webp"); --lq-m-grao: url("leque/seca-grao.webp"); --lq-m-linha: url("leque/seca-linha.webp"); --lq-m-carta: url("leque/seca-carta.webp"); --lq-m-olho: url("leque/seca-olho.webp"); }
+[data-lq-tx="nanquim"] { --lq-m-barra: url("leque/nanquim-barra.webp"); --lq-m-tracos: url("leque/nanquim-tracos.webp"); --lq-m-grao: none; --lq-m-linha: url("leque/nanquim-linha.webp"); --lq-m-carta: url("leque/nanquim-carta.webp"); --lq-m-olho: url("leque/nanquim-olho.webp"); }
+[data-lq-tx="aquarela"] { --lq-m-barra: url("leque/aquarela-barra.webp"); --lq-m-tracos: url("leque/aquarela-tracos.webp"); --lq-m-grao: url("leque/aquarela-grao.webp"); --lq-m-linha: url("leque/aquarela-linha.webp"); --lq-m-carta: url("leque/aquarela-carta.webp"); --lq-m-olho: url("leque/aquarela-olho.webp"); }
+[data-lq-tx="giz"] { --lq-m-barra: url("leque/giz-barra.webp"); --lq-m-tracos: url("leque/giz-tracos.webp"); --lq-m-grao: url("leque/giz-grao.webp"); --lq-m-linha: url("leque/giz-linha.webp"); --lq-m-carta: url("leque/giz-carta.webp"); --lq-m-olho: url("leque/giz-olho.webp"); }
+[data-lq-tx="spray"] { --lq-m-barra: url("leque/spray-barra.webp"); --lq-m-tracos: url("leque/spray-tracos.webp"); --lq-m-grao: none; --lq-m-linha: url("leque/spray-linha.webp"); --lq-m-carta: url("leque/spray-carta.webp"); --lq-m-olho: url("leque/spray-olho.webp"); }
 .lq-rib, .lq-cmd { position:absolute; }
 #lq-ac { position:absolute; left:960px; top:26px; transform:translateX(-50%); display:flex; align-items:center; white-space:nowrap; font:56px/1 'OSC Jersey'; filter:drop-shadow(5px 5px 0 var(--lq-k)); }
 #lq-ac span { background:var(--lq-k); padding:8px 26px 10px; clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%); margin-left:-8px; }
@@ -71,8 +71,9 @@
 .lq-olhar .lq-rib.lq-hot .lq-ic { background:var(--lq-k); padding:5px; }
 .lq-olhar .lq-rib.lq-hot small { color:var(--lq-b); }
 .lq-pixel #lq-hero { filter:drop-shadow(8px 0 0 #fff) drop-shadow(-8px 0 0 #fff) drop-shadow(0 -8px 0 #fff) drop-shadow(8px 8px 0 var(--lq-k)); }
-.lq-pixel .lq-cmd, .lq-pixel .lq-rib { --lq-c:var(--lq-k); font:60px/1 'OSC Jersey'; display:flex; align-items:center; height:72px; padding:0 44px 6px 34px; background:var(--lq-c); clip-path:polygon(0 8px,8px 8px,8px 0,calc(100% - 24px) 0,calc(100% - 24px) 8px,calc(100% - 16px) 8px,calc(100% - 16px) 16px,calc(100% - 8px) 16px,calc(100% - 8px) 24px,100% 24px,100% calc(100% - 24px),calc(100% - 8px) calc(100% - 24px),calc(100% - 8px) calc(100% - 16px),calc(100% - 16px) calc(100% - 16px),calc(100% - 16px) calc(100% - 8px),calc(100% - 24px) calc(100% - 8px),calc(100% - 24px) 100%,8px 100%,8px calc(100% - 8px),0 calc(100% - 8px)); }
-.lq-pixel #lq-fan { filter:drop-shadow(6px 0 0 #ff9c86) drop-shadow(-6px 0 0 #ff9c86) drop-shadow(0 6px 0 #ff9c86) drop-shadow(0 -6px 0 #ff9c86) drop-shadow(8px 8px 0 var(--lq-k)); }
+.lq-pixel .lq-cmd, .lq-pixel .lq-rib { --lq-c:var(--lq-k); font:60px/1 'OSC Jersey'; display:flex; align-items:center; height:72px; padding:0 44px 6px 34px; isolation:isolate; }
+.lq-pixel :is(.lq-cmd, .lq-rib)::before, .lq-pixel :is(.lq-cmd, .lq-rib)::after { content:''; position:absolute; z-index:-1; inset:0; background:var(--lq-c); clip-path:polygon(0 8px,8px 8px,8px 0,calc(100% - 24px) 0,calc(100% - 24px) 8px,calc(100% - 16px) 8px,calc(100% - 16px) 16px,calc(100% - 8px) 16px,calc(100% - 8px) 24px,100% 24px,100% calc(100% - 24px),calc(100% - 8px) calc(100% - 24px),calc(100% - 8px) calc(100% - 16px),calc(100% - 16px) calc(100% - 16px),calc(100% - 16px) calc(100% - 8px),calc(100% - 24px) calc(100% - 8px),calc(100% - 24px) 100%,8px 100%,8px calc(100% - 8px),0 calc(100% - 8px)); }
+.lq-pixel :is(.lq-cmd, .lq-rib)::before { inset:-6px; background:linear-gradient(#ff9c86,#ff9c86); }
 .lq-pixel .lq-cmd b, .lq-pixel .lq-rib b { font-weight:400; }
 .lq-pixel .lq-cmd small, .lq-pixel .lq-rib small { font:36px/1 'OSC Jersey'; margin-left:18px; color:#a9c4ff; }
 .lq-pixel .lq-cmd.lq-on { --lq-c:var(--lq-p); color:#fff; }
@@ -87,7 +88,11 @@
 .lq-m-mestre { --lq-p:#ffd93b; --lq-b:#1b1636; --lq-nb:#ffd93b; }
 .lq-m-mestre #lq-art, .lq-m-mestre #lq-hero { display:none; }
 .lq-pinceladas.lq-m-mestre #lq-art { display:block; }
-.lq-pinceladas.lq-m-mestre .lq-kk { fill:#ffd93b; }
+.lq-pinceladas.lq-m-mestre .lq-kk { background:#ffd93b; }
+.lq-s { position:absolute; left:0; top:0; width:1280px; height:240px; transform-origin:0 0; background:var(--lq-b); -webkit-mask:var(--lq-m-tracos) 0 calc(var(--lq-fila)*-240px)/1280px 960px no-repeat; mask:var(--lq-m-tracos) 0 calc(var(--lq-fila)*-240px)/1280px 960px no-repeat; }
+.lq-s.lq-kk { background:var(--lq-k); }
+.lq-s .lq-tx { position:absolute; inset:0; background:var(--lq-m-grao) calc(var(--lq-fila)*-310px) calc(var(--lq-fila)*-120px)/1280px 480px; opacity:.6; }
+[data-lq-tx="giz"] .lq-s .lq-tx { opacity:.8; }
 .lq-pinceladas.lq-m-mestre #lq-art .lq-tx { opacity:.16; }
 .lq-pinceladas.lq-m-mestre .lq-cmd.lq-on b { color:#ffd93b; -webkit-text-stroke-color:var(--lq-k); }
 .lq-m-mestre #lq-hz { transform:translateX(var(--lq-mx,-190px)) scale(.62); }
@@ -813,12 +818,10 @@ body.osc-limpo :is(#ui-left, #ui-right, #ui-top, #ui-bottom, #sidebar, #scene-co
 
 /* ---- no mapa: marcas da criatura, golpes e números ---- */
 #osc-root[data-layout="leque"] .osc-wtok.is-turn { outline: 0; box-shadow: none; }
-#osc-root[data-layout="leque"] .osc-reticle { --g: linear-gradient(var(--lq-p), var(--lq-p)); position: absolute; inset: -8px; width: auto; height: auto; margin: 0; border: 0; filter: drop-shadow(3px 3px 0 var(--lq-k)); box-shadow: none; animation: none; transform: none; translate: none; scale: none; rotate: none; background: var(--g) 0 0/30% 8px, var(--g) 0 0/8px 30%, var(--g) 100% 0/30% 8px, var(--g) 100% 0/8px 30%, var(--g) 0 100%/30% 8px, var(--g) 0 100%/8px 30%, var(--g) 100% 100%/30% 8px, var(--g) 100% 100%/8px 30%; background-repeat: no-repeat; }
+#osc-root[data-layout="leque"] .osc-reticle { display: none; }
 #osc-root[data-layout="leque"] :is(.osc-reticle, .osc-wtok)::before, #osc-root[data-layout="leque"] :is(.osc-reticle, .osc-wtok)::after { display: none; }
-#osc-root[data-layout="leque"] .osc-wtok.is-turn::before { content: ''; display: block; position: absolute; inset: -10px; border: 8px solid var(--lq-p); clip-path: polygon(0 0, 22% 0, 22% 8px, 78% 8px, 78% 0, 100% 0, 100% 22%, calc(100% - 8px) 22%, calc(100% - 8px) 78%, 100% 78%, 100% 100%, 78% 100%, 78% calc(100% - 8px), 22% calc(100% - 8px), 22% 100%, 0 100%, 0 78%, 8px 78%, 8px 22%, 0 22%); background: none; }
 #osc-root[data-layout="leque"] .osc-wtok:is(.is-on, .is-pickable) { background: none; box-shadow: none; }
-#osc-root[data-layout="leque"] .osc-wtok.is-pickable:not(:hover, .is-on) { outline: 0; }
-#osc-root[data-layout="leque"] .osc-wtok.is-pickable:hover { outline: 5px dashed #fff; outline-offset: 4px; }
+#osc-root[data-layout="leque"] .osc-wtok.is-pickable, #osc-root[data-layout="leque"] .osc-wtok.is-pickable:hover { outline: 0; }
 #osc-root[data-layout="leque"] .osc-wagir { padding: 6px 20px 9px; border: 0; border-radius: 0; background: #ffd93b; color: var(--lq-k); font: 400 32px/1 var(--lq-ft); letter-spacing: 0; text-shadow: none; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); box-shadow: none; animation: none; }
 #osc-root[data-layout="leque"] :is(.osc-wlabel, .osc-ko-label) { padding: 4px 14px 6px; border: 0; border-radius: 0; background: var(--lq-k); color: #fff; font: 400 24px/1 var(--lq-ft); letter-spacing: 0; text-shadow: none; clip-path: none; }
 #osc-root[data-layout="leque"] .osc-pop { color: #fff; font: 400 92px/.9 var(--lq-ft); letter-spacing: 0; text-shadow: none; -webkit-text-stroke: 14px var(--lq-k); paint-order: stroke fill; }

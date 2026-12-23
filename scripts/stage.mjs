@@ -9,7 +9,8 @@ import { openRoster } from './features/forge/roster.mjs';
  * O palco: toda a interface de combate, desenhada numa tela de 1280 px de largura (como o mockup)
  * e escalada para caber entre as barras do Foundry. Assim as proporções são sempre as do mockup.
  */
-import { attackRate } from './settings.mjs';
+import { attackRate, reduceFx } from './settings.mjs';
+import { popFoes } from './foe-idle.mjs';
 import { MODULE_ID, esc, num, clamp, setting, visibleAction, warn, streamOn, isStreamUser } from './util.mjs';
 import * as FU from './fu.mjs';
 import { pickBattleBg } from './battle-bg.mjs';
@@ -227,6 +228,7 @@ export class Stage {
     Hooks.on('createChatMessage', (msg) => (lequeOn() ? setTimeout(() => this.#attackFx(msg), 80) : this.#attackFx(msg)));
     Hooks.on('createChatMessage', (msg) => this.#rememberTargets(msg));
     Hooks.on('createChatMessage', (msg) => this.#recordAction(msg));
+    Hooks.on('createChatMessage', (msg) => this.#support(msg));
     Sync.init(() => this.refresh());
     Hooks.on('preUpdateActor', (actor) => this.#remember(actor));
     Hooks.on('updateActor', (actor, changes) => this.#onResource(actor, changes));
@@ -237,6 +239,12 @@ export class Stage {
       'updateActor', 'createItem', 'updateItem', 'deleteItem', 'createActiveEffect', 'updateActiveEffect', 'deleteActiveEffect',
       'canvasReady', 'collapseSidebar', 'renderCombatTracker', 'combatStart', 'renderSceneNavigation', 'renderSidebar', 'controlToken',
     ]) Hooks.on(h, again);
+    this.root.addEventListener('pointerover', (ev) => {
+      const key = ev.target.closest?.('.osc-wtok.is-pickable')?.dataset.key ?? null;
+      if (!lequeOn() || key === this.#aimed) return;
+      this.#aimed = key;
+      this.#refreshWorld();
+    });
     Hooks.on('targetToken', () => this.#refreshWorld());
     Hooks.on('canvasPan', () => this.#refreshWorld());
     Hooks.on('refreshToken', () => this.#refreshWorld());
@@ -916,6 +924,45 @@ export class Stage {
     return out;
   }
 
+  /**
+   * Leque: cura e apoio aparecem em cima do cartão de cada herói que recebeu. O desenho do Azure toca no mapa,
+   * que fica por baixo da HUD, e com a vida cheia nenhum número sobe: sem isto a mesa não vê quem foi curado.
+   */
+  static #support(msg) {
+    if (!lequeOn() || this.els.stage.hidden || !visibleAction(msg)) return;
+    try {
+      const combat = FU.activeCombat();
+      const check = msg.getFlag?.('projectfu', 'Check');
+      const uuid = msg.getFlag?.('projectfu', 'Item');
+      if (!combat || !uuid) return;
+      const item = fromUuidSync(uuid);
+      const actor = (check?.actorUuid ? fromUuidSync(check.actorUuid) : null) ?? item?.parent;
+      if (actor?.type !== 'character') return;
+      const marked = (check?.additionalData?.targets ?? []).map((t) => (t?.uuid ? fromUuidSync(t.uuid) : null)).map((t) => t?.actor ?? t);
+      const list = marked.length ? marked : FU.recentTargets(actor, item);
+      list.filter((a) => a?.type === 'character').forEach((a, i) => setTimeout(() => this.#bless(combat, a), 200 + i * 140));
+    } catch (err) {
+      warn('apoio', err);
+    }
+  }
+
+  static #blessed = new Map();
+  static #bless(combat, actor, kind = 'hp') {
+    if (!lequeOn() || reduceFx()) return;
+    if (Date.now() - (this.#blessed.get(actor.uuid) ?? 0) < 700) return;
+    const c = [...combat.combatants].find((x) => x.actor?.uuid === actor.uuid);
+    const card = c && this.#cardOf(c.id);
+    if (!card?.offsetWidth) return;
+    this.#blessed.set(actor.uuid, Date.now());
+    const r = this.#domToStage(card.getBoundingClientRect());
+    const el = document.createElement('div');
+    el.className = `lq-cura is-${kind}`;
+    Object.assign(el.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px`, fontSize: `${r.w / 10}px` });
+    el.innerHTML = `<b></b>${Array.from({ length: 7 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}`;
+    this.#fxHost().appendChild(el);
+    setTimeout(() => el.remove(), 1400);
+  }
+
   static #rememberTargets(msg) {
     if (!visibleAction(msg)) return;
     try {
@@ -1552,15 +1599,22 @@ export class Stage {
     });
   }
 
+  /** Escolhendo alvos no Leque: a criatura sob o mouse já salta. */
+  static #aimed = null;
+
   static #world() {
     const combat = FU.activeCombat();
-    if (!combat || this.els.stage.hidden) return this.#set(this.els.world, '');
+    if (!combat || this.els.stage.hidden) {
+      popFoes(new Map());
+      return this.#set(this.els.world, '');
+    }
     const p = this.picking;
     const active = FU.activeCombatant(combat);
     const userTargets = new Set([...(game.user.targets ?? [])].map((t) => t.actor && actorKey(t.actor)));
     const focus = this.focusTargets();
     const out = [];
     const fallen = new Set();
+    const popped = new Map(); // Leque: a própria criatura salta do cenário, sem marca em volta
     const state = game.user.isGM && !p ? FU.combatState(combat) : null;
     for (const c of FU.foesOf(combat)) {
       const ko = FU.outOfFight(c);
@@ -1583,14 +1637,16 @@ export class Stage {
       const size = Math.max(r.w, r.h);
       const turn = c.id === active?.id && setting('glowTurn') !== false;
       const pickable=p && !p.draw;
+      if (lequeOn() && !ko && c.token?.id && (on || turn || (pickable && this.#aimed === key))) popped.set(c.token.id, on ? 'mira' : 'vez');
       out.push(`<div class="osc-wtok${ko ? ' is-ko' : ''}${on ? ' is-on' : ''}${turn ? ' is-turn' : ''}${pickable ? ' is-pickable' : ''}" data-tok="${esc(key)}" style="left:${r.x.toFixed(1)}px;top:${r.y.toFixed(1)}px;width:${r.w.toFixed(1)}px;height:${r.h.toFixed(1)}px;--sz:${size.toFixed(1)}px"
         ${pickable ? `data-act="toggle" data-key="${esc(key)}"` : ''}>
         ${ko ? `<span class="osc-ko-label">✕ DERROTADO</span>` : ''}
         ${turn ? '<span class="osc-glitch" ><i></i><i></i><i></i></span>' : ''}
-        ${on ? '<span class="osc-reticle"></span>' : ''}
+        ${on && !lequeOn() ? '<span class="osc-reticle"></span>' : ''}
         <span class="osc-wfoot">${bars}${label}${agir}</span></div>`);
     }
     this.#set(this.els.world, out.join(''));
+    popFoes(popped);
     // vez das criaturas: o mapa fica cinza, menos a criatura da vez e os alvos
     const foeTurn = this.root.dataset.foeturn === '1';
     const keep = new Set();
@@ -1736,6 +1792,7 @@ export class Stage {
       // espera um instante: o tipo do dano (elemento) chega pelo socket de quem aplicou
       if (dhp) setTimeout(() => this.#popNumber(combat, actor, dhp, 'hp'), dhp < 0 ? 160 : 0);
       if (dhp < 0) this.#defDamaged(actor);
+      if (dhp > 0 || dmp > 0) this.#bless(combat, actor, dhp > 0 ? 'hp' : 'mp');
       if (dhp) this.#actHp(actor, dhp);
       if (dmp) setTimeout(() => this.#popNumber(combat, actor, dmp, 'mp'), dhp ? 260 : 0);
     } catch (err) {
@@ -1997,7 +2054,7 @@ export class Stage {
     this.refresh();
   }
 
-  static screenAnchor(actor) {
+  static screenAnchor(actor, role = 'origem') {
     const combat = FU.activeCombat();
     if (!combat || this.els.stage.hidden) return null;
     const c = [...combat.combatants].find((x) => x.actor && actorKey(x.actor) === actorKey(actor));
@@ -2018,7 +2075,8 @@ export class Stage {
       const s = (lequeOn() ? Leque.scale : this.scale) || 1;
       if (host) return { x: host.left + (defP.offsetLeft + defP.offsetWidth * 0.55) * s, y: host.top + (defP.offsetTop + defP.offsetHeight * 0.4) * s };
     }
-    const bust = this.#bustOf(c.id);
+    // no Leque quem recebe é o cartão, mesmo quando é o herói da vez: o retrato é só de quem age
+    const bust = lequeOn() && role === 'alvo' ? null : this.#bustOf(c.id);
     if (bust) {
       const r = bust.art.getBoundingClientRect();
       if (r.width > 0) return { x: r.left + r.width * 0.6, y: r.top + r.height * 0.35 };
@@ -2240,12 +2298,16 @@ export class Stage {
       <button type="button" data-k="color"><i class="osc-ctx-dot"></i>COR DO PERSONAGEM</button>
       <button type="button" data-k="art">ARTE DO RETRATO</button>
       <button type="button" data-k="frame">AJUSTAR RETRATO</button>${lequeOn() ? '<button type="button" data-k="eyes">AJUSTAR OLHAR</button>' : ''}`;
-    m.style.left = `${Math.min(x, window.innerWidth - 230)}px`;
-    m.style.top = `${Math.min(y, window.innerHeight - 165)}px`;
     const dot = m.querySelector('.osc-ctx-dot');
     const hex = actor.getFlag?.(MODULE_ID, 'color');
     if (hex) dot.style.background = hex;
     this.root.appendChild(m);
+    // só depois de entrar na página dá para saber o tamanho: o menu inteiro fica dentro da janela
+    const at = (v, size, max) => Math.max(8, Math.min(v, max - size - 8));
+    const zoom = Number(getComputedStyle(m).zoom) || 1;
+    const box = m.getBoundingClientRect();
+    m.style.left = `${at(x, box.width, window.innerWidth) / zoom}px`;
+    m.style.top = `${at(y, box.height, window.innerHeight) / zoom}px`;
     const close = () => {
       m.remove();
       document.removeEventListener('pointerdown', away, true);

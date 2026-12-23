@@ -291,6 +291,85 @@ async function main(){
     await obs.close();
   });
 
+  // 0.11.0: o que apareceu no primeiro teste em mesa de verdade
+  const crossing=(p,a,b)=>p.evaluate(([a,b])=>{
+    const boxes=sel=>[...document.querySelectorAll(sel)].map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height);
+    return boxes(a).some(x=>boxes(b).some(y=>x.left<y.right-3&&y.left<x.right-3&&x.top<y.bottom-3&&y.top<x.bottom-3));
+  },[a,b]);
+  for(const style of ['pinceladas','pixel','olhar','colagem','constelacao'])for(const [width,height] of [[1920,1080],[1366,768],[2560,1600]])
+    run(`menu do Foundry aberto ${style} ${width}`,{style,role:'mestre',foes:'grupo',sidebar:348,width,height},async p=>{
+      await turn(p,'cf0');
+      await p.evaluate(()=>document.querySelector('[data-lq=bars]').click());
+      await p.waitForTimeout(300);
+      await p.evaluate(()=>document.querySelector('.lq-cmd[data-cat=attack]').click());
+      await p.waitForTimeout(450);
+      await p.evaluate(()=>document.querySelector('#lq-ds b').click());
+      await p.waitForTimeout(300);
+      if(await p.locator('#lq-ok [data-act=draw]').count())await p.evaluate(()=>document.querySelector('#lq-ok [data-act=draw]').click());
+      await p.waitForTimeout(300);
+      assert.equal(await crossing(p,'#lq-ok > *','#lq-gr .lq-cd'),false,'botões em cima dos cartões');
+      const marks=await p.locator('#lq-gr em').allInnerTexts();
+      assert.ok(marks.some(x=>/NA MIRA/i.test(x))&&!marks.some(x=>/SORTEADO/i.test(x)),marks.join());
+      await turn(p,'ch3');
+      await p.waitForTimeout(400);
+      assert.equal(await crossing(p,'.lq-plV, .lq-cmd','#sidebar'),false,'comandos em cima do menu do Foundry');
+      assert.match(await p.evaluate(()=>getComputedStyle(document.querySelector('#lq-st')).clipPath),/inset/);
+      assert.equal(await p.locator('.osc-reticle').count(),0);
+    });
+  for(const style of ['pinceladas','colagem'])run(`menu do herói inteiro na tela ${style}`,{style,role:'mestre'},async p=>{
+    await p.locator('.lq-cd').nth(3).click({button:'right'});
+    const out=await p.evaluate(()=>{
+      const m=document.querySelector('.osc-ctx'), r=m.getBoundingClientRect();
+      const loose=[...m.querySelectorAll('button')].some(b=>{const x=b.getBoundingClientRect();return x.left<r.left||x.right>r.right||x.bottom>r.bottom||b.scrollWidth>b.clientWidth+1});
+      return r.left<0||r.top<0||r.right>innerWidth||r.bottom>innerHeight||loose;
+    });
+    assert.equal(out,false);
+  });
+  run('evento completo sem cartões por cima',{role:'mestre'},async p=>{
+    await mesa.explore(p);
+    await mesa.event(p,'assentamento');
+    await p.waitForTimeout(400);
+    await p.click('[data-lq=full]');
+    await p.waitForTimeout(300);
+    assert.equal(await p.locator('#lq-gr').isVisible(),false);
+    assert.equal(await crossing(p,'.osc-z4','#lq-gr .lq-cd'),false);
+  });
+  run('cura em cima de quem recebeu, com a vida cheia',{role:'jogador'},async p=>{
+    await turn(p,'ch3');
+    await p.waitForTimeout(300);
+    await p.evaluate(()=>golpe('h3','Heal',[['h0',null],['h3',null]]));
+    await p.waitForTimeout(560);
+    assert.equal(await p.locator('.lq-cura').count(),2);
+    assert.equal(await crossing(p,'.lq-cura','#lq-gr .lq-cd[data-actor=h3]'),true);
+    await p.waitForTimeout(1500);
+    assert.equal(await p.locator('.lq-cura').count(),0);
+    await p.evaluate(()=>golpe('h3','Fulgur',[['f0','hit']]));
+    await p.waitForTimeout(500);
+    assert.equal(await p.locator('.lq-cura').count(),0,'ataque não é cura');
+  });
+  for(const style of ['pinceladas','pixel','olhar','colagem','constelacao'])run(`banners ${style}`,{style,role:'mestre',foes:'grupo',sidebar:348},async p=>{
+    await p.evaluate(()=>document.querySelector('[data-lq=bars]').click());
+    await p.waitForTimeout(250);
+    for(const kind of ['hero','encounter','crit']){
+      await p.evaluate(async kind=>{
+        const {CutIn}=await import('/scripts/cutin.mjs');
+        if(!CutIn.layer)CutIn.init();
+        window.fila=()=>CutIn.idle();
+        mesa.cs[0].actor.name='Luna_gacha0612 de Raska';
+        if(kind==='hero')CutIn.play('hero',mesa.cs[0]);else if(kind==='crit')CutIn.debug('crit');else CutIn.encounter(mesa.combat);
+      },kind);
+      await p.waitForSelector(`.lq-bn-${kind}.is-play.lq-${style}`);
+      await p.waitForTimeout(700);
+      const bad=await p.evaluate(()=>{
+        const layer=document.querySelector('#osc-cutin').getBoundingClientRect(), side=document.querySelector('#sidebar').getBoundingClientRect();
+        const b=document.querySelector('.lq-bn-txt b');
+        return [layer.right>side.left+1&&'passa do menu',b.offsetWidth>b.parentElement.clientWidth+30&&'nome maior que a faixa'].filter(Boolean);
+      });
+      assert.deepEqual(bad,[],kind);
+      await p.evaluate(()=>fila());
+    }
+  });
+
   const work=async()=>{while(jobs.length)await jobs.shift()()};
   await Promise.all(Array.from({length:4},work));
   await t.close();

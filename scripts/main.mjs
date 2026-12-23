@@ -96,7 +96,7 @@ Hooks.once('setup', () => !duplicate() && registerBroadcastSettings(() => Stage.
 
 Hooks.once('ready', () => {
   if (duplicate()) {
-    ui.notifications.error('OtherSide HUD Leque não iniciou: desative as outras versões do OtherSide Combat neste mundo e recarregue.');
+    ui.notifications.error('OtherSide - Módulo FU não iniciou: desative as outras versões do OtherSide Combat neste mundo e recarregue.');
     return;
   }
   if (game.system.id !== 'projectfu') {
@@ -142,7 +142,7 @@ Hooks.once('ready', () => {
   initPortraits(() => Stage.confirmedHits());
   initBattleStats();
   CutIn.init();
-  setAnchorProvider((actor) => Stage.screenAnchor(actor));
+  setAnchorProvider((actor, role) => Stage.screenAnchor(actor, role));
   initAzureBridge();
   BattleBg.init();
   initStaging();

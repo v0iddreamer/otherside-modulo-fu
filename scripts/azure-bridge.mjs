@@ -20,7 +20,7 @@ const AZURE = 'fu-azure-compendia';
 const NONE = '__osc_none__';
 const HOOKS = ['attack', 'spell', 'skill', 'item', 'study'].map((x) => `projectfu.events.${x}`);
 
-let anchorOf = null; // (actor) => {x, y, size} em coordenadas da TELA (px), fornecido pelo palco
+let anchorOf = null; // (actor, 'origem' | 'alvo') => {x, y, size} em coordenadas da TELA (px), fornecido pelo palco
 
 export const azureActive = () => !!game.modules.get(AZURE)?.active && !!game.modules.get('sequencer')?.active;
 
@@ -36,9 +36,9 @@ function screenToCanvas(p) {
 }
 
 /** Token de mentira: tem o que o Azure lê e o que o Sequencer aceita como posição. */
-function proxyFor(actor) {
+function proxyFor(actor, role = 'origem') {
   if (!actor || !canvas?.ready) return null;
-  const a = anchorOf?.(actor);
+  const a = anchorOf?.(actor, role);
   if (!a) return null;
   const c = screenToCanvas(a);
   const size = canvas.grid?.size ?? 100;
@@ -137,7 +137,7 @@ function fill(name, event) {
     }
     for (const t of event.targets ?? []) {
       if (t && !t.token && t.actor && t.actor.type === 'character') {
-        const p = proxyFor(t.actor);
+        const p = proxyFor(t.actor, 'alvo');
         if (p) t.token = p;
       }
     }

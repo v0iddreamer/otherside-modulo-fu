@@ -3,6 +3,7 @@
  *  - respiração leve (estica e encolhe um pouco, com os pés no chão);
  *  - flutuação para quem voa ou é pequeno o bastante para pairar não é adivinhada: todos respiram igual;
  *  - tremida curta quando levam dano; avanço curto quando é a vez deles.
+ *  - no Leque, quem age e quem está na mira saltam do cenário: maiores, erguidos e com contorno de adesivo.
  * Só mexe no desenho do token (mesh), nunca na posição real do documento. Desliga com "Reduzir efeitos".
  */
 import { MODULE_ID, setting } from './util.mjs';
@@ -12,6 +13,8 @@ import { attackRate, reduceFx } from './settings.mjs';
 const state = new WeakMap(); // mesh → { bsx, bsy, by, bx, lsx, lsy, ly, lx, phase }
 const shakes = new Map(); // token id → início da tremida
 const lunges = new Map(); // token id → início do avanço
+let popped = new Map(); // token id → 'vez' | 'mira'
+const raised = new Map(); // token id → quanto já saltou (0 a 1)
 let ticker = null;
 let guarded = [];
 let tokens = [];
@@ -29,8 +32,60 @@ function collect() {
     .filter((t) => t?.mesh && !t.document?.hidden);
 }
 
+/* ---- contorno: branco por dentro e a cor de destaque por fora, como o recorte do retrato ---- */
+const OUTLINE = `
+varying vec2 vTextureCoord;
+uniform sampler2D uSampler;
+uniform highp vec4 inputSize;
+uniform vec4 inputClamp;
+uniform vec3 uColor;
+uniform float uSize;
+float ring(float r) {
+  float a = 0.0;
+  for (int i = 0; i < 16; i++) {
+    float t = float(i) * 0.39269908;
+    a = max(a, texture2D(uSampler, clamp(vTextureCoord + vec2(cos(t), sin(t)) * r * inputSize.zw, inputClamp.xy, inputClamp.zw)).a);
+  }
+  return a;
+}
+void main() {
+  vec4 c = texture2D(uSampler, vTextureCoord);
+  float near = max(c.a, ring(uSize * 0.5));
+  float far = max(near, ring(uSize));
+  vec4 edge = vec4(mix(uColor, vec3(1.0), near) * far, far);
+  gl_FragColor = c + edge * (1.0 - c.a);
+}`;
+let outlineFails = false;
+function outline(m, on) {
+  const old = m.filters?.find((f) => f.__oscSalto);
+  if (!on) {
+    if (old) m.filters = m.filters.length > 1 ? m.filters.filter((f) => f !== old) : null;
+    return;
+  }
+  if (old || outlineFails) return;
+  try {
+    const css = getComputedStyle(document.getElementById('osc-root')).getPropertyValue('--lq-p').trim();
+    const hex = /^#[0-9a-f]{6}$/i.test(css) ? css : '#ff2f9e';
+    const f = new PIXI.Filter(undefined, OUTLINE, { uColor: [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255), uSize: 9 });
+    f.padding = 12;
+    f.__oscSalto = true;
+    m.filters = [f, ...(m.filters ?? [])];
+  } catch (err) {
+    outlineFails = true; // sem contorno, o salto continua valendo
+    console.warn(`${MODULE_ID} | contorno do token`, err);
+  }
+}
+
+/** Quem salta agora. Chamado pelo palco sempre que a vez ou os alvos mudam. */
+export function popFoes(next) {
+  if (next.size === popped.size && [...next].every(([id, why]) => popped.get(id) === why)) return;
+  popped = next;
+  updateFoeIdle();
+}
+
 function restore(t) {
   const m = t?.mesh;
+  if (m && !m.destroyed) outline(m, false);
   const s = m && state.get(m);
   if (!s) return;
   if (m.scale.x === s.lsx) m.scale.x = s.bsx;
@@ -75,6 +130,7 @@ function fixFlip(t, m, s) {
 
 function tick() {
   const now = performance.now();
+  const breathe = enabled();
   for (const t of guarded) {
     const m=t.mesh;
     if(!m||m.destroyed)continue;
@@ -96,14 +152,20 @@ function tick() {
     if (s.ly === undefined || m.position.y !== s.ly) s.by = m.position.y;
     if (s.lx === undefined || m.position.x !== s.lx) s.bx = m.position.x;
 
-    const w = Math.sin(now / 900 + s.phase); // ~5,6 s por respiração
-    let sy = s.bsy * (1 + 0.022 * w);
-    let sx = s.bsx * (1 - 0.01 * w);
+    const id = t.document?.id;
+    const goal = popped.has(id) ? 1 : 0;
+    let pop = raised.get(id) ?? 0;
+    pop = !breathe || Math.abs(goal - pop) < 0.01 ? goal : pop + (goal - pop) * 0.2;
+    raised.set(id, pop);
+    outline(m, goal > 0);
+
+    const w = breathe ? Math.sin(now / 900 + s.phase) : 0; // ~5,6 s por respiração
+    let sy = s.bsy * (1 + 0.022 * w) * (1 + 0.14 * pop);
+    let sx = s.bsx * (1 - 0.01 * w) * (1 + 0.14 * pop);
     const texH = m.texture?.height ?? 0;
-    let y = s.by - (texH * (sy - s.bsy)) / 2; // pés no chão (âncora no centro)
+    let y = s.by - (texH * (sy - s.bsy)) / 2 - texH * Math.abs(s.bsy) * 0.04 * pop; // pés no chão (âncora no centro)
     let x = s.bx;
 
-    const id = t.document?.id;
     const sh = shakes.get(id);
     if (sh) {
       const k = (now - sh) / 420;
@@ -138,6 +200,7 @@ function stop() {
   guarded=[];
   lunges.clear();
   shakes.clear();
+  raised.clear();
 }
 
 // O último golpe também anima a derrota. Manter a proteção até sair da cena,
@@ -149,7 +212,7 @@ export function updateFoeIdle() {
     if (!all.length || !appTicker) return stop();
     if (ticker && ticker !== appTicker) stop();
     const fallen=new Set(FU.foesOf(FU.activeCombat()).filter(FU.outOfFight).map(c=>c.tokenId??c.token?.id));
-    const next = enabled() ? all.filter(t=>!fallen.has(t.document.id)) : [];
+    const next = enabled() || popped.size || raised.size ? all.filter(t=>!fallen.has(t.document.id)) : [];
     for (const t of tokens) if (!next.includes(t)) restore(t);
     guarded=all;
     tokens=next;

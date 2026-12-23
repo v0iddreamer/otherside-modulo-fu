@@ -106,7 +106,7 @@ function group(S) {
     const sure = armed?.id === c.id && armed.until > Date.now();
     const sheet = setting('cardDouble') === 'sheet';
     const waiting = !state.active && state.side === FU.FRIENDLY && info.left > 0;
-    const tag = aim ? (picking?.draw ? 'SORTEADO' : 'NA MIRA') : info.active ? 'AGINDO' : can ? (sure ? 'CONFIRMAR?' : 'AGIR ▶') : FU.hasGuard(a) ? 'GUARDA' : info.done && !waiting ? 'JÁ AGIU' : '';
+    const tag = aim ? 'NA MIRA' : info.active ? 'AGINDO' : can ? (sure ? 'CONFIRMAR?' : 'AGIR ▶') : FU.hasGuard(a) ? 'GUARDA' : info.done && !waiting ? 'JÁ AGIU' : '';
     return heroCard(a, {
       act: 'card', id: c.id, art: FU.artOf(a, c), on: info.active || can, aim, off: info.done && !info.active && !waiting, tag, good: can, pick: pickable,
       tagAct: can && sheet ? { act: 'start', id: c.id } : null,
@@ -121,7 +121,7 @@ const targetsText = (S, ids) => S.candidates.filter((x) => ids.has(actorKey(x.a)
 /** Botões da escolha em andamento. */
 function choice(S) {
   const { picking: p, preview } = S;
-  if (p?.draw) return [{ act: 'confirm', label: 'CONFIRMAR', go: true }, { act: 'redraw', label: 'SORTEAR DE NOVO' }, { act: 'manual', label: 'ESCOLHER' }];
+  if (p?.draw) return [{ act: 'confirm', label: 'CONFIRMAR', go: true }, { act: 'redraw', label: 'SORTEAR OUTRO' }, { act: 'manual', label: 'ESCOLHER' }];
   if (p) {
     const n = p.ids.size;
     return [

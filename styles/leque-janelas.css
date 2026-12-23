@@ -1,0 +1,86 @@
+/*
+ * Leque · janelas (preparar encontro, aplicar dano, eventos, menu do herói) e a cura sobre os cartões.
+ * A moldura é a própria janela recortada no material do estilo; por dentro, os campos e cliques não mudam.
+ */
+#lq-st { clip-path: inset(-60px 0 -60px -60px); } /* retrato, tinta e leque param na barra do Foundry */
+
+#osc-root[data-layout="leque"] :is(.osc-z2, .osc-z4, .osc-ap, .osc-ctx, .osc-benefits), #osc-prep[data-layout="leque"]:not(.waiting), #osc-root[data-layout="leque"] #osc-stage #osc-resolution { box-sizing: border-box; box-shadow: none; }
+
+/* Pinceladas: mancha de tinta */
+:is(#osc-root[data-layout="leque"][data-leque-style="pinceladas"] :is(.osc-z4, .osc-ap, .osc-ctx), #osc-prep[data-leque-style="pinceladas"]:not(.waiting)) { padding: 58px 84px 62px 78px; border: 0; background: linear-gradient(100deg, var(--lq-p) 0 26px, var(--lq-sup) 27px); -webkit-mask: var(--lq-m-carta) 0 0/100% 100%; mask: var(--lq-m-carta) 0 0/100% 100%; }
+/* Pixel: canto em degrau */
+:is(#osc-root[data-layout="leque"][data-leque-style="pixel"] :is(.osc-z4, .osc-ap, .osc-ctx), #osc-prep[data-leque-style="pixel"]:not(.waiting)) { border: 8px solid #ff9c86; clip-path: polygon(0 16px, 8px 16px, 8px 8px, 16px 8px, 16px 0, calc(100% - 16px) 0, calc(100% - 16px) 8px, calc(100% - 8px) 8px, calc(100% - 8px) 16px, 100% 16px, 100% calc(100% - 16px), calc(100% - 8px) calc(100% - 16px), calc(100% - 8px) calc(100% - 8px), calc(100% - 16px) calc(100% - 8px), calc(100% - 16px) 100%, 16px 100%, 16px calc(100% - 8px), 8px calc(100% - 8px), 8px calc(100% - 16px), 0 calc(100% - 16px)); background: linear-gradient(#ff9c86, #ff9c86) 0 0/8px 8px no-repeat, linear-gradient(#ff9c86, #ff9c86) 100% 0/8px 8px no-repeat, linear-gradient(#ff9c86, #ff9c86) 0 100%/8px 8px no-repeat, linear-gradient(#ff9c86, #ff9c86) 100% 100%/8px 8px no-repeat, radial-gradient(#2f3cf255 3px, #0000 3.6px) 0 0/16px 16px, var(--lq-sup); }
+/* Olhar: lâmina com fio branco */
+:is(#osc-root[data-layout="leque"][data-leque-style="olhar"] :is(.osc-z4, .osc-ap, .osc-ctx), #osc-prep[data-leque-style="olhar"]:not(.waiting)) { padding: 40px 64px 44px 66px; border: 0; clip-path: polygon(0 0, 100% 3%, 97% 100%, 2.5% 97%); background: linear-gradient(94deg, #fff 0 34px, var(--lq-p) 34.5px 44px, var(--lq-sup) 44.5px); }
+/* Colagem: folha rasgada */
+:is(#osc-root[data-layout="leque"][data-leque-style="colagem"] :is(.osc-z4, .osc-ap, .osc-ctx), #osc-prep[data-leque-style="colagem"]:not(.waiting)) { padding: 44px 46px 48px; border: 0; border-radius: 0; background: radial-gradient(#0a07161c 2.4px, #0000 3px) 0 0/12px 12px, linear-gradient(90deg, #fff 0 12px, #0000 12px calc(100% - 12px), #fff calc(100% - 12px)), linear-gradient(#fff 0 14px, var(--lq-sup) 14px calc(100% - 14px), #fff calc(100% - 14px)); -webkit-mask: var(--lq-r-folha-fora) 0 0/100% 100%; mask: var(--lq-r-folha-fora) 0 0/100% 100%; }
+/* Constelação: carta do céu, filete dourado duplo */
+:is(#osc-root[data-layout="leque"][data-leque-style="constelacao"] :is(.osc-z4, .osc-ap, .osc-ctx), #osc-prep[data-leque-style="constelacao"]:not(.waiting)) { border: 4px solid #ffe0a0; border-radius: 12px 40px 40px 12px; background: url("leque/ceu-3.svg") 0 0/420px auto, linear-gradient(165deg, #1b2566, #0d1444 55%, #080c2c); box-shadow: inset 0 0 0 5px #080c2c, inset 0 0 0 6.5px #ffe0a077; }
+
+/* botões das janelas, no mesmo material */
+:is(#osc-root[data-layout="leque"][data-leque-style="pixel"] :is(.osc-z4, .osc-ap, .osc-ctx), #osc-prep[data-leque-style="pixel"]:not(.waiting)) button:not(.osc-ap-link) { clip-path: polygon(0 6px, 6px 6px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 6px, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 6px calc(100% - 6px), 0 calc(100% - 6px)); }
+:is(#osc-root[data-layout="leque"][data-leque-style="olhar"] :is(.osc-z4, .osc-ap, .osc-ctx), #osc-prep[data-leque-style="olhar"]:not(.waiting)) button:not(.osc-ap-link) { clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+:is(#osc-root[data-layout="leque"][data-leque-style="pinceladas"] .osc-ap, #osc-prep[data-leque-style="pinceladas"]:not(.waiting)) :is(button.is-main, button[data-do="release"]) { padding: 12px 34px 14px; -webkit-mask: var(--lq-m-barra) 0 0/100% 100%; mask: var(--lq-m-barra) 0 0/100% 100%; }
+:is(#osc-root[data-layout="leque"][data-leque-style="colagem"] :is(.osc-z4, .osc-ap, .osc-ctx), #osc-prep[data-leque-style="colagem"]:not(.waiting)) button:not(.osc-ap-link) { box-shadow: 3px 4px 0 #0a071666; }
+
+/* ---- aplicar dano ---- */
+#osc-root[data-layout="leque"] .osc-ap { width: 600px; max-height: 560px; overflow: hidden auto; scrollbar-width: none; }
+#osc-root[data-layout="leque"] .osc-ap-head { align-items: center; }
+#osc-root[data-layout="leque"] .osc-ap-title { font-size: 50px; }
+#osc-root[data-layout="leque"] .osc-ap-total { color: var(--lq-p); font-size: 84px; -webkit-text-stroke: 10px var(--lq-sup2); paint-order: stroke fill; }
+#osc-root[data-layout="leque"] .osc-ap-foot { flex-wrap: wrap; justify-content: flex-start; }
+
+/* ---- eventos: a janela completa fica por cima, e o grupo dá lugar a ela ---- */
+#osc-root[data-lq-classico="1"] #lq-gr { display: none !important; }
+#osc-root[data-layout="leque"] .osc-z4 .osc-xev-title { font-size: 58px !important; }
+
+/* ---- menu do herói ---- */
+#osc-root[data-layout="leque"] .osc-ctx { zoom: var(--lq-s, 1); width: 420px; max-width: none; height: auto; z-index: 60; }
+#osc-root[data-layout="leque"] .osc-ctx button { box-sizing: border-box; width: 100%; margin: 8px 0 0; font-size: 28px; white-space: nowrap; }
+#osc-root[data-layout="leque"] .osc-ctx-head { padding: 0; font: 400 40px/1 var(--lq-ft) !important; }
+
+/* ---- preparar encontro ---- */
+#osc-prep[data-layout="leque"]:not(.waiting) { zoom: var(--lq-janela, 1); position: fixed; left: var(--lq-meio, 50%); top: 5%; translate: -50% 0; display: flex; flex-direction: column; gap: 20px; width: 1120px; max-width: var(--lq-livre, 94%); max-height: 90%; overflow: hidden; }
+#osc-prep[data-layout="leque"] header, #osc-prep[data-layout="leque"] footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+#osc-prep[data-layout="leque"] strong { font-size: 66px; }
+#osc-prep[data-layout="leque"] .lq-prep { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; min-height: 0; }
+#osc-prep[data-layout="leque"] section { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
+#osc-prep[data-layout="leque"] h4 { margin: 0; border: 0; color: var(--lq-acento); font: 400 36px/1 var(--lq-ft); }
+#osc-prep[data-layout="leque"] section h4:not(:first-child) { margin-top: 12px; }
+#osc-prep[data-layout="leque"] button { font-size: 32px; padding: 10px 24px 13px; }
+#osc-prep[data-layout="leque"] :is(small, label) { font-size: 27px; }
+#osc-prep[data-layout="leque"] label { display: flex; gap: 14px; }
+#osc-prep[data-layout="leque"] select { flex: 1; min-width: 0; font-size: 28px; }
+#osc-prep[data-layout="leque"] .lq-prep-lista { display: flex; flex-direction: column; gap: 8px; max-height: 330px; overflow: hidden auto; scrollbar-width: thin; }
+#osc-prep[data-layout="leque"] .lq-prep-lista button { flex: none; overflow: hidden; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+#osc-prep[data-layout="leque"] button[data-do="release"] { font-size: 44px; }
+#osc-prep[data-layout="leque"].lq-recolhido { width: 860px; }
+#osc-prep[data-layout="leque"].lq-recolhido :is(.lq-prep, footer) { display: none; }
+#osc-prep[data-layout="leque"].lq-recolhido strong { font-size: 48px; }
+
+/* ---- cura e apoio, por cima do cartão ---- */
+.lq-cura { --v: #6dff8f; position: absolute; pointer-events: none; }
+.lq-cura.is-mp { --v: #8fd0ff; }
+.lq-cura b { position: absolute; inset: 0; background: linear-gradient(0deg, var(--v), transparent 85%); animation: lq-cura-luz 1.2s ease-out both; }
+.lq-cura i { --f: polygon(35% 0, 65% 0, 65% 35%, 100% 35%, 100% 65%, 65% 65%, 65% 100%, 35% 100%, 35% 65%, 0 65%, 0 35%, 35% 35%); position: absolute; left: calc(var(--i) * 14% + 1%); bottom: var(--y, 10%); width: var(--t, 1.6em); aspect-ratio: 1; background: #fff; clip-path: var(--f); animation: lq-cura-sobe 1s cubic-bezier(.2, .8, .3, 1) calc(var(--i) * 45ms) both; }
+.lq-cura i:nth-of-type(2n) { --y: 34%; --t: 2.3em; }
+.lq-cura i:nth-of-type(3n) { --y: 2%; --t: 1.3em; }
+.lq-cura i::after { content: ''; position: absolute; inset: 13%; background: var(--v); clip-path: var(--f); }
+#osc-root[data-leque-style="pinceladas"] .lq-cura b { inset: -12% -8%; background: var(--v); -webkit-mask: var(--lq-m-carta) 0 0/100% 100%; mask: var(--lq-m-carta) 0 0/100% 100%; }
+#osc-root[data-leque-style="pixel"] .lq-cura :is(i, b) { animation-timing-function: steps(8); }
+#osc-root[data-leque-style="pixel"] .lq-cura b { background: repeating-linear-gradient(0deg, var(--v) 0 .5em, #0000 .5em 1em); }
+#osc-root[data-leque-style="olhar"] .lq-cura b { background: linear-gradient(100deg, #0000 10%, var(--v) 40% 60%, #0000 90%); clip-path: polygon(12% 0, 100% 0, 88% 100%, 0 100%); }
+#osc-root[data-leque-style="colagem"] .lq-cura i { rotate: calc(var(--i) * 9deg - 27deg); }
+#osc-root[data-leque-style="constelacao"] .lq-cura { --v: #ffe0a0; }
+#osc-root[data-leque-style="constelacao"] .lq-cura.is-mp { --v: #8fd0ff; }
+#osc-root[data-leque-style="constelacao"] .lq-cura i { --f: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); scale: 1.35; }
+@keyframes lq-cura-luz { 0% { opacity: 0; transform: translateY(20%); } 30% { opacity: .75; } 100% { opacity: 0; transform: none; } }
+@keyframes lq-cura-sobe { 0% { opacity: 0; transform: translateY(2.5em) scale(.4); } 30% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-5em) scale(1); } }
+
+/* papel é largo: nome e botões precisam de mais lugar */
+.lq-colagem .lq-plV { max-width: 415px; }
+#osc-root[data-leque-style="colagem"] .osc-ctx { width: 480px; }
+/* o leque prende na borda direita do palco: com o chat aberto o palco é mais estreito que o desenho */
+#lq-st.lq-esp #lq-hz { left: auto; right: 0; }
+#lq-st.lq-tm #lq-ok:not(.lq-alto) { bottom: 22px; gap: 6px; }
+#lq-st:not(.lq-tm) #lq-ok:not(.lq-alto) { flex-wrap: wrap; justify-content: flex-end; }
