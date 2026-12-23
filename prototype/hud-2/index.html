@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="signal">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OtherSide / Laboratório da HUD</title>
+<link rel="stylesheet" href="hud.css">
+<script src="hud.js" defer></script>
+</head>
+<body>
+<header class="toolbar">
+  <div class="brand"><span aria-hidden="true">◈</span> <strong>OtherSide</strong> / Laboratório da HUD</div>
+  <label>Direção <select id="theme"><option value="signal">Sinal partido</option><option value="terminal">Terminal âmbar</option><option value="paper">Atlas de campo</option></select></label>
+  <label>Contexto <select id="mode"><option value="battle">Combate</option><option value="travel">Exploração</option><option value="rest">Interlúdio</option></select></label>
+  <label>Perspectiva <select id="role"><option value="player">Jogador</option><option value="gm">Mestre</option><option value="stream">Transmissão</option></select></label>
+  <label>Escala <select id="scale"><option>70</option><option selected>100</option><option>140</option></select>%</label>
+  <label class="toggle"><input id="sidebar" type="checkbox"> Simular chat</label>
+</header>
+<div class="preview">
+  <main id="stage" class="stage" aria-label="Prévia da interface">
+    <header class="ribbon"><span id="mode-mark">COMBATE</span><span id="clock">RODADA 02</span></header>
+    <section id="context" class="panel context" hidden></section>
+    <aside id="gm" class="panel gm" hidden></aside>
+    <section class="scene" aria-labelledby="scene-title">
+      <span class="scene-marker" aria-hidden="true">◌</span>
+      <p id="scene-tag" class="eyebrow">ENCONTRO / 02</p>
+      <h1 id="scene-title">Sentinela da Aurora</h1>
+      <p id="scene-note">Inimigo em destaque</p>
+    </section>
+    <section id="decision" class="panel decision" hidden></section>
+    <section id="player" class="panel player" hidden></section>
+    <section id="party" class="panel party" aria-label="Grupo"></section>
+    <p id="notice" class="notice" role="status"></p>
+  </main>
+  <aside id="chat" class="chat" aria-label="Chat simulado" hidden><strong>Foundry / chat</strong><p>Faixa reservada. A HUD não deve cobrir a barra lateral.</p></aside>
+</div>
+<footer>PROTÓTIPO INDEPENDENTE · DADOS FICTÍCIOS · NÃO EXECUTA REGRAS</footer>
+</body>
+</html>

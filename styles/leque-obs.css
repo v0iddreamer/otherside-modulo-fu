@@ -1,0 +1,76 @@
+/*
+ * Retratos para o OBS (obs/retratos.html). Uma peça mede 460 de largura, dentro de uma fonte de 520.
+ * O fundo é sempre transparente. As barras, a tinta e as molduras vêm de leque.css.
+ */
+@font-face { font-family: 'OSC Jersey'; src: url('../fonts/Jersey10.woff2'); }
+@font-face { font-family: 'OSC VT'; src: url('../fonts/VT323.woff2'); }
+@font-face { font-family: 'OSC Anton'; src: url('../fonts/Anton.woff2'); }
+@font-face { font-family: 'OSC Mono'; src: url('../fonts/ShareTechMono.woff2'); }
+html { overflow: hidden; }
+html, body { margin: 0; background: none; }
+#sai { display: flex; align-items: flex-start; white-space: nowrap; }
+.lq-ob { flex: none; }
+.lq-ob { --lq-pn:#0a0a26; --lq-e:2; position:relative; width:460px; display:inline-block; color:#fff; }
+.lq-ob .lq-cd, .lq-ob .lq-cd.lq-on { width:230px; height:auto; min-height:0; padding-bottom:12px; transform:scale(2); transform-origin:0 0; margin:0; }
+.lq-ob .lq-cx { position:relative; width:460px; }
+.lq-ob .lq-cd p { display:flex; gap:10px; }
+.lq-ob .lq-st { position:absolute; left:0; top:0; width:460px; display:flex; flex-wrap:wrap; gap:8px 10px; align-content:flex-end; height:84px; z-index:5; }
+.lq-ob .lq-st span { font:400 40px/1 'OSC Jersey'; padding:4px 16px 8px; background:var(--lq-k); color:#ffb31a; }
+.lq-ob .lq-st span.lq-ac { background:var(--lq-p); color:var(--lq-k); }
+.lq-ob .lq-st span.lq-kk { background:#5a5570; color:#fff; }
+.lq-pinceladas.lq-ob .lq-st span { background:none; position:relative; isolation:isolate; padding:4px 24px 8px 18px; }
+.lq-pinceladas.lq-ob .lq-st span:before { content:''; position:absolute; inset:-5px -4px; z-index:-1; background:var(--lq-k); -webkit-mask:var(--lq-m-barra) 0 0/100% 100%; mask:var(--lq-m-barra) 0 0/100% 100%; }
+.lq-pinceladas.lq-ob .lq-st span.lq-ac:before { background:var(--lq-p); }
+.lq-pixel.lq-ob .lq-st span { box-shadow:0 -4px 0 #ff9c86,0 4px 0 #ff9c86,-4px 0 0 #ff9c86,4px 0 0 #ff9c86; }
+.lq-olhar.lq-ob .lq-st span { font:400 32px/1.1 'OSC Anton'; transform:skewX(-12deg); padding:5px 18px 7px; }
+.lq-ob .lq-cx { margin-top:96px; height:var(--lq-hc); }
+.lq-ob.lq-pinceladas { --lq-hc:404px; margin:0 28px; }
+.lq-ob.lq-pixel { --lq-hc:420px; margin:0 12px; }
+.lq-ob.lq-olhar { --lq-hc:414px; margin:0 8px; }
+.lq-ob.lq-olhar .lq-cx { margin-top:112px; }
+.lq-ob.lq-pinceladas .lq-cd { width:222px; }
+.lq-ob.lq-pixel .lq-cd { width:222px; }
+.lq-ob.lq-pinceladas .lq-cd:before { inset:18px -14px -8px -14px; }
+.lq-ob.lq-tk .lq-cx { height:auto; margin-top:0; }
+.lq-ob.lq-tk .lq-fig { display:block; height:640px; width:460px; object-fit:contain; object-position:50% 100%; filter:drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 -5px 0 #fff) drop-shadow(8px 6px 0 var(--lq-k)); }
+.lq-ob.lq-tk.lq-acao .lq-fig { filter:drop-shadow(6px 0 0 var(--lq-p)) drop-shadow(-6px 0 0 var(--lq-p)) drop-shadow(0 -6px 0 var(--lq-p)) drop-shadow(8px 6px 0 var(--lq-k)); }
+.lq-ob.lq-tk .lq-cd .lq-ey { display:none; }
+.lq-ob.lq-tk .lq-cd:after { display:none; }
+.lq-ob.lq-tk .lq-cd { padding-top:8px!important; height:auto; }
+.lq-ob.lq-tk .lq-cd:before { inset:0!important; }
+.lq-ob.lq-tk.lq-pinceladas .lq-cd:before { inset:-6px -14px -8px -14px!important; }
+.lq-ob.lq-tk.lq-olhar .lq-cd>b { margin:4px 0 5px; }
+.lq-ob.lq-tk.lq-olhar .lq-cd:before { background:var(--lq-k); }
+.lq-ob.lq-tk { padding-top:100px; }
+.lq-ob.lq-tk .lq-st { top:0; }
+.lq-ob.lq-tk .lq-pl2 { position:relative; height:232px; margin-top:-34px; z-index:4; }
+.lq-ob.lq-tk.lq-cima .lq-cx { display:flex; flex-direction:column; }
+.lq-ob.lq-tk.lq-cima .lq-pl2 { order:-1; margin:0 0 -20px; }
+.lq-ob.lq-tk.lq-olhar .lq-pl2 { height:236px; }
+.lq-ob.lq-caido .lq-ey, .lq-ob.lq-caido .lq-fig { filter:grayscale(1) brightness(.45); }
+.lq-ob.lq-caido .lq-cd>b { color:#a9a4c8!important; }
+.lq-ob .lq-cd.lq-on em { display:none; }
+.lq-ob .lq-bx i, .lq-ob .lq-bx:after { transition:width .4s; }
+@keyframes tranco {20%{transform:translateX(-14px)}45%{transform:translateX(11px)}70%{transform:translateX(-6px)}}
+.lq-ob.lq-dano { animation:tranco .32s 1; }
+@media(prefers-reduced-motion:reduce) { .lq-ob.lq-dano { animation: none; } }
+.lq-ob.lq-semPM .lq-ro.lq-m, .lq-ob.lq-semDet .lq-cd p { display:none; }
+.lq-ob.lq-semPM { --lq-hc:calc(var(--lq-hb,404px) - 56px); }
+.lq-pinceladas.lq-ob[data-lq-tx=giz] .lq-cd:before, .lq-pinceladas.lq-ob[data-lq-tx=spray] .lq-cd:before { inset:12px -24px -16px -22px; }
+.lq-ob.lq-tk.lq-pinceladas[data-lq-tx=giz] .lq-cd:before, .lq-ob.lq-tk.lq-pinceladas[data-lq-tx=spray] .lq-cd:before { inset:-12px -24px -14px -22px!important; }
+.lq-ob.lq-tm .lq-cd, .lq-ob.lq-tm .lq-cd.lq-on { transform:scale(2)!important; opacity:1; }
+.lq-ob.lq-tm { --lq-hc:440px; margin:0 14px; }
+.lq-ob.lq-tm .lq-cx { margin-top:104px; }
+.lq-ob.lq-tm .lq-st span { font-family:var(--lq-ft); }
+.lq-ob.lq-tk.lq-tm .lq-cx { margin-top:0; }
+.lq-ob.lq-tk.lq-tm .lq-pl2 { height:262px; }
+.lq-ob .lq-nome { overflow: hidden; }
+.lq-ob.lq-olhar .lq-nome { overflow: visible; }
+.lq-ob.lq-tk.lq-colagem .lq-cd:after { display: block; inset: 0 !important; }
+.lq-ob.lq-tk.lq-colagem .lq-cd:before { inset: -5px !important; }
+.lq-ob.lq-colagem .lq-cd { padding-right: 18px; }
+.lq-ob.lq-colagem .lq-ro u { font-size: 27px; }
+.lq-ob.lq-colagem .lq-ro u s { font-size: 18px; }
+.lq-ob.lq-constelacao .lq-ro { gap: 14px; }
+.lq-ob.lq-constelacao .lq-ro u { font-size: 27px; }
+.lq-ob .lq-ey .lq-olho { left: 50%; width: auto; }

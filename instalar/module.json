@@ -1,0 +1,59 @@
+{
+  "id": "otherside-modulo-fu",
+  "title": "OtherSide · HUD Leque (Fabula Ultima)",
+  "description": "Combate, viagem, masmorra, cidade e descanso com a HUD Leque, e retratos dos heróis para o OBS. Não ative junto com o OtherSide Combat V2.",
+  "version": "0.10.0",
+  "authors": [
+    {
+      "name": "Luan"
+    }
+  ],
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14"
+  },
+  "relationships": {
+    "systems": [
+      {
+        "id": "projectfu",
+        "type": "system",
+        "compatibility": {
+          "minimum": "5.0.0",
+          "verified": "5.0.1"
+        }
+      }
+    ],
+    "conflicts": [
+      {
+        "id": "otherside-combat",
+        "type": "module"
+      },
+      {
+        "id": "otherside-combat-v2",
+        "type": "module"
+      },
+      {
+        "id": "otherside-combat-v2-preview",
+        "type": "module"
+      }
+    ]
+  },
+  "esmodules": [
+    "scripts/main.mjs"
+  ],
+  "styles": [
+    "styles/tokens.css",
+    "styles/otherside.css",
+    "styles/shell.css",
+    "styles/hud2.css",
+    "styles/cartografia.css",
+    "styles/arcade.css",
+    "styles/horizon.css",
+    "styles/leque.css"
+  ],
+  "persistentStorage": true,
+  "socket": true,
+  "url": "https://github.com/v0iddreamer/otherside-modulo-fu",
+  "manifest": "https://raw.githubusercontent.com/v0iddreamer/otherside-modulo-fu/main/instalar/module.json",
+  "download": "https://raw.githubusercontent.com/v0iddreamer/otherside-modulo-fu/main/instalar/otherside-modulo-fu-0.10.0.zip"
+}

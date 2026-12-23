@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 580">
+ <defs>
+  <linearGradient id="steel" x2=".2" y2="1">
+   <stop stop-color="#fff6bc"/><stop stop-color="#a78465" offset=".32"/><stop stop-color="#514351" offset=".33"/><stop stop-color="#241d39" offset="1"/>
+  </linearGradient>
+  <linearGradient id="wing" x2="1" y2="1">
+   <stop stop-color="#c87751"/><stop stop-color="#783045" offset=".58"/><stop stop-color="#381d39" offset=".59"/>
+  </linearGradient>
+  <g id="half" stroke="#27192e" stroke-width="4" stroke-linejoin="round">
+   <path d="M-20 50 -94 43 -136 97 -116 107 -141 162 -92 149 -57 108 -26 148" fill="url(#wing)"/>
+   <path d="M-18 60 -78 63 -127 119 -90 104 -64 127" fill="none" stroke="#ffa861" stroke-width="3"/>
+   <path d="M-51 78 -90 154 -76 187 -110 207 -99 224 -43 213 -41 177 -21 151 -8 104" fill="#382638"/>
+   <path d="M-38 151 -92 146 -81 191 -57 208 -42 195 -33 176Z" fill="url(#steel)"/>
+   <path d="M-101 86 -126 60 -117 36 -75 56 -51 77 -33 120 -69 143 -122 122 -155 80Z" fill="url(#steel)"/>
+   <path d="M-122 110 -157 142 -143 187 -109 203 -94 178 -110 175 -84 164 -86 134Z" fill="url(#steel)"/>
+   <path d="M-112 119 -134 143 -111 162 -99 146Z" fill="#43fbe6"/>
+   <path d="M-136 93 -95 81 -70 107 -95 120Z" fill="#3d3043"/>
+   <path d="M-16 50 -41 39 -68 4 -65 36 -46 58 -22 65Z" fill="#febc60"/>
+  </g>
+  <g id="guard">
+   <ellipse cy="215" rx="131" ry="15" fill="#231222" opacity=".53"/>
+   <use href="#half"/><use href="#half" transform="scale(-1 1)"/>
+   <g stroke="#261b32" stroke-width="4" stroke-linejoin="round">
+    <path d="M-77 66 0 45 77 66 49 134 0 170 -49 134Z" fill="url(#steel)"/>
+    <path d="M-59 88 0 115 59 88 42 124 0 150 -42 124Z" fill="#251c38"/>
+    <path d="M0 88 21 110 0 145 -21 110Z" fill="#5cffe4"/>
+    <path d="M-46 61 -29 28 0 12 29 28 46 61 0 98Z" fill="url(#steel)"/>
+    <path d="M-32 54 0 63 32 54 16 72 0 75 -16 72Z" fill="#60fff3"/>
+    <path d="M0 0 10 35 0 55 -10 35Z" fill="#fac472"/>
+   </g>
+  </g>
+ </defs>
+ <use href="#guard" transform="translate(246 100) scale(.89)"/>
+ <use href="#guard" transform="translate(664 84) scale(.85)"/>
+ <use href="#guard" transform="translate(448 222) scale(1.27)"/>
+</svg>

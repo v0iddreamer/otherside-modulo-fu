@@ -1,0 +1,570 @@
+/**
+ * Layout Leque: uma tela só, com as mesmas peças em todos os modos.
+ *
+ *   lista      alto, à esquerda: criaturas, trecho da viagem, relógios ou notas do mestre
+ *   faixa      alto, no centro: rodada e lado, ou dia e lugar
+ *   frase      embaixo da faixa: quem, faz o quê, em quem
+ *   grupo      embaixo, à esquerda: um cartão por herói, com o olhar dele
+ *   leque      à direita: retrato de quem decide, os comandos à esquerda dele e as opções ao lado
+ *   centro     evento, sala ou teste em andamento
+ *   atingidos  no lugar do leque, quando uma criatura acerta heróis
+ *   mestre     aba amarela que troca o leque pelas ferramentas da mesa
+ *
+ * Aqui só se desenha. Cada modo descreve a própria tela em Shell.register(id, { leque }), com os mesmos
+ * data-act, data-x e data-il de sempre: regras, permissões e sockets continuam onde estavam.
+ * O layout é uma opção de mundo (tableLayout), então mestre, jogadores e transmissão veem o mesmo.
+ */
+import { esc, setting, clamp, num, streamOn } from '../../util.mjs';
+import { res, inCrisis, statusIcons, artOf } from '../../fu.mjs';
+import { fitAll, frameAttr } from '../../art-fit.mjs';
+import { colorOf } from '../../hero-color.mjs';
+import { STYLES, THEMED, letters, element } from './styles.mjs';
+import { currentStyle, readable } from './layout.mjs';
+import { eyes, fitEyes } from './eyes.mjs';
+
+/** Medidas do desenho: o palco tem 1920 de largura e escala por igual. */
+const DESIGN_W = 1920;
+const DESIGN_MIN_H = 1000;
+const MIN_W = 1800;
+const PARTS = ['cri', 'fx', 'ac', 'sl', 'ctr', 'zn', 'gr', 'df', 'ok', 'aba', 'gav'];
+const DATA = ['act', 'x', 'il', 'v', 'id', 'cat', 'key', 'actor', 'te', 'd', 'lq'];
+const MAX_ITEMS = 7;
+const MIN_NAME = 25;
+const MAX_RIBS = 6;
+/** Largura livre para os cartões do grupo antes de encostar no leque. */
+const GROUP_W = 960;
+/** Descrição da opção com os botões: largura comum e altura contada da última opção. */
+const DESC_W = 440;
+const DESC_H = 190;
+
+export const lequeOn = () => setting('enabled') !== false && setting('tableLayout') === 'leque';
+
+const attrs = (o) => DATA.filter((k) => o?.[k] !== undefined && o[k] !== null).map((k) => ` data-${k}="${esc(o[k])}"`).join('');
+const press = (o) => `${attrs(o)} role="button" tabindex="0"`;
+const cls = (...list) => list.filter(Boolean).join(' ');
+const upper = (s) => String(s ?? '').toLocaleUpperCase('pt-BR');
+export const percent = (r) => (r.max > 0 ? clamp((r.value / r.max) * 100, 0, 100) : 0);
+
+/** Barra de vida, mana ou experiência. O desenho muda com o estilo; os blocos só aparecem no Pixel. */
+export function bar(pct, kind = '', blocks = 10) {
+  const full = Math.ceil((pct / 100) * blocks);
+  const p = pct.toFixed(1);
+  return `<span class="${cls('lq-bx', kind, !pct && 'lq-zero')}" style="--lq-w:${p}%;--lq-v:${p}%"><i></i><span>${Array.from({ length: blocks }, (_, i) => `<s${i < full ? ' class="lq-ch"' : ''}></s>`).join('')}</span></span>`;
+}
+
+/** Linha da lista da esquerda. */
+export function line(o) {
+  const c = cls('lq-ln', o.big && 'lq-tc', o.on && 'lq-al', o.ko && 'lq-ko', o.pick && 'lq-pick', o.act && 'lq-clica');
+  return `<div class="${c}"${o.unit ? ` data-unit="${esc(o.unit)}"` : ''}${o.act || o.x || o.il ? press(o) : ''}${o.title ? ` title="${esc(o.title)}"` : ''}>
+    <b class="lq-nome">${esc(upper(o.name))}</b>${o.mark ? `<q>${esc(o.mark)}</q>` : o.note ? `<small>${esc(o.note)}</small>` : ''}${o.html ?? ''}</div>`;
+}
+
+/** Marcadores de um relógio. */
+export const clock = (filled, size) => `<div class="lq-pp">${Array.from({ length: size }, (_, i) => `<i${i < filled ? ' class="lq-ch"' : ''}></i>`).join('')}</div>`;
+
+/** Cartão de um herói do grupo. */
+export function heroCard(actor, o = {}) {
+  const r = res(actor);
+  const ko = r.hp.max > 0 && r.hp.value <= 0;
+  const crisis = !ko && inCrisis(actor);
+  const conds = statusIcons(actor).filter((x) => x.id !== 'crisis' && x.id !== 'ko').map((x) => x.label);
+  const tag = ko ? 'CAÍDO' : o.tag || (crisis ? 'CRISE' : '');
+  const alarm = tag === 'CRISE' || ko;
+  const row = (label, kind, v) => `<div class="lq-ro ${kind}"><span>${label}</span>${bar(percent(v), cls(kind, kind === 'lq-v' && crisis && 'lq-cr'))}<u>${v.value}<s>/${v.max}</s></u></div>`;
+  const title = [actor.name, `PF ${r.fp}`, r.ip.max ? `PI ${r.ip.value}/${r.ip.max}` : '', conds.join(', '), o.hint].filter(Boolean).join(' · ');
+  const body = o.xp
+    ? `<div class="lq-ro lq-v"><span>EXP</span>${bar(percent({ value: o.xp.value, max: o.xp.max }), 'lq-xp')}<u>${o.xp.value}<s>/${o.xp.max}</s></u></div><p>Nível ${o.xp.level}</p>`
+    : `${row('PV', 'lq-v', r.hp)}${row('PM', 'lq-m', r.mp)}<p>${r.ip.max ? `PI ${r.ip.value} ` : ''}PF ${r.fp}${conds.length ? ` <strong>${esc(conds[0])}${conds.length > 1 ? ` +${conds.length - 1}` : ''}</strong>` : ''}</p>`;
+  return `<div class="${cls('lq-cd', o.on && 'lq-on', o.aim && 'lq-mira', (o.off || ko) && 'lq-off', crisis && 'lq-cz', ko && 'lq-ko', o.pick && 'lq-pick')}"${attrs(o)} data-id="${esc(o.id ?? actor.id)}" data-actor="${esc(actor.id)}" role="button" tabindex="0" title="${esc(title)}">
+    <div class="lq-ey">${eyes(actor, o.art)}</div><b class="lq-nome">${esc(actor.name)}</b>${tag ? `<em class="${alarm ? 'lq-cr' : o.good ? 'lq-ok' : ''}"${o.tagAct ? attrs(o.tagAct) : ''}>${esc(tag)}</em>` : ''}${body}</div>`;
+}
+
+/** Faixa grande do herói atingido por uma criatura. */
+export function hitBand(actor, { id, art, result = '', big = false, crit = false }) {
+  return `<div class="${cls('lq-dq', !big && 'lq-es', crit && 'lq-crit')}" data-cid="${esc(id)}"><div class="lq-ey">${eyes(actor, art)}</div><b>${esc(actor.name)}</b><u>${esc(result)}</u></div>`;
+}
+
+/** Mais de sete comandos não cabem no leque: os que sobram viram opções de "MAIS". */
+function fold(items) {
+  if (items.length <= MAX_ITEMS) return items;
+  const end = items.filter((x) => x.end);
+  const rest = items.filter((x) => !x.end);
+  let room = MAX_ITEMS - 1 - end.length;
+  // quem abre uma lista própria fica no leque: só comando direto entra em MAIS
+  const deep = rest.filter((x) => x.subs).slice(0, room);
+  room -= deep.length;
+  const kept = new Set([...deep, ...rest.filter((x) => !x.subs).slice(0, room)]);
+  return [...rest.filter((x) => kept.has(x)), { label: 'MAIS', subs: rest.filter((x) => !kept.has(x)).map((x) => ({ button: 'ABRIR', ...x })) }, ...end];
+}
+
+/** Primeira posição do leque usada por uma lista de n comandos. */
+const firstSlot = (n, style) => (style.eye ? Math.max(0, MAX_ITEMS - n) : n >= 7 ? 0 : n >= 5 ? 1 : n >= 2 ? 2 : 3);
+
+export const Leque = {
+  root: null,
+  /** @type {Record<string, HTMLElement>} */
+  els: {},
+  scale: 1,
+  _groupScale: 1,
+  /** Aba do mestre: ferramentas da mesa no lugar do leque. */
+  toolsOpen: false,
+  /** Barras do Foundry à vista durante o combate e o descanso. */
+  barsOpen: false,
+  /** Painel clássico completo do evento, com todas as opções. */
+  full: false,
+  /** Última ação para a qual o jogador pediu "Outra ação". */
+  again: null,
+  lastAct: null,
+  /** Herói que o mestre assumiu nesta vez, mesmo com o jogador na mesa. */
+  takeOver: null,
+  _fan: null,
+  /** Comando aberto em cada leque: chave → { i, open, hot, from }. */
+  _state: new Map(),
+  _modes: null,
+
+  init(parent, modes) {
+    this.host = parent;
+    this._modes = modes;
+    const root = document.createElement('div');
+    root.id = 'lq-st';
+    root.hidden = true;
+    root.innerHTML = `${PARTS.map((k) => `<div id="lq-${k}" hidden></div>`).join('')}
+      <div id="lq-hz" hidden><div id="lq-art"></div><div id="lq-fan"></div><div id="lq-ds"><p></p><b role="button" tabindex="0"></b><span role="button" tabindex="0" data-lq="volta">VOLTAR</span></div>
+      <div id="lq-hero"></div><div id="lq-pl"></div><div id="lq-mais"></div></div>`;
+    parent.appendChild(root);
+    this.root = root;
+    for (const k of [...PARTS, 'hz', 'art', 'fan', 'ds', 'hero', 'pl', 'mais']) this.els[k] = root.querySelector(`#lq-${k}`);
+    root.addEventListener('click', (ev) => this._onClick(ev));
+    root.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'Enter' && ev.key !== ' ') return;
+      if (!ev.target.matches?.('[role=button]')) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      ev.target.click();
+    });
+    const hover = (ev) => {
+      const rib = ev.target.closest?.('.lq-rib');
+      if (rib) this._hover(Number(rib.dataset.i));
+    };
+    root.addEventListener('pointerover', hover);
+    root.addEventListener('focusin', hover);
+    // lista de opções longa: a roda do mouse anda uma opção por vez
+    root.addEventListener('wheel', (ev) => {
+      if (!ev.target.closest?.('.lq-rib, #lq-ds, #lq-mais')) return;
+      ev.preventDefault();
+      this._scroll(Math.sign(ev.deltaY || ev.deltaX));
+    }, { passive: false });
+    // as larguras mudam quando as fontes chegam
+    document.fonts?.addEventListener?.('loadingdone', () => {
+      this._fitNames(this.root);
+      this._place();
+    });
+  },
+
+  /* ------------------------------------------------------------------ cliques */
+  _onClick(ev) {
+    const own = ev.target.closest?.('[data-lq]');
+    if (own) {
+      ev.stopPropagation();
+      return this._own(own.dataset.lq);
+    }
+    const cmd = ev.target.closest?.('.lq-cmd');
+    if (cmd && this._fan && this._fan.sel === undefined) {
+      const i = Number(cmd.dataset.i);
+      const s = this._cur();
+      const subs = this._fan.items[i]?.subs;
+      Object.assign(s, { open: subs ? s.i !== i || !s.open : false, i, hot: subs ? this._fan.items[i].hot ?? 0 : 0, from: 0 });
+      this._draw();
+      if (subs) return ev.stopPropagation();
+    }
+    const b = ev.target.closest?.('[data-act], [data-x], [data-il]');
+    if (!b) return;
+    if (this.toolsOpen && b.closest('#lq-hz')) {
+      this.toolsOpen = false;
+      this._modes.redraw();
+    }
+    if (b.dataset.act) return; // o palco cuida: o ouvinte dele está no #osc-root
+    ev.stopPropagation();
+    return this._modes.click(ev);
+  },
+
+  _own(what) {
+    if (what === 'mesa') this.toolsOpen = !this.toolsOpen;
+    else if (what === 'full') this.full = !this.full;
+    else if (what === 'denovo') this.again = this.lastAct;
+    else if (what === 'assumir') this.takeOver = this._fan?.id ?? null;
+    else if (what === 'bars') this.barsOpen = !this.barsOpen;
+    else if (what === 'volta') {
+      this._cur().open = false;
+      return this._draw();
+    } else if (what === 'menos' || what === 'mais') return this._scroll(what === 'mais' ? 1 : -1);
+    this._modes.redraw();
+  },
+
+  _cur() {
+    const key = this._fan?.key ?? '';
+    if (!this._state.has(key)) this._state.set(key, { i: this._fan?.start ?? 0, open: !!this._fan?.startOpen, hot: 0, from: 0 });
+    return this._state.get(key);
+  },
+
+  /** Mostra ou guarda as barras do Foundry. */
+  showBars(open) {
+    this.barsOpen = open;
+    this._modes.redraw();
+  },
+
+  /** No combate e no descanso a tela é só do jogo: as barras do Foundry esperam na aba da borda. */
+  syncBars(mode) {
+    const clean = lequeOn() && !streamOn() && (mode === 'interlude' || (mode === 'combat' && !!game.combat?.started));
+    document.body.classList.toggle('osc-limpo', clean && !this.barsOpen);
+    this.canHide = clean;
+  },
+
+  /* ------------------------------------------------------------------ medidas */
+  /** Lugar livre entre as barras do Foundry. A escala vem da janela inteira: abrir o chat não encolhe as letras à toa. */
+  _measure({ l, r, t, b }) {
+    const user = clamp(num(setting('uiScale')) || 100, 70, 115) / 100;
+    const w = Math.max(320, window.innerWidth - l - r);
+    const h = Math.max(240, window.innerHeight - t - b);
+    const s = Math.max(Math.min(window.innerWidth / DESIGN_W, h / DESIGN_MIN_H) * user, 0.25);
+    const k = s * Math.min(1, w / s / MIN_W);
+    this.scale = k;
+    Object.assign(this.root.style, { left: `${l}px`, top: `${t}px`, width: `${(w / k).toFixed(1)}px`, height: `${(h / k).toFixed(1)}px`, transform: `scale(${k})` });
+    this.host.style.setProperty('--lq-s', k.toFixed(4));
+  },
+
+  _set(key, html) {
+    const el = this.els[key];
+    if (el.hidden !== !html) el.hidden = !html;
+    if (el._h === html) return false;
+    el.innerHTML = html;
+    el._h = html;
+    return true;
+  },
+
+  /* ------------------------------------------------------------------ desenho */
+  /** Chamado pela casca a cada redesenho. */
+  render() {
+    if (!this.root) return;
+    const on = lequeOn();
+    document.body.classList.toggle('osc-leque', on);
+    this.root.hidden = !on;
+    if (!on) {
+      document.body.classList.remove('osc-limpo');
+      for (const k of PARTS) this._set(k, '');
+      this._setFan(null);
+      return;
+    }
+    const { bounds, mode, view, gm } = this._modes.read();
+    this._measure(bounds);
+    const v = view ?? {};
+    const { style, texture } = currentStyle();
+    this.style = STYLES[style];
+    const fan = this._pickFan(v, mode, gm);
+    const boss = !!fan?.gm;
+    this.root.dataset.lqTx = texture;
+    this.root.dataset.cena = mode ?? '';
+    const name = cls('lq-cp lq-esp', `lq-${style}`, THEMED.has(style) && 'lq-tm', `lq-t-${v.scene ?? mode ?? 'mesa'}`, boss && 'lq-m-mestre', fan?.so && 'lq-so', gm && 'lq-gm', setting('reduceFx') === true && 'lq-calmo', this.root.classList.contains('lq-open') && 'lq-open');
+    if (this.root.className !== name) this.root.className = name;
+    const own = !boss && setting('heroColors') !== false && mode === 'combat' && fan?.hero ? colorOf(fan.hero) : null;
+    if (own) this.root.style.setProperty('--lq-p', readable(own, 'p'));
+    else this.root.style.removeProperty('--lq-p');
+
+    const list = v.list ?? [];
+    if (this._set('cri', list.join(''))) this._fitNames(this.els.cri);
+    this.els.cri.className = cls(list.length > 8 && 'lq-muitas', list.length > 12 && 'lq-rola');
+    this._set('fx', v.top ? `<b>${esc(upper(v.top[0]))}</b>${v.top[1] ? `<span>${esc(upper(v.top[1]))}</span>` : ''}${v.clock ? '<i></i>' : ''}${v.top[2] ? `<small>${esc(v.top[2])}</small>` : ''}` : '');
+    this._set('ac', v.say ? `<span>${esc(upper(v.say[0]))}</span>${v.say[1] ? `<span class="lq-q">${esc(upper(v.say[1]))}</span>` : ''}${v.say[2] ? `<span class="lq-d">${v.sayHtml ?? esc(upper(v.say[2]))}</span>` : ''}` : '');
+    // frase comprida encolhe para caber até a borda
+    const free = this.root.offsetWidth - this.els.ac.offsetLeft - 30;
+    this.els.ac.style.transform = this.els.ac.offsetWidth > free ? `scale(${(free / this.els.ac.offsetWidth).toFixed(3)})` : 'none';
+    this._set('sl', v.rooms ?? '');
+    this._set('ctr', v.classic ? '' : v.center ?? '');
+    this._set('zn', v.money ? esc(v.money) : '');
+    const group = v.group ?? [];
+    if (this._set('gr', group.join(''))) {
+      fitEyes(this.els.gr);
+      this._fitNames(this.els.gr);
+    }
+    if (group.length) {
+      const end = this.els.gr.lastElementChild;
+      const width = end.offsetLeft + end.offsetWidth;
+      this._groupScale = Math.min(1, GROUP_W / width);
+      this.els.gr.style.transform = `scale(${this._groupScale.toFixed(3)})`;
+    }
+    const hits = v.hits ?? [];
+    if (this._set('df', hits.join(''))) fitEyes(this.els.df);
+    this.els.df.className = hits.length > 4 ? 'lq-n6' : hits.length > 2 ? 'lq-n4' : '';
+    this._set('ok', (v.ok ?? []).filter(Boolean).map((o) => {
+      const tag = o.go ? 'b' : 'span';
+      return `<${tag} class="${cls(o.off && 'lq-fora', o.end && 'lq-fim')}"${o.off ? '' : press(o)}${o.title ? ` title="${esc(o.title)}"` : ''}>${esc(upper(o.label))}</${tag}>`;
+    }).join(''));
+    this.els.ok.className = fan?.so || !fan ? '' : 'lq-alto';
+    const tab = gm && v.tools !== false ? `<div data-lq="mesa" role="button" tabindex="0" title="${this.toolsOpen ? 'Guardar as' : 'Abrir as'} ferramentas da mesa">${this.toolsOpen ? 'MESTRE ✕' : 'MESTRE'}</div>` : '';
+    this._set('aba', tab);
+    this._set('gav', this.canHide ? `<div data-lq="bars" role="button" tabindex="0" title="${this.barsOpen ? 'Guardar' : 'Mostrar'} as barras e o chat do Foundry" aria-label="Barras do Foundry">${this.barsOpen ? '›' : '‹'}</div>` : '');
+    this.host.dataset.lqClassico = v.classic ? '1' : '0';
+    if (!v.more) this.full = false;
+    this._setFan(fan);
+  },
+
+  /** Ferramentas da mesa ou o leque do modo. */
+  _pickFan(v, mode, gm) {
+    if (gm && this.toolsOpen) return { key: `mesa:${mode ?? ''}`, tools: true, gm: true, items: fold(this._modes.table(mode)) };
+    if (!v.fan?.items?.length) return null;
+    return { ...v.fan, items: fold(v.fan.items) };
+  },
+
+  _setFan(fan) {
+    const { hz, hero, pl } = this.els;
+    this._fan = fan;
+    hz.hidden = !fan;
+    if (!fan) {
+      for (const el of [this.els.fan, hero, pl, this.els.art]) {
+        el.replaceChildren();
+        el._h = '';
+      }
+      this.root.classList.remove('lq-open');
+      return;
+    }
+    // o retrato e a placa de quem decide
+    const a = fan.gm ? null : fan.hero;
+    const art = a ? fan.art ?? artOf(a) : '';
+    const img = a && !this.style.eye ? `<img class="lq-arte" src="${esc(art)}"${frameAttr(a)} alt="">` : '';
+    if (hero._h !== img) {
+      hero.innerHTML = img;
+      hero._h = img;
+      fitAll(hero, '.lq-arte', { fill: 0.98, maxW: 1.1 });
+    }
+    const plate = a ? `<div class="lq-plV" data-id="${esc(fan.id ?? a.id)}" data-actor="${esc(a.id)}"><small>${esc(fan.small ?? 'Vez de')}</small><b class="lq-nome">${esc(upper(a.name))}</b></div>` : '';
+    if (pl._h !== plate) {
+      pl.innerHTML = plate;
+      pl._h = plate;
+      this._fitNames(pl);
+    }
+    this._eye = a && this.style.eye ? eyes(a, art, true) : '';
+    this._draw();
+  },
+
+  /** Desenha comandos e opções. Passar o mouse não chega aqui: só move o que já existe. */
+  _draw() {
+    const fan = this._fan;
+    if (!fan) return;
+    const s = this._cur();
+    if (fan.sel !== undefined) {
+      if (s.i !== fan.sel) Object.assign(s, { i: fan.sel, hot: 0, from: 0 });
+      s.open = !!fan.open;
+    }
+    s.i = clamp(s.i, 0, fan.items.length - 1);
+    const subs = fan.items[s.i]?.subs ?? [];
+    s.hot = clamp(s.hot, 0, Math.max(0, subs.length - 1));
+    s.from = clamp(s.from, 0, Math.max(0, subs.length - MAX_RIBS));
+    const paper = this.style.paper;
+    const ribs = subs.map((x, i) => {
+      const el = element(x.el);
+      return `<span class="${cls('lq-rib', x.no && 'lq-no', x.on && 'lq-esc', el && 'lq-el')}" data-i="${i}"${x.off ? '' : press(x)}>${el?.html ?? ''}<b>${esc(upper(x.label))}</b>${x.small ? `<small>${esc(x.small)}</small>` : ''}</span>`;
+    }).join('');
+    const cmds = fan.items.map((x, i) => `<div class="${cls('lq-cmd', x.end && 'lq-end', x.dim && 'lq-fraco')}" data-i="${i}"${x.subs || x.off ? ' role="button" tabindex="0"' : press(x)}${x.title ? ` title="${esc(x.title)}"` : ''}><b>${paper ? letters(upper(x.label)) : esc(upper(x.label))}</b>${x.small ? `<small>${esc(x.small)}</small>` : ''}</div>`).join('');
+    const el = this.els.fan;
+    const opened = this._shown !== `${fan.key}|${s.i}` || !this.root.classList.contains('lq-open');
+    if (el._h !== ribs + cmds) {
+      const at = el.contains(document.activeElement) ? [document.activeElement.className.includes('lq-rib') ? '.lq-rib' : '.lq-cmd', document.activeElement.dataset.i] : null;
+      el.innerHTML = ribs + cmds;
+      el._h = ribs + cmds;
+      if (at) el.querySelector(`${at[0]}[data-i="${at[1]}"]`)?.focus({ preventScroll: true });
+      // peças novas nascem no lugar; só as opções que acabaram de abrir deslizam
+      this._place({ jump: true, closed: opened });
+      void el.offsetWidth;
+    }
+    this._shown = s.open ? `${fan.key}|${s.i}` : '';
+    this._drawArt();
+    this._place();
+  },
+
+  _drawArt() {
+    const fan = this._fan;
+    const n = fan.items.length;
+    const lo = firstSlot(n, this.style);
+    const { texture } = currentStyle();
+    const s = this._cur();
+    const html = fan.gm && this.style.eye ? '' : this.style.art({ s: s.i + lo, lo, n, texture, eye: this._eye, order: fan.order ?? 0 });
+    const el = this.els.art;
+    if (el._h === html) return;
+    el.innerHTML = html;
+    el._h = html;
+    if (this._eye) fitEyes(el);
+  },
+
+  _hover(i) {
+    const s = this._cur();
+    if (s.hot === i) return;
+    s.hot = i;
+    this._place();
+  },
+
+  _scroll(step) {
+    const n = this._fan?.items[this._cur().i]?.subs?.length ?? 0;
+    if (n <= MAX_RIBS || !step) return;
+    const s = this._cur();
+    s.from = clamp(s.from + step, 0, n - MAX_RIBS);
+    s.hot = clamp(s.hot, s.from, s.from + MAX_RIBS - 1);
+    this._place();
+  },
+
+  /** Põe cada comando e cada opção no lugar. jump: sem transição; closed: opções ainda recolhidas. */
+  _place({ jump = false, closed = false } = {}) {
+    const fan = this._fan;
+    const st = this.style;
+    if (!fan || !st) return;
+    const s = this._cur();
+    const items = fan.items;
+    const subs = items[s.i]?.subs ?? [];
+    const open = s.open && subs.length > 0 && !fan.so;
+    const lo = firstSlot(items.length, st);
+    const paint = st === STYLES.pinceladas;
+    this.root.classList.toggle('lq-open', open);
+    this.els.fan.classList.toggle('lq-ja', jump);
+    const put = (el, [x, y, a, k]) => { el.style.transform = `translate(${(-x).toFixed(1)}px,${y.toFixed(1)}px) rotate(${(-a).toFixed(2)}deg) scale(${k.toFixed(3)}) translateY(-50%)`; };
+    // papel comprido fica mais reto, senão a ponta cobre o vizinho
+    const flatten = (el, q) => { if (st.paper) q[2] *= Math.min(1, 210 / Math.max(1, el.offsetWidth * q[3])); };
+    const edges = [];
+    this.els.fan.querySelectorAll('.lq-cmd').forEach((el, i) => {
+      const on = i === s.i;
+      el.classList.toggle('lq-on', on && (open || !fan.quiet));
+      el.classList.toggle('lq-sh', open && !on);
+      const c = st.pc(i + lo, s.i + lo, open, fan.so);
+      c[0] += st.dx;
+      if (on) c[3] *= Math.min(1, st.wide / Math.max(1, items[i].label.length));
+      else c[3] *= Math.min(1, 16 / Math.max(1, items[i].label.length));
+      if (on && fan.quiet && !open) c[3] *= 0.7; // nada escolhido ainda: ninguém se destaca
+      flatten(el, c);
+      put(el, c);
+      edges.push([c[1], c[0] + el.offsetWidth * c[3]]);
+      el.style.zIndex = on ? 30 : 10 - Math.abs(i - s.i);
+    });
+
+    // opções: no máximo seis por vez, todas na altura dos comandos e sem encostar neles
+    const ribs = [...this.els.fan.querySelectorAll('.lq-rib')];
+    const seen = Math.min(ribs.length, MAX_RIBS);
+    const tight = seen > 4 ? 3.7 / (seen - 1) : 1;
+    const zero = st.pr(0, 9);
+    const span = (seen - 1) * tight * 80;
+    let lift = (seen < 4 ? (4 - seen) * 30 : 0) + (st.eye ? lo * 42 : 0);
+    if (st.eye) lift = Math.max(-60, Math.min(lift, 485 - zero[1] - span));
+    const near = Math.min(...Array.from({ length: Math.max(1, seen) }, (_, i) => st.pr(i, s.hot - s.from)[0]));
+    const pushAt = (y) => {
+      const wall = Math.max(0, ...edges.filter(([at]) => at > y - 50 && at < y + span + (paint ? 290 : 170)).map(([, x]) => x));
+      return Math.max(0, wall + st.gap - near - st.shift);
+    };
+    const wide = Math.max(DESC_W, ...ribs.map((el) => el.offsetWidth * (tight < 1 ? 0.86 : 1)));
+    lift -= this._overGroup(zero[0] + st.shift + pushAt(zero[1] + lift) + wide, zero[1] + lift + span);
+    const push = pushAt(zero[1] + lift);
+    let last = zero;
+    ribs.forEach((el, i) => {
+      const at = i - s.from;
+      const inside = at >= 0 && at < seen;
+      const hot = i === s.hot;
+      el.classList.toggle('lq-hot', hot);
+      const shown = open && inside && !closed;
+      el.style.opacity = shown ? 1 : 0;
+      el.style.visibility = shown ? 'visible' : 'hidden';
+      let q = st.pr(clamp(at, 0, seen - 1), hot ? at : s.hot - s.from);
+      if (tight < 1) q = [q[0], zero[1] + (q[1] - zero[1]) * tight, zero[2] + (q[2] - zero[2]) * tight, q[3] * 0.86];
+      q[3] *= Math.min(1, 21 / Math.max(1, (subs[i]?.label.length ?? 0) + (subs[i]?.small?.length ?? 0) * 0.6));
+      q[0] += st.shift + push;
+      q[1] += lift;
+      if (at === seen - 1) last = [...q];
+      if (!shown) q[0] -= 160;
+      flatten(el, q);
+      put(el, q);
+      el.style.zIndex = hot ? 26 : 20 - clamp(at, 0, 9);
+      el.style.transitionDelay = shown && !jump ? `${clamp(at, 0, 5) * 0.03}s` : '0s';
+    });
+
+    this._describe(open ? subs[s.hot] : null, last, subs.length, s, zero[1] + lift);
+  },
+
+  /** Quanto subir as opções (borda esquerda x, última em y) para não caírem em cima dos cartões do grupo. */
+  _overGroup(x, y) {
+    const end = this.els.gr.lastElementChild;
+    if (!end) return 0;
+    const k = this._fan.gm ? 0.62 : 0.7;
+    const s = this._groupScale;
+    const left = this.root.offsetWidth - x * k;
+    if (left > this.els.gr.offsetLeft + (end.offsetLeft + end.offsetWidth) * s + 20) return 0;
+    const floor = 1080 - DESC_H - (this.els.gr.offsetHeight * s + 40) / k;
+    return Math.max(0, y - floor);
+  },
+
+  /** O que a opção faz, com o botão dela, embaixo da última. */
+  _describe(x, last, total, s, top) {
+    const { ds, mais } = this.els;
+    ds.style.display = x ? '' : 'none';
+    const more = x && total > MAX_RIBS;
+    mais.style.display = more ? '' : 'none';
+    if (!x) return;
+    const st = this.style;
+    const inset = this._fan.gm ? st.dsGm : this.root.dataset.cena === 'combat' ? st.dsFight ?? st.ds : st.ds;
+    const at = `translate(${(-last[0] + inset).toFixed(1)}px,${(last[1] + 52).toFixed(1)}px)`;
+    ds.style.transform = at;
+    const [text, go, back] = ds.children;
+    const point = (el, o) => {
+      for (const k of DATA) {
+        if (o?.[k] === undefined || o[k] === null) delete el.dataset[k];
+        else el.dataset[k] = o[k];
+      }
+    };
+    const said = x.no && x.why ? x.why : x.text ?? '';
+    if (text.textContent !== said) text.textContent = said;
+    text.classList.toggle('lq-falta', !!(x.no && x.why));
+    go.style.display = x.off || !x.button ? 'none' : '';
+    go.textContent = upper(x.button);
+    point(go, x);
+    // quem abriu pelo palco fecha pelo palco; o resto é escolha local desta tela
+    point(back, this._fan.back);
+    if (this._fan.back) delete back.dataset.lq;
+    else back.dataset.lq = 'volta';
+    if (more) {
+      const html = `<i data-lq="menos" role="button" tabindex="0" aria-label="Opções anteriores">▲</i><b>${s.from + 1} a ${s.from + MAX_RIBS} de ${total}</b><i data-lq="mais" role="button" tabindex="0" aria-label="Próximas opções">▼</i>`;
+      if (mais._h !== html) {
+        mais.innerHTML = html;
+        mais._h = html;
+      }
+      mais.style.transform = `translate(${(-last[0]).toFixed(1)}px,${(top - (st === STYLES.pinceladas ? 185 : 110)).toFixed(1)}px)`;
+    }
+  },
+
+  /** Nome comprido encolhe até o menor tamanho legível e só então ganha reticências. */
+  _fitNames(root) {
+    for (const el of root.querySelectorAll('.lq-nome')) {
+      el.style.fontSize = '';
+      el.style.lineHeight = '';
+      const st = getComputedStyle(el);
+      const pad = parseFloat(st.paddingLeft) + parseFloat(st.paddingRight);
+      const room = el.clientWidth - pad;
+      const need = el.scrollWidth - pad;
+      const size = parseFloat(st.fontSize);
+      if (room <= 0 || need <= room) continue;
+      el.style.lineHeight = st.lineHeight; // a linha mantém a altura: nada se mexe embaixo
+      el.style.fontSize = `${Math.max(Math.min(size, this.style?.paper ? MIN_NAME - 4 : MIN_NAME), size * (room / need) * 0.97)}px`;
+    }
+  },
+
+  /* ---- onde ficam as peças na tela (golpes, números e a ponte do Azure) ---- */
+  cardOf(id) {
+    return this.els.gr?.querySelector(`.lq-cd[data-id="${CSS.escape(String(id))}"]`) ?? null;
+  },
+  cardOfActor(id) {
+    return this.els.gr?.querySelector(`.lq-cd[data-actor="${CSS.escape(String(id))}"]`) ?? null;
+  },
+  targetOf(id) {
+    return this.els.df?.querySelector(`.lq-dq[data-cid="${CSS.escape(String(id))}"]`) ?? null;
+  },
+  portraitOf(id) {
+    const plate = this.els.pl?.querySelector('.lq-plV');
+    if (!this._fan || plate?.dataset.id !== String(id)) return null;
+    return this.style.eye ? this.els.art.querySelector('.lq-c') : this.els.hero;
+  },
+  /** Só o mestre e nunca a tela da transmissão. */
+  gmView: () => game.user.isGM && !streamOn(),
+};

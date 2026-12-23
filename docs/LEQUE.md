@@ -1,0 +1,26 @@
+# HUD Leque
+
+Terceira opção em Interface · HUD de combate. Criaturas no alto à esquerda, grupo embaixo à esquerda, retrato de quem age à direita com os comandos ao lado. Original e Horizonte não mudam.
+
+## Estilos
+
+Em Personalizar HUD, o mestre escolhe para toda a mesa: Pinceladas (tinta seca, nanquim, aquarela, giz ou spray), Pixel, Olhar, Colagem e Constelação (em avaliação), com quatro paletas prontas e uma própria. PV rosa, PM azul, Crise laranja e ferramentas do mestre em amarelo são iguais em todas as paletas.
+
+## Onde está o código
+
+- `scripts/features/leque/hud.mjs`: monta as peças na tela a partir de uma descrição da cena; `styles.mjs`: forma do leque em cada estilo; `layout.mjs`: opções da mesa; `eyes.mjs`: recorte do olhar.
+- `combat.mjs`, `check.mjs`, `exploration.mjs`, `rest.mjs`: descrevem combate, testes, viagem, masmorra, cidade e descanso. Regras e gravações continuam nos módulos de sempre.
+- `styles/leque.css`; máscaras e molduras em `styles/leque/`.
+- Fontes acrescentadas, todas com licença OFL: Alfa Slab One, Barlow Condensed e Philosopher.
+
+## Sigilo
+
+Nomes de magia, alvos em escolha, anotações da cidade e salas não reveladas nunca entram no HTML de jogador ou transmissão, nem no socket.
+
+## Retratos para o OBS
+
+`scripts/features/obs/portraits.mjs` grava `obs-retratos-<código>.json` na pasta persistente do módulo, no máximo uma vez por segundo e só quando algo muda. `obs/retratos.html` lê esse arquivo sem login. O arquivo leva apenas heróis. Quem tiver o link vê esses dados; Trocar código invalida o link antigo.
+
+## Conferência
+
+`node prototype/hud-2/verify-leque.cjs` confere encaixe em três tamanhos de tela, sigilo por papel, descanso, prévia e retratos, com o Foundry simulado. Uma palavra depois do comando filtra os testes. Artes de exemplo ficam fora do repositório (`ART=<pasta>`).

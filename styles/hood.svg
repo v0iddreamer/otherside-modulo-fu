@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+ <defs>
+  <linearGradient id="cloak" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#ab95ed"/><stop offset=".6" stop-color="#493970"/><stop offset="1" stop-color="#1c1539"/></linearGradient>
+ </defs>
+ <g stroke="#ccc1ff" stroke-width="1.5" stroke-linejoin="round">
+  <path fill="#14102a" d="M0 240l15-51 52-34-26-25L65 51l55-39 55 39 24 79-26 25 52 34 15 51"/>
+  <path fill="url(#cloak)" d="M14 239l9-46 67-41-41-23 22-72 49-42 49 42 22 72-41 23 67 41 9 46"/>
+  <path fill="#0c0920" d="M120 51l43 33 14 43-57 52-57-52 14-43z"/>
+  <path fill="#302550" d="M47 138l73 42 73-42-21 50-52 40-52-40z"/>
+  <path fill="#160e2e" d="M31 175l89 42 89-42-89 70z"/>
+ </g>
+ <path fill="#9dffff" d="M80 108l32 9-8 5-17-6zM160 108l-32 9 8 5 17-6z"/>
+ <path fill="#ff65ba" d="M120 179l11 16-11 16-11-16z"/>
+ <path fill="#effaff" d="M120 185l5 10-5 10-5-10z"/>
+</svg>
