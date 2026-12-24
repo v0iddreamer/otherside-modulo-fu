@@ -23,7 +23,7 @@ async function run() {
  await page.evaluate(async()=>{
   const { Shell }=await import('/scripts/features/shell/shell.mjs');
   const { Results }=await import('/scripts/features/shell/results.mjs');
-  window.game={user:{id:'test-gm',isGM:true},settings:{get:(_id,key)=>window.config[key]}};
+  window.game={socket:{on(){},emit(){}},user:{id:'test-gm',isGM:true},settings:{get:(_id,key)=>window.config[key]}};
   window.config={enabled:true,hud2Theme:'cartografia'};
   window.canvas={scene:null};
   window.Hooks={on(){}};

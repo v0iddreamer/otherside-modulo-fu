@@ -4,7 +4,7 @@ Terceira opção em Interface · HUD de combate. Criaturas no alto à esquerda, 
 
 ## Estilos
 
-Em Personalizar HUD, o mestre escolhe para toda a mesa: Pinceladas (tinta seca, nanquim, aquarela, giz ou spray), Pixel, Olhar, Colagem e Constelação (em avaliação), com quatro paletas prontas e uma própria. PV rosa, PM azul, Crise laranja e ferramentas do mestre em amarelo são iguais em todas as paletas.
+Em Personalizar HUD, o mestre escolhe para toda a mesa: Pinceladas (tinta seca, nanquim, aquarela, giz ou spray), Pixel, Olhar, Colagem e Constelação (em avaliação), com quatro paletas prontas e uma própria. PV rosa, PM azul e Crise laranja são iguais em todas as paletas; as ferramentas do mestre seguem a paleta da mesa.
 
 ## Onde está o código
 

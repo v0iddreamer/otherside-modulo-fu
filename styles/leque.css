@@ -29,7 +29,7 @@
 .lq-pinceladas .lq-cmd small, .lq-pinceladas .lq-rib small { font:32px/1 'OSC Jersey'; margin-left:12px; -webkit-text-stroke:8px var(--lq-k); paint-order:stroke fill; color:#b9d8ff; }
 .lq-pinceladas .lq-cmd.lq-on b { color:var(--lq-p); -webkit-text-stroke:9px var(--lq-borda,#fff); filter:drop-shadow(0 0 0 var(--lq-k)) drop-shadow(5px 5px 0 var(--lq-k)); }
 .lq-pinceladas .lq-cmd.lq-on small { font-size:22px; -webkit-text-stroke:5px var(--lq-k); }
-.lq-pinceladas .lq-cmd.lq-end b { color:#ffd93b; }
+.lq-pinceladas .lq-cmd.lq-end b { color:var(--lq-nb); }
 .lq-pinceladas .lq-rib { font-size:60px; }
 .lq-pinceladas .lq-rib .lq-ic { color:var(--lq-e); margin-right:12px; font-size:46px; filter:drop-shadow(3px 0 0 var(--lq-k)) drop-shadow(-3px 0 0 var(--lq-k)) drop-shadow(0 3px 0 var(--lq-k)) drop-shadow(0 -3px 0 var(--lq-k)); }
 .lq-pinceladas .lq-rib.lq-hot b { color:var(--lq-k); -webkit-text-stroke:12px #fff; filter:drop-shadow(5px 5px 0 var(--lq-p)); }
@@ -45,7 +45,7 @@
 #lq-ok { position:absolute; left:350px; bottom:40px; display:flex; gap:14px; font:44px/1 'OSC Jersey'; filter:drop-shadow(4px 4px 0 var(--lq-k)); }
 #lq-ok b { background:#fff; color:var(--lq-k); font-weight:400; padding:10px 26px 12px; clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%); }
 #lq-ok span { background:var(--lq-k); padding:10px 24px 12px; clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%); }
-#lq-aba { position:absolute; left:0; bottom:560px; background:#ffd93b; color:var(--lq-k); font:34px/1 'OSC Jersey'; padding:8px 26px 10px 18px; clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%); }
+#lq-aba { position:absolute; left:0; bottom:560px; background:var(--lq-p); color:var(--lq-k); font:34px/1 'OSC Jersey'; padding:8px 26px 10px 18px; clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%); }
 #lq-st { position:relative; width:1920px; height:1080px; overflow:hidden; transform-origin:0 0; background:#000; }
 .lq-cmd, .lq-rib, #lq-aba, #lq-ok * { cursor:pointer; }
 #lq-hz { pointer-events:none; }
@@ -65,7 +65,7 @@
 .lq-olhar .lq-cmd.lq-on { background:var(--lq-p); color:var(--lq-k); clip-path:polygon(0 0,100% 8%,96% 100%,2% 92%); height:76px; }
 .lq-olhar .lq-cmd.lq-on b { font-size:60px; }
 .lq-olhar .lq-cmd.lq-on small { color:var(--lq-k); }
-.lq-olhar .lq-cmd.lq-end { color:#ffd93b; }
+.lq-olhar .lq-cmd.lq-end { color:var(--lq-nb); }
 .lq-olhar .lq-cmd.lq-on.lq-end { color:var(--lq-k); }
 .lq-olhar .lq-cmd.lq-end b { font-size:38px; }
 .lq-olhar .lq-rib .lq-ic, .lq-pixel .lq-rib .lq-ic { color:var(--lq-e); font-size:38px; margin-right:14px; }
@@ -80,24 +80,24 @@
 .lq-pixel .lq-cmd small, .lq-pixel .lq-rib small { font:36px/1 'OSC Jersey'; margin-left:18px; color:#a9c4ff; }
 .lq-pixel .lq-cmd.lq-on { --lq-c:var(--lq-p); color:#fff; }
 .lq-pixel .lq-cmd.lq-on small { color:#fff; }
-.lq-pixel .lq-cmd.lq-end { color:#ffd93b; font-size:46px!important; }
+.lq-pixel .lq-cmd.lq-end { color:var(--lq-nb); font-size:46px!important; }
 .lq-pixel .lq-rib { --lq-c:var(--lq-b); font-size:54px; }
 .lq-pixel .lq-rib small { color:#fff; }
 .lq-pixel .lq-rib.lq-hot { --lq-c:#fff; color:var(--lq-k); }
 .lq-pixel .lq-rib.lq-hot small { color:var(--lq-b); }
 .lq-pixel .lq-rib.lq-hot .lq-ic { background:var(--lq-k); padding:6px; }
 .lq-pixel .lq-rib.lq-no { --lq-c:#5b5670; filter:none; }
-.lq-m-mestre { --lq-p:#ffd93b; --lq-nb:#ffd93b; }
+/* o mestre usa as mesmas cores da paleta da mesa; o que o distingue é a coroa e o nome */
 .lq-m-mestre:not(.lq-pinceladas) { --lq-b:#1b1636; }
 .lq-m-mestre #lq-art, .lq-m-mestre #lq-hero { display:none; }
 .lq-pinceladas.lq-m-mestre #lq-art { display:block; }
-.lq-pinceladas.lq-m-mestre .lq-kk { background:#ffd93b; }
+.lq-pinceladas.lq-m-mestre .lq-kk { background:var(--lq-p); }
 .lq-s { position:absolute; left:0; top:0; width:1280px; height:240px; transform-origin:0 0; background:var(--lq-b); -webkit-mask:var(--lq-m-tracos) 0 calc(var(--lq-fila)*-240px)/1280px 960px no-repeat; mask:var(--lq-m-tracos) 0 calc(var(--lq-fila)*-240px)/1280px 960px no-repeat; }
 .lq-s.lq-kk { background:var(--lq-k); }
 .lq-s .lq-tx { position:absolute; inset:0; background:var(--lq-m-grao) calc(var(--lq-fila)*-310px) calc(var(--lq-fila)*-120px)/1280px 480px; opacity:.6; }
 [data-lq-tx="giz"] .lq-s .lq-tx { opacity:.8; }
 .lq-pinceladas.lq-m-mestre #lq-art .lq-tx { opacity:.16; }
-.lq-pinceladas.lq-m-mestre .lq-cmd.lq-on b { color:#ffd93b; -webkit-text-stroke-color:var(--lq-k); }
+
 .lq-m-mestre #lq-hz { transform:translateX(var(--lq-mx,-190px)) scale(.62); }
 .lq-olhar.lq-m-mestre { --lq-mx:0px; }
 .lq-pixel.lq-m-mestre .lq-cmd.lq-on { color:var(--lq-k); }
@@ -320,12 +320,11 @@
 .lq-olhar .lq-rib:not(.lq-el), .lq-pixel .lq-rib:not(.lq-el) { padding-left:34px; }
 .lq-nofan #lq-hz, .lq-t-viagem.lq-m-live #lq-hz { display:none; }
 #lq-ds p { white-space:normal; max-width:560px; margin-left:auto; }
-#lq-zn { position:absolute; left:44px; bottom:262px; font:44px/1 'OSC Jersey'; color:#ffd93b; -webkit-text-stroke:9px var(--lq-k); paint-order:stroke fill; }
+#lq-zn { position:absolute; left:44px; bottom:262px; font:44px/1 'OSC Jersey'; color:var(--lq-nb); -webkit-text-stroke:9px var(--lq-k); paint-order:stroke fill; }
 .lq-cd em { top:58px!important; right:14px; }
 .lq-olhar .lq-cd em { top:-10px!important; }
 .lq-pinceladas .lq-cd em { top:62px!important; right:2px; -webkit-text-stroke:7px var(--lq-k); paint-order:stroke fill; font-size:29px; }
 .lq-pinceladas #lq-fx:before { right:-90px; }
-.lq-pinceladas.lq-m-mestre #lq-fx span, .lq-pinceladas.lq-m-mestre #lq-ctr h2 { -webkit-text-stroke-color:#5a3a00; }
 .lq-pinceladas #lq-ctr h2.lq-big { font-size:180px; }
 .lq-olhar.lq-m-mestre #lq-hz { bottom:-44px; }
 .lq-pinceladas .lq-sa:before { inset:-3px; }
@@ -623,11 +622,11 @@
 #lq-cri.lq-muitas .lq-ln:not(.lq-tc) q { top: 1px; font-size: 27px; }
 #lq-cri.lq-rola { max-height: calc(100% - 370px); padding: 6px 0 6px 30px; margin-left: -30px; overflow: hidden auto; scrollbar-width: thin; pointer-events: auto; }
 #lq-st .lq-texto { width: 480px; padding: 12px 26px 16px 34px; }
-#lq-st .lq-texto > b { display: block; padding: 0; font-size: 30px; color: #ffd93b; -webkit-text-stroke: 0; }
+#lq-st .lq-texto > b { display: block; padding: 0; font-size: 30px; color: var(--lq-nb); -webkit-text-stroke: 0; }
 #lq-st .lq-texto:before { background: var(--lq-k); }
 #lq-st .lq-texto p { font-size: 27px; color: #fff; }
 .lq-nota { font: 27px/1.05 'OSC VT'; color: #e4e0fa; }
-#lq-st .lq-botao { display: inline-block; width: auto; height: auto; min-height: 0; margin: 5px 6px 3px 0; padding: 4px 14px 7px; border: 0; border-radius: 0; background: #ffd93b; color: var(--lq-k); font: 29px/1 'OSC Jersey'; }
+#lq-st .lq-botao { display: inline-block; width: auto; height: auto; min-height: 0; margin: 5px 6px 3px 0; padding: 4px 14px 7px; border: 0; border-radius: 0; background: var(--lq-p); color: var(--lq-k); font: 29px/1 'OSC Jersey'; }
 #lq-st .lq-botao:disabled { background: #5b5670; color: #d2cdf0; }
 .lq-colagem .lq-texto { color: #fff; }
 .lq-colagem .lq-texto:after { background: var(--lq-k); }
@@ -661,7 +660,7 @@
 #lq-hz .lq-rib { visibility: hidden; }
 .lq-rib.lq-esc b { text-decoration: underline 5px; text-underline-offset: 6px; }
 #lq-ds { z-index: 40; }
-#lq-ds .lq-falta { color: #ffd93b; }
+#lq-ds .lq-falta { color: var(--lq-nb); }
 #lq-ds span { margin-left: 8px; }
 #lq-mais { position: absolute; right: 0; top: 0; z-index: 41; display: flex; align-items: center; gap: 12px; font: 34px/1 'OSC VT'; white-space: nowrap; }
 #lq-mais b { font-weight: 400; padding: 4px 12px 6px; background: var(--lq-k); }
@@ -674,9 +673,9 @@
 .lq-tm #lq-ok.lq-alto { flex-direction: row; }
 #lq-st.lq-olhar #lq-ok:not(.lq-alto) { right: 270px; bottom: 300px; }
 #lq-ok .lq-fora { background: #5b5670; color: #d2cdf0; cursor: default; }
-#lq-ok span.lq-fim { color: #ffd93b; }
+#lq-ok span.lq-fim { color: var(--lq-nb); }
 #lq-st #lq-aba { bottom: auto; top: 44px; padding: 0; background: none; clip-path: none; z-index: 7; }
-#lq-aba > div { padding: 9px 20px 11px 32px; background: #ffd93b; color: var(--lq-k); font: 36px/1 'OSC Jersey'; clip-path: polygon(0 0, 100% 0, 100% 100%, 14px 100%); }
+#lq-aba > div { padding: 9px 20px 11px 32px; background: var(--lq-p); color: var(--lq-k); font: 36px/1 'OSC Jersey'; clip-path: polygon(0 0, 100% 0, 100% 100%, 14px 100%); }
 .lq-tm #lq-aba > div { font-family: var(--lq-ft); font-size: 32px; }
 #lq-gav { position: absolute; right: 0; top: 50%; z-index: 7; }
 #lq-gav > div { padding: 22px 7px 26px 10px; background: var(--lq-k); color: #fff; font: 40px/.7 'OSC Chakra'; opacity: .55; }
@@ -746,7 +745,7 @@ body.osc-limpo :is(#ui-left, #ui-right, #ui-top, #ui-bottom, #sidebar, #scene-co
 #osc-root[data-layout="leque"] :is(.osc-z2, .osc-z4, .osc-ap, .osc-ctx) :is(button, h2, h3, h4, output, .osc-xev-title, .osc-gc-what, .osc-scan-name, .osc-ap-title, .osc-ap-total, .osc-scan-row b, .osc-scan-attr) { font-family: var(--lq-ft) !important; font-weight: 400; }
 
 /* no lugar da lista: ritmo da viagem e editor do mapa */
-#osc-root[data-layout="leque"] .osc-z2 { zoom: var(--lq-s, 1); left: calc(var(--sh-l, 0px) / var(--lq-s, 1) + 40px); right: auto; top: calc(var(--sh-t, 0px) / var(--lq-s, 1) + 40px); width: 520px; max-width: none; max-height: calc((100vh - var(--sh-t, 0px) - var(--sh-b, 0px)) / var(--lq-s, 1) - 320px); padding: 16px 24px 20px; overflow: auto; border-color: #ffd93b; scrollbar-width: thin; }
+#osc-root[data-layout="leque"] .osc-z2 { zoom: var(--lq-s, 1); left: calc(var(--sh-l, 0px) / var(--lq-s, 1) + 40px); right: auto; top: calc(var(--sh-t, 0px) / var(--lq-s, 1) + 40px); width: 520px; max-width: none; max-height: calc((100vh - var(--sh-t, 0px) - var(--sh-b, 0px)) / var(--lq-s, 1) - 320px); padding: 16px 24px 20px; overflow: auto; border-color: var(--lq-p); scrollbar-width: thin; }
 #osc-root[data-layout="leque"] .osc-z2 .osc-xpn { width: auto; padding: 0; border: 0; background: none; color: inherit; }
 #osc-root[data-layout="leque"] .osc-z2 .osc-xpn + .osc-xpn { margin-top: 12px; padding-top: 12px; border-top: 4px solid var(--lq-sup2); }
 #osc-root[data-layout="leque"] :is(.osc-z2, .osc-z4) .osc-xk { margin: 0 0 8px; color: var(--lq-acento); font: 400 32px/1 var(--lq-ft) !important; }
@@ -813,7 +812,7 @@ body.osc-limpo :is(#ui-left, #ui-right, #ui-top, #ui-bottom, #sidebar, #scene-co
 #osc-root[data-layout="leque"] .osc-ctx button { display: block; width: 100%; margin-top: 4px; font-size: 20px; text-align: left; }
 #osc-root[data-layout="leque"] .osc-ctx-head { padding: 2px 6px 4px; color: var(--lq-txt); font-size: 20px; }
 #osc-root[data-layout="leque"] .osc-qbadge { padding: 2px 14px; border-width: 3px; }
-#osc-prep[data-layout="leque"] { padding: 22px 28px; font-size: 20px; border-color: #ffd93b; }
+#osc-prep[data-layout="leque"] { padding: 22px 28px; font-size: 20px; border-color: var(--lq-nb); }
 #osc-prep[data-layout="leque"] strong, #osc-root[data-layout="leque"] #osc-stage #osc-resolution strong { color: var(--lq-txt); font: 400 40px/1 var(--lq-ft); }
 #osc-prep[data-layout="leque"] :is(small, p, span, label, summary), #osc-root[data-layout="leque"] #osc-stage #osc-resolution :is(small, p, span, .osc-fallen) { background: none; color: var(--lq-txt2); font: 400 21px/1.15 var(--lq-fx); }
 #osc-prep[data-layout="leque"] button { font-size: 23px; }
@@ -825,13 +824,13 @@ body.osc-limpo :is(#ui-left, #ui-right, #ui-top, #ui-bottom, #sidebar, #scene-co
 #osc-root[data-layout="leque"] :is(.osc-reticle, .osc-wtok)::before, #osc-root[data-layout="leque"] :is(.osc-reticle, .osc-wtok)::after { display: none; }
 #osc-root[data-layout="leque"] .osc-wtok:is(.is-on, .is-pickable) { background: none; box-shadow: none; }
 #osc-root[data-layout="leque"] .osc-wtok.is-pickable, #osc-root[data-layout="leque"] .osc-wtok.is-pickable:hover { outline: 0; }
-#osc-root[data-layout="leque"] .osc-wagir { padding: 6px 20px 9px; border: 0; border-radius: 0; background: #ffd93b; color: var(--lq-k); font: 400 32px/1 var(--lq-ft); letter-spacing: 0; text-shadow: none; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); box-shadow: none; animation: none; }
+#osc-root[data-layout="leque"] .osc-wagir { padding: 6px 20px 9px; border: 0; border-radius: 0; background: var(--lq-nb); color: var(--lq-k); font: 400 32px/1 var(--lq-ft); letter-spacing: 0; text-shadow: none; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); box-shadow: none; animation: none; }
 #osc-root[data-layout="leque"] :is(.osc-wlabel, .osc-ko-label) { padding: 4px 14px 6px; border: 0; border-radius: 0; background: var(--lq-k); color: #fff; font: 400 24px/1 var(--lq-ft); letter-spacing: 0; text-shadow: none; clip-path: none; }
 #osc-root[data-layout="leque"] .osc-pop { color: #fff; font: 400 92px/.9 var(--lq-ft); letter-spacing: 0; text-shadow: none; -webkit-text-stroke: 14px var(--lq-k); paint-order: stroke fill; }
 #osc-root[data-layout="leque"] .osc-pop.is-big { font-size: 118px; }
 #osc-root[data-layout="leque"] .osc-pop.is-heal { color: #a8ff9e; }
 #osc-root[data-layout="leque"] .osc-pop.is-mp { color: #a6dcff; font-size: 56px; }
-#osc-root[data-layout="leque"] .osc-pop small { color: #ffd93b; font-family: var(--lq-ft); }
+#osc-root[data-layout="leque"] .osc-pop small { color: var(--lq-nb); font-family: var(--lq-ft); }
 #osc-root[data-layout="leque"] .osc-fx-beam i { background: linear-gradient(90deg, transparent, #fff 60%, var(--lq-p)); box-shadow: none; }
 #osc-root[data-layout="leque"] .osc-fx-hit i { border-color: var(--lq-p); box-shadow: none; }
 #osc-root[data-layout="leque"] .osc-fx-hit b { color: #fff; font: 400 64px/1 var(--lq-ft); -webkit-text-stroke: 10px var(--lq-k); paint-order: stroke fill; text-shadow: none; }
@@ -844,7 +843,7 @@ body.osc-limpo :is(#ui-left, #ui-right, #ui-top, #ui-bottom, #sidebar, #scene-co
 #osc-root[data-mode="combat"][data-hide-conds="1"] #lq-gr .lq-conds { display: none; }
 
 /* ---- 0.13.0: Identidade no cartão, avisos do chat fora de trás do leque ---- */
-#osc-root { --lq-apoio: var(--lq-nb); } /* a cor da mesa: na vez do mestre --lq-nb vira amarelo */
+#osc-root { --lq-apoio: var(--lq-nb); } 
 
 .lq-cd[style*='--lq-p']:not(.lq-on, .lq-off) .lq-ey { background: color-mix(in srgb, var(--lq-p) 55%, var(--lq-k)); }
 .lq-idt { display: block; height: 21px; margin: 0 0 2px; overflow: hidden; color: #d2cdf0; font: 20px/21px 'OSC VT'; text-overflow: ellipsis; white-space: nowrap; }
@@ -891,10 +890,38 @@ body.osc-leque-aberto :is(#chat-notifications, .chat-notifications) { translate:
 .lq-pinceladas.lq-m-mestre #lq-hero { display: block; }
 .lq-pinceladas.lq-m-mestre #lq-art .lq-tx { opacity: 1; }
 .lq-pinceladas.lq-m-mestre .lq-kk { background: var(--lq-k); }
-.lq-gl { flex: none; width: 44px; height: 44px; margin-right: 14px; overflow: visible; color: #ffd93b; stroke: var(--lq-k); stroke-width: 5px; paint-order: stroke fill; }
+.lq-gl { flex: none; width: 44px; height: 44px; margin-right: 14px; overflow: visible; color: var(--lq-p); stroke: var(--lq-k); stroke-width: 5px; paint-order: stroke fill; }
 .lq-cmd.lq-on .lq-gl { width: 38px; height: 38px; }
 .lq-cmd.lq-fraco .lq-gl { opacity: .5; }
 .lq-fera { position: absolute; left: 40px; bottom: 150px; width: 560px; height: 640px; object-fit: contain; object-position: 50% 100%; }
-.lq-emb { position: absolute; left: 130px; bottom: 210px; width: 440px; height: 440px; display: grid; place-items: center; color: #ffd93b; }
+.lq-emb { position: absolute; left: 130px; bottom: 210px; width: 440px; height: 440px; display: grid; place-items: center; color: var(--lq-p); }
 .lq-emb svg { width: 290px; height: 290px; transform: rotate(-6deg); }
-.lq-pinceladas.lq-m-mestre .lq-plV b { color: #ffd93b; text-shadow: none; }
+.lq-pinceladas.lq-m-mestre .lq-plV b { color: var(--lq-p); text-shadow: none; }
+
+/* ---- 0.19.0: título e frases no centro da tela (a posição vem de hud.mjs) e o que cada um fez no descanso ---- */
+#lq-st :is(#lq-fx, #lq-ac, #lq-sl, #lq-feitos) { transform-origin: 0 0; }
+#lq-st #lq-ac span:first-child { margin-left: 0; }
+#lq-feitos { position: absolute; top: 132px; z-index: 4; max-height: calc(100% - 132px - 300px); padding: 4px 10px 12px; overflow: hidden auto; scrollbar-width: none; pointer-events: auto; font: 38px/1 'OSC Jersey'; white-space: nowrap; }
+#lq-feitos p { display: flex; justify-content: center; align-items: center; margin: 0 0 12px; }
+#lq-feitos span { margin-left: -8px; padding: 8px 26px 11px; background: var(--lq-k); color: #fff; clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%); }
+#lq-feitos span:first-child { margin-left: 0; }
+#lq-feitos .lq-q { background: var(--lq-p); color: var(--lq-k); }
+#lq-feitos .lq-d { background: #fff; color: var(--lq-k); }
+#lq-feitos .lq-falta { opacity: .75; }
+#lq-feitos .lq-falta .lq-d { background: #40385f; color: #fff; }
+.lq-nova { animation: lq-feito .45s cubic-bezier(.2, .9, .3, 1); }
+@keyframes lq-feito { from { opacity: 0; transform: translateX(-70px); } }
+.lq-olhar #lq-feitos { font: 400 30px/1.2 'LQ Anton'; }
+.lq-tm #lq-feitos { font-family: var(--lq-ft); font-size: 30px; }
+.lq-constelacao #lq-feitos span { clip-path: none; border-radius: 26px; margin-left: 4px; }
+.lq-colagem #lq-feitos span { clip-path: polygon(0 4%, 99% 0, 100% 95%, 1% 100%); }
+.lq-calmo .lq-nova { animation: none; }
+
+/* o corte de texto comprido deixa passar o contorno, a inclinação e a perna das letras */
+#lq-st .lq-nome, .lq-cd p, .lq-idt, #lq-ctr .lq-tt b { overflow: clip; overflow-clip-margin: 14px; }
+.lq-idt { overflow-clip-margin: 4px; }
+/* Pinceladas: a tinta vai além do texto, para a ponta seca não riscar as letras */
+.lq-pinceladas .lq-ln:not(.lq-tc):before { right: -68px; }
+.lq-pinceladas .lq-ln.lq-tc:before { right: -52px; }
+/* tira alta (diário, moradores): borda de tamanho fixo e miolo liso, para a textura não passar pelo texto */
+:root:not([data-lq-tx="aquarela"]) .lq-pinceladas:not([data-lq-tx="aquarela"]) .lq-ln:not(.lq-tc):before { mask: linear-gradient(#000, #000) 20px 50% / calc(100% - 104px) calc(100% - 28px) no-repeat; -webkit-mask-box-image: var(--lq-m-linha) 30 160 30 40 fill / 18px 90px 18px 24px stretch; }

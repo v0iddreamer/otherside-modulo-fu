@@ -17,6 +17,7 @@
  */
 import { pset } from '../../personal.mjs';
 import { esc, setting, clamp, num, streamOn } from '../../util.mjs';
+import { Bus } from '../../core/bus.mjs';
 import { res, inCrisis, statusIcons, artOf } from '../../fu.mjs';
 import { fitAll, frameAttr, FLAG_FRAME_LEQUE } from '../../art-fit.mjs';
 import { colorOf } from '../../hero-color.mjs';
@@ -28,7 +29,7 @@ import { eyes, eyesOf, fitEyes } from './eyes.mjs';
 const DESIGN_W = 1920;
 const DESIGN_MIN_H = 1000;
 const MIN_W = 1800;
-const PARTS = ['cri', 'fx', 'ac', 'sl', 'ctr', 'zn', 'gr', 'df', 'ok', 'aba', 'gav', 'info'];
+const PARTS = ['cri', 'fx', 'ac', 'feitos', 'sl', 'ctr', 'zn', 'gr', 'df', 'ok', 'aba', 'gav', 'info'];
 const DATA = ['act', 'x', 'il', 'v', 'id', 'cat', 'key', 'actor', 'te', 'd', 'lq'];
 const MAX_ITEMS = 7;
 const MIN_NAME = 25;
@@ -196,9 +197,23 @@ export const Leque = {
       ev.preventDefault();
       this._scroll(Math.sign(ev.deltaY || ev.deltaX));
     }, { passive: false });
+    // o mestre rola a lista de feitos e a tela da live acompanha
+    this.els.feitos.addEventListener('scroll', () => {
+      if (!this._modes.read().gm) return;
+      clearTimeout(this._feedTimer);
+      this._feedTimer = setTimeout(() => {
+        const el = this.els.feitos;
+        Bus.emit('ilscroll', { at: el.scrollTop / Math.max(1, el.scrollHeight - el.clientHeight) });
+      }, 80);
+    });
+    Bus.on('ilscroll', (msg) => {
+      const el = this.els.feitos;
+      if (streamOn() && Number.isFinite(msg.at)) el.scrollTo({ top: msg.at * (el.scrollHeight - el.clientHeight), behavior: 'smooth' });
+    });
     // as larguras mudam quando as fontes chegam
     document.fonts?.addEventListener?.('loadingdone', () => {
       this._fitNames(this.root);
+      if (!this.root.hidden) this._center();
       this._place();
     });
   },
@@ -320,6 +335,7 @@ export const Leque = {
     this.els.cri.className = cls(list.length > 8 && 'lq-muitas', list.length > 12 && 'lq-rola');
     this._set('fx', v.top ? `<b>${esc(upper(v.top[0]))}</b>${v.top[1] ? `<span>${esc(upper(v.top[1]))}</span>` : ''}${v.clock ? '<i></i>' : ''}${v.top[2] ? `<small>${esc(v.top[2])}</small>` : ''}` : '');
     this._set('ac', v.say ? `<span>${esc(upper(v.say[0]))}</span>${v.say[1] ? `<span class="lq-q">${esc(upper(v.say[1]))}</span>` : ''}${v.say[2] ? `<span class="lq-d">${v.sayHtml ?? esc(upper(v.say[2]))}</span>` : ''}` : '');
+    this._feed(v.feed);
     this._set('sl', v.rooms ?? '');
     this._set('ctr', v.classic ? '' : v.center ?? '');
     this._set('zn', v.money ? esc(v.money) : '');
@@ -351,9 +367,37 @@ export const Leque = {
     if (!v.more) this.full = false;
     this._setFan(fan);
     // frase comprida encolhe para caber até a borda, ou até a ficha da opção
-    const { ac, info } = this.els;
-    const free = (info.hidden ? this.root.offsetWidth : info.offsetLeft) - ac.offsetLeft - 30;
-    ac.style.transform = ac.offsetWidth > free ? `scale(${(free / ac.offsetWidth).toFixed(3)})` : 'none';
+    this._center();
+  },
+
+  /**
+   * Título, frase, salas, feitos e janela do meio ficam no centro da tela. Só saem dele para não encostar na
+   * lista da esquerda, na ficha da opção ou no leque; frase comprida encolhe para caber no que sobrou.
+   */
+  _center() {
+    const { cri, info, aba, fx, ac, sl, feitos, ctr } = this.els;
+    const w = this.root.offsetWidth;
+    const lo = cri.hidden ? 40 : cri.offsetLeft + cri.offsetWidth + 26;
+    const right = info.hidden ? w - 40 : info.offsetLeft - 30;
+    const tab = aba.hidden ? right : Math.min(right, aba.offsetLeft - 30);
+    const fan = this._fan ? Math.min(right, w - 610) : right;
+    for (const [el, hi] of [[fx, tab], [ac, right], [sl, right], [feitos, fan], [ctr, Infinity]]) {
+      if (el.hidden) continue;
+      // a janela do meio não encolhe: o texto dela quebra em linhas
+      const k = Math.min(1, (hi - lo) / el.offsetWidth);
+      const wide = el.offsetWidth * k;
+      el.style.left = `${Math.max(lo, Math.min(hi - wide, (w - wide) / 2)).toFixed(0)}px`;
+      if (el !== ctr) el.style.transform = k < 1 ? `scale(${k.toFixed(3)})` : 'none';
+    }
+  },
+
+  /** O que cada um já fez no descanso, no mesmo formato da frase do alto. Uma linha por herói; a nova entra deslizando. */
+  _feed(rows) {
+    const el = this.els.feitos;
+    const at = el.scrollTop;
+    if (!this._set('feitos', (rows ?? []).map((r) => `<p class="${cls(r.fresh && 'lq-nova', r.wait && 'lq-falta')}">${r.parts.map((t, i) => (t ? `<span class="${['', 'lq-q', 'lq-d'][i]}">${esc(upper(t))}</span>` : '')).join('')}</p>`).join(''))) return;
+    el.scrollTop = at;
+    el.querySelector('.lq-nova')?.scrollIntoView({ block: 'nearest' });
   },
 
   /** Os botões da jogada ficam entre o grupo e o retrato: sem lugar para todos numa linha, quebram em duas. */
@@ -637,7 +681,9 @@ export const Leque = {
       const st = getComputedStyle(el);
       const pad = parseFloat(st.paddingLeft) + parseFloat(st.paddingRight);
       const room = el.clientWidth - pad;
+      el.style.overflow = 'hidden'; // só assim o navegador conta a largura inteira do nome
       const need = el.scrollWidth - pad;
+      el.style.overflow = '';
       const size = parseFloat(st.fontSize);
       if (room <= 0 || need <= room) continue;
       el.style.lineHeight = st.lineHeight; // a linha mantém a altura: nada se mexe embaixo

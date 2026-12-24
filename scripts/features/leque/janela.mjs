@@ -15,10 +15,8 @@ export function dress(el) {
   el.classList.add(CLASS);
   const on = applyLeque(el);
   if (on) {
-    el.dataset.lqTx = el.dataset.lequeTx;
     el.style.setProperty('--j', scale().toFixed(3));
   } else {
-    delete el.dataset.lqTx;
     el.style.removeProperty('--j');
   }
   return on;

@@ -28,7 +28,7 @@
 .os-roster .os-cri > button { display: flex; align-items: center; gap: .7em; box-sizing: border-box; width: 100%; height: auto; min-height: 0; margin: 0 0 .25em; padding: .3em .6em .3em .3em; border: 0; background: var(--j-campo); color: var(--j-letra); text-align: left; }
 .os-roster .os-cri :is(img, i) { flex: none; width: 2.5em; height: 2.5em; border: 0; object-fit: contain; }
 .os-roster .os-cri span { flex: 1; min-width: 0; }
-.os-roster .os-cri :is(b, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.os-roster .os-cri :is(b, small) { display: block; overflow: clip; overflow-clip-margin: 6px; text-overflow: ellipsis; white-space: nowrap; }
 .os-roster .os-cri b { font-size: 1.1em; font-weight: 400; line-height: 1.1; }
 .os-roster .os-cri small { color: var(--j-letra2); }
 .os-roster .os-cri em { font-size: 1.5em; font-style: normal; line-height: 1; }
@@ -36,7 +36,7 @@
 .os-roster aside > .j-fichas { flex: 0 1 auto; max-height: 45%; overflow: hidden auto; scrollbar-width: thin; }
 .os-roster .os-grupo { flex: 1; min-height: 3em; overflow: hidden auto; scrollbar-width: thin; }
 .os-roster .os-grupo > div { display: grid; grid-template-columns: minmax(0, 1fr) 2em 2.8em 2em; align-items: center; gap: .3em; margin-bottom: .35em; }
-.os-roster .os-grupo b { overflow: hidden; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+.os-roster .os-grupo b { overflow: clip; overflow-clip-margin: 6px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
 .os-roster .os-grupo :is(button, input) { box-sizing: border-box; width: 100%; min-width: 0; height: 2em; min-height: 0; margin: 0; padding: 0; text-align: center; line-height: 1; appearance: textfield; }
 .os-roster .os-grupo input::-webkit-inner-spin-button { appearance: none; }
 .os-roster p { margin: 0; color: var(--j-letra2); }
@@ -87,7 +87,7 @@
 .osc-pz-leque .lq-estilos { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
 /* cada estilo se apresenta com a própria letra e o próprio material */
 .osc-janela .lq-estilos .j-op > span { height: 3em; padding: .2em; font: 400 1.05em/1 'OSC Jersey'; text-align: center; }
-.osc-janela .lq-estilos [data-op="pinceladas"] { -webkit-mask: var(--lq-m-barra) 0 0/100% 100%; mask: var(--lq-m-barra) 0 0/100% 100%; }
+.osc-janela .lq-estilos [data-op="pinceladas"] { -webkit-mask: var(--lq-miolo-botao), var(--lq-m-barra) 0 0/100% 100%; mask: var(--lq-miolo-botao), var(--lq-m-barra) 0 0/100% 100%; }
 .osc-janela .lq-estilos [data-op="pixel"] { box-shadow: inset 0 0 0 .2em #ff9c86; }
 .osc-janela .lq-estilos [data-op="olhar"] { clip-path: polygon(8% 0, 100% 6%, 93% 100%, 0 92%); font: 400 1.05em/1 'LQ Anton' !important; }
 .osc-janela .lq-estilos .j-op > span:is([data-op="olhar"], [data-op="colagem"], [data-op="constelacao"]) { height: 3.6em; }
@@ -208,7 +208,7 @@
 .osc-janela[data-layout="leque"] .osc-surface :is(output, small) { color: var(--lq-txt2); }
 
 /* a moldura de cada estilo, a mesma dos outros painéis */
-.osc-janela[data-layout="leque"][data-leque-style="pinceladas"] { padding: 2.3em 3em 2.5em 2.8em; background: var(--lq-sup); -webkit-mask: var(--lq-m-carta) 0 0/100% 100%; mask: var(--lq-m-carta) 0 0/100% 100%; }
+.osc-janela[data-layout="leque"][data-leque-style="pinceladas"] { padding: max(2em, 48px) max(2.4em, 58px) max(2em, 50px) max(2.4em, 54px); background: var(--lq-sup); mask: var(--lq-miolo); -webkit-mask-box-image: var(--lq-m-carta) 60 / 46px / 0 stretch; }
 .osc-janela[data-layout="leque"][data-leque-style="pixel"] { --d: calc(8px * var(--j, 1)); padding: 1.3em 1.5em 1.4em; border: var(--d) solid #ff9c86; background: radial-gradient(#2f3cf244 3px, #0000 3.6px) 0 0/16px 16px, var(--lq-sup); clip-path: polygon(0 var(--d), var(--d) var(--d), var(--d) 0, calc(100% - var(--d)) 0, calc(100% - var(--d)) var(--d), 100% var(--d), 100% calc(100% - var(--d)), calc(100% - var(--d)) calc(100% - var(--d)), calc(100% - var(--d)) 100%, var(--d) 100%, var(--d) calc(100% - var(--d)), 0 calc(100% - var(--d))); }
 .osc-janela[data-layout="leque"][data-leque-style="olhar"] { padding: 1.7em 2.6em 1.9em 2.9em; background: linear-gradient(91deg, #fff 0 1.1em, var(--lq-p) 1.12em 1.5em, var(--lq-sup) 1.52em); clip-path: polygon(0 0, 100% 1.5%, 98.6% 100%, .8% 98.5%); }
 .osc-janela[data-layout="leque"][data-leque-style="colagem"] { padding: 1.9em 2.1em 2.1em; background: radial-gradient(#0a071618 2.4px, #0000 3px) 0 0/12px 12px, linear-gradient(90deg, #fff 0 .6em, #0000 .6em calc(100% - .6em), #fff calc(100% - .6em)), linear-gradient(#fff 0 .7em, var(--lq-sup) .7em calc(100% - .7em), #fff calc(100% - .7em)); -webkit-mask: var(--lq-r-folha-fora) 0 0/100% 100%; mask: var(--lq-r-folha-fora) 0 0/100% 100%; }
@@ -218,7 +218,7 @@
 .osc-janela[data-layout="leque"][data-leque-style="pixel"] button:not(.os-cri > button) { clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)); }
 .osc-janela[data-layout="leque"][data-leque-style="colagem"] button { box-shadow: 2px 3px 0 #0a071640; }
 .osc-janela[data-layout="leque"][data-leque-style="colagem"] .os-cri.on > button { box-shadow: inset .28em 0 0 var(--lq-p); }
-.osc-janela[data-layout="leque"][data-leque-style="pinceladas"] :is(button.is-main, .form-footer button:first-child:not(:only-child), .form-footer button[data-action="ok"]) { padding: .5em 1.6em .6em; -webkit-mask: var(--lq-m-barra) 0 0/100% 100%; mask: var(--lq-m-barra) 0 0/100% 100%; }
+.osc-janela[data-layout="leque"][data-leque-style="pinceladas"] :is(button.is-main, .form-footer button:first-child:not(:only-child), .form-footer button[data-action="ok"]) { padding: .5em 1.6em .6em; -webkit-mask: var(--lq-miolo-botao), var(--lq-m-barra) 0 0/100% 100%; mask: var(--lq-miolo-botao), var(--lq-m-barra) 0 0/100% 100%; }
 .osc-janela[data-layout="leque"][data-leque-style="olhar"] :is(button.is-main, .form-footer button, .window-title, .j-topo h1) { font-size: 1.15em; }
 .osc-janela[data-layout="leque"][data-leque-style="olhar"] :is(.window-title, .j-topo h1) { font-size: 1.8em; }
 
@@ -229,7 +229,7 @@
 .osc-janela .lq-estilos .j-op > span:is([data-op="colagem"], [data-op="constelacao"]) { height: 3.9em; }
 .osc-janela[data-layout="leque"][data-leque-style="colagem"] .osc-gc-difs button { padding: .4em .45em .5em; font-size: .84em; }
 /* o recorte cresce com a largura: a janela mais larga precisa de mais margem */
-.lq-obs[data-layout="leque"]:is([data-leque-style="colagem"], [data-leque-style="pinceladas"]) { padding-inline: 3.6em; }
+.lq-obs[data-layout="leque"][data-leque-style="colagem"] { padding-inline: 3.6em; }
 .lq-obs:not([data-formato="quadro"]) .lq-so-quadro, .lq-obs:not([data-formato="webcam"]) .lq-so-webcam, .lq-obs:not([data-formato="cartao"]) .lq-so-cartao,
 .lq-obs[data-formato="quadro"] .lq-menos-quadro, .lq-obs[data-formato="webcam"] .lq-menos-webcam { display: none; }
 .lq-obs form > div { display: grid; gap: inherit; }

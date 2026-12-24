@@ -17,6 +17,7 @@ import { buffs } from './features/interlude/camp.mjs';
  */
 import { Shell } from './features/shell/shell.mjs';
 import { Leque, lequeOn } from './features/leque/hud.mjs';
+import { mapLook, fogSheet, veilTexture, lightTexture, reliefHex, drawTrail } from './features/leque/map.mjs';
 import { explorationView, dungeonView } from './features/leque/exploration.mjs';
 import { MODULE_ID, esc, setting, streamOn } from './util.mjs';
 import { TERRAINS, DEFAULT_TERRAIN, DICE, THREAT, partyHeroes, travelMods, finalDie, transport, travelIdea, hexPerDay, hexesLeft, travelWait } from './explore-travel.mjs';
@@ -380,6 +381,7 @@ export const Explore = {
   },
   _drawLayer() {
     try {
+      this._dropFog();
       this.layer?.destroy({ children: true });
     } catch (err) {
       quiet('explore', err);
@@ -399,6 +401,15 @@ export const Explore = {
       return x;
     };
     L.terrainPaint = g('tint');
+    // Leque: o relevo das casas e a luz do grupo ficam embaixo da névoa pintada
+    L.relief = g('relief');
+    L.light = new PIXI.Sprite(lightTexture());
+    L.light.anchor.set(0.5);
+    L.light.blendMode = PIXI.BLEND_MODES.ADD;
+    L.light.visible = false;
+    L.addChild(L.light);
+    L.sheet = new PIXI.Sprite(PIXI.Texture.EMPTY);
+    L.addChild(L.sheet);
     L.fog = g('fog');
     // Recorta o conjunto inteiro. O desfoque por célula deixava o mapa vazar
     // pelos cantos e mostrava o contorno hexagonal fora da imagem.
@@ -417,11 +428,64 @@ export const Explore = {
     host.addChild(L);
     this.layer = L;
   },
+  /** Solta a imagem da névoa: ela ocupa memória de vídeo e é refeita a cada descoberta. */
+  _dropFog() {
+    const sheet = this.layer?.sheet;
+    if (sheet && !sheet.destroyed && sheet.texture !== PIXI.Texture.EMPTY) {
+      const old = sheet.texture;
+      sheet.texture = PIXI.Texture.EMPTY;
+      old.destroy(true);
+    }
+    if (this.layer) this.layer.fogMark = '';
+  },
+  /** Leque: névoa pintada, casas em relevo e a trilha do grupo. */
+  _paintMap(L, { all, rev, trail, here, gm }) {
+    const look = mapLook();
+    const { size } = canvas.grid;
+    const hidden = all.filter((k) => !rev.has(k));
+    const mark = `${look.mark}|${size}|${[...rev].sort().join(' ')}`;
+    if (L.fogMark !== mark) {
+      this._dropFog();
+      const area = canvas.dimensions.sceneRect;
+      const image = fogSheet({ hidden: hidden.map((k) => this._poly(k, -0.04)), shown: [...rev].map((k) => this._poly(k)), area, size, style: look.style, base: look.base });
+      L.sheet.texture = PIXI.Texture.from(image);
+      L.sheet.position.set(area.x, area.y);
+      L.sheet.width = area.width;
+      L.sheet.height = area.height;
+      L.fogMark = mark;
+    }
+    L.sheet.alpha = gm ? 0.5 : 1;
+    for (const k of hidden) L.cloudMask.beginFill(0xffffff, 1).drawPolygon(this._poly(k)).endFill();
+    L.clouds.texture = veilTexture();
+    L.clouds.alpha = gm ? 0.05 : 0.1;
+    const walked = new Set(trail.map((p) => p.k));
+    for (const k of rev) {
+      if (walked.has(k)) L.relief.lineStyle(0).beginFill(look.accent, 0.07).drawPolygon(this._poly(k)).endFill();
+      reliefHex(L.relief, this._poly(k, 0.045), size);
+      L.relief.lineStyle({ width: size * 0.018, color: 0x140a2a, alpha: 0.55 }).drawPolygon(this._poly(k));
+    }
+    const p = here && canvas.grid.getCenterPoint(parse(here));
+    L.light.visible = !!p;
+    if (p) {
+      L.light.position.set(p.x, p.y);
+      L.light.width = L.light.height = size * 4.4;
+      L.light.alpha = 0.12;
+      L.light.tint = 0xffd9a0;
+      L.marks.lineStyle({ width: size * 0.075, color: 0x0a0716, alpha: 0.85, join: 'round' }).drawPolygon(this._poly(here, 0.09));
+      L.marks.lineStyle({ width: size * 0.04, color: look.accent, alpha: 1, join: 'round' }).beginFill(look.accent, 0.1).drawPolygon(this._poly(here, 0.09)).endFill();
+    }
+    const runs = [];
+    for (const { p: at } of trail) {
+      if (!at) runs.push([]);
+      else (runs.at(-1) ?? runs[runs.push([]) - 1]).push(at);
+    }
+    drawTrail(L.path, runs.filter((r) => r.length > 1), size, look.accent);
+  },
   _redrawLayer() {
     if ((!this.layer || this.layer.destroyed) && canvas?.ready && this.isMap()) this._drawLayer();
     const L = this.layer;
     if (!L || L.destroyed) return;
-    for (const k of ['terrainPaint', 'fog', 'cloudMask', 'grid', 'path', 'marks']) L[k].clear();
+    for (const k of ['terrainPaint', 'relief', 'fog', 'cloudMask', 'grid', 'path', 'marks']) L[k].clear();
     L.labels.removeChildren().forEach((c) => c.destroy());
     const map = this.isMap();
     L.visible = map;
@@ -440,24 +504,31 @@ export const Explore = {
         L.terrainPaint.beginFill(t?.color ?? 0xffffff, st.terrain[k] ? 0.32 : 0.08).drawPolygon(this._poly(k, 0.04)).endFill();
       }
     }
+    const painted = lequeOn();
+    if (!painted) {
+      this._dropFog();
+      L.light.visible = false;
+      L.clouds.texture = this._cloudTexture();
+    }
     // névoa
-    for (const k of all) {
+    if (!painted) for (const k of all) {
       if (rev.has(k)) continue;
       const p = this._poly(k, -0.04);
       L.fog.beginFill(0x14172e, 1).drawPolygon(p).endFill();
       L.cloudMask.beginFill(0xffffff, 1).drawPolygon(p).endFill();
     }
-    L.clouds.alpha = gm && !this.asPlayer ? 0.38 : 0.7;
+    if (!painted) L.clouds.alpha = gm && !this.asPlayer ? 0.38 : 0.7;
     // grade fina nos revelados
     L.grid.lineStyle({ width: 1.5, color: 0x0a1433, alpha: 0.4 });
-    for (const k of rev) L.grid.drawPolygon(this._poly(k));
+    if (!painted) for (const k of rev) L.grid.drawPolygon(this._poly(k));
     if (gm && !this.asPlayer && this.editor) {
       L.grid.lineStyle({ width: 1, color: 0x0a1433, alpha: 0.35 });
       for (const k of all) if (!rev.has(k)) L.grid.drawPolygon(this._poly(k));
     }
     // caminho
     const pts = st.trail.map(k => rev.has(k) ? canvas.grid.getCenterPoint(parse(k)) : null);
-    if (pts.length > 1) {
+    if (painted) this._paintMap(L, { all, rev, trail: st.trail.map((k, i) => ({ k, p: pts[i] })), here: this.partyHex(), gm: gm && !this.asPlayer });
+    else if (pts.length > 1) {
       L.path.lineStyle({ width: 5, color: 0xff2fb4, alpha: 0.9 });
       for (const [i,p] of pts.entries()) {
         if (!p) continue;
@@ -469,7 +540,11 @@ export const Explore = {
     const here = this.partyHex();
     if (here && !st.locked && !(gm && !this.asPlayer && this.editor)) {
       for (const n of this.neighbors(here)) {
-        L.marks.lineStyle({ width: 3, color: 0xffffff, alpha: 0.85 }).drawPolygon(this._poly(n, 0.1));
+        if (painted) {
+          const { size } = canvas.grid;
+          L.marks.lineStyle({ width: size * 0.06, color: 0x0a0716, alpha: 0.55, join: 'round' }).drawPolygon(this._poly(n, 0.12));
+          L.marks.lineStyle({ width: size * 0.03, color: 0xffffff, alpha: 1, join: 'round' }).beginFill(0xffffff, 0.14).drawPolygon(this._poly(n, 0.12)).endFill();
+        } else L.marks.lineStyle({ width: 3, color: 0xffffff, alpha: 0.85 }).drawPolygon(this._poly(n, 0.1));
       }
       const tally = this._tally();
       for (const [k, users] of tally) {

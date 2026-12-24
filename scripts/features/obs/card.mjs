@@ -251,7 +251,9 @@ export async function heroImage(h, theme, look) {
     const name = card.querySelector('.lq-nome');
     await document.fonts.load(getComputedStyle(card.querySelector('u')).font).catch(() => {});
     if (name) await document.fonts.load(getComputedStyle(name).font).catch(() => {});
+    if (name) name.style.overflow = 'hidden'; // só assim a largura inteira do nome é contada
     if (name && name.scrollWidth > name.clientWidth) name.style.fontSize = `${Math.max(0.55, name.clientWidth / name.scrollWidth) * parseFloat(getComputedStyle(name).fontSize)}px`;
+    if (name) name.style.overflow = '';
     const box = card.querySelector('.lq-foto');
     try {
       const img = document.createElement('img');

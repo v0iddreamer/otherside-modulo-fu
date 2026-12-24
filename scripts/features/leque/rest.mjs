@@ -5,7 +5,7 @@
  */
 import { esc, streamOn } from '../../util.mjs';
 import { bondsOf, BOND_PAIRS, BOND_MAX, emotionPt } from '../../fu.mjs';
-import { heroCard, line } from './hud.mjs';
+import { heroCard } from './hud.mjs';
 import { catalog, choices, eligible, known } from '../interlude/camp.mjs';
 
 const FOR = { self: 'você', ally: 'um aliado', any: 'qualquer um', chef: 'gourmet' };
@@ -22,7 +22,7 @@ export function resetDraft(hero = null) {
 let last = null;
 let said = null;
 
-/** Compara as escolhas gravadas com as da última vez: o que apareceu de novo vira uma frase por alguns segundos. */
+/** Compara as escolhas gravadas com as da última vez: quem escolheu agora entra em destaque na lista. */
 export function watchPicks(picks, session, again) {
   const now = JSON.parse(JSON.stringify(picks));
   const before = last && last.session === session ? last.picks : null;
@@ -32,10 +32,22 @@ export function watchPicks(picks, session, again) {
     const act = pick.act && pick.act !== before[id]?.act;
     const bond = pick.bond && pick.bond !== before[id]?.bond;
     if (!act && !bond) continue;
-    const text = act ? pick.act.split(' · ')[0].replace(' → ', ' para ') : pick.bond === 'pulou' ? 'Não mudou seus Laços' : pick.bond;
-    said = { id, verb: act ? 'prepara' : 'e seus Laços:', text, until: Date.now() + SAY_MS };
+    said = { id, until: Date.now() + SAY_MS };
     setTimeout(again, SAY_MS + 50);
   }
+}
+
+/** Uma linha por herói que já fez algo: nome, atividade e Laço. O mestre vê também quem falta, no fim. */
+function feed(S) {
+  const now = said && said.until > Date.now() ? said.id : null;
+  const rows = S.heroes.map((h) => {
+    const p = S.state.picks[h.id] ?? {};
+    const act = p.act?.split(' · ')[0].replace(' → ', ' para ') ?? '';
+    const bond = !p.bond ? '' : p.bond === 'pulou' ? 'Laços como estão' : `Laço com ${p.bond}`;
+    if (act || bond) return { parts: [h.name, act, bond], fresh: h.id === now };
+    return S.gm ? { parts: [h.name, '', 'Falta escolher'], wait: true } : null;
+  }).filter(Boolean);
+  return rows.some((r) => !r.wait) || S.gm ? rows.sort((a, b) => !!a.wait - !!b.wait) : null;
 }
 
 /* ------------------------------------------------------------------ mestre */
@@ -44,11 +56,6 @@ function masterView(S, view) {
   const close = { il: 'close', label: 'ENCERRAR', end: true };
   const exp = { il: 'choose', actor: 'exp', label: 'EXPERIÊNCIA' };
   if (s.rested) {
-    view.list = S.heroes.map((h) => {
-      const p = s.picks[h.id] ?? {};
-      const left = [!p.bond && 'Laço', !p.act && 'atividade'].filter(Boolean).join(' e ');
-      return line({ name: h.name, note: left ? 'FALTA' : 'PRONTO', html: `<p>${esc(left || [p.act?.split(' · ')[0], p.bond === 'pulou' ? '' : p.bond].filter(Boolean).join(' · ') || 'Tudo feito')}</p>` });
-    });
     view.fan = { key: 'descanso:mestre:feito', gm: true, items: [exp, close] };
     return;
   }
@@ -119,13 +126,10 @@ export function restView(S) {
     scene: 'descanso', tools: true,
     top: [s.rested ? 'GRUPO DESCANSADO' : s.place === 'assentamento' ? 'NA ESTALAGEM' : 'À LUZ DA FOGUEIRA', 'NOITE'],
   };
-  const news = said && said.until > Date.now() ? said : null;
   if (hero) heroView(S, hero, view);
   else if (gm) masterView(S, view);
-  if (news && !hero && !gm) {
-    const h = heroes.find((x) => x.id === news.id);
-    if (h) view.say = [h.name, news.verb, news.text];
-  } else if (!hero && !gm) view.say = s.rested ? ['O GRUPO', 'DESCANSA'] : ['O GRUPO', 'MONTA ACAMPAMENTO'];
+  if (!hero && s.rested && !(gm && S.selection)) view.feed = feed(S);
+  if (!hero && !gm && !view.feed) view.say = s.rested ? ['O GRUPO', 'DESCANSA'] : ['O GRUPO', 'MONTA ACAMPAMENTO'];
   else if (hero && !s.rested && !view.say) view.say = ['O MESTRE', 'ESCOLHE O DESCANSO'];
   view.group = heroes.map((h) => {
     const p = s.picks[h.id] ?? {};

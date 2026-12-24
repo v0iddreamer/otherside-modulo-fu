@@ -222,6 +222,62 @@ async function main(){
     await p.waitForTimeout(300);
     assert.equal(await state(),'true');
   });
+  for(const role of ['mestre','transmissao'])for(const style of ['pinceladas','colagem'])run(`descanso: a lista do que fizeram fica no alto ${role} ${style}`,{style,role},async p=>{
+    await mesa.rest(p,{rested:true,picks:{h0:{act:'Forjar arma',bond:'Luna'}}});
+    await p.waitForTimeout(400);
+    await p.evaluate(()=>{config.interlude={...config.interlude,picks:{...config.interlude.picks,h1:{act:'Treinar',bond:'pulou'}}};changed()});
+    await p.waitForTimeout(400);
+    const text=(await p.locator('#lq-feitos').innerText()).toUpperCase();
+    for(const w of ['CAIN','FORJAR ARMA','LUNA','TREINAR'])assert.ok(text.includes(w),`${w} em ${text}`);
+    assert.equal(text.includes('FALTA ESCOLHER'),role==='mestre','quem falta é só do mestre');
+    assert.equal(await crossing(p,'#lq-feitos','#lq-gr .lq-cd'),false,'lista em cima do grupo');
+  });
+  run('descanso: a live acompanha a rolagem do mestre',{role:'transmissao'},async p=>{
+    const picks=Object.fromEntries(['h0','h1','h2','h3'].map(id=>[id,{act:'Treinar',bond:'pulou'}]));
+    await mesa.rest(p,{rested:true,picks});
+    await p.waitForTimeout(400);
+    const top=await p.evaluate(async()=>{
+      const el=document.querySelector('#lq-feitos');
+      const box=[el,...el.querySelectorAll('*')].find(x=>/auto|scroll|hidden/.test(getComputedStyle(x).overflowY))??el;
+      box.style.maxHeight='90px';
+      window.receive({t:'ilscroll',at:1});
+      await new Promise(r=>setTimeout(r,700));
+      return [box.scrollTop,box.scrollHeight-box.clientHeight];
+    });
+    assert.ok(top[1]>0&&Math.abs(top[0]-top[1])<3,`rolagem ${top}`);
+  });
+  for(const style of ['pinceladas','pixel','olhar','colagem','constelacao'])run(`frase do alto no centro e nomes sem corte ${style}`,{style,role:'transmissao'},async p=>{
+    await p.waitForTimeout(400);
+    const r=await p.evaluate(()=>{
+      const b=document.querySelector('#lq-ac').getBoundingClientRect();
+      return {off:Math.abs(b.left+b.width/2-innerWidth/2),cut:[...document.querySelectorAll('#lq-st .lq-nome')].filter(x=>getComputedStyle(x).overflowX==='hidden').length};
+    });
+    assert.ok(r.off<=60,`frase a ${r.off}px do centro`);
+    assert.equal(r.cut,0,'nome cortando o contorno');
+  });
+  for(const texture of ['seca','nanquim','aquarela','giz','spray'])run(`janelas inteiras na textura ${texture}`,{role:'mestre',texture},async p=>{
+    await mesa.dialogs(p);
+    for(const [file,fn] of [['/scripts/personal.mjs','openPersonalize'],['/scripts/features/obs/portraits.mjs','openPortraits']]){
+      await p.evaluate(async([file,fn])=>{await (await import(file))[fn](()=>mesa.Stage.refresh())},[file,fn]);
+      await p.waitForTimeout(300);
+      const bad=await p.evaluate(()=>{
+        const box=[...document.querySelectorAll('.osc-janela')].at(-1),b=box.getBoundingClientRect();
+        // o miolo liso começa a 43px da borda: todo texto precisa estar dentro dele
+        return [...box.querySelectorAll('h1,h2,h3,h4,p,label,button,output,select,summary')].filter(x=>x.checkVisibility()).filter(x=>{const r=x.getBoundingClientRect();return r.width&&(r.left<b.left+43||r.right>b.right-43||r.top<b.top+43)}).map(x=>x.textContent.trim().slice(0,30));
+      });
+      assert.deepEqual(bad,[],fn);
+      await p.evaluate(()=>[...document.querySelectorAll('.osc-janela')].at(-1).remove());
+    }
+  });
+  for(const palette of ['tinta','vinho','mata','noite'])run(`menu do mestre na paleta ${palette}`,{role:'mestre',palette},async p=>{
+    await mesa.explore(p);
+    await p.waitForTimeout(300);
+    const [crown,name,table]=await p.evaluate(()=>{
+      const x=document.createElement('i');document.querySelector('#osc-root').append(x);x.style.color='var(--lq-p)';
+      return [getComputedStyle(document.querySelector('.lq-emb')).color,getComputedStyle(document.querySelector('#lq-aba > div')).backgroundColor,getComputedStyle(x).color];
+    });
+    assert.deepEqual([crown,name],[table,table]);
+  });
   run('cancelar a prévia devolve o visual da mesa',{},async p=>{
     await p.evaluate(async()=>{(await import('/scripts/personal.mjs')).openPersonalize(()=>mesa.Stage.refresh())});
     const style=()=>p.locator('#osc-root').getAttribute('data-leque-style');
@@ -279,7 +335,7 @@ async function main(){
     await p.waitForTimeout(200);
     assert.deepEqual(await broken(p,'.osc-pz'),[]);
   });
-  run('liberar combate com pergunta do sistema na frente',{role:'mestre',foes:'grupo'},async p=>{
+  run('liberar combate com pergunta do sistema na frente',{role:'mestre',foes:'grupo',texture:'giz'},async p=>{
     await mesa.dialogs(p);
     await p.evaluate(async()=>{
       CONFIG.Combat={documentClass:class{async startCombat(){this.started=await foundry.applications.api.DialogV2.confirm({window:{title:'Quem começa?'},content:''})}}};
@@ -295,6 +351,7 @@ async function main(){
     });
     await p.waitForSelector('#osc-prep [data-do=release]');
     assert.equal(await p.locator('#osc-prep [data-do=forge]').count(),0,'Forja desligada');
+    assert.match(await p.evaluate(()=>getComputedStyle(document.querySelector('#osc-prep')).webkitMaskBoxImageSource),/giz-carta/,'a janela veste a textura da mesa');
     assert.equal(await p.locator('#lq-st').isVisible(),false,'menu do mestre atrás do painel');
     await p.click('[data-do=release]');
     await p.click('[data-action=no]');

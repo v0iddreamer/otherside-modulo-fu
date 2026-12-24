@@ -6,8 +6,10 @@
 
 #osc-root[data-layout="leque"] :is(.osc-z2, .osc-z4, .osc-ap, .osc-ctx, .osc-benefits), #osc-prep[data-layout="leque"]:not(.waiting), #osc-root[data-layout="leque"] #osc-stage #osc-resolution { box-sizing: border-box; box-shadow: none; }
 
-/* Pinceladas: mancha de tinta */
-:is(#osc-root[data-layout="leque"][data-leque-style="pinceladas"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-leque-style="pinceladas"]:not(.waiting)) { padding: 58px 84px 62px 78px; border: 0; background: var(--lq-sup); -webkit-mask: var(--lq-m-carta) 0 0/100% 100%; mask: var(--lq-m-carta) 0 0/100% 100%; }
+/* Pinceladas: mancha de tinta. A borda da textura tem largura fixa e o miolo é liso, em qualquer tamanho de
+   janela e em qualquer textura: a falha do giz e do spray nunca passa por cima do texto. */
+:root { --lq-miolo: linear-gradient(#000, #000) center / calc(100% - 86px) calc(100% - 86px) no-repeat; --lq-miolo-botao: linear-gradient(#000, #000) center / calc(100% - 1.7em) calc(100% - .7em) no-repeat; }
+:is(#osc-root[data-layout="leque"][data-leque-style="pinceladas"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-leque-style="pinceladas"]:not(.waiting)) { padding: 58px 84px 62px 78px; border: 0; background: var(--lq-sup); mask: var(--lq-miolo); -webkit-mask-box-image: var(--lq-m-carta) 60 / 46px / 0 stretch; }
 /* Pixel: canto em degrau */
 :is(#osc-root[data-layout="leque"][data-leque-style="pixel"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-leque-style="pixel"]:not(.waiting)) { border: 8px solid #ff9c86; clip-path: polygon(0 16px, 8px 16px, 8px 8px, 16px 8px, 16px 0, calc(100% - 16px) 0, calc(100% - 16px) 8px, calc(100% - 8px) 8px, calc(100% - 8px) 16px, 100% 16px, 100% calc(100% - 16px), calc(100% - 8px) calc(100% - 16px), calc(100% - 8px) calc(100% - 8px), calc(100% - 16px) calc(100% - 8px), calc(100% - 16px) 100%, 16px 100%, 16px calc(100% - 8px), 8px calc(100% - 8px), 8px calc(100% - 16px), 0 calc(100% - 16px)); background: linear-gradient(#ff9c86, #ff9c86) 0 0/8px 8px no-repeat, linear-gradient(#ff9c86, #ff9c86) 100% 0/8px 8px no-repeat, linear-gradient(#ff9c86, #ff9c86) 0 100%/8px 8px no-repeat, linear-gradient(#ff9c86, #ff9c86) 100% 100%/8px 8px no-repeat, radial-gradient(#2f3cf255 3px, #0000 3.6px) 0 0/16px 16px, var(--lq-sup); }
 /* Olhar: lâmina com fio branco */
@@ -20,7 +22,7 @@
 /* botões das janelas, no mesmo material */
 :is(#osc-root[data-layout="leque"][data-leque-style="pixel"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-leque-style="pixel"]:not(.waiting)) button:not(.osc-ap-link) { clip-path: polygon(0 6px, 6px 6px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 6px, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 6px calc(100% - 6px), 0 calc(100% - 6px)); }
 :is(#osc-root[data-layout="leque"][data-leque-style="olhar"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-leque-style="olhar"]:not(.waiting)) button:not(.osc-ap-link) { clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
-:is(#osc-root[data-layout="leque"][data-leque-style="pinceladas"] .osc-ap, #osc-prep[data-leque-style="pinceladas"]:not(.waiting)) :is(button.is-main, button[data-do="release"]) { padding: 12px 34px 14px; -webkit-mask: var(--lq-m-barra) 0 0/100% 100%; mask: var(--lq-m-barra) 0 0/100% 100%; }
+:is(#osc-root[data-layout="leque"][data-leque-style="pinceladas"] .osc-ap, #osc-prep[data-leque-style="pinceladas"]:not(.waiting)) :is(button.is-main, button[data-do="release"]) { padding: 12px 34px 14px; -webkit-mask: var(--lq-miolo-botao), var(--lq-m-barra) 0 0/100% 100%; mask: var(--lq-miolo-botao), var(--lq-m-barra) 0 0/100% 100%; }
 :is(#osc-root[data-layout="leque"][data-leque-style="colagem"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-leque-style="colagem"]:not(.waiting)) button:not(.osc-ap-link) { box-shadow: 3px 4px 0 #0a071666; }
 
 /* ---- aplicar dano ---- */
@@ -52,7 +54,7 @@
 #osc-prep[data-layout="leque"] .lq-prep-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; max-height: 420px; overflow: hidden auto; scrollbar-width: thin; }
 #osc-prep[data-layout="leque"] .lq-prep-lista button { display: grid; justify-items: center; gap: 8px; min-width: 0; padding: 14px 12px 12px; }
 #osc-prep[data-layout="leque"] .lq-prep-lista img { width: 100%; height: 104px; border: 0; object-fit: contain; }
-#osc-prep[data-layout="leque"] .lq-prep-lista b { max-width: 100%; overflow: hidden; font: 400 28px/1.05 var(--lq-ft); text-overflow: ellipsis; white-space: nowrap; }
+#osc-prep[data-layout="leque"] .lq-prep-lista b { max-width: 100%; overflow: clip; overflow-clip-margin: 6px; font: 400 28px/1.05 var(--lq-ft); text-overflow: ellipsis; white-space: nowrap; }
 #osc-prep[data-layout="leque"] .lq-prep-lista span { font-size: 24px; }
 #osc-prep[data-layout="leque"] .lq-prep-lista button:hover span { color: inherit; }
 #osc-prep[data-layout="leque"] button[data-do="release"] { font-size: 44px; }
@@ -97,13 +99,13 @@
 .lq-info > div { min-height: 0; overflow: hidden auto; scrollbar-width: thin; }
 .lq-info p { margin: 0 0 8px; font: 30px/1.12 var(--lq-fx); color: inherit; }
 .lq-info p.lq-soma { color: var(--lq-p); }
-.lq-info p.lq-falta { color: #ffd93b; }
+.lq-info p.lq-falta { color: var(--lq-nb); }
 
 /* Identidade, embaixo do nome: a placa cresce para cima */
 #lq-st .lq-plV { top: auto; bottom: 14px; max-width: 440px; box-sizing: border-box; }
 #lq-st .lq-plV i { display: -webkit-box; max-width: 380px; margin-top: 8px; overflow: hidden; font: normal 30px/1 var(--lq-fx); color: #fff; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 #lq-st.lq-colagem .lq-plV i { color: var(--lq-k); }
-.osc-fe-corte { position: absolute; left: -60px; right: -60px; border-top: 2px dashed #ffd93b; pointer-events: none; }
+.osc-fe-corte { position: absolute; left: -60px; right: -60px; border-top: 2px dashed var(--lq-nb); pointer-events: none; }
 #lq-st.lq-colagem .lq-plV { max-width: 400px; }
 #lq-st.lq-colagem .lq-info { color: var(--lq-k); }
 #lq-st.lq-colagem .lq-info :is(h4 small, p.lq-soma) { color: #2b36c9; }

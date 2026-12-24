@@ -10,6 +10,7 @@
  *   view / view? câmera da Transmissão seguindo o mestre (broadcast.mjs)
  *   xvote xcount xclear xevent xtravel xclose xpan   Modo Exploração (explore.mjs)
  *   ilreq        pedido de jogador no Interlúdio (features/interlude)
+ *   ilscroll     o mestre rolou a lista do descanso: a live acompanha (features/leque/hud.mjs)
  *
  * O Foundry não entrega a mensagem para quem a enviou: quem emite aplica em si mesmo antes.
  */

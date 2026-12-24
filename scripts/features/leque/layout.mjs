@@ -85,6 +85,7 @@ export function applyLeque(root,enabled=true){
       delete root.dataset.layout;
       delete root.dataset.lequeStyle;
       delete root.dataset.lequeTx;
+      delete root.dataset.lqTx;
       for(const k of variables)root.style.removeProperty(k);
     }
     return false;
@@ -93,6 +94,7 @@ export function applyLeque(root,enabled=true){
   root.dataset.layout='leque';
   root.dataset.lequeStyle=v.lequeStyle;
   root.dataset.lequeTx=v.lequeTexture;
+  root.dataset.lqTx=v.lequeTexture; // é daqui que o CSS tira as imagens da textura, em todo painel
   const colors=currentColors();
   variables.forEach((k,i)=>root.style.setProperty(k,colors[i]));
   return true;

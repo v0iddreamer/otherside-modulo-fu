@@ -34,7 +34,7 @@
 .lq-ob .lq-dados { flex: none; box-sizing: border-box; width: 260px; padding: 5px 11px 6px; zoom: 2; background: var(--lq-sup); }
 .lq-ob .lq-topo { display: flex; align-items: stretch; gap: 10px; }
 .lq-ob .lq-topo > div { flex: 1; min-width: 0; align-self: center; }
-.lq-ob .lq-nome { display: block; overflow: hidden; font: 400 36px/1 'OSC Jersey'; white-space: nowrap; }
+.lq-ob .lq-nome { display: block; overflow: clip; overflow-clip-margin: 6px; font: 400 36px/1 'OSC Jersey'; white-space: nowrap; }
 .lq-ob.lq-olhar .lq-nome { font: 400 27px/1.25 'LQ Anton'; }
 .lq-ob.lq-tm .lq-nome { font-family: var(--lq-ft); font-size: 28px; }
 .lq-ob .lq-ro .lq-bx { flex: 1; }
