@@ -65,7 +65,7 @@ export function registerSettings(onChange) {
   world('hideFoundryTarget', 'Foundry · Esconder marcações do Foundry nos tokens', 'Tira as setas de alvo e a borda laranja de token selecionado; fica só a marcação do Otherside.', Boolean, true);
   world('hideFoundryNumbers', 'Foundry · Esconder números de dano/cura do Foundry', 'Em combate, tira o texto grande que sobe do token (ex.: "15 hp"); ficam só os números do Otherside.', Boolean, true);
   client('sfxVolume', 'Preferências · Volume dos sons da interface', 'Sons de menu, confirmar, cancelar, cut-ins e telas de combate. 0 desliga.', Number, 50, { range: { min: 0, max: 100, step: 5 } });
-  client('attackSpeed', 'Preferências · Velocidade dos ataques (%)', 'Quanto menor, mais lento. 55% é o padrão. 100% mantém a duração original dos golpes.', Number, 55, { range: { min: 30, max: 100, step: 5 } });
+  client('attackSpeed', 'Preferências · Velocidade dos ataques (%)', 'Quanto menor, mais lento. 100% é o padrão e mantém a duração original dos golpes. Vale para a animação inteira: efeitos, esperas e movimento do token.', Number, 100, { range: { min: 30, max: 100, step: 5 } });
   client('reduceFx', 'Preferências · Reduzir efeitos', 'Cut-ins mais curtos, sem tremidas nem flashes. Também liga sozinho se o sistema pedir menos movimento.', Boolean, false);
   client('showCutIns', 'Preferências · Mostrar cut-ins', 'Desligue se preferir não ver os cut-ins nesta tela.', Boolean, true);
   client('streamMode', 'Transmissão · Modo transmissão', 'Para o computador que vai para o OBS: esconde toda a interface do Foundry e os botões de ferramenta, aumenta o texto pequeno e engrossa as texturas finas. Para sair: clique duplo no canto de cima à esquerda da tela.', Boolean, false);
@@ -88,7 +88,7 @@ export const reduceFx = () => {
 };
 
 export function attackRate(percent = setting('attackSpeed')) {
-  return Math.max(30, Math.min(100, Number(percent) || 55)) / 100;
+  return Math.max(30, Math.min(100, Number(percent) || 100)) / 100;
 }
 
 

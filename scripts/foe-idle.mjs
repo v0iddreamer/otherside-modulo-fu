@@ -17,6 +17,7 @@ let popped = new Map(); // token id → 'vez' | 'mira'
 const raised = new Map(); // token id → quanto já saltou (0 a 1)
 let ticker = null;
 let paused = false;
+let acting = 0; // animações do Azure em andamento
 let drawn = 0;
 let guarded = [];
 let tokens = [];
@@ -100,7 +101,7 @@ function ringColor() {
   return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 }
 
-function outline(t, m, on) {
+function outline(t, m, on, show) {
   const id = t.document?.id;
   let r = rings.get(id);
   if (!on) return r && dropRing(id);
@@ -124,7 +125,7 @@ function outline(t, m, on) {
     s.scale.set(m.scale.x / r.k, m.scale.y / r.k);
     s.angle = m.angle;
     s.alpha = m.alpha;
-    s.visible = m.visible !== false;
+    s.visible = show && m.visible !== false;
   } catch (err) {
     ringFails = true; // sem contorno, o salto continua valendo
     dropRing(id);
@@ -136,6 +137,11 @@ function outline(t, m, on) {
 export function pauseFoeIdle(on) {
   paused = on;
   updateFoeIdle();
+}
+
+/** Enquanto o Azure anima, os tokens voltam ao tamanho normal: a cópia que ele mostra é desse tamanho. */
+export function settleFoes(step) {
+  acting = Math.max(0, acting + step);
 }
 
 /** Quem salta agora. Chamado pelo palco sempre que a vez ou os alvos mudam. */
@@ -217,11 +223,12 @@ function tick() {
     if (s.lx === undefined || m.position.x !== s.lx) s.bx = m.position.x;
 
     const id = t.document?.id;
-    const goal = popped.has(id) ? 1 : 0;
+    const gone = t.document?.alpha === 0; // outro módulo escondeu o token e desenha uma cópia no lugar
+    const goal = popped.has(id) && !acting && !gone ? 1 : 0;
     let pop = raised.get(id) ?? 0;
-    pop = !breathe || Math.abs(goal - pop) < 0.01 ? goal : pop + (goal - pop) * 0.2;
+    pop = gone || !breathe || Math.abs(goal - pop) < 0.01 ? goal : pop + (goal - pop) * 0.2;
     raised.set(id, pop);
-    const moved = m.scale.x !== s.lsx || m.scale.y !== s.lsy || m.position.x !== s.lx || m.position.y !== s.ly;
+    const moved = m.scale.x !== s.lsx || m.scale.y !== s.lsy || m.position.x !== s.lx || m.position.y !== s.ly || m.alpha !== s.la;
     if (calm && !moved && pop === goal && !shakes.has(id) && !lunges.has(id)) continue;
 
     const w = breathe ? Math.sin(now / 900 + s.phase) : 0; // ~5,6 s por respiração
@@ -254,7 +261,8 @@ function tick() {
     s.lsy = m.scale.y;
     s.ly = m.position.y;
     s.lx = m.position.x;
-    outline(t, m, goal > 0);
+    s.la = m.alpha;
+    outline(t, m, popped.has(id), goal > 0);
   }
 }
 

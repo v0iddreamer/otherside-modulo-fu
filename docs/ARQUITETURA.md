@@ -18,6 +18,6 @@
 
 ## Manutenção
 
-Registre integrações em `scripts/core/diagnostics.mjs`. Use os auxiliares de `scripts/core/patches.mjs` para verificar compatibilidade com APIs externas. A ponte legada em `azure-bridge.mjs` ainda intercepta `Hooks.callAll` para compatibilidade com Azure e Sequencer. Preserve o caminho original para os demais eventos e execute o teste de impacto ao mexer nessa integração.
+Registre integrações em `scripts/core/diagnostics.mjs`. Use os auxiliares de `scripts/core/patches.mjs` para verificar compatibilidade com APIs externas. A ponte legada em `azure-bridge.mjs` ainda intercepta `Hooks.callAll` para compatibilidade com Azure e Sequencer. Preserve o caminho original para os demais eventos e execute o teste de impacto ao mexer nessa integração. O ritmo das sequências fica em `scripts/azure-timing.mjs`: mude vídeos, esperas e tokens juntos, nunca só um deles.
 
 O comando `npm run check` valida o módulo. Para mudanças nas HUDs, execute também os [ensaios visuais](AUDITORIA-0.9.3.md#evidência-reproduzível). A publicação automática depende de uma mudança de versão no manifesto da branch `main`. Até a versão 1.0, o projeto publica as atualizações 0.x concluídas no canal estável. Após a publicação, confira a versão no manifesto público e a integridade do pacote de instalação.

@@ -7,7 +7,7 @@ import { MODULE_ID } from '../scripts/util.mjs';
 import { attackRate } from '../scripts/settings.mjs';
 
 test('Velocidade do ataque e limites', () => {
-  assert.equal(attackRate(), .55);
+  assert.equal(attackRate(), 1);
   assert.equal(attackRate(100), 1);
   assert.equal(attackRate(10), .3);
 });

@@ -232,7 +232,9 @@ export class CutIn {
       const foe = actor && actor.type !== 'character';
       const who = (msg.speaker?.alias || actor?.name || '').toUpperCase();
       const icon = item.img && !/mystery-man|icons\/svg\/item-bag/.test(item.img) ? item.img : '';
-      this.#enqueue(() => this.#show('skill', { name: item.name.toUpperCase(), who, icon, kind: KIND[item.type] ?? '', foe }));
+      const asked = Date.now();
+      // depois de outra tela longa a faixa sairia com o golpe já terminado
+      this.#enqueue(() => Date.now() - asked < 1500 && this.#show('skill', { name: item.name.toUpperCase(), who, icon, kind: KIND[item.type] ?? '', foe }));
     } catch (err) {
       console.warn(`${MODULE_ID} | faixa de habilidade`, err);
     }

@@ -15,6 +15,8 @@ import { MODULE_ID, setting, warn } from './util.mjs';
 import { recentTargets } from './fu.mjs';
 import { wrap } from './core/patches.mjs';
 import { quiet } from './core/log.mjs';
+import { settleFoes } from './foe-idle.mjs';
+import { loadHere, rememberEffect, retime, returnWithCopy, warmUp } from './azure-timing.mjs';
 
 const AZURE = 'fu-azure-compendia';
 const NONE = '__osc_none__';
@@ -88,11 +90,6 @@ function patchSequencer() {
         this._playIf = false;
         return file.call(this, 'icons/svg/mystery-man.svg', ...rest);
       }
-      // Limitar a mudança aos efeitos de ação criados pelo Azure, inclusive após await.
-      if (game.combat?.started && Date.now() - lastEventAt < 4000 &&
-          typeof this.playbackRate === 'function' && fromAzure()) {
-        try { this.playbackRate(attackRate()); } catch (err) { quiet('azure-speed', err); }
-      }
       return file.call(this, inFile, ...rest);
     });
     // shakeTarget oculta o token e usa scaleX como escala dos dois eixos da cópia.
@@ -105,7 +102,29 @@ function patchSequencer() {
       }
       return scaleToObject.call(this, scale, options, ...rest);
     });
-    return a && b && c;
+    const d = wrap('sequencer.play', Sequence.prototype, 'play', (play) => async function (options = {}, ...rest) {
+      if (!fromAzure()) return play.call(this, options, ...rest);
+      const fighting = !!game.combat?.started && setting('enabled') !== false;
+      try {
+        if (fighting) {
+          retime(this.sections, attackRate());
+          returnWithCopy(this.sections);
+          settleFoes(1); // a cópia que o Azure desenha tem o tamanho normal do token
+        }
+        if (options?.preload) {
+          await loadHere(this.sections, globalThis.Sequencer?.Preloader);
+          options = { ...options, preload: false };
+        }
+      } catch (err) {
+        quiet('ritmo do Azure', err);
+      }
+      try {
+        return await play.call(this, options, ...rest);
+      } finally {
+        if (fighting) settleFoes(-1);
+      }
+    });
+    return a && b && c && d;
   } catch (err) {
     warn('ponte Azure: não consegui ajustar o Sequencer', err);
     return false;
@@ -207,6 +226,14 @@ function watchErrors() {
     if (/animateCombatEvent|clearTokenFilters|playResourcePreset|playStatusPreset|animateDefeat/.test(stack)) return;
     console.warn(`${MODULE_ID} | erro na animação do Azure/Sequencer: ${ev.reason?.message ?? ev.reason}`, ev.reason);
   });
+  Hooks.on('endedSequencerEffect', (fx) => {
+    if (game.combat?.started) rememberEffect(fx?._currentFilePath);
+  });
+  const warm = () => {
+    if (game.combat) setTimeout(() => warmUp(globalThis.Sequencer?.Preloader), 1500);
+  };
+  for (const h of ['createCombat', 'canvasReady', 'sequencerReady']) Hooks.on(h, warm);
+  warm();
   try {
     Hooks.on('createSequencerSequence', (seq) => {
       if (Date.now() - lastEventAt > 4000) return;

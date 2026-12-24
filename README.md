@@ -25,6 +25,7 @@ Uma nova versão: mude o número no `module.json`, anote abaixo, rode `npm run c
 
 ## Versões
 
+- 0.12.1: golpes no ritmo certo com o Azure. A velocidade dos ataques passa a valer para a animação inteira (antes só os vídeos ficavam lentos, a reação atrasava e o atacante sumia) e o padrão agora é 100%; o golpe não espera mais o download de todos os jogadores; vídeos usados em combate ficam prontos ao abrir a cena.
 - 0.12.0: ajustes do segundo teste em mesa. Descrição da opção acima do leque, para herói e criatura; Identidade embaixo do nome; retratos com o rosto do mesmo tamanho a partir do Ajustar olhar; cura só depois de aplicada; herói atacado aceso; ferramentas do mestre sem cobrir Confirmar; acampamento sem sobreposição; retratos do OBS de volta (o Foundry deixou de abrir páginas .html desde a 14.361).
 - 0.11.1: o contorno da criatura em foco virou imagem pronta (antes era refeito em todo quadro), a respiração dos tokens trabalha só 20 vezes por segundo, e Configurações do módulo → Medir desempenho mostra quanto cada parte pesa na sua máquina.
 - 0.11.0: ajustes do primeiro teste em mesa. Traços e névoa prontos em imagem e banners leves (menos travadas), banners no material de cada estilo, preparação do encontro no centro, janelas de dano, evento e herói com a moldura do tema, criatura em foco salta com contorno, alvo do mestre aparece como NA MIRA, cura em cima dos cartões, e nada passa por cima do menu do Foundry.
