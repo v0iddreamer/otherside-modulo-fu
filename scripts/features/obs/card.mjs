@@ -5,7 +5,7 @@
  * o canvas fotografa esse SVG. Só entram as regras que o quadro usa; o resto do CSS ficaria pesado à toa.
  */
 import { MODULE_ID, esc, route } from '../../util.mjs';
-import { bar, percent, points } from '../leque/hud.mjs';
+import { bar, conditions, percent, points } from '../leque/hud.mjs';
 import { THEMED } from '../leque/styles.mjs';
 
 /**
@@ -82,24 +82,44 @@ const source = (src) => keep(`arte:${src}`, async () => {
   return { el, w: el.naturalWidth || 512, h: el.naturalHeight || 512 };
 });
 
-/** Onde a figura está de verdade: a sobra transparente em volta do token não conta. */
-function figure({ el, w, h }) {
+/**
+ * Onde a figura está de verdade. A sobra transparente em volta do token não conta.
+ * top: onde a cabeça começa. Chifre, antena e ponta de cabelo são finos: ficam acima dela e não encolhem o corpo.
+ * cx: o meio da cabeça. Braço aberto ou objeto na mão sobra para o lado sem empurrar o rosto.
+ */
+export function figure({ el, w, h }) {
   const k = Math.min(1, 200 / Math.max(w, h));
   const cv = Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.round(w * k)), height: Math.max(1, Math.round(h * k)) });
   const ctx = cv.getContext('2d', { willReadFrequently: true });
   ctx.drawImage(el, 0, 0, cv.width, cv.height);
   const { data } = ctx.getImageData(0, 0, cv.width, cv.height);
-  let [x0, y0, x1, y1] = [cv.width, cv.height, -1, -1];
-  for (let i = 3, n = 0; i < data.length; i += 4, n++) {
-    if (data[i] < 24) continue;
-    const x = n % cv.width;
-    const y = (n - x) / cv.width;
-    x0 = Math.min(x0, x);
-    x1 = Math.max(x1, x);
-    y0 = Math.min(y0, y);
-    y1 = Math.max(y1, y);
+  let [x0, x1] = [cv.width, -1];
+  // de cada linha, o maior trecho cheio sem interrupção
+  const rows = [];
+  for (let y = 0; y < cv.height; y++) {
+    let best = null;
+    for (let x = 0, from = -1; x <= cv.width; x++) {
+      const full = x < cv.width && data[(y * cv.width + x) * 4 + 3] >= 24;
+      if (full) {
+        x0 = Math.min(x0, x);
+        x1 = Math.max(x1, x);
+        if (from < 0) from = x;
+      } else if (from >= 0) {
+        if (!best || x - from > best.size) best = { size: x - from, mid: (x + from) / 2 };
+        from = -1;
+      }
+    }
+    if (best) rows.push({ y, ...best });
   }
-  return x1 < 0 ? null : { x: x0 / k, y: y0 / k, w: (x1 - x0 + 1) / k, h: (y1 - y0 + 1) / k };
+  if (!rows.length) return null;
+  const y0 = rows[0].y;
+  const y1 = rows.at(-1).y + 1;
+  const tall = y1 - y0;
+  // uma figura fina por inteiro (bastão, espírito) não tem linha larga: vale o alto dela
+  const wide = Math.min(tall * 0.24, Math.max(...rows.map((r) => r.size)) * 0.6);
+  const top = Math.min(rows.find((r) => r.size >= wide).y, y0 + tall * 0.4);
+  const head = rows.filter((r) => r.y >= top && r.y <= top + (y1 - top) * 0.3).map((r) => r.mid).sort((p, q) => p - q);
+  return { x: x0 / k, y: y0 / k, w: (x1 - x0 + 1) / k, h: tall / k, top: top / k, cx: head[head.length >> 1] / k };
 }
 
 /** Herói sem token próprio na foto de corpo inteiro: id → true quando valeu a arte da ficha. */
@@ -120,16 +140,32 @@ async function wholeBody(h) {
   throw Error('nenhuma imagem do token abriu');
 }
 
+/**
+ * O lugar do avatar em cada formato: x é o centro da cabeça, tall a altura do corpo, igual para todos os heróis.
+ * O que passa disso (chifre para cima, braços para os lados) aparece até a borda da imagem.
+ */
+const STAND = { webcam: { x: 440, tall: 300 }, cartao: { x: 800, tall: 300 } };
+const stand = (look, w, high) => {
+  const at = STAND[look.format];
+  if (!at) return { x: w / 2, tall: high * 0.78 };
+  return look.side === 'esquerda' ? { ...at, x: w - at.x } : at;
+};
+
 /** Recorta a arte no tamanho exato do espaço da foto. */
-async function photo(h, crop, w, high, side) {
+async function photo(h, crop, w, high, look) {
   const { el, w: aw, h: ah, box } = await (crop === 'token' ? wholeBody(h) : source(h.arte.olhar));
   const cv = Object.assign(document.createElement('canvas'), { width: w, height: high });
   const ctx = cv.getContext('2d');
   ctx.imageSmoothingQuality = 'high';
   if (crop === 'token') {
-    const k = Math.min(w / box.w, (high - 12) / box.h);
-    const rest = w - box.w * k;
-    ctx.drawImage(el, (side === 'direita' ? rest : side === 'esquerda' ? 0 : rest / 2) - box.x * k, high - (box.y + box.h) * k, aw * k, ah * k);
+    const { x, tall } = stand(look, w, high);
+    const own = h.ajuste ?? {};
+    // só encolhe se o chifre não couber na imagem; o ajuste do mestre vem por cima
+    const k = Math.min(tall / (box.y + box.h - box.top), (high - 10) / box.h) * (own.s ?? 1);
+    // encosta para dentro quem ainda cabe na largura, para a mão não sair cortada
+    const free = x - (box.cx - box.x) * k;
+    const left = box.w * k <= w ? Math.min(w - box.w * k, Math.max(0, free)) : free;
+    ctx.drawImage(el, left - box.x * k + (own.x ?? 0) * tall, high - (box.y + box.h) * k + (own.y ?? 0) * tall, aw * k, ah * k);
   } else {
     // o olhar é uma faixa; o rosto abre a mesma faixa para cima e para baixo
     const o = h.olhar;
@@ -145,7 +181,8 @@ async function photo(h, crop, w, high, side) {
 function markup(h, theme, look) {
   const style = look.style || theme.estilo;
   const acting = h.situacao === 'agindo';
-  const tags = [h.caido ? ['CAÍDO', 'lq-kk'] : acting ? ['AGINDO', 'lq-ac'] : h.situacao === 'mira' ? ['NA MIRA', 'lq-ac'] : null, h.crise && ['CRISE', 'lq-cs'], ...h.condicoes.slice(0, 4).map((c) => [c.toLocaleUpperCase('pt-BR'), ''])].filter(Boolean);
+  const tags = [h.caido ? ['CAÍDO', 'lq-kk'] : acting ? ['AGINDO', 'lq-ac'] : h.situacao === 'mira' ? ['NA MIRA', 'lq-ac'] : null, h.crise && ['CRISE', 'lq-cs']].filter(Boolean);
+  const states = `<div class="lq-st">${tags.map(([t, k]) => `<span class="${k}">${esc(t)}</span>`).join('')}${conditions(h.condicoes, 2)}</div>`;
   const row = (label, kind, [value, max], crisis) => `<div class="lq-ro ${kind}"><span>${label}</span>${bar(percent({ value, max }), `${kind}${crisis ? ' lq-cr' : ''}`)}<u>${value}<s>/${max}</s></u></div>`;
   const [b, p, n] = theme.cores;
   const [w, high] = size(look);
@@ -155,19 +192,19 @@ function markup(h, theme, look) {
     const names = ['lq-ob', 'lq-ct', `lq-${style}`, THEMED.has(style) && 'lq-tm', look.side === 'esquerda' && 'lq-esq', ...face].filter(Boolean).join(' ');
     return `<div class="${names}" data-lq-tx="${esc(theme.textura)}" style="${vars}"><div class="lq-furo"></div><div class="lq-fundo"></div><div class="lq-foto"></div>
       <div class="lq-cab"><b class="lq-nome">${esc(h.nome)}</b>${look.ident && h.identidade ? `<small class="lq-idt">${esc(h.identidade)}</small>` : ''}</div>
-      <div class="lq-st">${tags.slice(0, 3).map(([t, k]) => `<span class="${k}">${esc(t)}</span>`).join('')}</div>
+      ${states}
       <div class="lq-dados">${row('PV', 'lq-v', h.pv, h.crise)}${look.mp ? row('PM', 'lq-m', h.pm) : ''}${look.extra ? points(h.pi, h.pf) : ''}</div></div>`;
   }
   if (look.format === 'webcam') {
     const names = ['lq-ob', 'lq-wc', `lq-${style}`, THEMED.has(style) && 'lq-tm', look.side === 'esquerda' && 'lq-esq', ...face].filter(Boolean).join(' ');
     return `<div class="${names}" data-lq-tx="${esc(theme.textura)}" style="${vars}"><div class="lq-foto"></div>
-      <div class="lq-st">${tags.slice(0, 2).map(([t, k]) => `<span class="${k}">${esc(t)}</span>`).join('')}</div>
+      ${states}
       <div class="lq-faixa"><i></i><div class="lq-dados">${row('PV', 'lq-v', h.pv, h.crise)}
         <div class="lq-dupla">${look.mp ? row('PM', 'lq-m', h.pm) : ''}${look.extra ? points(h.pi, h.pf) : ''}</div></div></div></div>`;
   }
   const names = ['lq-ob', `lq-${style}`, THEMED.has(style) && 'lq-tm', `lq-c-${look.crop}`, look.back === 'nada' && 'lq-vazado', acting && 'lq-acao', h.caido && 'lq-caido'].filter(Boolean).join(' ');
   return `<div class="${names}" data-lq-tx="${esc(theme.textura)}" style="${vars}">
-    <div class="lq-foto"><div class="lq-st">${tags.map(([t, k]) => `<span class="${k}">${esc(t)}</span>`).join('')}</div></div>
+    <div class="lq-foto">${states}</div>
     <div class="lq-dados"><div class="lq-topo"><div><b class="lq-nome">${esc(h.nome)}</b>${look.ident && h.identidade ? `<small class="lq-idt">${esc(h.identidade)}</small>` : ''}</div></div>
     ${row('PV', 'lq-v', h.pv, h.crise)}${look.mp ? row('PM', 'lq-m', h.pm) : ''}${look.extra ? points(h.pi, h.pf) : ''}</div></div>`;
 }
@@ -196,6 +233,15 @@ export async function heroImage(h, theme, look) {
   const initial = Object.assign(document.createElement('strong'), { textContent: h.nome.slice(0, 1) });
   card.querySelector('.lq-foto').prepend(initial, document.createElement('img'));
   const css = await cssFor(card);
+  // ícone que não pôde ser lido vira a sigla da condição
+  await Promise.all([...card.querySelectorAll('.lq-cn img')].map(async (img) => {
+    try {
+      img.src = await asData(new URL(route(img.getAttribute('src')), location.origin).href);
+      await img.decode();
+    } catch {
+      img.replaceWith(Object.assign(document.createElement('b'), { textContent: img.alt }));
+    }
+  }));
   initial.nextSibling.remove();
   initial.remove();
   // montado fora da tela só para medir: nome comprido encolhe, a foto ocupa o que sobrar
@@ -209,7 +255,7 @@ export async function heroImage(h, theme, look) {
     const box = card.querySelector('.lq-foto');
     try {
       const img = document.createElement('img');
-      img.src = await photo(h, crop, box.clientWidth, box.clientHeight, look.format === 'webcam' ? look.side : '');
+      img.src = await photo(h, crop, box.clientWidth, box.clientHeight, look);
       box.prepend(img);
     } catch (err) {
       console.warn(`${MODULE_ID} | retrato do OBS sem arte`, err);

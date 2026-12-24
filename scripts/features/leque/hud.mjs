@@ -88,21 +88,28 @@ const POINTS = {
 const point = (kind, value) => `<svg class="lq-${kind}" viewBox="0 0 24 24" fill-rule="evenodd" aria-hidden="true"><path d="${POINTS[kind]}"/></svg><span>${kind.toUpperCase()}</span><u>${value}</u>`;
 export const points = (ip, fp) => `<div class="lq-ro lq-x">${ip === null ? '' : point('pi', ip)}${point('pf', fp)}</div>`;
 
+/** Condições de um herói: até `named` com o nome por extenso; mais que isso, só os ícones, para caberem todas. */
+export const conditions = (list, named = 1) => list.map(({ label, img }) => {
+  const short = label.slice(0, 3);
+  const long = list.length <= named;
+  return `<span class="lq-cn" title="${esc(label)}">${img ? `<img src="${esc(img)}" alt="${long ? '' : esc(short)}">` : long ? '' : `<b>${esc(short)}</b>`}${long ? esc(label) : ''}</span>`;
+}).join('');
+
 /** Cartão de um herói do grupo. */
 export function heroCard(actor, o = {}) {
   const r = res(actor);
   const ko = r.hp.max > 0 && r.hp.value <= 0;
   const crisis = !ko && inCrisis(actor);
-  const conds = statusIcons(actor).filter((x) => x.id !== 'crisis' && x.id !== 'ko').map((x) => x.label);
+  const conds = statusIcons(actor).filter((x) => x.id !== 'crisis' && x.id !== 'ko' && !(x.id === 'guard' && o.tag === 'GUARDA'));
   const tag = ko ? 'CAÍDO' : o.tag || (crisis ? 'CRISE' : '');
   const alarm = tag === 'CRISE' || ko;
   const row = (label, kind, v) => `<div class="lq-ro ${kind}"><span>${label}</span>${bar(percent(v), cls(kind, kind === 'lq-v' && crisis && 'lq-cr'))}<u>${v.value}<s>/${v.max}</s></u></div>`;
   const identity = o.identity ? identityOf(actor) : '';
   const tone = toneOf(actor);
-  const title = [actor.name, identity, `PF ${r.fp}`, r.ip.max ? `PI ${r.ip.value}/${r.ip.max}` : '', conds.join(', '), o.hint].filter(Boolean).join(' · ');
+  const title = [actor.name, identity, `PF ${r.fp}`, r.ip.max ? `PI ${r.ip.value}/${r.ip.max}` : '', conds.map((x) => x.label).join(', '), o.hint].filter(Boolean).join(' · ');
   const body = o.xp
     ? `<div class="lq-ro lq-v"><span>EXP</span>${bar(percent({ value: o.xp.value, max: o.xp.max }), 'lq-xp')}<u>${o.xp.value}<s>/${o.xp.max}</s></u></div><p>Nível ${o.xp.level}</p>`
-    : `${row('PV', 'lq-v', r.hp)}${row('PM', 'lq-m', r.mp)}${points(r.ip.max ? r.ip.value : null, r.fp)}${conds.length ? `<strong class="lq-conds">${esc(conds[0])}${conds.length > 1 ? ` +${conds.length - 1}` : ''}</strong>` : ''}`;
+    : `${row('PV', 'lq-v', r.hp)}${row('PM', 'lq-m', r.mp)}${points(r.ip.max ? r.ip.value : null, r.fp)}${conds.length ? `<strong class="lq-conds">${conditions(conds)}</strong>` : ''}`;
   return `<div class="${cls('lq-cd', o.on && 'lq-on', o.aim && 'lq-mira', (o.off || ko) && 'lq-off', crisis && 'lq-cz', ko && 'lq-ko', o.pick && 'lq-pick', identity && 'lq-ci')}"${tone ? ` style="--lq-p:${tone};--lq-borda:${outlineFor(tone)}"` : ''}${attrs(o)} data-id="${esc(o.id ?? actor.id)}" data-actor="${esc(actor.id)}" role="button" tabindex="0" title="${esc(title)}">
     <div class="lq-ey">${eyes(actor, o.art)}</div><b class="lq-nome">${esc(actor.name)}</b>${identity ? `<small class="lq-idt">${esc(identity)}</small>` : ''}${tag ? `<em class="${alarm ? 'lq-cr' : o.good ? 'lq-ok' : ''}"${o.tagAct ? attrs(o.tagAct) : ''}>${esc(tag)}</em>` : ''}${body}</div>`;
 }

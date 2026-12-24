@@ -109,6 +109,9 @@
 .lq-obs form { display: grid; gap: .6em; margin: 0; }
 .lq-obs .j-corpo form label:not(.lq-caixa) { grid-template-columns: 4.6em minmax(0, 1fr); align-items: center; }
 .lq-obs .lq-previa { display: grid; place-items: center; min-height: 12em; background: repeating-conic-gradient(#3a3654 0 25%, #2b2740 0 50%) 0 0/28px 28px; }
+.lq-obs .lq-ajustar button { margin-top: .6em; }
+.lq-obs .lq-ajustar { margin: .8em 0 0; padding: .4em .8em .8em; border: 1px solid #8884; }
+.lq-obs[data-formato="quadro"]:not([data-imagem="token"]) .lq-ajustar { display: none; }
 .lq-obs .lq-previa img { display: block; max-width: 100%; max-height: 24em; border: 0; }
 .lq-obs output { display: block; min-height: 2.6em; margin-top: .5em; color: var(--j-cor); }
 .lq-obs .lq-passos { display: grid; gap: .6em; }

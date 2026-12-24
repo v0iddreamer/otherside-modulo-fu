@@ -405,6 +405,24 @@ async function main(){
     for(let i=0;i<60&&!srv.log.slice(from).some(x=>x.name==='cain.png');i++)await p.waitForTimeout(200);
     const hole=await p.evaluate(async b=>{const i=await createImageBitmap(new Blob([new Uint8Array(b)]));const c=new OffscreenCanvas(i.width,i.height).getContext('2d',{willReadFrequently:true});c.drawImage(i,0,0);const at=(x,y,w,h)=>{const d=c.getImageData(x,y,w,h).data;let n=0;for(let k=3;k<d.length;k+=4)n+=d[k]>0;return n/(w*h)};return [i.width,i.height,at(20,66,540,240),at(0,410,980,70)]},[...srv.files.get('/cain.png')]);
     assert.deepEqual(hole,[980,480,0,1]);
+    // chifre fino e braço aberto não mudam o tamanho nem o centro do corpo
+    const same=await p.evaluate(async()=>{
+      const {figure}=await import('/scripts/features/obs/card.mjs');
+      return [[],[[150,0,8,100]],[[0,300,400,30]]].map(extra=>{
+        const el=Object.assign(document.createElement('canvas'),{width:400,height:400});const c=el.getContext('2d');
+        for(const r of [[130,100,100,120],[80,220,200,180],...extra])c.fillRect(...r);
+        const f=figure({el,w:400,h:400});return [f.top,f.cx];
+      });
+    });
+    for(const [top,cx] of same)assert.ok(Math.abs(top-100)<=4&&Math.abs(cx-180)<=4,JSON.stringify(same));
+    // todas as condições chegam ao cartão da mesa
+    const conds=await p.evaluate(()=>{
+      const ids=['slow','dazed','weak','shaken','enraged','poisoned'];
+      CONFIG.statusEffects=ids.map(id=>({id,name:id,img:'/styles/portrait.svg'}));
+      mesa.cs[0].actor.statuses=new Set(ids);mesa.Stage.refresh();
+      return new Promise(r=>setTimeout(()=>r(document.querySelectorAll('#lq-gr .lq-cd')[0].querySelectorAll('.lq-cn img').length),300));
+    });
+    assert.equal(conds,6,'condição escondida no cartão');
     srv.close();
   });
 

@@ -50,6 +50,14 @@ function heroes() {
   return game.actors.filter((a) => a.type === 'character' && a.hasPlayerOwner).map((actor) => ({ actor, combatant: null }));
 }
 
+/** Ajuste fino do avatar na ficha: s tamanho; x e y deslocamento, em alturas do corpo. */
+const FLAG_FIT = 'avatar';
+const fitOf = (actor) => {
+  const f = actor.getFlag?.(MODULE_ID, FLAG_FIT) ?? {};
+  const within = (v, lo, hi, or) => (Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : or);
+  return { s: within(f.s, 0.5, 2, 1), x: within(f.x, -1, 1, 0), y: within(f.y, -1, 1, 0) };
+};
+
 async function eyes(actor, src) {
   const own = eyesOf(actor);
   if (own) return own;
@@ -89,7 +97,8 @@ export async function snapshot() {
       crise: !down && FU.inCrisis(actor), caido: down,
       situacao: active && combatant?.id === active.id ? 'agindo' : aimed.has(actorKey(actor)) ? 'mira' : '',
       cor: toneOf(actor),
-      condicoes: FU.statusIcons(actor).filter((x) => x.id !== 'crisis' && x.id !== 'ko').map((x) => x.label),
+      condicoes: FU.statusIcons(actor).filter((x) => x.id !== 'crisis' && x.id !== 'ko').map(({ label, img }) => ({ label, img })),
+      ajuste: fitOf(actor),
     };
   }));
   return { tema: { estilo: style, textura: texture, cores: currentColors() }, herois: list };
@@ -209,6 +218,7 @@ export async function openPortraits() {
   box.className = 'lq-obs';
   dress(box);
   const select = (name, label, options) => `<label><span>${label}</span><select name="${name}">${options.map(([v, l]) => `<option value="${esc(v)}"${v === now[name] ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
+  const range = (name, label, min, max) => `<label><span>${label}</span><input type="range" data-fit="${name}" min="${min}" max="${max}" step="1"></label>`;
   const check = (name, label, on = now[name]) => `<label class="lq-caixa"><input type="checkbox" name="${name}"${on ? ' checked' : ''}><span>${label}</span></label>`;
   box.innerHTML = `<header class="j-topo"><h1>Retratos no OBS</h1><button type="button" data-a="fechar" aria-label="Fechar">✕</button></header>
     <div class="j-corpo lq-colunas"><form>
@@ -220,7 +230,8 @@ export async function openPortraits() {
       ${select('back', 'Fundo', [['quadro', 'Liso, igual ao cartão'], ['nada', 'Transparente atrás do retrato']])}</div>
       ${select('style', 'Estilo', [['', 'Igual à mesa'], ...Object.entries(LEQUE_STYLES)])}
       <div class="lq-menos-webcam">${check('ident', 'Mostrar Identidade')}</div>${check('mp', 'Mostrar PM')}${check('extra', 'Mostrar PI e PF')}
-    </form><div><div class="lq-previa"></div><output role="status"></output></div>
+    </form><div><div class="lq-previa"></div><output role="status"></output>
+      <fieldset class="lq-ajustar"><legend>Ajuste fino deste herói</legend>${range('s', 'Tamanho', 50, 200)}${range('x', 'Lado', -100, 100)}${range('y', 'Altura', -100, 100)}<button type="button" data-a="igualar">Voltar ao automático</button></fieldset></div>
     <section class="lq-passos"><h3>Como colocar no OBS</h3>
       <ol><li><button type="button" data-a="copiar" class="is-main">Copiar pasta</button></li>
       <li>Abra uma pasta qualquer do Windows, cole na <b>barra de endereço</b> e aperte Enter. Ali há uma imagem por herói.</li>
@@ -236,12 +247,21 @@ export async function openPortraits() {
   const out = box.querySelector('output');
   const view = box.querySelector('.lq-previa');
   const ids = () => [f.hero.value];
+  const hero = () => list.find((a) => a.id === f.hero.value) ?? list[0];
+  const knobs = [...box.querySelectorAll('[data-fit]')];
+  /** Os controles mostram o ajuste do herói escolhido. Altura: para a direita, sobe. */
+  const showFit = () => {
+    const v = fitOf(hero());
+    for (const el of knobs) el.value = Math.round((el.dataset.fit === 'y' ? -v.y : v[el.dataset.fit]) * 100);
+  };
+  showFit();
   let test = null;
   const see = () => {
     if (!box.isConnected) return viewers.delete(see);
     if (test) return;
     view.replaceChildren(...ids().map((id) => Object.assign(new Image(), { alt: '', src: images.get(id)?.href ?? '' })).filter((x) => x.getAttribute('src')));
     box.dataset.formato = f.format.value;
+    box.dataset.imagem = f.crop.value;
   };
   viewers.add(see);
   see();
@@ -269,7 +289,15 @@ export async function openPortraits() {
   };
   box.addEventListener('change', async (ev) => {
     const { name } = ev.target;
-    if (name === 'hero') return see();
+    if (ev.target.dataset.fit) {
+      const v = Object.fromEntries(knobs.map((el) => [el.dataset.fit, Number(el.value) / 100]));
+      await hero().setFlag(MODULE_ID, FLAG_FIT, { ...v, y: -v.y });
+      return refresh();
+    }
+    if (name === 'hero') {
+      showFit();
+      return see();
+    }
     if (name === 'on') await game.settings.set(MODULE_ID, 'obsOn', f.on.checked);
     else await game.settings.set(MODULE_ID, 'obsLook', { format: f.format.value, side: f.side.value, crop: f.crop.value, back: f.back.value, style: f.style.value, ident: f.ident.checked, mp: f.mp.checked, extra: f.extra.checked });
     return refresh(name === 'on' && !f.on.checked ? 'Desligado. O OBS mantém a última imagem.' : '');
@@ -279,6 +307,11 @@ export async function openPortraits() {
     if (a === 'fechar') {
       box.remove();
       viewers.delete(see);
+    }
+    if (a === 'igualar') {
+      await hero().unsetFlag(MODULE_ID, FLAG_FIT);
+      showFit();
+      await refresh();
     }
     if (a === 'copiar') {
       // quem copia o endereço quer usar: o envio liga junto
@@ -300,7 +333,7 @@ export async function openPortraits() {
         see();
       }, 2000);
     }
-    if (a === 'olhar') adjustEyes(list.find((x) => x.id === f.hero.value) ?? list[0]);
+    if (a === 'olhar') adjustEyes(hero());
   });
   return refresh();
 }

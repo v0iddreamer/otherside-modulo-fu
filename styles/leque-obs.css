@@ -21,6 +21,12 @@
 .lq-ob.lq-olhar .lq-st span { font: 400 27px/1.1 'LQ Anton'; transform: skewX(-12deg); }
 .lq-ob.lq-tm .lq-st span { font-family: var(--lq-ft); font-size: 27px; }
 .lq-ob.lq-constelacao .lq-st span { border-radius: 20px; }
+/* condições: ícone num selo de tom médio, para aparecer tanto o desenho claro quanto o escuro */
+.lq-ob .lq-st .lq-cn { display: flex; align-items: center; gap: 10px; box-sizing: border-box; height: 46px; padding: 0 12px 0 5px; background: #40385f; box-shadow: 0 0 0 3px var(--lq-k); }
+.lq-ob .lq-st .lq-cn img { width: 38px; height: 38px; object-fit: contain; }
+.lq-ob .lq-st .lq-cn:has(> img[alt]:not([alt=''])) { padding: 0 4px; }
+.lq-ob .lq-st .lq-cn:not(:has(img)) { padding-left: 12px; }
+.lq-ob .lq-st .lq-cn b { font: inherit; }
 /* os cartões da mesa em dobro: 240 de largura vira 480 */
 .lq-ob .lq-dados { flex: none; box-sizing: border-box; width: 260px; padding: 5px 11px 6px; zoom: 2; background: var(--lq-sup); }
 .lq-ob .lq-topo { display: flex; align-items: stretch; gap: 10px; }
@@ -40,9 +46,8 @@
 
 /* ---- moldura da webcam: 640 por 560, com 560 de moldura e 80 de folga para o avatar ---- */
 .lq-ob.lq-wc { display: block; background: none; }
-.lq-wc .lq-foto { position: absolute; right: 0; bottom: 124px; width: 400px; height: 380px; border: 0; background: none; }
+.lq-wc .lq-foto { position: absolute; left: 0; bottom: 124px; width: 640px; height: 436px; border: 0; background: none; }
 .lq-wc .lq-foto > img { filter: drop-shadow(3px 0 0 var(--lq-k)) drop-shadow(-3px 0 0 var(--lq-k)) drop-shadow(0 -3px 0 var(--lq-k)); }
-.lq-wc.lq-esq .lq-foto { right: auto; left: 0; }
 .lq-wc .lq-foto > strong { font-size: 160px; }
 .lq-wc .lq-faixa { position: absolute; left: 0; bottom: 0; width: 560px; height: 140px; isolation: isolate; }
 .lq-wc.lq-esq .lq-faixa { left: 80px; }
@@ -59,21 +64,20 @@
 .lq-wc .lq-ro.lq-x svg { width: 17px; height: 17px; }
 .lq-wc .lq-ro.lq-x svg.lq-pf { margin-left: 5px; }
 .lq-wc .lq-ro.lq-x::after, .lq-wc .lq-ro.lq-x span { display: none; }
-.lq-wc .lq-st { left: 10px; right: auto; bottom: 150px; max-width: 200px; flex-direction: column; align-items: flex-start; }
-.lq-wc.lq-esq .lq-st { left: auto; right: 10px; align-items: flex-end; }
+.lq-wc .lq-st { left: 10px; right: auto; bottom: 150px; width: 330px; }
+.lq-wc.lq-esq .lq-st { left: auto; right: 10px; justify-content: flex-end; }
 .lq-wc.lq-pinceladas .lq-faixa > i { inset: -10px -8px -8px; background: var(--lq-sup); -webkit-mask: var(--lq-m-carta) 0 0/100% 100%; mask: var(--lq-m-carta) 0 0/100% 100%; }
 .lq-wc.lq-pixel .lq-faixa > i { background: var(--lq-sup); box-shadow: inset 0 0 0 6px var(--lq-p); }
 .lq-wc.lq-olhar .lq-faixa > i { background: linear-gradient(94deg, #fff 0 10px, var(--lq-p) 10.5px 16px, var(--lq-sup) 16.5px); }
 .lq-wc.lq-constelacao .lq-faixa > i { border-radius: 14px; background: var(--lq-sup); box-shadow: inset 0 0 0 4px #ffe0a0; }
 .lq-wc.lq-colagem .lq-faixa > i { background: radial-gradient(#0a07161c 2.4px, #0000 3px) 0 0/12px 12px, linear-gradient(var(--lq-p) 0 7px, #fff 7px 13px, var(--lq-sup) 13px); }
-.lq-wc .lq-st { flex-wrap: nowrap; }
 .lq-wc:is(.lq-olhar, .lq-constelacao) .lq-ro .lq-bx { margin-right: 7px; }
 
 /* ---- cartão do jogador: 980 por 480, com o furo da câmera em 16:9 ---- */
 .lq-ob.lq-ct { display: block; background: none; }
 .lq-ct .lq-furo { position: absolute; left: 16px; top: 62px; width: 600px; height: 338px; box-shadow: 0 0 0 5px var(--lq-p), 0 0 0 1000px var(--lq-sup); }
 .lq-ct .lq-fundo { position: absolute; left: 637px; top: 57px; width: 327px; height: 348px; background: linear-gradient(200deg, color-mix(in srgb, var(--lq-p) 55%, var(--lq-sup)), var(--lq-sup2) 75%); }
-.lq-ct .lq-foto { position: absolute; left: 590px; top: 8px; width: 382px; height: 397px; border: 0; background: none; }
+.lq-ct .lq-foto { position: absolute; left: 0; top: 0; width: 980px; height: 405px; border: 0; background: none; }
 .lq-ct .lq-foto > img { filter: drop-shadow(3px 0 0 var(--lq-k)) drop-shadow(-3px 0 0 var(--lq-k)) drop-shadow(0 -3px 0 var(--lq-k)); }
 .lq-ct .lq-foto > strong { font-size: 180px; }
 .lq-ct .lq-cab { position: absolute; left: 18px; top: 0; display: flex; align-items: center; gap: 18px; width: 590px; height: 56px; }
@@ -95,6 +99,5 @@
 .lq-ct:is(.lq-olhar, .lq-constelacao) .lq-ro .lq-bx { margin-right: 7px; }
 .lq-ct.lq-esq .lq-furo { left: 364px; }
 .lq-ct.lq-esq .lq-fundo { left: 16px; }
-.lq-ct.lq-esq .lq-foto { left: 8px; }
 .lq-ct.lq-esq .lq-cab { left: 366px; }
 .lq-ct.lq-esq .lq-st { left: 374px; }
