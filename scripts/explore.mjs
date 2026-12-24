@@ -447,7 +447,7 @@ export const Explore = {
     if (L.fogMark !== mark) {
       this._dropFog();
       const area = canvas.dimensions.sceneRect;
-      const image = fogSheet({ hidden: hidden.map((k) => this._poly(k, -0.04)), shown: [...rev].map((k) => this._poly(k)), area, size, style: look.style, base: look.base });
+      const image = fogSheet({ hidden: hidden.map((k) => this._poly(k, -0.04)), shown: [...rev].map((k) => this._poly(k)), area, size, look });
       L.sheet.texture = PIXI.Texture.from(image);
       L.sheet.position.set(area.x, area.y);
       L.sheet.width = area.width;

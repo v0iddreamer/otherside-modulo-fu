@@ -1,18 +1,40 @@
 import { MODULE_ID, setting, streamOn } from '../../util.mjs';
 
+/** Base, destaque, apoio e moldura. O fundo dos painéis nasce da base (tones). */
 const palettes = {
   tinta:['#2f3cf2','#ff2f9e','#5ef0ff'],
-  vinho:['#7a1238','#ffb52e','#ff9d7a'],
-  mata:['#0d6b52','#ff7a3d','#8dffcf'],
-  noite:['#43308f','#6fffd2','#b9a5ff']
+  vinho:['#7a1238','#ffb52e','#ff9d7a','#ffcf8a'],
+  mata:['#0d6b52','#ff7a3d','#8dffcf','#ffd9a0'],
+  noite:['#43308f','#6fffd2','#b9a5ff','#d8ccff'],
+  abismo:['#0b5b7a','#ffd84a','#8fe9ff','#c9f3ff'],
+  cerejeira:['#9c2458','#ffb0cf','#bff2d6','#ffd9e6'],
+  deserto:['#8f4312','#3fe3d2','#ffd68a','#ffe1ad'],
+  veneno:['#4b1f7d','#b8ff45','#ff9af0','#e3c2ff'],
+  coroa:['#1f3f9e','#ffd24a','#ffffff','#ffe08a'],
+  osso:['#8a1626','#ffe6c2','#ff9482','#f3d3a8'],
+  nanquim:['#3a3a46','#f4f1ea','#b9bccb','#dcdce6']
 };
 const fields = {
   lequeStyle: ['Estilo',{pinceladas:'Pinceladas',pixel:'Pixel',olhar:'Olhar',colagem:'Colagem',constelacao:'Constelação (em avaliação)'}],
   lequeTexture: ['Textura',{seca:'Seca',nanquim:'Nanquim',aquarela:'Aquarela',giz:'Giz',spray:'Spray'}],
-  lequePalette: ['Paleta',{tinta:'Tinta de OtherSide',vinho:'Vinho e ouro',mata:'Mata e brasa',noite:'Noite e menta',propria:'Própria'}],
+  lequePixel: ['Variação',{bits:'16 bits',janela:'Janela de RPG',portatil:'Portátil',terminal:'Terminal'}],
+  lequeOlhar: ['Variação',{lamina:'Lâmina',manga:'Mangá',aco:'Aço',raio:'Raio'}],
+  lequeColagem: ['Papel',{creme:'Creme',caderno:'Caderno',jornal:'Jornal',kraft:'Kraft',papelpreto:'Papel preto'}],
+  lequeConstelacao: ['Céu',{noite:'Noite',aurora:'Aurora',eclipse:'Eclipse',carta:'Carta antiga'}],
+  lequePalette: ['Paleta',{tinta:'Tinta de OtherSide',vinho:'Vinho e ouro',mata:'Mata e brasa',noite:'Noite e menta',abismo:'Abismo',cerejeira:'Cerejeira',deserto:'Deserto e turquesa',veneno:'Veneno',coroa:'Coroa',osso:'Sangue e osso',nanquim:'Preto e branco',propria:'Própria'}],
   lequeRing: ['Borda dos status',{heroi:'Cor do herói',mesa:'Cor da mesa',tipo:'Ruim ou bom',ouro:'Dourada',branca:'Branca',propria:'Própria'}],
   lequeRingFx: ['Efeito da borda',{brilho:'Brilho',linha:'Linha',dupla:'Linha dupla',nada:'Sem borda'}]
 };
+/** A configuração que guarda a variação de cada estilo. */
+const VARIANT={pinceladas:'lequeTexture',pixel:'lequePixel',olhar:'lequeOlhar',colagem:'lequeColagem',constelacao:'lequeConstelacao'};
+/** Combinações prontas: um clique acerta estilo, variação e paleta. */
+const SETS=[
+  ['OtherSide','pinceladas','seca','tinta'],['Mural','pinceladas','spray','veneno'],['Quadro-negro','pinceladas','giz','abismo'],
+  ['Clássico de RPG','pixel','janela','coroa'],['Portátil','pixel','portatil','mata'],['Sistema','pixel','terminal','noite'],
+  ['Mangá','olhar','manga','nanquim'],['Cavaleiro','olhar','aco','osso'],['Tempestade','olhar','raio','abismo'],
+  ['Diário de viagem','colagem','kraft','deserto'],['Caderno','colagem','caderno','cerejeira'],['Manchete','colagem','jornal','osso'],
+  ['Aurora','constelacao','aurora','noite'],['Eclipse','constelacao','eclipse','vinho'],['Navegante','constelacao','carta','abismo']
+];
 const RING='#ffd93b';
 export const LEQUE_STYLES=fields.lequeStyle[1];
 export function registerLeque(onChange){
@@ -21,7 +43,7 @@ export function registerLeque(onChange){
     return {name,scope:'world',config:false,type:String,choices,default:Object.keys(choices)[0],onChange};
   }
   game.settings.register(MODULE_ID,'lequeStyle',choice('lequeStyle'));
-  game.settings.register(MODULE_ID,'lequeTexture',choice('lequeTexture'));
+  for(const key of Object.values(VARIANT))game.settings.register(MODULE_ID,key,choice(key));
   game.settings.register(MODULE_ID,'lequePalette',choice('lequePalette'));
   game.settings.register(MODULE_ID,'lequeRing',choice('lequeRing'));
   game.settings.register(MODULE_ID,'lequeRingFx',choice('lequeRingFx'));
@@ -29,9 +51,9 @@ export function registerLeque(onChange){
   game.settings.register(MODULE_ID,'lequeColors',{scope:'world',config:false,type:Array,default:[...palettes.tinta],onChange});
 }
 function read(){
-  const values={lequeStyle:setting('lequeStyle'),lequeTexture:setting('lequeTexture'),lequePalette:setting('lequePalette'),lequeRing:setting('lequeRing'),lequeRingFx:setting('lequeRingFx')};
+  const values={};
   for(const [key,[,opts]] of Object.entries(fields)){
-    const v=values[key];
+    const v=setting(key);
     values[key]=Object.hasOwn(opts,v)?v:Object.keys(opts)[0];
   }
   const colors=setting('lequeColors');
@@ -44,7 +66,7 @@ let sample=null;
 /** Estilo e textura que valem agora, contando a prévia do mestre. */
 export const currentStyle=()=>{
   const v=sample??read();
-  return {style:v.lequeStyle,texture:v.lequeTexture};
+  return {style:v.lequeStyle,texture:v.lequeTexture,variant:v[VARIANT[v.lequeStyle]]};
 };
 
 /** Borda dos ícones de status. A cor do herói é lida no próprio cartão; em "Ruim ou bom" depende da condição. */
@@ -57,7 +79,7 @@ export function statusRing(){
 /** Base, destaque e apoio que valem agora, já legíveis. */
 export function currentColors(){
   const v=sample??read();
-  return (palettes[v.lequePalette]??v.lequeColors).map((c,i)=>readable(c,i?'p':'b'));
+  return (palettes[v.lequePalette]??v.lequeColors).slice(0,3).map((c,i)=>readable(c,i?'p':'b'));
 }
 
 const INK=[10,7,22], WHITE=[255,255,255];
@@ -75,10 +97,26 @@ export function readable(hex,role){
   for(let i=0;i<20&&contrast(c,ink)<4.5;i++)c=c.map((v,k)=>Math.round(v+(goal[k]-v)*.12));
   return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');
 }
+const mix=(a,b,t)=>'#'+rgb(a).map((v,i)=>Math.round(v+(rgb(b)[i]-v)*t).toString(16).padStart(2,'0')).join('');
+/** Todas as cores da mesa como variáveis de CSS: as três da paleta e os fundos, molduras e céus que nascem delas. */
+export function tones(){
+  const v=sample??read();
+  const [b,p,n]=currentColors();
+  const own={'--lq-b':b,'--lq-p':p,'--lq-nb':n,'--lq-borda':outlineFor(p),'--lq-sobre':inkOn(p)};
+  // a Tinta de OtherSide guarda os tons desenhados à mão (padrões em leque.css e leque-variacoes.css)
+  if(v.lequePalette==='tinta')return own;
+  const frame=palettes[v.lequePalette]?.[3]??mix(n,'#ffffff',.35);
+  const k=mix(b,'#04030a',.9);
+  return {...own,'--lq-k':k,'--lq-k2':mix(b,k,.74),'--lq-bm':mix(b,k,.8),'--lq-pn':mix(b,k,.88),
+    '--lq-moldp':frame,'--lq-moldp2':mix(frame,k,.42),'--lq-moldc':frame,
+    '--lq-z0':mix(b,'#ffffff',.1),'--lq-z1':mix(b,k,.45),'--lq-z2':mix(b,k,.7),'--lq-z3':mix(b,k,.86),'--lq-z4':mix(k,'#000000',.4)};
+}
+/** Letra que se lê sobre a cor de destaque. */
+export const inkOn=hex=>contrast(rgb(hex),WHITE)<2.8?'var(--lq-k)':'#fff';
 /** Contorno branco some em volta de cor clara: aí ele fica preto. */
 export const outlineFor=hex=>contrast(rgb(hex),WHITE)<2.2?'var(--lq-k)':'#fff';
 export function clearSample(){sample=null}
-const variables=['--lq-b','--lq-p','--lq-nb'];
+const variables=['--lq-b','--lq-p','--lq-nb','--lq-borda','--lq-sobre','--lq-k','--lq-k2','--lq-bm','--lq-pn','--lq-moldp','--lq-moldp2','--lq-moldc','--lq-z0','--lq-z1','--lq-z2','--lq-z3','--lq-z4'];
 export function applyLeque(root,enabled=true){
   if(!enabled||setting('tableLayout')!=='leque'){
     if(root.dataset.layout==='leque'){
@@ -86,6 +124,7 @@ export function applyLeque(root,enabled=true){
       delete root.dataset.lequeStyle;
       delete root.dataset.lequeTx;
       delete root.dataset.lqTx;
+      delete root.dataset.lqVar;
       for(const k of variables)root.style.removeProperty(k);
     }
     return false;
@@ -95,17 +134,19 @@ export function applyLeque(root,enabled=true){
   root.dataset.lequeStyle=v.lequeStyle;
   root.dataset.lequeTx=v.lequeTexture;
   root.dataset.lqTx=v.lequeTexture; // é daqui que o CSS tira as imagens da textura, em todo painel
-  const colors=currentColors();
-  variables.forEach((k,i)=>root.style.setProperty(k,colors[i]));
+  root.dataset.lqVar=v[VARIANT[v.lequeStyle]];
+  const colors=tones();
+  for(const k of variables)colors[k]?root.style.setProperty(k,colors[k]):root.style.removeProperty(k);
   return true;
 }
 
 const chip=(key,id,name,extra='')=>`<label class="j-op"><input type="radio" name="${key}" value="${id}"><span data-op="${id}">${extra}${name}</span></label>`;
-const swatch=colors=>`<i>${colors.map(c=>`<u style="background:${c}"></u>`).join('')}</i>`;
+const swatch=colors=>`<i>${colors.slice(0,3).map(c=>`<u style="background:${c}"></u>`).join('')}</i>`;
 /** Metade "Mesa toda" da janela Aparência: só o mestre vê, e vale para todos ao salvar. */
 export const lequeForm=()=>`<div class="lq-mesa-toda">
+  <h4>Combinações prontas</h4><div class="lq-prontas">${SETS.map(([name,,,palette],i)=>`<button type="button" data-pronta="${i}" aria-pressed="false">${swatch(palettes[palette])}${name}</button>`).join('')}</div>
   <h4>${fields.lequeStyle[0]}</h4><div class="j-ops lq-estilos">${Object.entries(LEQUE_STYLES).map(([id,name])=>chip('lequeStyle',id,name.replace(/ \(.*/,''))).join('')}</div>
-  <div data-se="pinceladas"><h4>${fields.lequeTexture[0]}</h4><div class="j-ops">${Object.entries(fields.lequeTexture[1]).map(([id,name])=>chip('lequeTexture',id,name)).join('')}</div></div>
+  ${Object.entries(VARIANT).map(([style,key])=>`<div data-se="${style}"><h4>${fields[key][0]}</h4><div class="j-ops">${Object.entries(fields[key][1]).map(([id,name])=>chip(key,id,name)).join('')}</div></div>`).join('')}
   <h4>${fields.lequePalette[0]}</h4><div class="j-ops lq-paletas">${Object.entries(fields.lequePalette[1]).map(([id,name])=>chip('lequePalette',id,name,palettes[id]?swatch(palettes[id]):'')).join('')}</div>
   <div class="lq-cores">${['Base','Destaque','Apoio'].map(name=>`<label><span>${name}</span><input type="color" aria-label="${name}"></label>`).join('')}</div>
   <h4>${fields.lequeRing[0]}</h4><div class="j-ops">${Object.entries(fields.lequeRing[1]).map(([id,name])=>chip('lequeRing',id,name)).join('')}</div>
@@ -121,7 +162,11 @@ export function lequePick(panel,refresh){
   const preview=()=>{
     sample=draft;
     for(const key of Object.keys(fields))form.querySelector(`[name=${key}][value=${draft[key]}]`).checked=true;
-    form.querySelector('[data-se]').hidden=draft.lequeStyle!=='pinceladas';
+    for(const box of form.querySelectorAll('[data-se]'))box.hidden=box.dataset.se!==draft.lequeStyle;
+    form.querySelectorAll('[data-pronta]').forEach((button,i)=>{
+      const [,style,variant,palette]=SETS[i];
+      button.setAttribute('aria-pressed',draft.lequeStyle===style&&draft[VARIANT[style]]===variant&&draft.lequePalette===palette);
+    });
     form.querySelector('.lq-cores').hidden=draft.lequePalette!=='propria';
     form.querySelector('.lq-anel').hidden=draft.lequeRing!=='propria';
     form.querySelector('[name=lequeRingColor]').value=draft.lequeRingColor;
@@ -130,15 +175,26 @@ export function lequePick(panel,refresh){
   };
   form.addEventListener('input',ev=>{
     const {name,value}=ev.target;
-    if(Object.hasOwn(fields,name)){draft[name]=value;return preview();}
+    if(Object.hasOwn(fields,name)){
+      // paleta própria ainda intocada: começa da que estava em uso, para ajustar em vez de montar do zero
+      if(value==='propria'&&name==='lequePalette'&&String(draft.lequeColors)===String(palettes.tinta))draft.lequeColors=(palettes[draft.lequePalette]??palettes.tinta).slice(0,3);
+      draft[name]=value;return preview();
+    }
     if(name==='lequeRingColor'){draft[name]=value;sample=draft;return refresh();}
     const i=inputs.indexOf(ev.target);
     if(i>=0){draft.lequeColors[i]=value;sample=draft;refresh();}
   });
+  form.addEventListener('click',ev=>{
+    const set=SETS[ev.target.closest('[data-pronta]')?.dataset.pronta];
+    if(!set)return;
+    const [,style,variant,palette]=set;
+    Object.assign(draft,{lequeStyle:style,[VARIANT[style]]:variant,lequePalette:palette});
+    preview();
+  });
   preview();
   return async()=>{
     if(!game.user.isGM||streamOn()||setting('tableLayout')!=='leque')return;
-    for(const k of ['lequeRingColor','lequeRing','lequeRingFx','lequeColors','lequeTexture','lequePalette','lequeStyle']){
+    for(const k of ['lequeRingColor','lequeRing','lequeRingFx','lequeColors',...Object.values(VARIANT),'lequePalette','lequeStyle']){
       if(JSON.stringify(draft[k])!==JSON.stringify(original[k]))await game.settings.set(MODULE_ID,k,draft[k]);
     }
   };

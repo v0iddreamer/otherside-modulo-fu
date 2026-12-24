@@ -45,7 +45,7 @@
   --ci-foe-dim: radial-gradient(ellipse at 70% 45%, rgba(42, 26, 92, .6) 0%, rgba(11, 22, 64, .7) 45%, rgba(5, 10, 31, .85) 100%);
   --cmd-hot-bg: #ff2fb4;
   --cmd-hot-ink: #ffffff;
-  position: fixed; inset: 0; z-index: 60; pointer-events: none;
+  position: fixed; inset: 0; z-index: var(--osc-camada, 58); pointer-events: none;
   font-family: var(--f-ui); color: var(--ink);
 }
 #osc-root[data-theme="neonnoir"], #osc-root[data-mode][data-hud2-theme][data-theme="neonnoir"] {
@@ -1181,7 +1181,7 @@ body.osc-stream .osc-stream-exit { display: block; }
 #osc-root[data-calm="1"] .osc-card-orbit, #osc-root[data-intensity="minimal"] .osc-card-orbit { animation-duration: 6s; }
 #osc-root[data-calm="1"] #osc-stage .osc-card.is-ready { animation: none; }
 /* editor do enquadramento do retrato */
-.osc-fe { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; background: rgba(7, 4, 14, .72); font-family: 'OSC VT', monospace; color: #fff; }
+.osc-fe { position: fixed; inset: 0; z-index: calc(var(--osc-camada, 58) + 1); display: grid; place-items: center; background: rgba(7, 4, 14, .72); font-family: 'OSC VT', monospace; color: #fff; }
 .osc-fe-box { background: #120a22; border: 2px solid #ff2bd6; box-shadow: 0 0 24px rgba(255, 43, 214, .45), 6px 6px 0 #22f0ff; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
 .osc-fe-head { font-family: 'OSC Jersey', sans-serif; font-size: 28px; letter-spacing: 2px; }
 .osc-fe-view { position: relative; width: 620px; height: 540px; overflow: hidden; display: grid; place-items: center; cursor: grab; touch-action: none; user-select: none;
@@ -1300,7 +1300,7 @@ body.osc-stream .osc-stream-exit { display: block; }
 #osc-root[data-hide-pops="1"] .osc-pop { display: none; }
 #osc-root[data-hide-worldnames="1"] .osc-wlabel:not(.is-on) { display: none; }
 /* painel PERSONALIZAR (fica fora do #osc-root: não herda o tema, para continuar legível com qualquer escolha) */
-.osc-pz { position: fixed; right: 16px; top: 60px; bottom: 16px; width: 360px; z-index: 10000; display: flex; flex-direction: column; background: #120a22; color: #fff;
+.osc-pz { position: fixed; right: 16px; top: 60px; bottom: 16px; width: 360px; z-index: calc(var(--osc-camada, 58) + 1); display: flex; flex-direction: column; background: #120a22; color: #fff;
   border: 2px solid #ff2bd6; box-shadow: 0 0 24px rgba(255, 43, 214, .4), 6px 6px 0 #22f0ff; font-family: 'OSC Mono', monospace; font-size: 14px; }
 .osc-pz-head { padding: 10px 14px 8px; border-bottom: 1px solid #3a2a55; display: flex; flex-direction: column; gap: 2px; }
 .osc-pz-head b { font-family: 'OSC Jersey', sans-serif; font-weight: 400; font-size: 26px; letter-spacing: 2px; }

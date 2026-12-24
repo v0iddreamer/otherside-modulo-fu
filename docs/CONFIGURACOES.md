@@ -47,15 +47,19 @@ Gerado com `node tools/settings-inventory.mjs`. A leitura direta mostra onde com
 | `streamView` | Mesa | Transmissão · Câmera | `broadcast.mjs` |
 | `streamVolume` | Mesa | Transmissão · Volume | `sfx.mjs` |
 
-## 24 registros internos
+## 28 registros internos
 
 | Chave | Escopo | Função | Leituras em scripts/ |
 |---|---|---|---|
-| `lequeStyle` | Mesa | Estilo | `features/leque/layout.mjs` |
-| `lequeTexture` | Mesa | Textura | `features/leque/layout.mjs` |
-| `lequePalette` | Mesa | Paleta | `features/leque/layout.mjs` |
-| `lequeRing` | Mesa | Borda dos status | `features/leque/layout.mjs` |
-| `lequeRingFx` | Mesa | Efeito da borda | `features/leque/layout.mjs` |
+| `lequeStyle` | Mesa | Estilo | Rever acesso indireto |
+| `lequeTexture` | Mesa | Textura | Rever acesso indireto |
+| `lequePixel` | Mesa | Variação | Rever acesso indireto |
+| `lequeOlhar` | Mesa | Variação | Rever acesso indireto |
+| `lequeColagem` | Mesa | Papel | Rever acesso indireto |
+| `lequeConstelacao` | Mesa | Céu | Rever acesso indireto |
+| `lequePalette` | Mesa | Paleta | Rever acesso indireto |
+| `lequeRing` | Mesa | Borda dos status | Rever acesso indireto |
+| `lequeRingFx` | Mesa | Efeito da borda | Rever acesso indireto |
 | `lequeRingColor` | Mesa | Interno | `features/leque/layout.mjs` |
 | `lequeColors` | Mesa | Interno | `features/leque/layout.mjs` |
 | `staging` | Mesa | Interno | `battle-bg.mjs`, `explore.mjs`, `features/encounters/session.mjs`, `features/forge/roster.mjs`, `staging.mjs` |

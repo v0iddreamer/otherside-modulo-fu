@@ -38,7 +38,7 @@ function brushArt({ s, lo, n }) {
 const TOWER = 'M0 400h120v-40h120v-40h160v40h60v60h40v80h24v160h16v220h-24v120h-40v80H0z';
 const MIST = new URL('../../../styles/leque/pixel-nevoa.webp', import.meta.url).href;
 const pixelArt = () => svg(`<defs><pattern id="lq-pt" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="8" cy="8" r="4.2" fill="#0a0716"/></pattern><linearGradient id="lq-mg" x1="0" y1="1" x2=".7" y2="0"><stop offset=".1" stop-color="#fff"/><stop offset=".7" stop-color="#000"/></linearGradient><mask id="lq-mk"><rect width="1100" height="1080" fill="url(#lq-mg)"/></mask><clipPath id="lq-cx"><path d="${TOWER}"/></clipPath></defs>
-  <path d="${TOWER}" fill="#0a0716" transform="translate(16 12)"/><path d="${TOWER}" fill="none" stroke="#ff9c86" stroke-width="20"/><path d="${TOWER}" fill="none" style="stroke:var(--lq-p)" stroke-width="8"/>
+  <path d="${TOWER}" fill="#0a0716" transform="translate(16 12)"/><path d="${TOWER}" fill="none" stroke="var(--lq-mo)" stroke-width="20"/><path d="${TOWER}" fill="none" style="stroke:var(--lq-p)" stroke-width="8"/>
   <g clip-path="url(#lq-cx)"><rect width="1100" height="1080" style="fill:var(--lq-b)"/><image href="${MIST}" width="1100" height="1080" preserveAspectRatio="none" opacity=".4"/><rect width="1100" height="1080" fill="url(#lq-pt)" mask="url(#lq-mk)" opacity=".75"/></g>`);
 
 /* ------------------------------------------------------------------ Constelação */
@@ -50,7 +50,7 @@ const SIGNS = [
   [[[0, 8], [34, -8], [52, 30], [92, 30], [110, -8], [142, 8], [128, 56], [108, 104], [72, 122], [36, 104], [14, 56], [0, 8]]],
 ];
 const SKY = [210, 800];
-const GOLD = '#ffe0a0';
+const GOLD = 'var(--lq-or)';
 const starY = (i, s) => 396 + i * 96 + (i < s ? -8 : i > s ? 8 : 0);
 const arc = (y, r) => SKY[0] + Math.sqrt(Math.max(0, r * r - (y - SKY[1]) ** 2));
 const noise = (k) => {
@@ -63,7 +63,7 @@ const f1 = (x) => x.toFixed(1);
 
 function constellation(lines, dx, dy, k, color, opacity, r = 14) {
   const pts = lines.map((l) => l.map(([x, y]) => [dx + x * k, dy + y * k]));
-  return `<g opacity="${opacity}"><path d="${pts.map((q) => `M${q.join('L')}`).join('')}" fill="none" stroke="${color}" stroke-width="3" stroke-dasharray="9 5"/>${pts.flat().map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${r * 0.75}" fill="#0b1040"/><path d="${star(x, y, i % 3 ? r : r * 1.6)}" fill="${i % 3 ? color : '#fff'}"/>`).join('')}</g>`;
+  return `<g opacity="${opacity}"><path d="${pts.map((q) => `M${q.join('L')}`).join('')}" fill="none" stroke="${color}" stroke-width="3" stroke-dasharray="9 5"/>${pts.flat().map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${r * 0.75}" fill="var(--lq-nv2)"/><path d="${star(x, y, i % 3 ? r : r * 1.6)}" fill="${i % 3 ? color : 'var(--lq-est)'}"/>`).join('')}</g>`;
 }
 
 /** O disco do céu não muda com a escolha: é desenhado uma vez só. */
@@ -77,7 +77,7 @@ function skyDisc() {
     const o = (noise(i + 500) + noise(i + 700) - 1) * 95;
     const [x, y] = milky ? [210 + t * 0.62 - o * 0.78, 800 + t * -0.78 - o * 0.62] : onSky(Math.sqrt(noise(i + 300)) * 362, noise(i) * 360);
     if ((x - 210) ** 2 + (y - 800) ** 2 > 362 * 362) return '';
-    return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(milky ? 0.8 + noise(i + 90) * 1.5 : 1 + noise(i + 90) * 2.4)}" fill="${i % 7 ? '#fff' : i % 2 ? GOLD : '#a9b8ff'}" opacity="${f1(0.45 + noise(i + 50) * 0.55)}"/>`;
+    return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(milky ? 0.8 + noise(i + 90) * 1.5 : 1 + noise(i + 90) * 2.4)}" fill="${i % 7 ? 'var(--lq-est)' : i % 2 ? GOLD : '#a9b8ff'}" opacity="${f1(0.45 + noise(i + 50) * 0.55)}"/>`;
   }).join('');
   const rays = range(12).map((i) => `M${onSky(90, i * 30).map(f1).join(' ')}L${onSky(362, i * 30).map(f1).join(' ')}`).join('');
   const moons = range(24).map((i) => {
@@ -94,7 +94,7 @@ function skyDisc() {
     return `<circle cx="${f1(x)}" cy="${f1(y)}" r="2.6" fill="${GOLD}"/>`;
   }).join('');
   disc = {
-    under: `<circle cx="222" cy="812" r="458" fill="#050720" opacity=".55"/>${ring(456, GOLD)}${ring(451, '#0a0f36')}${ring(408, GOLD)}${ring(404, '#0d1444')}${ring(367, GOLD)}${ring(364, 'url(#lq-ceu)')}`,
+    under: `<circle cx="222" cy="812" r="458" fill="var(--lq-nv3)" opacity=".55"/>${ring(456, GOLD)}${ring(451, 'var(--lq-nv2)')}${ring(408, GOLD)}${ring(404, 'var(--lq-nv)')}${ring(367, GOLD)}${ring(364, 'url(#lq-ceu)')}`,
     inside: `<g filter="url(#lq-nev)"><path d="M-40 1110L440 500" stroke="#8e7bff" stroke-width="120" opacity=".5"/><path d="M-20 1090L450 490" stroke="#ff9ee0" stroke-width="40" opacity=".34"/></g><g fill="none" stroke="${GOLD}" stroke-width="2" opacity=".42"><circle cx="210" cy="800" r="90"/><circle cx="210" cy="800" r="180"/><circle cx="210" cy="800" r="272"/><path d="${rays}"/><ellipse cx="210" cy="800" rx="364" ry="150" transform="rotate(-24 210 800)" stroke-dasharray="14 8"/></g>${dust}
       ${constellation([[[0, 60], [42, 34], [90, 40], [126, 70], [122, 122], [182, 140], [190, 88], [126, 70]]], 236, 452, 0.72, GOLD, 0.8)}${constellation([[[0, 0], [46, 40], [92, 8], [140, 50], [190, 22]]], -40, 470, 0.8, GOLD, 0.9)}${constellation([[[0, 0], [30, 52], [4, 104], [46, 150]], [[30, 52], [88, 60]]], 478, 850, 0.72, GOLD, 0.9)}`,
     over: moons + dots,
@@ -106,11 +106,11 @@ function skyDisc() {
 function skyArt({ s, lo, n, order }) {
   const d = skyDisc();
   const nodes = range(7).filter((i) => i >= lo && i < lo + n).map((i) => [arc(starY(i, s), 430), starY(i, s), i]);
-  return svg(`<defs><radialGradient id="lq-ceu" cx=".5" cy=".4"><stop offset="0" stop-color="#3441a0"/><stop offset=".6" stop-color="#172268"/><stop offset="1" stop-color="#0a0f36"/></radialGradient><filter id="lq-nev"><feGaussianBlur stdDeviation="26"/></filter><clipPath id="lq-disco"><circle cx="210" cy="800" r="364"/></clipPath></defs>
-    <g class="lq-bk">${d.under}<g clip-path="url(#lq-disco)">${d.inside}${constellation(SIGNS[(order ?? 0) % SIGNS.length], 458, 668, 0.72, '#fff', 1, 8.5)}</g>${d.over}</g>${d.ticks}
+  return svg(`<defs><radialGradient id="lq-ceu" cx=".5" cy=".4"><stop offset="0" stop-color="var(--lq-nv0)"/><stop offset=".6" stop-color="var(--lq-nv1)"/><stop offset="1" stop-color="var(--lq-nv2)"/></radialGradient><radialGradient id="lq-coroa"><stop offset=".6" stop-color="#fff"/><stop offset=".68" stop-color="var(--lq-or)" stop-opacity=".8"/><stop offset="1" stop-color="var(--lq-or)" stop-opacity="0"/></radialGradient><filter id="lq-nev"><feGaussianBlur stdDeviation="26"/></filter><clipPath id="lq-disco"><circle cx="210" cy="800" r="364"/></clipPath></defs>
+    <g class="lq-bk">${d.under}<g clip-path="url(#lq-disco)">${d.inside}${constellation(SIGNS[(order ?? 0) % SIGNS.length], 458, 668, 0.72, 'var(--lq-est)', 1, 8.5)}</g><g class="lq-eclipse"><circle cx="210" cy="800" r="364" fill="#030205"/><circle cx="210" cy="800" r="364" fill="url(#lq-coroa)"/><circle cx="210" cy="800" r="228" fill="#030205" stroke="#fff" stroke-width="3"/></g>${d.over}</g>${d.ticks}
     ${nodes.map(([x, y, i]) => (i === s
-      ? `<path d="${star(x, y, 74)}" fill="#050720"/><path d="${star(x, y, 62)}" fill="#fff"/><path d="${star(x, y, 38, 0.32)}" style="fill:var(--lq-p)"/>`
-      : `<circle cx="${x}" cy="${y}" r="19" fill="#0a0f36"/><path d="${star(x, y, 29, 0.34)}" fill="${GOLD}" stroke="#050720" stroke-width="5" paint-order="stroke"/>`)).join('')}`);
+      ? `<path d="${star(x, y, 74)}" fill="var(--lq-nv3)"/><path d="${star(x, y, 62)}" fill="#fff"/><path d="${star(x, y, 38, 0.32)}" style="fill:var(--lq-p)"/>`
+      : `<circle cx="${x}" cy="${y}" r="19" fill="var(--lq-nv2)"/><path d="${star(x, y, 29, 0.34)}" fill="${GOLD}" stroke="var(--lq-nv3)" stroke-width="5" paint-order="stroke"/>`)).join('')}`);
 }
 
 /* ------------------------------------------------------------------ estilos */

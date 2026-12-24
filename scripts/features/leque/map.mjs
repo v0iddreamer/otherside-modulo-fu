@@ -5,7 +5,7 @@
  * Ela cobre inteiro todo hexágono escondido; o desenho irregular da borda só avança para dentro do que
  * o grupo já descobriu, então nunca mostra um pedaço do que falta.
  */
-import { currentStyle, currentColors } from './layout.mjs';
+import { currentStyle, currentColors, tones } from './layout.mjs';
 
 const TILE = 512;
 const SHEET = 2560;
@@ -67,13 +67,66 @@ function wrapped(g, x, y, r, draw) {
 }
 
 /* ------------------------------------------------------------------ material de cada estilo */
-/** dark e light: os dois tons da névoa; rim: a luz do mapa na beirada. */
-const FOG = {
-  pinceladas: (base) => ({ dark: mixHex(base, 0x070512, 0.93), light: mixHex(base, 0x17123a, 0.76), rim: 0xaeb8ff }),
-  pixel: () => ({ dark: 0x0b0b2a, light: 0x262659, rim: 0xff9c86 }),
-  olhar: () => ({ dark: 0x08060f, light: 0x211b33, rim: 0xffffff }),
-  colagem: () => ({ dark: 0x2a2438, light: 0x443c58, rim: 0xf3e9d2 }),
-  constelacao: () => ({ dark: 0x080d30, light: 0x1c2768, rim: 0xffe0a0 }),
+/** Beirada clara da névoa em cada variação; as que não estão aqui usam a moldura da paleta. */
+const RIM = {
+  janela: 0xffffff, lamina: 0xffffff, manga: 0xffffff, aco: 0xc6ccdb,
+  creme: 0xf3e9d2, caderno: 0xf6f8f6, jornal: 0xf0ede5, kraft: 0xcda673, papelpreto: 0x8a81a6,
+};
+/** dark e light: os dois tons da névoa; rim: a luz do mapa na beirada. A Tinta de OtherSide tem tons próprios. */
+function fogTone({ style, variant, base, support, frame }) {
+  const night = (a, b) => ({ dark: mixHex(base, 0x070512, a), light: mixHex(base, 0x17123a, b) });
+  const shades = {
+    pinceladas: night(0.93, 0.76),
+    pixel: frame ? night(0.88, 0.64) : { dark: 0x0b0b2a, light: 0x262659 },
+    olhar: frame ? night(0.95, 0.8) : { dark: 0x08060f, light: 0x211b33 },
+    colagem: frame ? { dark: mixHex(base, 0x221d2e, 0.86), light: mixHex(base, 0x4a4360, 0.8) } : { dark: 0x2a2438, light: 0x443c58 },
+    constelacao: frame ? night(0.86, 0.5) : { dark: 0x080d30, light: 0x1c2768 },
+  }[style];
+  if (variant === 'eclipse') Object.assign(shades, { dark: 0x060509, light: 0x1d1822 });
+  if (variant === 'carta') Object.assign(shades, { dark: 0x3a2716, light: 0x614428 });
+  const line = ['portatil', 'terminal', 'raio', 'aurora'].includes(variant) ? support : null;
+  const rim = style === 'pinceladas' ? 0xaeb8ff : RIM[variant] ?? line ?? frame ?? (style === 'pixel' ? 0xff9c86 : 0xffe0a0);
+  return { ...shades, rim };
+}
+
+/** Traço que só uma variação tem, por cima do material do estilo. */
+const EXTRA = {
+  terminal(g, tone) {
+    g.globalAlpha = 0.16;
+    g.fillStyle = css(tone.rim);
+    for (let y = 0; y < TILE; y += 8) g.fillRect(0, y, TILE, 2);
+  },
+  portatil(g) {
+    g.globalAlpha = 0.45;
+    g.fillStyle = '#000';
+    for (let n = 0; n < TILE; n += 8) {
+      g.fillRect(n, 0, 1.5, TILE);
+      g.fillRect(0, n, TILE, 1.5);
+    }
+  },
+  aco(g) {
+    g.globalAlpha = 0.09;
+    g.fillStyle = '#fff';
+    for (let x = 0; x < TILE; x += 4) g.fillRect(x, 0, (x * 7) % 3 ? 1 : 2, TILE);
+  },
+  raio(g, tone) {
+    g.globalAlpha = 0.2;
+    g.strokeStyle = css(tone.rim);
+    g.lineWidth = 2;
+    for (let x = -TILE; x < TILE; x += 64) {
+      g.beginPath();
+      g.moveTo(x, 0);
+      g.lineTo(x + TILE, TILE);
+      g.stroke();
+    }
+  },
+  aurora(g, tone) {
+    for (let x = 0; x < TILE; x++) {
+      g.globalAlpha = Math.max(0, Math.sin((x / TILE) * Math.PI * 4)) ** 2 * 0.2;
+      g.fillStyle = css(tone.rim);
+      g.fillRect(x, 0, 1, TILE);
+    }
+  },
 };
 
 const PAINT = {
@@ -170,14 +223,18 @@ const PAINT = {
 };
 
 const tiles = new Map();
-function tile(style, base) {
-  const key = `${style}|${base}`;
+function tile(look) {
+  const { style, variant, mark: key } = look;
   if (!tiles.has(key)) {
-    const tone = FOG[style](base);
+    const tone = fogTone(look);
     const { cv, g } = sheet(TILE);
     g.fillStyle = css(tone.dark);
     g.fillRect(0, 0, TILE, TILE);
     PAINT[style](g, tone, seeded(7));
+    if (EXTRA[variant]) {
+      g.globalAlpha = 1;
+      EXTRA[variant](g, tone);
+    }
     tiles.set(key, { cv, tone });
   }
   return tiles.get(key);
@@ -285,10 +342,11 @@ const SPILL = {
 };
 
 /** Desenha a névoa inteira numa imagem. hidden e shown: hexágonos; area: { x, y, width, height } da cena. */
-export function fogSheet({ hidden, shown, area, size, style, base }) {
+export function fogSheet({ hidden, shown, area, size, look }) {
+  const { style } = look;
   const k = Math.min(1, SHEET / Math.max(area.width, area.height));
   const { cv, g } = sheet(Math.max(1, Math.round(area.width * k)), Math.max(1, Math.round(area.height * k)));
-  const { cv: paint, tone } = tile(style, base);
+  const { cv: paint, tone } = tile(look);
   const sides = frontier(shown);
   const world = (c) => c.setTransform(k, 0, 0, k, -area.x * k, -area.y * k);
   // 1. a forma: o que está escondido, com a beirada avançando para dentro do descoberto
@@ -396,7 +454,9 @@ export function lightTexture() {
 
 /** Estilo e cores do mapa agora. mark identifica a combinação, para saber quando refazer a névoa. */
 export function mapLook() {
-  const { style } = currentStyle();
+  const { style, variant } = currentStyle();
   const [base, accent, support] = currentColors().map(toHex);
-  return { style, base, accent, support, mark: `${style}|${base}` };
+  const own = tones()['--lq-moldp'];
+  const frame = own ? toHex(own) : null;
+  return { style, variant, base, accent, support, frame, mark: [style, variant, base, support, frame].join('|') };
 }

@@ -17,7 +17,7 @@
 .lq-bn-arte { right: 40px; bottom: -40px; width: 860px; height: 102%; }
 .lq-bn-arte > div { position: absolute; inset: 0; filter: drop-shadow(6px 0 0 #fff) drop-shadow(-6px 0 0 #fff) drop-shadow(10px 8px 0 var(--lq-k)); }
 .lq-bn .lq-arte { position: absolute; max-width: none; }
-.lq-bn.is-foe { --lq-b: #1b1636; }
+.lq-bn.is-foe { --lq-b: var(--lq-bm); }
 .lq-bn.is-win { --lq-p: #ffd93b; }
 .lq-bn.is-lose { --lq-b: #3b1022; --lq-p: #ff6b7d; }
 .lq-bn-fumble { --lq-b: #38334d; --lq-p: #b9b3d6; }
@@ -80,12 +80,12 @@
 .lq-bn.lq-pixel .lq-bn-faixa { left: 40px; right: 40px; height: 440px; margin-top: -220px; }
 .lq-bn.lq-pixel .lq-bn-faixa i { clip-path: var(--lq-degrau); }
 .lq-bn.lq-pixel .lq-b1 { background: var(--lq-k); translate: 18px 18px; }
-.lq-bn.lq-pixel .lq-b2 { background: linear-gradient(#ff9c86, #ff9c86); }
+.lq-bn.lq-pixel .lq-b2 { background: linear-gradient(var(--lq-mo), var(--lq-mo)); }
 .lq-bn.lq-pixel .lq-bn-faixa .lq-b3 { inset: 12px; background: radial-gradient(#0a0716 5px, #0000 5.6px) 0 0/22px 22px, linear-gradient(90deg, var(--lq-b) 40%, var(--lq-p)); }
 .lq-bn.lq-pixel .lq-bn-txt b { -webkit-text-stroke-width: 24px; }
 .lq-bn.lq-pixel .lq-bn-txt small { background: var(--lq-p); clip-path: polygon(0 8px, 8px 8px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 8px), 0 calc(100% - 8px)); }
 .lq-bn.lq-pixel:is(.lq-bn-short, .lq-bn-skill) .lq-bn-faixa { left: 410px; right: 350px; height: 170px; margin-top: -85px; }
-.lq-bn.lq-pixel .lq-bn-lista li { border: 6px solid #ff9c86; }
+.lq-bn.lq-pixel .lq-bn-lista li { border: 6px solid var(--lq-mo); }
 .lq-bn.lq-pixel .lq-bn-arte > div { filter: drop-shadow(10px 0 0 #fff) drop-shadow(-10px 0 0 #fff) drop-shadow(14px 14px 0 var(--lq-k)); }
 
 /* ------------------------------------------------------------------ Olhar: lâmina branca e os olhos de quem age */
@@ -119,38 +119,38 @@
 .lq-bn.lq-colagem .lq-bn-faixa .lq-b3 { inset: 80% 50% -14% 4%; rotate: 2deg; }
 .lq-bn.lq-colagem .lq-bn-faixa .lq-b3::after { background: var(--lq-nb); }
 .lq-bn.lq-colagem .lq-bn-txt b { display: flex; align-items: center; height: calc(210px * var(--lq-cabe, 1)); font-size: calc(140px * var(--lq-cabe, 1)); -webkit-text-stroke: 0; color: var(--lq-k); }
-.lq-bn.lq-colagem .lq-bn-txt b i { padding: .02em .09em .1em; margin: 0 .015em; background: #f3e9d2; box-shadow: .04em .05em 0 #0a0716aa; }
+.lq-bn.lq-colagem .lq-bn-txt b i { padding: .02em .09em .1em; margin: 0 .015em; background: var(--lq-claro); box-shadow: .04em .05em 0 #0a0716aa; }
 .lq-bn.lq-colagem .lq-bn-txt b .lq-sp { width: .32em; background: none; box-shadow: none; }
-.lq-bn.lq-colagem .lq-bn-txt b i:not(.lq-sp):nth-child(3n+1) { rotate: -5deg; background: var(--lq-k); color: #f3e9d2; }
+.lq-bn.lq-colagem .lq-bn-txt b i:not(.lq-sp):nth-child(3n+1) { rotate: -5deg; background: var(--lq-k); color: var(--lq-claro); }
 .lq-bn.lq-colagem .lq-bn-txt b i:not(.lq-sp):nth-child(3n+2) { rotate: 3deg; translate: 0 6%; }
 .lq-bn.lq-colagem .lq-bn-txt b i:not(.lq-sp):nth-child(5n) { rotate: -2deg; background: var(--lq-p); color: var(--lq-k); font-size: 1.12em; }
-.lq-bn.lq-colagem .lq-bn-txt small { background: #f3e9d2; font-size: 38px; rotate: 1.5deg; box-shadow: 4px 5px 0 #0a0716aa; }
+.lq-bn.lq-colagem .lq-bn-txt small { background: var(--lq-claro); font-size: 38px; rotate: 1.5deg; box-shadow: 4px 5px 0 #0a0716aa; }
 .lq-bn.lq-colagem .lq-bn-txt p { padding: 4px 18px 6px; background: var(--lq-k); font-size: 40px; -webkit-text-stroke: 0; }
 .lq-bn.lq-colagem:is(.lq-bn-short, .lq-bn-skill) .lq-b3 { display: none; }
 .lq-bn.lq-colagem:is(.lq-bn-short, .lq-bn-skill) .lq-bn-txt b { height: 130px; font-size: calc(76px * var(--lq-cabe, 1)); }
 .lq-bn.lq-colagem:is(.lq-bn-short, .lq-bn-skill) .lq-bn-txt :is(small, p) { font-size: 28px; }
-.lq-bn.lq-colagem .lq-bn-lista li { background: #f3e9d2; color: var(--lq-k); font-size: 38px; rotate: -.6deg; box-shadow: 6px 7px 0 #0a0716aa; }
+.lq-bn.lq-colagem .lq-bn-lista li { background: var(--lq-folha); color: var(--lq-tp); font-size: 38px; rotate: -.6deg; box-shadow: 6px 7px 0 #0a0716aa; }
 .lq-bn.lq-colagem .lq-bn-lista li:nth-child(2) { rotate: .8deg; }
-.lq-bn.lq-colagem .lq-bn-lista small { color: #4b4358; }
-.lq-bn.lq-colagem .lq-bn-lista u { color: #2b36c9; }
+.lq-bn.lq-colagem .lq-bn-lista small { color: var(--lq-tx2); }
+.lq-bn.lq-colagem .lq-bn-lista u { color: var(--lq-azul); }
 
 /* ------------------------------------------------------------------ Constelação: carta do céu, dourado e estrelas */
 .lq-bn.lq-constelacao :is(.lq-bn-faixa, .lq-bn-txt) { rotate: none; }
 .lq-bn.lq-constelacao .lq-bn-faixa { height: 400px; margin-top: -200px; }
-.lq-bn.lq-constelacao .lq-b1 { background: linear-gradient(165deg, #1b2566, #0d1444 55%, #080c2c); border-block: 6px solid #ffe0a0; box-shadow: inset 0 14px 0 -4px #080c2c, inset 0 17px 0 -4px #ffe0a088, inset 0 -14px 0 -4px #080c2c, inset 0 -17px 0 -4px #ffe0a088; }
-.lq-bn.lq-constelacao .lq-b2 { background: url("leque/ceu-3.svg") 0 50%/760px auto; opacity: .75; }
-.lq-bn.lq-constelacao .lq-bn-faixa .lq-b3 { inset: 50% auto auto 100%; width: 940px; height: 940px; margin: -470px 0 0 -1030px; border: 6px solid #ffe0a0; border-radius: 50%; background: url("leque/ceu-1.svg") 24% 22%/300px auto no-repeat, repeating-conic-gradient(#ffe0a0 0 .5deg, #0000 .5deg 7.5deg) , radial-gradient(circle, var(--lq-b) 0 58%, #0d1444 58.4% 100%); box-shadow: inset 0 0 0 12px #080c2c, inset 0 0 0 15px #ffe0a0; }
+.lq-bn.lq-constelacao .lq-b1 { background: var(--lq-gr); border-block: 6px solid var(--lq-or); box-shadow: inset 0 14px 0 -4px var(--lq-nv2), inset 0 17px 0 -4px color-mix(in srgb,var(--lq-or) 53%,#0000), inset 0 -14px 0 -4px var(--lq-nv2), inset 0 -17px 0 -4px color-mix(in srgb,var(--lq-or) 53%,#0000); }
+.lq-bn.lq-constelacao .lq-b2 { background: var(--lq-ceu3) 0 50%/760px auto; opacity: .75; }
+.lq-bn.lq-constelacao .lq-bn-faixa .lq-b3 { inset: 50% auto auto 100%; width: 940px; height: 940px; margin: -470px 0 0 -1030px; border: 6px solid var(--lq-or); border-radius: 50%; background: var(--lq-ceu1) 24% 22%/300px auto no-repeat, repeating-conic-gradient(var(--lq-or) 0 .5deg, #0000 .5deg 7.5deg) , radial-gradient(circle, var(--lq-b) 0 58%, var(--lq-nv) 58.4% 100%); box-shadow: inset 0 0 0 12px var(--lq-nv2), inset 0 0 0 15px var(--lq-or); }
 .lq-bn.lq-constelacao:not(.lq-bn-grande) .lq-bn-faixa .lq-b3 { display: none; }
 .lq-bn.lq-constelacao.is-play .lq-b3 { animation: lq-bn-gira .9s var(--lq-ease) backwards; }
 @keyframes lq-bn-gira { from { transform: rotate(70deg) scale(.6); opacity: 0; } }
-.lq-bn.lq-constelacao .lq-bn-txt b { color: #ffe0a0; -webkit-text-stroke: 14px #080c2c; font-size: calc(165px * var(--lq-cabe, 1)); }
+.lq-bn.lq-constelacao .lq-bn-txt b { color: var(--lq-or); -webkit-text-stroke: 14px var(--lq-nv2); font-size: calc(165px * var(--lq-cabe, 1)); }
 .lq-bn.lq-constelacao .lq-bn-txt small { border-radius: 26px; background: var(--lq-p); font-size: 40px; }
-.lq-bn.lq-constelacao .lq-bn-txt p { -webkit-text-stroke-color: #080c2c; font-size: 42px; }
+.lq-bn.lq-constelacao .lq-bn-txt p { -webkit-text-stroke-color: var(--lq-nv2); font-size: 42px; }
 .lq-bn.lq-constelacao .lq-bn-arte > div { filter: drop-shadow(0 0 20px #a9b8ffaa); }
 .lq-bn.lq-constelacao:is(.lq-bn-short, .lq-bn-skill) .lq-bn-faixa { height: 160px; margin-top: -80px; }
-.lq-bn.lq-constelacao:is(.lq-bn-short, .lq-bn-skill) .lq-b1 { border: 5px solid #ffe0a0; border-radius: 90px; box-shadow: none; }
+.lq-bn.lq-constelacao:is(.lq-bn-short, .lq-bn-skill) .lq-b1 { border: 5px solid var(--lq-or); border-radius: 90px; box-shadow: none; }
 .lq-bn.lq-constelacao:is(.lq-bn-short, .lq-bn-skill) .lq-b2 { border-radius: 90px; background-size: 420px auto; }
 .lq-bn.lq-constelacao:is(.lq-bn-short, .lq-bn-skill) .lq-bn-txt b { font-size: calc(88px * var(--lq-cabe, 1)); }
 .lq-bn.lq-constelacao:is(.lq-bn-short, .lq-bn-skill) .lq-bn-txt :is(small, p) { font-size: 30px; }
 .lq-bn.lq-constelacao:is(.lq-bn-encounter, .lq-bn-crit) .lq-bn-txt b { font-size: calc(210px * var(--lq-cabe, 1)); }
-.lq-bn.lq-constelacao .lq-bn-lista li { border: 4px solid #ffe0a0; border-radius: 40px; background: #0d1444; }
+.lq-bn.lq-constelacao .lq-bn-lista li { border: 4px solid var(--lq-or); border-radius: 40px; background: var(--lq-nv); }

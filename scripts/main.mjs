@@ -41,7 +41,7 @@ Hooks.once('init', () => {
   registerMeter();
   let view='';
   registerSettings(() => {
-    const key=['enabled','tableLayout','streamMode','lequeStyle','lequeTexture','lequePalette','lequeColors'].map(setting).join('|');
+    const key=['enabled','tableLayout','streamMode','lequeStyle','lequeTexture','lequePixel','lequeOlhar','lequeColagem','lequeConstelacao','lequePalette','lequeColors'].map(setting).join('|');
     if(game.ready && view!==key){
       view=key;
       Explore.refresh(true);

@@ -22,7 +22,7 @@ import { res, inCrisis, statusIcons, artOf } from '../../fu.mjs';
 import { fitAll, frameAttr, FLAG_FRAME_LEQUE } from '../../art-fit.mjs';
 import { colorOf } from '../../hero-color.mjs';
 import { STYLES, THEMED, letters, element, glyph, emblem } from './styles.mjs';
-import { currentStyle, statusRing, readable, outlineFor } from './layout.mjs';
+import { currentStyle, statusRing, readable, outlineFor, inkOn } from './layout.mjs';
 import { eyes, eyesOf, fitEyes } from './eyes.mjs';
 
 /** Medidas do desenho: o palco tem 1920 de largura e escala por igual. */
@@ -325,7 +325,7 @@ export const Leque = {
     const name = cls('lq-cp lq-esp', `lq-${style}`, THEMED.has(style) && 'lq-tm', `lq-t-${v.scene ?? mode ?? 'mesa'}`, boss && 'lq-m-mestre', fan?.figure && 'lq-figura', fan?.so && 'lq-so', gm && 'lq-gm', setting('reduceFx') === true && 'lq-calmo', this.root.classList.contains('lq-open') && 'lq-open');
     if (this.root.className !== name) this.root.className = name;
     const own = boss ? null : toneOf(fan?.hero);
-    for (const [k, v] of [['--lq-p', own], ['--lq-borda', own && outlineFor(own)]]) {
+    for (const [k, v] of [['--lq-p', own], ['--lq-borda', own && outlineFor(own)], ['--lq-sobre', own && inkOn(own)]]) {
       if (v) this.root.style.setProperty(k, v);
       else this.root.style.removeProperty(k);
     }

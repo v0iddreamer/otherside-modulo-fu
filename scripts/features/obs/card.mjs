@@ -16,7 +16,7 @@ import { THEMED } from '../leque/styles.mjs';
  */
 const SIZES = { webcam: [640, 560], cartao: [980, 480] };
 export const size = (look) => SIZES[look.format] ?? [520, look.crop === 'token' ? 800 : 600];
-const SHEETS = ['leque', 'leque-obs'];
+const SHEETS = ['leque', 'leque-obs', 'leque-variacoes'];
 const url = (path) => new URL(route(`modules/${MODULE_ID}/styles/${path}`), location.origin).href;
 
 /* ------------------------------------------------------------------ arquivos embutidos */
@@ -180,30 +180,32 @@ async function photo(h, crop, w, high, look) {
 /* ------------------------------------------------------------------ quadro */
 function markup(h, theme, look) {
   const style = look.style || theme.estilo;
+  // um retrato pode ter estilo diferente do da mesa: aí vale a variação padrão dele
+  const variant = style === theme.estilo ? `data-lq-var="${esc(theme.variacao)}"` : '';
   const acting = h.situacao === 'agindo';
   const tags = [h.caido ? ['CAÍDO', 'lq-kk'] : acting ? ['AGINDO', 'lq-ac'] : h.situacao === 'mira' ? ['NA MIRA', 'lq-ac'] : null, h.crise && ['CRISE', 'lq-cs']].filter(Boolean);
   const states = `<div class="lq-st">${tags.map(([t, k]) => `<span class="${k}">${esc(t)}</span>`).join('')}${conditions(h.condicoes, 2, theme.anel)}</div>`;
   const row = (label, kind, [value, max], crisis) => `<div class="lq-ro ${kind}"><span>${label}</span>${bar(percent({ value, max }), `${kind}${crisis ? ' lq-cr' : ''}`)}<u>${value}<s>/${max}</s></u></div>`;
-  const [b, p, n] = theme.cores;
   const [w, high] = size(look);
-  const vars = `--lq-b:${b};--lq-p:${h.cor ?? p};--lq-nb:${n};width:${w}px;height:${high}px`;
+  const colors = { ...theme.tons, ...(h.cor && { '--lq-p': h.cor }) };
+  const vars = `${Object.entries(colors).map(([k, v]) => `${k}:${v}`).join(';')};width:${w}px;height:${high}px`;
   const face = [acting && 'lq-acao', h.caido && 'lq-caido'];
   if (look.format === 'cartao') {
     const names = ['lq-ob', 'lq-ct', `lq-${style}`, THEMED.has(style) && 'lq-tm', look.side === 'esquerda' && 'lq-esq', ...face].filter(Boolean).join(' ');
-    return `<div class="${names}" data-lq-tx="${esc(theme.textura)}" style="${vars}"><div class="lq-furo"></div><div class="lq-fundo"></div><div class="lq-foto"></div>
+    return `<div class="${names}" data-lq-tx="${esc(theme.textura)}" ${variant} style="${vars}"><div class="lq-furo"></div><div class="lq-fundo"></div><div class="lq-foto"></div>
       <div class="lq-cab"><b class="lq-nome">${esc(h.nome)}</b>${look.ident && h.identidade ? `<small class="lq-idt">${esc(h.identidade)}</small>` : ''}</div>
       ${states}
       <div class="lq-dados">${row('PV', 'lq-v', h.pv, h.crise)}${look.mp ? row('PM', 'lq-m', h.pm) : ''}${look.extra ? points(h.pi, h.pf) : ''}</div></div>`;
   }
   if (look.format === 'webcam') {
     const names = ['lq-ob', 'lq-wc', `lq-${style}`, THEMED.has(style) && 'lq-tm', look.side === 'esquerda' && 'lq-esq', ...face].filter(Boolean).join(' ');
-    return `<div class="${names}" data-lq-tx="${esc(theme.textura)}" style="${vars}"><div class="lq-foto"></div>
+    return `<div class="${names}" data-lq-tx="${esc(theme.textura)}" ${variant} style="${vars}"><div class="lq-foto"></div>
       ${states}
       <div class="lq-faixa"><i></i><div class="lq-dados">${row('PV', 'lq-v', h.pv, h.crise)}
         <div class="lq-dupla">${look.mp ? row('PM', 'lq-m', h.pm) : ''}${look.extra ? points(h.pi, h.pf) : ''}</div></div></div></div>`;
   }
   const names = ['lq-ob', `lq-${style}`, THEMED.has(style) && 'lq-tm', `lq-c-${look.crop}`, look.back === 'nada' && 'lq-vazado', acting && 'lq-acao', h.caido && 'lq-caido'].filter(Boolean).join(' ');
-  return `<div class="${names}" data-lq-tx="${esc(theme.textura)}" style="${vars}">
+  return `<div class="${names}" data-lq-tx="${esc(theme.textura)}" ${variant} style="${vars}">
     <div class="lq-foto">${states}</div>
     <div class="lq-dados"><div class="lq-topo"><div><b class="lq-nome">${esc(h.nome)}</b>${look.ident && h.identidade ? `<small class="lq-idt">${esc(h.identidade)}</small>` : ''}</div></div>
     ${row('PV', 'lq-v', h.pv, h.crise)}${look.mp ? row('PM', 'lq-m', h.pm) : ''}${look.extra ? points(h.pi, h.pf) : ''}</div></div>`;

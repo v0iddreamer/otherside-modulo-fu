@@ -25,16 +25,16 @@ exports.open = async () => {
 };
 
 /** Abre uma página no papel pedido: mestre, jogador ou transmissao. */
-exports.table = async ({ br, url }, { role = 'mestre', heroes = 4, foes = 'chefe', width = 1920, height = 1080, sidebar = 0, layout = 'leque', style = 'pinceladas', texture = 'seca', palette = 'tinta', art = !!ART } = {}) => {
+exports.table = async ({ br, url }, { role = 'mestre', heroes = 4, foes = 'chefe', width = 1920, height = 1080, sidebar = 0, layout = 'leque', style = 'pinceladas', texture = 'seca', variant = '', palette = 'tinta', art = !!ART } = {}) => {
   const page = await br.newPage({ viewport: { width, height } });
   page.errors = [];
   page.on('pageerror', (e) => page.errors.push(e.message));
   page.on('console', (m) => ['warning', 'error'].includes(m.type()) && !/404|enquadramento/.test(m.text()) && page.errors.push(m.text().slice(0, 300)));
   page.setDefaultTimeout(5000);
   await page.goto(url);
-  await page.evaluate(async ({ role, heroes, foes, sidebar, layout, style, texture, palette, art }) => {
+  await page.evaluate(async ({ role, heroes, foes, sidebar, layout, style, texture, variant, palette, art }) => {
     const img = (f) => (art ? `/art/${f}` : '/styles/portrait.svg');
-    window.config = { enabled: true, hud2Theme: 'arcade', sfxVolume: 0, chatCombat: false, bigText: true, tableLayout: layout, lequeStyle: style, lequeTexture: texture, lequePalette: palette, lequeColors: ['#2f3cf2', '#ff2f9e', '#5ef0ff'], exploreOn: true, streamUser: 'cam', heroColors: true };
+    window.config = { enabled: true, hud2Theme: 'arcade', sfxVolume: 0, chatCombat: false, bigText: true, tableLayout: layout, lequeStyle: style, lequeTexture: texture, lequePixel: variant, lequeOlhar: variant, lequeColagem: variant, lequeConstelacao: variant, lequePalette: palette, lequeColors: ['#2f3cf2', '#ff2f9e', '#5ef0ff'], exploreOn: true, streamUser: 'cam', heroColors: true };
     window.CONFIG = { statusEffects: [] };
     const hooks = {};
     window.Hooks = { on: (n, f) => (hooks[n] ??= []).push(f), once() {}, callAll: (n, ...a) => hooks[n]?.forEach((f) => f(...a)), call: (n, ...a) => hooks[n]?.forEach((f) => f(...a)) };
@@ -109,7 +109,7 @@ exports.table = async ({ br, url }, { role = 'mestre', heroes = 4, foes = 'chefe
     Stage.init();
     Stage.render();
     Shell.render();
-  }, { role, heroes, foes, sidebar, layout, style, texture, palette, art });
+  }, { role, heroes, foes, sidebar, layout, style, texture, variant, palette, art });
   await page.waitForTimeout(350);
   return page;
 };

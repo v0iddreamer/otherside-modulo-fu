@@ -14,7 +14,7 @@ import { isActiveGM } from '../../core/bus.mjs';
 import * as FU from '../../fu.mjs';
 import { actorKey } from '../../state/combat.mjs';
 import { eyesOf, guessEyes, adjustEyes } from '../leque/eyes.mjs';
-import { currentStyle, currentColors, statusRing, LEQUE_STYLES } from '../leque/layout.mjs';
+import { currentStyle, currentColors, tones, statusRing, LEQUE_STYLES } from '../leque/layout.mjs';
 import { identityOf, toneOf } from '../leque/hud.mjs';
 import { slug } from '../../explore-travel.mjs';
 import { heroImage, borrowed, size } from './card.mjs';
@@ -84,7 +84,7 @@ export async function snapshot() {
   const combat = FU.activeCombat();
   const active = combat ? FU.activeCombatant(combat) : null;
   const aimed = confirmed();
-  const { style, texture } = currentStyle();
+  const { style, texture, variant } = currentStyle();
   const list = await Promise.all(heroes().map(async ({ actor, combatant }) => {
     const r = FU.res(actor);
     const art = FU.artOf(actor, combatant);
@@ -101,7 +101,7 @@ export async function snapshot() {
       ajuste: fitOf(actor),
     };
   }));
-  return { tema: { estilo: style, textura: texture, cores: currentColors(), anel: statusRing() }, herois: list };
+  return { tema: { estilo: style, textura: texture, variacao: variant, cores: currentColors(), tons: tones(), anel: statusRing() }, herois: list };
 }
 
 /* ------------------------------------------------------------------ gravação */

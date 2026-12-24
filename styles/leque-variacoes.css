@@ -1,0 +1,178 @@
+/*
+ * Leque · variações de cada estilo (atributo data-lq-var) e a passagem das cores da paleta para cada material.
+ * As cores vêm de layout.mjs (tones). A variação muda material e forma; só papel e pergaminho trazem cor própria.
+ */
+:root { --lq-moldp: #ff9c86; --lq-moldp2: #8f8ac0; --lq-moldc: #ffe0a0; --lq-z0: #3441a0; --lq-z1: #1b2566; --lq-z2: #0d1444; --lq-z3: #080c2c; --lq-z4: #050720; --lq-sobre: #fff; --lq-nada: linear-gradient(#0000, #0000); --lq-ceu1: url("leque/ceu-1.svg"); --lq-ceu2: url("leque/ceu-2.svg"); --lq-ceu3: url("leque/ceu-3.svg"); --lq-ceu4: url("leque/ceu-4.svg"); --lq-ceu5: url("leque/ceu-5.svg"); --lq-ceu6: url("leque/ceu-6.svg"); --lq-ceu7: url("leque/ceu-7.svg"); --lq-ceu8: url("leque/ceu-8.svg"); --lq-ceu9: url("leque/ceu-9.svg"); --lq-ceu10: url("leque/ceu-10.svg"); --lq-ceu11: url("leque/ceu-11.svg"); }
+
+/* ---- o que cada estilo usa: o padrão, ou o que a variação trouxer (--v-…) ---- */
+:is(.lq-pixel, [data-leque-style="pixel"]) { --lq-mo: var(--v-mo, var(--lq-moldp)); --lq-mo2: var(--v-mo2, var(--lq-moldp2)); }
+:is(.lq-olhar, [data-leque-style="olhar"]) { --lq-fio: var(--v-fio, #fff); --lq-fiocor: var(--v-fiocor, #fff); }
+:is(.lq-colagem, [data-leque-style="colagem"]) {
+  --lq-pp: var(--v-pp, #f3e9d2); --lq-pp2: var(--v-pp2, #e2d5b8); --lq-claro: var(--v-claro, #f3e9d2); --lq-rasgo: var(--v-rasgo, #fff);
+  --lq-tx: var(--v-tx, #14101f); --lq-tx2: var(--v-tx2, #4b4358); --lq-tp: var(--v-tp, var(--lq-k)); --lq-azul: var(--v-azul, #2b36c9);
+  --lq-trama: var(--v-trama, radial-gradient(#0a07161c 2.4px, #0000 3px) 0 0/12px 12px); --lq-folha: var(--v-trama, var(--lq-nada)), var(--lq-pp);
+}
+:is(.lq-constelacao, [data-leque-style="constelacao"]) {
+  --lq-or: var(--v-or, var(--lq-moldc)); --lq-nv0: var(--v-nv0, var(--lq-z0)); --lq-nv1: var(--v-nv1, var(--lq-z1)); --lq-nv: var(--v-nv, var(--lq-z2)); --lq-nv2: var(--v-nv2, var(--lq-z3)); --lq-nv3: var(--v-nv3, var(--lq-z4));
+  --lq-tx: var(--v-tx, #fff); --lq-tx2: var(--v-tx2, #d2cdf0); --lq-est: var(--v-est, #fff);
+  --lq-gr: var(--v-ceu, var(--lq-nada)), repeating-linear-gradient(0deg, #ffffff09 0 1px, #0000 1px 4px), linear-gradient(165deg, var(--lq-nv1), var(--lq-nv) 55%, var(--lq-nv2));
+}
+.lq-constelacao :is(.lq-cmd, .lq-rib, .lq-plV) { color: var(--lq-tx); }
+.lq-constelacao .lq-ln.lq-tc :is(b, small, p) { color: #fff; }
+
+/* ==== Pixel · Janela de RPG: painel em degradê, moldura branca redonda e seta no comando ==== */
+[data-lq-var="janela"] { --v-mo: #fff; --v-mo2: color-mix(in srgb, var(--lq-b) 35%, #d9defa); --v-pixel: linear-gradient(172deg, color-mix(in srgb, var(--lq-b) 90%, #fff), color-mix(in srgb, var(--lq-b) 42%, #05040c)); }
+[data-lq-var="janela"] .lq-pixel :is(.lq-ln, .lq-ln.lq-tc, .lq-cd, .lq-sa, #lq-ctr, #lq-res, #lq-fx)::before { clip-path: none; border-radius: 14px; background: var(--v-pixel); }
+[data-lq-var="janela"] .lq-pixel .lq-ln:not(.lq-tc)::before { border-radius: 0 0 14px 14px; }
+[data-lq-var="janela"] .lq-pixel .lq-ln:is(.lq-hv, .lq-al)::before { background: var(--lq-b); }
+[data-lq-var="janela"] .lq-pixel :is(.lq-cmd, .lq-rib)::before { clip-path: none; border-radius: 18px; }
+[data-lq-var="janela"] .lq-pixel :is(.lq-cmd, .lq-rib)::after { clip-path: none; border-radius: 12px; background: var(--v-pixel); }
+[data-lq-var="janela"] .lq-pixel .lq-cmd.lq-on { color: var(--lq-p); padding-left: 24px; }
+[data-lq-var="janela"] .lq-pixel .lq-cmd.lq-on b::before { content: ''; display: inline-block; width: 26px; height: 32px; margin-right: 14px; background: #fff; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+[data-lq-var="janela"] .lq-pixel .lq-cmd.lq-on::after { background: linear-gradient(172deg, color-mix(in srgb, var(--lq-b) 40%, #05040c), #05040c); }
+[data-lq-var="janela"] .lq-pixel .lq-rib.lq-hot::after { background: #fff; }
+[data-lq-var="janela"] .lq-pixel .lq-ey { border-radius: 10px 10px 0 0; }
+[data-lq-var="janela"] .lq-pixel :is(#lq-fx span, #lq-res button) { clip-path: none; border-radius: 9px; }
+
+/* ==== Pixel · Portátil: tela de matriz de pontos, cantos retos e uma cor só ==== */
+[data-lq-var="portatil"] { --v-mo: var(--lq-nb); --v-mo2: color-mix(in srgb, var(--lq-nb) 50%, var(--lq-k)); --v-matriz: linear-gradient(#0000 3px, #0000004d 3px) 0 0/4px 4px, linear-gradient(90deg, #0000 3px, #0000004d 3px) 0 0/4px 4px; --v-tela: var(--v-matriz), color-mix(in srgb, var(--lq-nb) 17%, var(--lq-k)); }
+[data-lq-var="portatil"] .lq-pixel :is(.lq-ln, .lq-ln.lq-tc, .lq-cd, .lq-sa, #lq-ctr, #lq-res, #lq-fx)::before { clip-path: none; background: var(--v-tela); }
+[data-lq-var="portatil"] .lq-pixel .lq-ln:is(.lq-hv, .lq-al)::before { background: var(--v-matriz), var(--lq-b); }
+[data-lq-var="portatil"] .lq-pixel :is(.lq-cmd, .lq-rib)::before { clip-path: none; }
+[data-lq-var="portatil"] .lq-pixel :is(.lq-cmd, .lq-rib)::after { clip-path: none; background: var(--v-tela); }
+[data-lq-var="portatil"] .lq-pixel .lq-cmd { color: var(--lq-nb); }
+[data-lq-var="portatil"] .lq-pixel :is(.lq-cmd.lq-on, .lq-rib.lq-hot) { color: var(--lq-k); }
+[data-lq-var="portatil"] .lq-pixel :is(.lq-cmd.lq-on, .lq-rib.lq-hot)::after { background: var(--v-matriz), var(--lq-nb); }
+[data-lq-var="portatil"] .lq-pixel .lq-rib.lq-hot small { color: var(--lq-k); }
+[data-lq-var="portatil"] .lq-pixel :is(#lq-fx span, #lq-res button) { clip-path: none; }
+[data-lq-var="portatil"] .lq-pixel .lq-ey::after { content: ''; position: absolute; inset: 0; background: var(--v-matriz); opacity: .5; }
+
+/* ==== Pixel · Terminal: linha fina, varredura e letra de máquina ==== */
+[data-lq-var="terminal"] { --v-mo: var(--lq-nb); --v-mo2: color-mix(in srgb, var(--lq-nb) 55%, var(--lq-k)); --v-tela: repeating-linear-gradient(0deg, color-mix(in srgb, var(--lq-nb) 9%, #0000) 0 2px, #0000 2px 6px), color-mix(in srgb, var(--lq-nb) 5%, var(--lq-k)); }
+[data-lq-var="terminal"] .lq-pixel :is(#lq-cri, #lq-fx, #lq-ctr, #lq-res, .lq-sa, .lq-dq, .lq-cd):not(.lq-on) { filter: drop-shadow(2px 0 0 var(--lq-mo)) drop-shadow(-2px 0 0 var(--lq-mo)) drop-shadow(0 2px 0 var(--lq-mo)) drop-shadow(0 -2px 0 var(--lq-mo)); }
+[data-lq-var="terminal"] .lq-pixel :is(.lq-ln, .lq-ln.lq-tc, .lq-cd, .lq-sa, #lq-ctr, #lq-res, #lq-fx)::before { clip-path: none; background: var(--v-tela); }
+[data-lq-var="terminal"] .lq-pixel .lq-ln:is(.lq-hv, .lq-al)::before { background: var(--lq-b); }
+[data-lq-var="terminal"] .lq-pixel .lq-cmd, [data-lq-var="terminal"] .lq-pixel .lq-rib { font-family: 'OSC VT'; padding: 0 30px 4px 22px; color: var(--lq-nb); }
+[data-lq-var="terminal"] .lq-pixel :is(.lq-cmd, .lq-rib) small { font-family: 'OSC VT'; color: inherit; opacity: .8; }
+[data-lq-var="terminal"] .lq-pixel :is(.lq-cmd, .lq-rib)::before { inset: -2px; clip-path: none; }
+[data-lq-var="terminal"] .lq-pixel :is(.lq-cmd, .lq-rib)::after { clip-path: none; background: var(--v-tela); }
+[data-lq-var="terminal"] .lq-pixel .lq-cmd b::before { content: '> '; white-space: pre; opacity: .7; }
+[data-lq-var="terminal"] .lq-pixel :is(.lq-cmd.lq-on, .lq-rib.lq-hot) { color: var(--lq-k); }
+[data-lq-var="terminal"] .lq-pixel :is(.lq-cmd.lq-on, .lq-rib.lq-hot)::after { background: var(--lq-nb); }
+[data-lq-var="terminal"] .lq-pixel .lq-cmd.lq-end { color: var(--lq-p); }
+[data-lq-var="terminal"] .lq-pixel .lq-cmd.lq-end.lq-on { color: var(--lq-k); }
+[data-lq-var="terminal"] .lq-pixel :is(.lq-ln, .lq-cd) .lq-nome { color: var(--lq-nb); font-family: 'OSC VT'; }
+[data-lq-var="terminal"] .lq-pixel :is(#lq-fx span, #lq-res button) { clip-path: none; }
+
+/* as janelas do Pixel vestem a mesma moldura */
+:is(#osc-root[data-lq-var="janela"][data-leque-style="pixel"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-lq-var="janela"][data-leque-style="pixel"]:not(.waiting), .osc-janela[data-lq-var="janela"][data-leque-style="pixel"][data-layout]) { clip-path: none; border: 5px solid #fff; border-radius: 16px; background: var(--v-pixel); }
+[data-lq-var="janela"][data-leque-style="pixel"] { --lq-sup2: color-mix(in srgb, var(--lq-b) 45%, #05040c); }
+:is(#osc-root:is([data-lq-var="portatil"], [data-lq-var="terminal"])[data-leque-style="pixel"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep:is([data-lq-var="portatil"], [data-lq-var="terminal"])[data-leque-style="pixel"]:not(.waiting), .osc-janela:is([data-lq-var="portatil"], [data-lq-var="terminal"])[data-leque-style="pixel"][data-layout]) { clip-path: none; background: var(--v-tela); }
+:is(#osc-root[data-lq-var="terminal"][data-leque-style="pixel"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-lq-var="terminal"][data-leque-style="pixel"]:not(.waiting), .osc-janela[data-lq-var="terminal"][data-leque-style="pixel"][data-layout]) { border-width: 2px; }
+
+/* ==== Olhar · Mangá: tinta preta sobre papel branco, com retícula ==== */
+[data-lq-var="manga"] { --v-ret: radial-gradient(circle, var(--lq-k) 1.6px, #0000 2.1px) 0 0/8px 8px; }
+[data-lq-var="manga"] .lq-olhar :is(.lq-cmd, .lq-rib) { background: linear-gradient(90deg, #fff 58%, #fff0), var(--v-ret), #fff; color: var(--lq-k); clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%); box-shadow: inset 0 6px 0 var(--lq-k), inset 0 -6px 0 var(--lq-k); }
+[data-lq-var="manga"] .lq-olhar :is(.lq-cmd, .lq-rib) small { color: var(--lq-k); }
+[data-lq-var="manga"] .lq-olhar .lq-cmd.lq-on { background: linear-gradient(90deg, var(--lq-k) 58%, #0000), radial-gradient(circle, var(--lq-p) 1.6px, #0000 2.1px) 0 0/8px 8px, var(--lq-k); color: var(--lq-p); box-shadow: inset 0 6px 0 var(--lq-p), inset 0 -6px 0 var(--lq-p); }
+[data-lq-var="manga"] .lq-olhar .lq-cmd.lq-on small { color: #fff; }
+[data-lq-var="manga"] .lq-olhar .lq-rib.lq-hot { background: var(--lq-k); color: #fff; }
+[data-lq-var="manga"] .lq-olhar .lq-rib.lq-hot small { color: #fff; }
+[data-lq-var="manga"] .lq-olhar .lq-rib .lq-ic { background: var(--lq-k); padding: 5px; }
+[data-lq-var="manga"] .lq-olhar .lq-ln:not(.lq-tc)::before { background: linear-gradient(90deg, #fff 62%, #fff0), var(--v-ret), #fff; clip-path: polygon(0 0, 100% 0, calc(100% - 22px) 100%, 0 100%); box-shadow: inset 0 5px 0 var(--lq-k), inset 0 -5px 0 var(--lq-k); }
+[data-lq-var="manga"] .lq-olhar .lq-ln:not(.lq-tc) :is(b, p) { color: var(--lq-k); }
+[data-lq-var="manga"] .lq-olhar .lq-ln:not(.lq-tc) p em { color: inherit; text-decoration: underline; }
+[data-lq-var="manga"] .lq-olhar .lq-ln:not(.lq-tc) small { color: var(--lq-k); -webkit-text-stroke: 8px #fff; paint-order: stroke fill; }
+[data-lq-var="manga"] .lq-olhar .lq-ln.lq-tc::after { background: radial-gradient(circle, #0000 0 40%, #0a07165e) , radial-gradient(circle, #ffffff40 2px, #0000 2.6px) 0 0/10px 10px, var(--lq-b); }
+[data-lq-var="manga"] .lq-olhar .lq-cd::before { background: linear-gradient(90deg, #fff 90%, #fff0), var(--v-ret), #fff; box-shadow: inset 0 -6px 0 var(--lq-k); bottom: -9px; }
+[data-lq-var="manga"] .lq-olhar .lq-cd :is(.lq-ro, .lq-idt) { color: var(--lq-k); }
+[data-lq-var="manga"] .lq-olhar .lq-cd .lq-ro :is(span, u, s) { color: var(--lq-k); }
+[data-lq-var="manga"] .lq-olhar .lq-cd::after { background: var(--lq-k); }
+[data-lq-var="manga"] .lq-olhar .lq-cd.lq-on::after { background: var(--lq-p); }
+[data-lq-var="manga"] .lq-olhar :is(#lq-ctr, #lq-res)::after { background: radial-gradient(circle, #ffffff2e 1.8px, #0000 2.4px) 0 0/10px 10px, var(--lq-k); }
+
+/* ==== Olhar · Aço: metal escovado com fio de prata ==== */
+[data-lq-var="aco"] { --v-fio: linear-gradient(176deg, #fdfdff, #8b92a8 46%, #e4e8f2 54%, #6a7188); --v-fiocor: #c6ccdb; --v-metal: repeating-linear-gradient(90deg, #ffffff12 0 1px, #0000 1px 3px, #00000026 3px 4px, #0000 4px 7px), linear-gradient(180deg, color-mix(in srgb, var(--lq-k) 52%, #7d879f), color-mix(in srgb, var(--lq-k) 84%, #7d879f) 48%, var(--lq-k)); }
+[data-lq-var="aco"] .lq-olhar :is(.lq-cmd, .lq-rib) { background: var(--v-metal); clip-path: polygon(0 0, 100% 0, calc(100% - 22px) 100%, 0 100%); box-shadow: inset 0 3px 0 #dfe4ee, inset 0 -3px 0 #5b6278; }
+[data-lq-var="aco"] .lq-olhar .lq-cmd.lq-on { background: repeating-linear-gradient(90deg, #ffffff2b 0 1px, #0000 1px 4px), linear-gradient(180deg, color-mix(in srgb, var(--lq-p) 70%, #fff), var(--lq-p) 50%, color-mix(in srgb, var(--lq-p) 84%, #000)); }
+[data-lq-var="aco"] .lq-olhar .lq-rib.lq-hot { background: var(--v-fio); }
+[data-lq-var="aco"] .lq-olhar .lq-ln:not(.lq-tc)::before { background: var(--v-metal); box-shadow: inset 0 3px 0 #dfe4ee; }
+[data-lq-var="aco"] .lq-olhar .lq-ln:not(.lq-tc):is(.lq-al, .lq-hv)::before { background: var(--lq-b); }
+[data-lq-var="aco"] .lq-olhar .lq-ln.lq-tc::after { background: repeating-linear-gradient(90deg, #ffffff1c 0 1px, #0000 1px 4px), linear-gradient(180deg, color-mix(in srgb, var(--lq-b) 78%, #fff), var(--lq-b) 45%, color-mix(in srgb, var(--lq-b) 60%, #000)); }
+[data-lq-var="aco"] .lq-olhar .lq-cd::before { background: var(--v-metal); }
+[data-lq-var="aco"] .lq-olhar :is(#lq-ctr, #lq-res)::after { background: var(--v-metal); }
+[data-lq-var="aco"] .lq-olhar .lq-band .lq-w { background: var(--v-fio); }
+
+/* ==== Olhar · Raio: borda em ziguezague na cor de apoio ==== */
+[data-lq-var="raio"] { --v-fio: var(--lq-nb); --v-fiocor: var(--lq-nb); --v-carga: repeating-linear-gradient(112deg, color-mix(in srgb, var(--lq-nb) 13%, #0000) 0 3px, #0000 3px 26px), var(--lq-k); --v-corte: polygon(0 0, 97% 0, 100% 34%, 95% 40%, 99% 100%, 60% 92%, 57% 100%, 0 95%); }
+[data-lq-var="raio"] .lq-olhar :is(.lq-cmd, .lq-rib) { background: linear-gradient(90deg, var(--lq-nb) 0 9px, #0000 9px), var(--v-carga); clip-path: var(--v-corte); }
+[data-lq-var="raio"] .lq-olhar .lq-cmd.lq-on { background: linear-gradient(90deg, #fff 0 12px, #0000 12px), repeating-linear-gradient(112deg, #ffffff47 0 4px, #0000 4px 30px), var(--lq-p); }
+[data-lq-var="raio"] .lq-olhar .lq-rib.lq-hot { background: var(--lq-nb); }
+[data-lq-var="raio"] .lq-olhar .lq-rib.lq-hot small { color: var(--lq-k); }
+[data-lq-var="raio"] .lq-olhar .lq-ln:not(.lq-tc)::before { background: linear-gradient(90deg, var(--lq-nb) 0 8px, #0000 8px), var(--v-carga); clip-path: var(--v-corte); }
+[data-lq-var="raio"] .lq-olhar .lq-ln:not(.lq-tc):is(.lq-al, .lq-hv)::before { background: var(--lq-b); }
+[data-lq-var="raio"] .lq-olhar .lq-ln.lq-tc::before { clip-path: polygon(0 0, 100% 6%, 96% 38%, 99% 44%, 93% 100%, 62% 90%, 59% 98%, 0 88%); }
+[data-lq-var="raio"] .lq-olhar .lq-ln.lq-tc::after { background: repeating-linear-gradient(112deg, #ffffff1f 0 4px, #0000 4px 34px), var(--lq-b); clip-path: polygon(0 0, 99% 7%, 95% 38%, 98% 44%, 92% 100%, 63% 89%, 60% 97%, 0 87%); }
+[data-lq-var="raio"] .lq-olhar :is(.lq-ey, .lq-cd::after) { clip-path: polygon(0 16%, 60% 7%, 57% 13%, 100% 0, 93% 90%, 40% 96%, 43% 90%, 0 100%); }
+[data-lq-var="raio"] .lq-olhar .lq-cd::before { background: var(--v-carga); }
+[data-lq-var="raio"] .lq-olhar :is(#lq-ctr, #lq-res)::after { background: var(--v-carga); }
+[data-lq-var="raio"] .lq-olhar .lq-band :is(.lq-w, .lq-c) { clip-path: polygon(0 24%, 46% 12%, 43% 20%, 100% 0, 93% 100%, 50% 100%, 53% 94%, 0 100%); }
+
+/* as janelas do Olhar */
+:is(#osc-root[data-lq-var="aco"][data-leque-style="olhar"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-lq-var="aco"][data-leque-style="olhar"]:not(.waiting), .osc-janela[data-lq-var="aco"][data-leque-style="olhar"][data-layout]) { background: linear-gradient(91deg, var(--v-fiocor) 0 22px, var(--lq-p) 23px 31px, #0000 32px), var(--v-metal); }
+:is(#osc-root[data-lq-var="raio"][data-leque-style="olhar"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-lq-var="raio"][data-leque-style="olhar"]:not(.waiting), .osc-janela[data-lq-var="raio"][data-leque-style="olhar"][data-layout]) { background: linear-gradient(91deg, var(--lq-nb) 0 22px, var(--lq-p) 23px 31px, #0000 32px), var(--v-carga); }
+:is(#osc-root[data-lq-var="manga"][data-leque-style="olhar"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-lq-var="manga"][data-leque-style="olhar"]:not(.waiting), .osc-janela[data-lq-var="manga"][data-leque-style="olhar"][data-layout]) { background: linear-gradient(91deg, #fff 0 22px, var(--lq-p) 23px 31px, var(--lq-k) 32px 72%, #0000), radial-gradient(circle, #ffffff3d 1.8px, #0000 2.4px) 0 0/10px 10px, var(--lq-k); }
+
+/* ==== Colagem · os papéis ==== */
+[data-lq-var="caderno"] { --v-pp: #f6f8f6; --v-pp2: #dde5ec; --v-claro: #f6f8f6; --v-tx2: #434b63; --v-trama: linear-gradient(90deg, #0000 15px, #e0566b70 15px 17px, #0000 17px), repeating-linear-gradient(0deg, #5b8fd850 0 2px, #0000 2px 19px); }
+[data-lq-var="jornal"] { --v-pp: #dedbd2; --v-pp2: #c8c4b9; --v-claro: #f0ede5; --v-rasgo: #f7f5ef; --v-tx2: #3d3a42; --v-trama: linear-gradient(90deg, var(--v-pp) 6px, #0000 6px calc(100% - 6px), var(--v-pp) 0) 0 0/96px 100%, repeating-linear-gradient(0deg, #0a071617 0 2px, #0000 2px 8px); }
+[data-lq-var="jornal"] .lq-colagem .lq-cd:not(.lq-on) .lq-ey img { filter: grayscale(.9) contrast(1.12); }
+[data-lq-var="kraft"] { --v-pp: #cda673; --v-pp2: #b98f5a; --v-claro: #f8ecd5; --v-rasgo: #ecd5ad; --v-tx2: #3d2a16; --v-azul: #1c2782; --v-trama: repeating-linear-gradient(93deg, #5a35101c 0 2px, #0000 2px 9px), repeating-linear-gradient(3deg, #fff3d61f 0 1px, #0000 1px 7px); }
+[data-lq-var="papelpreto"] { --v-pp: #262036; --v-pp2: #3b3350; --v-claro: #f6f1e4; --v-rasgo: #8a81a6; --v-tx: #f6f1e4; --v-tp: #f6f1e4; --v-tx2: #cbc3dd; --v-azul: var(--lq-nb); --v-trama: radial-gradient(#ffffff1c 1.6px, #0000 2.2px) 0 0/9px 9px; }
+[data-lq-var="papelpreto"] .lq-colagem .lq-ln p em { color: var(--lq-nb); }
+[data-lq-var="papelpreto"] .lq-colagem .lq-cd.lq-cz strong { color: #ffb35c; }
+[data-lq-var="papelpreto"] .lq-colagem :is(.lq-cd.lq-off, .lq-cd.lq-off > b) { color: #a39bb8; }
+[data-lq-var="papelpreto"] .lq-colagem .lq-rib.lq-hot::after { background: var(--lq-claro); }
+[data-lq-var="papelpreto"] .lq-colagem .lq-rib.lq-hot { color: var(--lq-k); }
+[data-lq-var="papelpreto"] .lq-colagem .lq-ln:is(.lq-al, .lq-hv):not(.lq-tc) :is(b, small, p) { color: var(--lq-k); }
+
+/* ==== Constelação · Aurora ==== */
+[data-lq-var="aurora"] { --v-or: color-mix(in srgb, var(--lq-nb) 62%, #fff); --v-ceu: linear-gradient(104deg, #0000 14%, color-mix(in srgb, var(--lq-nb) 42%, #0000) 34%, #0000 50%, color-mix(in srgb, var(--lq-p) 34%, #0000) 68%, #0000 86%); }
+/* ==== Constelação · Eclipse ==== */
+[data-lq-var="eclipse"] { --v-nv0: #3a2f3d; --v-nv1: #1d1822; --v-nv: #100d15; --v-nv2: #08060b; --v-nv3: #030205; --v-ceu: radial-gradient(ellipse 60% 120% at 100% 0, color-mix(in srgb, var(--lq-or) 46%, #0000), #0000 72%); }
+.lq-eclipse { display: none; }
+[data-lq-var="eclipse"] .lq-constelacao .lq-eclipse { display: inline; }
+/* ==== Constelação · Carta antiga: pergaminho e tinta ==== */
+[data-lq-var="carta"] { --v-or: #6b4320; --v-nv0: #fbf0d3; --v-nv1: #f4e4bd; --v-nv: #ead6a8; --v-nv2: #d9bf8a; --v-nv3: #a98650; --v-tx: #2a1a10; --v-tx2: #59402a; --v-est: #8a5a2c; --v-ceu: radial-gradient(ellipse at 0 100%, #7a4a1e33, #0000 46%), radial-gradient(ellipse at 100% 0, #7a4a1e2b, #0000 40%), repeating-linear-gradient(92deg, #6b43200d 0 2px, #0000 2px 11px); --lq-ceu1: url("leque/ceu-1-tinta.svg"); --lq-ceu2: url("leque/ceu-2-tinta.svg"); --lq-ceu3: url("leque/ceu-3-tinta.svg"); --lq-ceu4: url("leque/ceu-4-tinta.svg"); --lq-ceu5: url("leque/ceu-5-tinta.svg"); --lq-ceu6: url("leque/ceu-6-tinta.svg"); --lq-ceu7: url("leque/ceu-7-tinta.svg"); --lq-ceu8: url("leque/ceu-8-tinta.svg"); --lq-ceu9: url("leque/ceu-9-tinta.svg"); --lq-ceu10: url("leque/ceu-10-tinta.svg"); --lq-ceu11: url("leque/ceu-11-tinta.svg"); }
+[data-lq-var="carta"] .lq-constelacao .lq-cmd.lq-on::before { background: var(--lq-or); }
+[data-lq-var="carta"] .lq-constelacao .lq-rib.lq-hot { border-color: var(--lq-or); background: var(--lq-or); color: #fbf0d3; }
+[data-lq-var="carta"] .lq-constelacao .lq-rib.lq-hot small { color: #fbf0d3; }
+[data-lq-var="carta"] .lq-constelacao :is(.lq-ro u s, .lq-plV small, .lq-cd p) { color: var(--lq-tx2); }
+[data-lq-var="carta"] .lq-constelacao svg:is(.lq-pf, .lq-pi) { filter: brightness(.62); }
+[data-lq-var="carta"] .lq-constelacao .lq-cd.lq-off, [data-lq-var="carta"] .lq-constelacao .lq-cd.lq-off > b { color: #7d6447; }
+[data-lq-var="carta"] .lq-constelacao .lq-ln:is(.lq-al, .lq-hv):not(.lq-tc) :is(b, small, p) { color: #fff; }
+
+/* ---- janela Aparência: combinações prontas ---- */
+.osc-janela .lq-prontas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35em; }
+.osc-janela .lq-prontas button { display: flex; align-items: center; justify-content: flex-start; gap: .5em; box-sizing: border-box; width: 100%; min-height: 0; padding: .35em .5em .45em; font-size: .92em; text-align: left; white-space: nowrap; }
+.osc-janela .lq-prontas button[aria-pressed="true"] { background: var(--j-forte); color: #0a0716; }
+.osc-janela .lq-prontas i { display: flex; flex: none; }
+.osc-janela .lq-prontas u { width: .5em; height: 1.05em; }
+
+/* papéis claros e escuros: as peças que nasceram sobre tinta escura trocam a cor do texto */
+[data-lq-var="papelpreto"] #lq-st.lq-colagem :is(.lq-info, .lq-plV i) { color: var(--lq-tx); }
+[data-lq-var="papelpreto"] #lq-st.lq-colagem .lq-info p.lq-falta { color: #ff8fa6; }
+[data-lq-var="carta"] #lq-st.lq-constelacao :is(.lq-info, .lq-plV i, .lq-tt b) { color: var(--lq-tx); }
+[data-lq-var="carta"] #lq-st.lq-constelacao :is(.lq-info h4 small, .lq-info p.lq-soma, #lq-ctr h3, #lq-ctr strong, #lq-ctr .lq-rs em, #lq-ctr .lq-rs span, .lq-tt .lq-ok u) { color: var(--lq-or); }
+[data-lq-var="carta"] #lq-st.lq-constelacao .lq-info p.lq-falta { color: #9c1d2f; }
+[data-lq-var="carta"] #lq-st.lq-constelacao .lq-tt u { color: var(--lq-tx2); }
+[data-lq-var="kraft"] .lq-colagem :is(.lq-cd.lq-off, .lq-cd.lq-off > b, .lq-cd.lq-off .lq-ro :is(span, u, s)) { color: #4d3b2a; }
+[data-lq-var="jornal"] .lq-colagem :is(.lq-cd.lq-off, .lq-cd.lq-off > b) { color: #55505f; }
+#osc-root .lq-colagem .lq-ln.lq-tc p em { color: var(--lq-nb); }
+#osc-root[data-lq-var="manga"] .lq-olhar .lq-cd { overflow: visible; }
+.osc-janela.lq-colagem .lq-prontas button, .osc-janela[data-leque-style="colagem"] .lq-prontas button { padding-inline: .4em; font-size: .78em; }
+/* retratos do OBS sobre papel de carta */
+.lq-ob.lq-constelacao[data-lq-var="carta"], [data-lq-var="carta"] .lq-ob.lq-constelacao { color: var(--lq-tx); }
+:is(.lq-ob.lq-constelacao[data-lq-var="carta"], [data-lq-var="carta"] .lq-ob.lq-constelacao) .lq-ro :is(u, span, b) { color: var(--lq-tx); }
+:is(.lq-ob.lq-constelacao[data-lq-var="carta"], [data-lq-var="carta"] .lq-ob.lq-constelacao) :is(.lq-ro s, .lq-ro u s, .lq-idt) { color: var(--lq-tx2); }
+:is(.lq-ob.lq-constelacao[data-lq-var="carta"], [data-lq-var="carta"] .lq-ob.lq-constelacao) svg:is(.lq-pf, .lq-pi) { filter: brightness(.62); }

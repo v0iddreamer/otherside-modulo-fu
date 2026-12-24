@@ -88,6 +88,7 @@ export const Shell = {
         }
       };
       watch();
+      this.sink();
       Hooks.on('renderSidebar', watch);
       Hooks.on('canvasReady', watch);
     } catch (err) {
@@ -171,6 +172,14 @@ export const Shell = {
     st.setProperty('--sh-r', `${Math.round(r)}px`);
     st.setProperty('--sh-t', `${Math.round(t)}px`);
     st.setProperty('--sh-b', `${Math.round(b)}px`);
+    // as janelas do módulo ficam fora do palco: centram no mesmo espaço livre
+    for (const [k, v] of Object.entries(this.bounds)) document.body.style.setProperty(`--osc-${k}`, `${Math.round(v)}px`);
+  },
+
+  /** Tudo do módulo fica duas camadas abaixo dos menus do Foundry, qualquer que seja o número deles. */
+  sink() {
+    const menus = parseInt(getComputedStyle(document.querySelector('#interface') ?? document.body).zIndex, 10);
+    if (menus > 2) document.body.style.setProperty('--osc-camada', String(menus - 2));
   },
 
   /* ------------------------------------------------------------------ desenho */

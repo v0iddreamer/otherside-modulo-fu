@@ -335,6 +335,63 @@ async function main(){
     await p.waitForTimeout(200);
     assert.deepEqual(await broken(p,'.osc-pz'),[]);
   });
+  const VARIANTS={pixel:['bits','janela','portatil','terminal'],olhar:['lamina','manga','aco','raio'],colagem:['creme','caderno','jornal','kraft','papelpreto'],constelacao:['noite','aurora','eclipse','carta']};
+  for(const [style,list] of Object.entries(VARIANTS))for(const [i,variant] of list.entries())run(`variação ${style} ${variant}`,{style,variant,palette:['cerejeira','abismo','osso','nanquim','veneno'][i],role:'jogador',foes:'grupo'},async p=>{
+    const bad=[];
+    const look=async name=>{await p.waitForTimeout(450);for(const x of await clashes(p))bad.push(`${name}: ${x}`)};
+    await turn(p,'ch0');
+    await look('vez');
+    assert.equal(await p.getAttribute('#osc-root','data-lq-var'),variant);
+    await p.click('.lq-cmd[data-cat=spells]');
+    await look('magias');
+    await mesa.check(p);
+    await look('teste');
+    await p.evaluate(async()=>{(await import('/scripts/personal.mjs')).openPersonalize(()=>mesa.Stage.refresh())});
+    await p.waitForTimeout(250);
+    assert.equal(await p.getAttribute('.osc-pz','data-lq-var'),variant);
+    assert.deepEqual([...bad,...await broken(p,'.osc-pz')],[]);
+  });
+  run('combinação pronta troca tudo e cancelar devolve',{role:'mestre'},async p=>{
+    await p.evaluate(async()=>{(await import('/scripts/personal.mjs')).openPersonalize(()=>mesa.Stage.refresh())});
+    const look=()=>p.evaluate(()=>{const r=document.querySelector('#osc-root');return [r.dataset.lequeStyle,r.dataset.lqVar??'',r.style.getPropertyValue('--lq-p')]});
+    const before=await look();
+    const all=await p.locator('[data-pronta]').count();
+    assert.ok(all>=15);
+    const seen=new Set();
+    for(let i=0;i<all;i++){await p.locator('[data-pronta]').nth(i).click();await p.waitForTimeout(40);seen.add((await look()).join())}
+    assert.ok(seen.size>=all-1,`só ${seen.size} visuais diferentes`);
+    await p.click('.j-pe [data-a=cancel]');
+    await p.waitForTimeout(150);
+    assert.deepEqual(await look(),before);
+  });
+  run('menus do Foundry por cima do módulo',{role:'mestre',sidebar:348},async p=>{
+    await p.evaluate(()=>document.querySelector('[data-lq=bars]').click());
+    await p.waitForTimeout(200);
+    await mesa.dialogs(p);
+    await p.evaluate(async()=>{
+      const ui=document.createElement('div');ui.id='interface';ui.style.cssText='position:fixed;inset:0;z-index:60;pointer-events:none';
+      document.body.prepend(ui);
+      const side=document.querySelector('#sidebar');side.style.pointerEvents='auto';ui.append(side);
+      (await import('/scripts/personal.mjs')).openPersonalize(()=>mesa.Stage.refresh());
+      (await import('/scripts/features/obs/portraits.mjs')).openPortraits();
+      document.querySelectorAll('.osc-janela').forEach(w=>{w.style.width='100vw';w.style.maxWidth='none'});
+    });
+    await p.waitForTimeout(250);
+    const over=await p.evaluate(()=>{
+      const b=document.querySelector('#sidebar').getBoundingClientRect(),bad=[];
+      for(let y=b.top+20;y<b.bottom;y+=60)for(const x of [b.left+6,(b.left+b.right)/2,b.right-6]){const e=document.elementFromPoint(x,y);if(!e?.closest('#sidebar'))bad.push(`${x},${y} ${e?.className||e?.id}`)}
+      return [...bad,...[...document.querySelectorAll('#osc-root,.osc-janela')].filter(e=>!(Number(getComputedStyle(e).zIndex)<60)).map(e=>e.className||e.id)];
+    });
+    assert.deepEqual(over,[]);
+  });
+  run('janela do módulo cabe ao lado dos menus',{role:'mestre',width:1366,height:768,sidebar:348},async p=>{
+    await p.evaluate(()=>document.querySelector('[data-lq=bars]').click());
+    await p.waitForTimeout(200);
+    await p.evaluate(async()=>{(await import('/scripts/personal.mjs')).openPersonalize(()=>mesa.Stage.refresh())});
+    await p.waitForTimeout(300);
+    const [w,s]=await p.evaluate(()=>['.osc-pz','#sidebar'].map(x=>{const b=document.querySelector(x).getBoundingClientRect();return [b.left,b.right]}));
+    assert.ok(w[0]>=0&&w[1]<=s[0]+1,`${w} contra ${s}`);
+  });
   run('liberar combate com pergunta do sistema na frente',{role:'mestre',foes:'grupo',texture:'giz'},async p=>{
     await mesa.dialogs(p);
     await p.evaluate(async()=>{

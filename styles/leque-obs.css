@@ -4,10 +4,10 @@
  */
 @font-face { font-family: 'OSC Jersey'; src: url("../fonts/Jersey10.woff2"); }
 @font-face { font-family: 'OSC VT'; src: url("../fonts/VT323.woff2"); }
-.lq-ob { --lq-sup: #0a0716; --lq-sup2: #262138; --lq-e: 2; position: relative; box-sizing: border-box; display: flex; flex-direction: column; width: 520px; height: 520px; overflow: hidden; background: var(--lq-sup); color: #fff; line-height: 1; }
-.lq-ob.lq-pixel { --lq-sup: #0a0a26; --lq-sup2: #24244a; }
-.lq-ob.lq-colagem { --lq-sup: #f3e9d2; --lq-sup2: #d9ccae; color: var(--lq-k); }
-.lq-ob.lq-constelacao { --lq-sup: #0d1444; --lq-sup2: #1f2a70; }
+.lq-ob { --lq-sup: var(--lq-k); --lq-sup2: var(--lq-k2); --lq-e: 2; position: relative; box-sizing: border-box; display: flex; flex-direction: column; width: 520px; height: 520px; overflow: hidden; background: var(--lq-sup); color: #fff; line-height: 1; }
+.lq-ob.lq-pixel { --lq-sup: var(--lq-pn); }
+.lq-ob.lq-colagem { --lq-sup: var(--lq-pp); --lq-sup2: var(--lq-pp2); color: var(--lq-tp); }
+.lq-ob.lq-constelacao { --lq-sup: var(--lq-nv); --lq-sup2: var(--lq-nv1); }
 .lq-ob.lq-vazado { background: none; }
 .lq-ob .lq-foto { position: relative; flex: 1; min-height: 0; overflow: hidden; border-bottom: 8px solid var(--lq-p); background: var(--lq-sup2); }
 .lq-ob.lq-vazado .lq-foto { background: none; }
@@ -71,9 +71,9 @@
 .lq-wc.lq-esq .lq-st { left: auto; right: 10px; justify-content: flex-end; }
 .lq-wc.lq-pinceladas .lq-faixa > i { inset: -10px -8px -8px; background: var(--lq-sup); -webkit-mask: var(--lq-m-carta) 0 0/100% 100%; mask: var(--lq-m-carta) 0 0/100% 100%; }
 .lq-wc.lq-pixel .lq-faixa > i { background: var(--lq-sup); box-shadow: inset 0 0 0 6px var(--lq-p); }
-.lq-wc.lq-olhar .lq-faixa > i { background: linear-gradient(94deg, #fff 0 10px, var(--lq-p) 10.5px 16px, var(--lq-sup) 16.5px); }
-.lq-wc.lq-constelacao .lq-faixa > i { border-radius: 14px; background: var(--lq-sup); box-shadow: inset 0 0 0 4px #ffe0a0; }
-.lq-wc.lq-colagem .lq-faixa > i { background: radial-gradient(#0a07161c 2.4px, #0000 3px) 0 0/12px 12px, linear-gradient(var(--lq-p) 0 7px, #fff 7px 13px, var(--lq-sup) 13px); }
+.lq-wc.lq-olhar .lq-faixa > i { background: linear-gradient(94deg, var(--lq-fiocor) 0 10px, var(--lq-p) 10.5px 16px, var(--lq-sup) 16.5px); }
+.lq-wc.lq-constelacao .lq-faixa > i { border-radius: 14px; background: var(--lq-sup); box-shadow: inset 0 0 0 4px var(--lq-or); }
+.lq-wc.lq-colagem .lq-faixa > i { background: var(--lq-trama), linear-gradient(var(--lq-p) 0 7px, #fff 7px 13px, var(--lq-sup) 13px); }
 .lq-wc:is(.lq-olhar, .lq-constelacao) .lq-ro .lq-bx { margin-right: 7px; }
 
 /* ---- cartão do jogador: 980 por 480, com o furo da câmera em 16:9 ---- */

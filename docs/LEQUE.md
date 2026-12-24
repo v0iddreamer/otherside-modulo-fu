@@ -4,7 +4,15 @@ Terceira opção em Interface · HUD de combate. Criaturas no alto à esquerda, 
 
 ## Estilos
 
-Em Personalizar HUD, o mestre escolhe para toda a mesa: Pinceladas (tinta seca, nanquim, aquarela, giz ou spray), Pixel, Olhar, Colagem e Constelação (em avaliação), com quatro paletas prontas e uma própria. PV rosa, PM azul e Crise laranja são iguais em todas as paletas; as ferramentas do mestre seguem a paleta da mesa.
+Em Personalizar HUD, o mestre escolhe para toda a mesa: Pinceladas (tinta seca, nanquim, aquarela, giz ou spray), Pixel, Olhar, Colagem e Constelação (em avaliação), com onze paletas prontas e uma própria. Cada estilo tem variações de material:
+
+- Pinceladas, textura: tinta seca, nanquim, aquarela, giz, spray.
+- Pixel: 16 bits, janela de RPG, portátil, terminal.
+- Olhar: lâmina, mangá, aço, raio.
+- Colagem, papel: creme, caderno, jornal, kraft, papel preto.
+- Constelação, céu: noite, aurora, eclipse, carta antiga.
+
+A variação vai em `data-lq-var` e mora em `styles/leque-variacoes.css`; os tons de cada paleta saem de `tones()` em `layout.mjs`. As combinações prontas são a lista `SETS` do mesmo arquivo. Variação nova: opção em `layout.mjs`, bloco no CSS e conferência em `verify-leque.cjs`. PV rosa, PM azul e Crise laranja são iguais em todas as paletas; as ferramentas do mestre seguem a paleta da mesa.
 
 ## Onde está o código
 
@@ -48,4 +56,8 @@ A ficha (`Leque._inform`) mostra resumo e texto da opção em foco ou da escolhi
 
 Todo diálogo do módulo abre por `Janela` (`scripts/features/leque/janela.mjs`) e todo painel próprio passa por `dress()`. As duas portas aplicam a classe `osc-janela`, o estilo, a textura e as cores da mesa; a aparência fica em `styles/leque-dialogos.css`. Janela nova não precisa de CSS de tema. Em Original e Horizonte vale a aparência do Foundry.
 
-O painel de preparação fica abaixo das janelas do Foundry (z-index 95) e some enquanto o sistema inicia o combate, porque o sistema pode fazer uma pergunta nessa hora.
+O painel de preparação fica abaixo das janelas do Foundry e some enquanto o sistema inicia o combate, porque o sistema pode fazer uma pergunta nessa hora.
+
+## Camadas
+
+Tudo do módulo fica abaixo da interface do Foundry: o palco em `--osc-camada` (duas camadas abaixo de `#interface`, medida por `Shell.sink`) e os painéis próprios uma acima do palco. Eles se centralizam no espaço que os menus deixam livre (`--osc-l`, `--osc-r`, `--osc-t`, `--osc-b`). A única exceção é a cortina que esconde a cena dos jogadores enquanto o mestre prepara o combate.
