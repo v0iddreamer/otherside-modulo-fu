@@ -115,16 +115,36 @@ export function transport(mods,id) {
   return { choices, current:choices.find(v => v.id === id) ?? choices[0] };
 }
 
-// Escala da mesa, restaurada do mapa anterior. LB 106 deixa a distância a cargo do grupo.
-export function travelStep(st,mult){
-  const distance=1/mult;
-  const left=Number(st.travelLeft)||0;
-  const remaining=(left<1e-8 ? st.hexPerDay||2 : left)-distance;
-  return {
-    due:remaining<1e-8,
-    travelLeft:remaining<1e-8 ? 0 : remaining,
-    seconds:Math.round((st.hoursPerHex ?? 6)*3600*distance)
-  };
+/** Fim do dia de Viagem: o grupo sai de manhã e para no fim da tarde, a tempo de acampar. */
+const DAY = 24 * 3600;
+const STOP = 11 * 3600;
+
+/** Hexágonos a pé em um dia de Viagem. O livro conta em dias (LB p.106); aqui cada hexágono vale um dia. */
+export const hexPerDay = (st) => (Number(st?.hexPerDay) >= 1 ? Number(st.hexPerDay) : 1);
+/** O que falta andar no dia de Viagem aberto, em hexágonos a pé. */
+export const travelLeft = (st) => {
+  const left = Number(st?.travelLeft) || 0;
+  return left < 1e-8 ? hexPerDay(st) : Math.min(left, hexPerDay(st));
+};
+/** Quantos hexágonos o meio de transporte ainda anda antes de o dia fechar. */
+export const hexesLeft = (st, mult) => Math.ceil(travelLeft(st) * mult - 1e-8);
+
+/** Quando vem a próxima rolagem, para o painel do mestre. */
+export const travelWait = (paid, hexes) => {
+  const many = `${hexes} hexágonos`;
+  if (paid) return hexes === 1 ? 'Já feita: vale para o próximo hexágono' : `Já feita: vale pelos próximos ${many}`;
+  return hexes === 1 ? 'Ao entrar no próximo hexágono' : `Daqui a ${many}`;
+};
+
+/**
+ * Um hexágono andado. due: o dia de Viagem fechou, hora do teste. stop: chegou a um destino; o resto do dia
+ * conta inteiro (LB p.106). seconds: quanto o relógio anda, repartindo o dia pelos hexágonos que cabem nele.
+ */
+export function travelStep(st, mult, { now = 0, stop = false } = {}) {
+  const steps = hexesLeft(st, mult);
+  const due = stop || steps <= 1;
+  const until = ((STOP - (now % DAY) + DAY) % DAY) || DAY;
+  return { due, travelLeft: due ? 0 : travelLeft(st) - 1 / mult, seconds: Math.round(due ? until : until / steps) };
 }
 
 // Índice curto para a consulta do mestre, Guia do Mestre pp. 24–27. Nada é aplicado pelo sorteio.

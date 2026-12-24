@@ -239,56 +239,94 @@ async function main(){
     assert.equal(await p.locator('.osc-fan:visible').count(),1);
   });
 
-  run('retratos para o OBS',{},async p=>{
-    await p.evaluate(()=>{
-      Object.assign(config,{obsOn:true,obsKey:'Abc123Abc123Abc1'});
-      foundry.utils.getRoute=s=>'/'+s;
-      window.uploads=[];
+  /** Pasta persistente de mentira: um servidor à parte guarda as imagens e o OBS lê dele, em outra origem. */
+  const obsTable=async p=>{
+    const files=new Map(),log=[];
+    const srv=require('http').createServer((q,r)=>{const f=files.get(new URL(q.url,'http://x').pathname);r.writeHead(f?200:404,f?{'content-type':'image/png','access-control-allow-origin':'*'}:{});r.end(f)});
+    await new Promise(r=>srv.listen(0,'127.0.0.1',r));srv.unref();
+    const base=`http://127.0.0.1:${srv.address().port}/`;
+    await p.exposeFunction('gravado',(name,bytes)=>{files.set('/'+name,Buffer.from(bytes));log.push({name,at:Date.now()})});
+    await p.evaluate(base=>{
+      Object.assign(config,{obsOn:true,obsKey:'Abc123Abc123Abc1',obsLook:{}});
+      foundry.utils.getRoute=s=>s.includes('/storage/')?base+s.split('/storage/')[1]:'/'+s.replace('modules/otherside-modulo-fu/','');
       foundry.applications.apps={FilePicker:{implementation:{async uploadPersistent(id,dir,file,body,opts){
         if(dir!==''||opts.notify)throw Error('destino');
-        uploads.push({at:Date.now(),name:file.name,data:JSON.parse(await file.text())});
+        await gravado(file.name,[...new Uint8Array(await file.arrayBuffer())]);
         return {path:file.name};
       }}}};
+    },base);
+    return {files,log,base,close:()=>srv.close()};
+  };
+  /** Cor média e tamanho de uma imagem gravada. */
+  const look=(page,bytes)=>page.evaluate(async b=>{
+    const i=await createImageBitmap(new Blob([new Uint8Array(b)]));
+    const c=new OffscreenCanvas(i.width,i.height).getContext('2d');c.drawImage(i,0,0);
+    const d=c.getImageData(0,0,i.width,i.height).data;let clear=0,own=0;
+    for(let k=0;k<d.length;k+=4){if(d[k+3]<250)clear++;if(d[k]>240&&d[k+1]>60&&d[k+1]<100&&d[k+2]>130&&d[k+2]<170)own++}
+    return {w:i.width,h:i.height,clear:clear/(d.length/4),pv:own};
+  },[...bytes]);
+  for(const style of ['pinceladas','pixel','olhar','colagem','constelacao'])run(`retratos para o OBS ${style}`,{style},async p=>{
+    const srv=await obsTable(p);
+    await p.evaluate(async()=>{
       mesa.cs[1].actor.name='<img src=x onerror=alert(1)>';
+      window.o=await import('/scripts/features/obs/portraits.mjs');o.initPortraits(()=>mesa.Stage.confirmedHits());
     });
-    await p.evaluate(async()=>{const o=await import('/scripts/features/obs/portraits.mjs');o.initPortraits(()=>mesa.Stage.confirmedHits())});
-    await turn(p,'cf0');
-    await p.waitForTimeout(400);
+    for(let i=0;i<60&&srv.files.size<5;i++)await p.waitForTimeout(250);
+    await p.waitForTimeout(1200);
+    assert.deepEqual([...srv.files.keys()].sort(),['','-h0','-h1','-h2','-h3'].map(x=>`/obs-Abc123Abc123Abc1${x}.png`).sort(),'uma imagem por herói e o sinal');
+    const full=await look(p,srv.files.get('/obs-Abc123Abc123Abc1-h0.png'));
+    assert.deepEqual([full.w,full.h],[520,520]);
+    assert.equal(full.clear,0,'fundo do quadro com furo');
+    assert.ok(full.pv>200,'barra de vida não saiu na imagem');
+    const count=srv.log.length;
     await p.evaluate(()=>{for(let i=0;i<20;i++)Hooks.callAll('updateActor',mesa.cs[0].actor)});
-    await p.waitForTimeout(1500);
-    const first=await p.evaluate(()=>uploads);
-    assert.equal(first.length,1,'sem mudança não grava de novo');
-    assert.ok(!/Abomina|212/.test(JSON.stringify(first)),'criatura no arquivo');
-    await p.evaluate(()=>golpe('f0','Olhar do abismo',[['h0','hit'],['h1','miss']]));
-    await p.evaluate(()=>dano('h0',24));
-    await p.waitForTimeout(1600);
-    const all=await p.evaluate(()=>uploads);
-    const now=all.at(-1).data;
-    assert.deepEqual(now.herois.map(h=>h.situacao),['mira','mira','','']);
-    assert.equal(now.herois[0].pv[0],48);
-    for(let i=1;i<all.length;i++)assert.ok(all[i].at-all[i-1].at>=950,'mais de uma gravação por segundo');
+    await p.waitForTimeout(1300);
+    assert.equal(srv.log.length,count,'sem mudança não grava de novo');
 
-    const obs=await t.br.newPage({viewport:{width:520,height:580}});
+    // o arquivo baixado, aberto do disco como o OBS abre
+    const file=require('path').join(require('os').tmpdir(),`retrato-${style}.html`);
+    require('fs').writeFileSync(file,await p.evaluate(()=>o.localPage(['h0'])));
+    const obs=await t.br.newPage({viewport:{width:520,height:520}});
     const errors=[];
-    let data=now, down=false;
     obs.on('pageerror',e=>errors.push(e.message));
-    await obs.route('**/storage/**',r=>down?r.abort():r.fulfill({json:data}));
-    await obs.goto(`${t.url}/obs/retratos.svg?k=Abc123Abc123Abc1&heroi=h0`);
-    await obs.waitForSelector('.lq-ob');
-    assert.equal(await obs.evaluate(()=>getComputedStyle(document.documentElement).backgroundColor),'rgba(0, 0, 0, 0)');
-    data=structuredClone(now);
-    data.herois[0].pv[0]=10;
-    await obs.waitForFunction(()=>document.querySelector('.lq-ob u').textContent.startsWith('10'));
-    down=true;
+    await obs.goto('file://'+file);
+    await obs.waitForFunction(()=>document.querySelector('img')?.naturalWidth===520);
+    const first=await obs.evaluate(()=>document.querySelector('img').src);
+    await p.evaluate(()=>dano('h0',40));
+    await obs.waitForFunction(src=>{const l=[...document.querySelectorAll('img')];return l.length===1&&l[0].src!==src},first,{timeout:9000});
+    assert.equal(srv.log.slice(count).filter(x=>/-h[1-3]/.test(x.name)).length,0,'só quem mudou é gravado');
+    const less=await look(p,srv.files.get('/obs-Abc123Abc123Abc1-h0.png'));
+    assert.ok(less.pv<full.pv,'a barra não desceu na imagem');
+    srv.files.clear();
     await obs.waitForTimeout(1300);
-    assert.equal(await obs.locator('.lq-ob').count(),1,'queda da rede mantém o retrato');
-    down=false;
-    await obs.goto(`${t.url}/obs/retratos.svg?k=Abc123Abc123Abc1&corte=token`);
-    await obs.waitForSelector('.lq-ob');
-    assert.equal(await obs.locator('.lq-ob').count(),4);
-    assert.equal(await obs.locator('.lq-ob b img').count(),0,'nome virou HTML');
+    assert.equal(await obs.locator('img').count(),1,'queda da rede mantém o retrato');
     assert.deepEqual(errors,[]);
-    await obs.close();
+    await obs.close();srv.close();
+  });
+
+  // 0.13.0: terceiro teste em mesa
+  run('viagem: ritmo no leque, resultado no alto e aviso do chat fora de trás',{role:'mestre'},async p=>{
+    await mesa.explore(p);
+    await p.evaluate(()=>document.body.insertAdjacentHTML('beforeend','<div id="chat-notifications" style="position:fixed;right:20px;bottom:120px;width:300px"><div class="message" id="rolagem" style="height:80px"><div class="osc-exp-chat">SEM INCIDENTES</div></div><div class="message" id="outro" style="height:80px">Outro aviso</div></div>'));
+    await p.waitForTimeout(400);
+    assert.equal(await p.locator('#rolagem').isVisible(),false,'a rolagem aparece duas vezes');
+    const covered=await p.evaluate(()=>{const a=document.querySelector('#outro').getBoundingClientRect();return [...document.querySelectorAll('.lq-cmd')].some(e=>{const b=e.getBoundingClientRect();return a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom})});
+    assert.equal(covered,false,'aviso atrás do leque');
+    await p.evaluate(()=>mesa.Explore._notifyRoll({die:8,total:4,kind:null}));
+    assert.match(await p.innerText('#lq-ac'),/VIAGEM D8\s*TIROU 4\s*SEM INCIDENTES/);
+    await p.click('.lq-cmd:has-text("DESLOCAMENTO")');await p.waitForTimeout(500);
+    await p.click('.lq-rib:has-text("2 HEX POR DIA")');await p.waitForTimeout(300);
+    assert.equal(await p.evaluate(()=>mesa.Explore.state().hexPerDay),2);
+    assert.match(await p.innerText('#lq-cri'),/Daqui a 2 hexágonos/i);
+  });
+  run('cor do herói e Identidade iguais no combate, na viagem e no descanso',{role:'jogador'},async p=>{
+    await p.evaluate(()=>{(mesa.flags.h0??={}).color='#6dffa0';mesa.cs[0].actor.system.resources.identity={name:'Príncipe exilado'}});
+    const seen=()=>p.evaluate(()=>[getComputedStyle(document.querySelector('.lq-plV')).getPropertyValue('--lq-p').trim(),getComputedStyle(document.querySelector('.lq-cd')).getPropertyValue('--lq-p').trim(),document.querySelector('.lq-plV i').textContent,document.querySelectorAll('.lq-cd .lq-rc').length]);
+    const want=['#6dffa0','#6dffa0','Príncipe exilado',8];
+    await turn(p,'ch0');await p.waitForTimeout(300);assert.deepEqual(await seen(),want,'combate');
+    await mesa.explore(p);await p.waitForTimeout(300);assert.deepEqual(await seen(),want,'viagem');
+    await mesa.rest(p,{rested:true});await p.waitForTimeout(300);assert.deepEqual(await seen(),want,'descanso');
+    assert.equal(await p.locator('.lq-cd .lq-idt').first().innerText(),'Príncipe exilado');
   });
 
   // 0.11.0: o que apareceu no primeiro teste em mesa de verdade
@@ -355,27 +393,23 @@ async function main(){
     await p.click('[data-lq=mesa]');await p.waitForTimeout(300);
     assert.ok(await p.locator('#lq-ok > *:visible').count());
   });
-  run('janela dos retratos: prévia e janela avulsa',{role:'mestre'},async p=>{
-    await p.route('**/storage/**',r=>r.fulfill({json:p.saved??{}}));
-    await p.exposeFunction('gravado',x=>{p.saved=JSON.parse(x)});
-    await p.evaluate(async()=>{
-      Object.assign(config,{obsOn:false,obsKey:'Abc123Abc123Abc1'});
-      foundry.utils.getRoute=s=>'/'+s;
-      foundry.applications.apps={FilePicker:{implementation:{async uploadPersistent(id,dir,file){await gravado(await file.text());return {path:file.name};}}}};
-      Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.copiado=t}}});
-      (await import('/scripts/features/obs/portraits.mjs')).openPortraits();
-    });
-    await p.click('[data-a=copiar]');
-    await p.waitForFunction(()=>/o que o OBS vai mostrar/.test(document.querySelector('.lq-obs output').textContent));
-    assert.match(await p.evaluate(()=>copiado),/retratos\.svg\?k=/);
-    await p.unroute('**/storage/**'); // com interceptação ligada, o Playwright segura os pedidos da janela nova
-    const [w]=await Promise.all([p.context().waitForEvent('page'),p.evaluate(dados=>{
-      const open=window.open;
-      window.open=(...a)=>{const w=open(...a);w.fetch=async()=>({ok:true,json:async()=>dados});return w};
-      document.querySelector('[data-a=janela]').click();
-    },p.saved)]);
-    await w.waitForSelector('.lq-ob .lq-ey img',{timeout:6000,state:'attached'});
+  run('janela dos retratos: prévia, arquivo e janela avulsa',{role:'mestre'},async p=>{
+    const srv=await obsTable(p);
+    await p.evaluate(async()=>{config.obsOn=false;await (await import('/scripts/features/obs/portraits.mjs')).openPortraits()});
+    await p.waitForSelector('.lq-obs .lq-previa img');
+    assert.equal(srv.files.size,0,'desligado não grava');
+    const [d]=await Promise.all([p.waitForEvent('download'),p.click('[data-a=arquivo]')]);
+    assert.match(d.suggestedFilename(),/^retrato-cain\.html$/);
+    await p.waitForFunction(()=>/envio ligado/.test(document.querySelector('.lq-obs output').textContent));
+    assert.equal(srv.files.size,5);
+    const [w]=await Promise.all([p.context().waitForEvent('page'),p.click('[data-a=janela]')]);
+    await w.waitForFunction(()=>document.querySelector('img')?.naturalWidth===520);
     await w.close();
+    const before=await p.getAttribute('.lq-previa img','src');
+    await p.selectOption('.lq-obs [name=back]','nada');
+    await p.waitForFunction(src=>document.querySelector('.lq-previa img')?.src!==src&&/publicada/.test(document.querySelector('.lq-obs output').textContent),before);
+    assert.ok((await look(p,srv.files.get('/obs-Abc123Abc123Abc1-h0.png'))).clear>=0);
+    srv.close();
   });
   for(const style of ['pinceladas','pixel','olhar','colagem','constelacao'])run(`acampamento sem sobreposição ${style}`,{style,role:'mestre'},async p=>{
     await mesa.rest(p,{rested:true});

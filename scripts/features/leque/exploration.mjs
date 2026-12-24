@@ -16,7 +16,7 @@ const THREATS = { 6: 'MÍNIMA', 8: 'BAIXA', 10: 'MÉDIA', 12: 'ALTA', 20: 'MUITO
 const FULL = { lq: 'full', label: 'MAIS OPÇÕES' };
 const BACK = { key: 'classico', gm: true, sel: 0, items: [{ lq: 'full', label: 'VOLTAR AO LEQUE' }] };
 
-const group = (heroes, tagOf = () => null) => heroes.map((h) => heroCard(h, { act: 'card', ...tagOf(h), hint: 'Shift + clique abre a ficha · botão direito personaliza' }));
+const group = (heroes, tagOf = () => null) => heroes.map((h) => heroCard(h, { act: 'card', identity: true, ...tagOf(h), hint: 'Shift + clique abre a ficha · botão direito personaliza' }));
 const note = (name, text, o = {}) => line({ name, html: `<p>${esc(text)}</p>`, ...o });
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 /** O preço não muda aqui: só o recurso do herói escolhido entra na conta do próprio módulo. */
@@ -30,12 +30,13 @@ function travelList(S) {
   if (mods.discoverBy) out.push(note('Caçador de Tesouros', `${mods.discoverBy} · descoberta de 1 a ${mods.discover}`));
   if (mods.resourceful.length) out.push(note('Prático', `${mods.resourceful.map((r) => r.actor.name).join(', ')} · recupera PI`));
   if (mods.cartography.length) out.push(note('Cartografia', `${mods.cartography[0]} · pode rolar de novo`));
-  out.push(note(S.paid ? 'Teste já feito' : 'Próximo teste', `${S.paid ? 'restam' : 'em'} ${S.left} hexágonos a pé`));
+  out.push(note('Rolagem do dia', S.wait));
   if (S.log.length) out.push(line({ name: 'Diário', html: S.log.map((x) => `<p>${esc(x)}</p>`).join('') }));
   return out;
 }
 
 function travelTools(S) {
+  const paces = [...new Set([1, 2, 3, 4, S.perDay])].sort((a, b) => a - b);
   const dice = S.dice.map(({ die, rolled }) => ({
     x: 'travel-die', v: die, label: THREATS[die], small: die === rolled ? `d${die}` : `d${die} → d${rolled}`, button: 'ROLAR',
     text: `${die === S.suggested ? 'Sugerida para o trecho. ' : ''}Até ${S.mods.discover}, descoberta. 6 ou mais, perigo.`,
@@ -47,9 +48,11 @@ function travelTools(S) {
     { x: 'editor', label: S.editor ? 'FECHAR EDITOR' : 'EDITOR' },
     { x: 'lock', label: S.locked ? 'DESTRAVAR MAPA' : 'TRAVAR MAPA' },
     {
-      label: 'DESLOCAMENTO', small: `×${S.mode.current.mult}`,
-      subs: [...S.mode.choices.map((v) => ({ x: 'lq-transport', v: v.id, label: v.label, small: `×${v.mult}`, on: v.id === S.mode.current.id, text: v.id === S.mode.current.id ? 'Em uso.' : 'Muda quantos hexágonos o grupo anda.', button: 'USAR' })),
-        { x: 'lq-tuning', label: 'AJUSTAR RITMO', text: 'Horas por hexágono e hexágonos por dia.', button: 'ABRIR' }],
+      label: 'DESLOCAMENTO', small: `${S.perDay * S.mode.current.mult} por dia`,
+      subs: [
+        ...S.mode.choices.map((v) => ({ x: 'lq-transport', v: v.id, label: v.label, small: `×${v.mult}`, on: v.id === S.mode.current.id, text: v.id === S.mode.current.id ? 'Em uso.' : 'Muda quantos hexágonos o grupo anda por dia.', button: 'USAR' })),
+        ...paces.map((n) => ({ x: 'lq-pace', v: n, label: `${n} HEX POR DIA`, small: n === S.perDay ? 'em uso' : '', on: n === S.perDay, button: 'USAR', text: `A pé, o grupo anda ${plural(n, 'hexágono', 'hexágonos')} por dia. A rolagem de viagem é uma por dia.` })),
+      ],
     },
     { x: 'asplayer', label: 'VER COMO JOGADOR' },
   ];
@@ -65,9 +68,12 @@ export function explorationView(S) {
       return { tag: done ? 'VOTOU' : 'PENSANDO', good: done, on: h.id === S.me?.id };
     }),
   };
-  if (S.gm && !S.editor && !S.tuning) view.list = travelList(S);
+  if (S.gm && !S.editor) view.list = travelList(S);
   if (S.event) return eventView(S, view);
-  if (S.seconds !== null) {
+  if (S.rolled) {
+    const { die, total, kind } = S.rolled;
+    view.say = [`VIAGEM D${die}`, `TIROU ${total}`, { perigo: 'PERIGO', descoberta: 'DESCOBERTA' }[kind] ?? 'SEM INCIDENTES'];
+  } else if (S.seconds !== null) {
     view.say = ['O GRUPO', S.leading, 'ANDA'];
     view.sayHtml = `ANDA EM <span data-cd="vote">${S.seconds}</span> s`;
   } else if (S.locked) view.say = S.gm ? null : ['MAPA TRAVADO', 'O MESTRE CONDUZ'];
@@ -257,9 +263,3 @@ export function dungeonView(S) {
   };
   return view;
 }
-
-/** Ritmo da viagem: os dois números que não cabem no leque. */
-export const travelContext = (S) => `<div class="osc-xpn lq-ritmo"><div class="osc-xk">RITMO DA VIAGEM</div>
-  <label class="osc-transport">Horas por hexágono a pé<input data-hex-hours type="number" min="0.01" step="any" value="${S.hours}"></label>
-  <label class="osc-transport">Hexágonos por dia a pé<input data-day-hex type="number" min="1" step="1" value="${S.perDay}"></label>
-  <button type="button" class="osc-xb" data-x="lq-tuning">FECHAR</button></div>`;

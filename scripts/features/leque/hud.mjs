@@ -20,7 +20,7 @@ import { res, inCrisis, statusIcons, artOf } from '../../fu.mjs';
 import { fitAll, frameAttr, FLAG_FRAME_LEQUE } from '../../art-fit.mjs';
 import { colorOf } from '../../hero-color.mjs';
 import { STYLES, THEMED, letters, element } from './styles.mjs';
-import { currentStyle, readable } from './layout.mjs';
+import { currentStyle, readable, outlineFor } from './layout.mjs';
 import { eyes, eyesOf, fitEyes } from './eyes.mjs';
 
 /** Medidas do desenho: o palco tem 1920 de largura e escala por igual. */
@@ -50,11 +50,16 @@ const press = (o) => `${attrs(o)} role="button" tabindex="0"`;
 const cls = (...list) => list.filter(Boolean).join(' ');
 const upper = (s) => String(s ?? '').toLocaleUpperCase('pt-BR');
 /** A Identidade da ficha, a frase que define o personagem; sem ela, Tema e Origem. */
-function identityOf(actor) {
+export function identityOf(actor) {
   const r = actor.system?.resources ?? {};
   const own = String(r.identity?.name ?? '').trim();
   return own || [r.theme?.name, r.origin?.name].map((x) => String(x ?? '').trim()).filter(Boolean).join(' · ');
 }
+/** Cor do herói, já legível, ou nada se a mesa desligou as cores. */
+export const toneOf = (actor) => {
+  const hex = actor && setting('heroColors') !== false && colorOf(actor);
+  return hex ? readable(hex, 'p') : null;
+};
 export const percent = (r) => (r.max > 0 ? clamp((r.value / r.max) * 100, 0, 100) : 0);
 
 /** Barra de vida, mana ou experiência. O desenho muda com o estilo; os blocos só aparecem no Pixel. */
@@ -74,6 +79,9 @@ export function line(o) {
 /** Marcadores de um relógio. */
 export const clock = (filled, size) => `<div class="lq-pp">${Array.from({ length: size }, (_, i) => `<i${i < filled ? ' class="lq-ch"' : ''}></i>`).join('')}</div>`;
 
+/** Um recurso curto: a sigla no selo e o número ao lado. */
+export const chip = (kind, label, value) => `<span class="lq-rc ${kind}${value > 0 ? '' : ' lq-nada'}"><i>${label}</i><u>${value}</u></span>`;
+
 /** Cartão de um herói do grupo. */
 export function heroCard(actor, o = {}) {
   const r = res(actor);
@@ -83,12 +91,14 @@ export function heroCard(actor, o = {}) {
   const tag = ko ? 'CAÍDO' : o.tag || (crisis ? 'CRISE' : '');
   const alarm = tag === 'CRISE' || ko;
   const row = (label, kind, v) => `<div class="lq-ro ${kind}"><span>${label}</span>${bar(percent(v), cls(kind, kind === 'lq-v' && crisis && 'lq-cr'))}<u>${v.value}<s>/${v.max}</s></u></div>`;
-  const title = [actor.name, `PF ${r.fp}`, r.ip.max ? `PI ${r.ip.value}/${r.ip.max}` : '', conds.join(', '), o.hint].filter(Boolean).join(' · ');
+  const identity = o.identity ? identityOf(actor) : '';
+  const tone = toneOf(actor);
+  const title = [actor.name, identity, `PF ${r.fp}`, r.ip.max ? `PI ${r.ip.value}/${r.ip.max}` : '', conds.join(', '), o.hint].filter(Boolean).join(' · ');
   const body = o.xp
     ? `<div class="lq-ro lq-v"><span>EXP</span>${bar(percent({ value: o.xp.value, max: o.xp.max }), 'lq-xp')}<u>${o.xp.value}<s>/${o.xp.max}</s></u></div><p>Nível ${o.xp.level}</p>`
-    : `${row('PV', 'lq-v', r.hp)}${row('PM', 'lq-m', r.mp)}<p>${r.ip.max ? `PI ${r.ip.value} ` : ''}PF ${r.fp}${conds.length ? ` <strong>${esc(conds[0])}${conds.length > 1 ? ` +${conds.length - 1}` : ''}</strong>` : ''}</p>`;
-  return `<div class="${cls('lq-cd', o.on && 'lq-on', o.aim && 'lq-mira', (o.off || ko) && 'lq-off', crisis && 'lq-cz', ko && 'lq-ko', o.pick && 'lq-pick')}"${attrs(o)} data-id="${esc(o.id ?? actor.id)}" data-actor="${esc(actor.id)}" role="button" tabindex="0" title="${esc(title)}">
-    <div class="lq-ey">${eyes(actor, o.art)}</div><b class="lq-nome">${esc(actor.name)}</b>${tag ? `<em class="${alarm ? 'lq-cr' : o.good ? 'lq-ok' : ''}"${o.tagAct ? attrs(o.tagAct) : ''}>${esc(tag)}</em>` : ''}${body}</div>`;
+    : `${row('PV', 'lq-v', r.hp)}${row('PM', 'lq-m', r.mp)}<p class="lq-rcs">${r.ip.max ? chip('lq-pi', 'PI', r.ip.value) : ''}${chip('lq-pf', 'PF', r.fp)}${conds.length ? ` <strong>${esc(conds[0])}${conds.length > 1 ? ` +${conds.length - 1}` : ''}</strong>` : ''}</p>`;
+  return `<div class="${cls('lq-cd', o.on && 'lq-on', o.aim && 'lq-mira', (o.off || ko) && 'lq-off', crisis && 'lq-cz', ko && 'lq-ko', o.pick && 'lq-pick', identity && 'lq-ci')}"${tone ? ` style="--lq-p:${tone};--lq-borda:${outlineFor(tone)}"` : ''}${attrs(o)} data-id="${esc(o.id ?? actor.id)}" data-actor="${esc(actor.id)}" role="button" tabindex="0" title="${esc(title)}">
+    <div class="lq-ey">${eyes(actor, o.art)}</div><b class="lq-nome">${esc(actor.name)}</b>${identity ? `<small class="lq-idt">${esc(identity)}</small>` : ''}${tag ? `<em class="${alarm ? 'lq-cr' : o.good ? 'lq-ok' : ''}"${o.tagAct ? attrs(o.tagAct) : ''}>${esc(tag)}</em>` : ''}${body}</div>`;
 }
 
 /** Faixa grande do herói atingido por uma criatura. */
@@ -266,6 +276,7 @@ export const Leque = {
     if (!this.root) return;
     const on = lequeOn();
     document.body.classList.toggle('osc-leque', on);
+    if (!on) document.body.classList.remove('osc-leque-aberto');
     this.root.hidden = !on;
     if (!on) {
       document.body.classList.remove('osc-limpo');
@@ -284,9 +295,11 @@ export const Leque = {
     this.root.dataset.cena = mode ?? '';
     const name = cls('lq-cp lq-esp', `lq-${style}`, THEMED.has(style) && 'lq-tm', `lq-t-${v.scene ?? mode ?? 'mesa'}`, boss && 'lq-m-mestre', fan?.so && 'lq-so', gm && 'lq-gm', setting('reduceFx') === true && 'lq-calmo', this.root.classList.contains('lq-open') && 'lq-open');
     if (this.root.className !== name) this.root.className = name;
-    const own = !boss && setting('heroColors') !== false && mode === 'combat' && fan?.hero ? colorOf(fan.hero) : null;
-    if (own) this.root.style.setProperty('--lq-p', readable(own, 'p'));
-    else this.root.style.removeProperty('--lq-p');
+    const own = boss ? null : toneOf(fan?.hero);
+    for (const [k, v] of [['--lq-p', own], ['--lq-borda', own && outlineFor(own)]]) {
+      if (v) this.root.style.setProperty(k, v);
+      else this.root.style.removeProperty(k);
+    }
 
     const list = v.list ?? [];
     if (this._set('cri', list.join(''))) this._fitNames(this.els.cri);
@@ -356,6 +369,8 @@ export const Leque = {
     const { hz, hero, pl } = this.els;
     this._fan = fan;
     hz.hidden = !fan;
+    // os avisos do chat do Foundry nascem no canto do leque: com ele aberto, saem para o lado
+    document.body.classList.toggle('osc-leque-aberto', !!fan);
     if (!fan) {
       for (const el of [this.els.fan, hero, pl, this.els.art]) {
         el.replaceChildren();

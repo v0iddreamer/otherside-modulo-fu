@@ -16,9 +16,9 @@ import { buffs } from './features/interlude/camp.mjs';
  */
 import { Shell } from './features/shell/shell.mjs';
 import { Leque, lequeOn } from './features/leque/hud.mjs';
-import { explorationView, dungeonView, travelContext } from './features/leque/exploration.mjs';
+import { explorationView, dungeonView } from './features/leque/exploration.mjs';
 import { MODULE_ID, esc, setting, streamOn } from './util.mjs';
-import { TERRAINS, DEFAULT_TERRAIN, DICE, THREAT, partyHeroes, travelMods, finalDie, transport, travelIdea } from './explore-travel.mjs';
+import { TERRAINS, DEFAULT_TERRAIN, DICE, THREAT, partyHeroes, travelMods, finalDie, transport, travelIdea, hexPerDay, hexesLeft, travelWait } from './explore-travel.mjs';
 
 import { enterScene } from './scenes.mjs';
 import { Bus, isActiveGM } from './core/bus.mjs';
@@ -70,8 +70,7 @@ export const Explore = {
     this.root.addEventListener('click', (ev) => this._onClick(ev));
     // 0.24.0: campos do card de perigo/descoberta guardados ao mudar (o card é redesenhado com frequência)
     this.root.addEventListener('change', (ev) => {
-      if(ev.target?.matches('[data-hex-hours]') && game.user.isGM && ev.target.validity.valid) this.save({hoursPerHex:Number(ev.target.value)||6});
-      if(ev.target?.matches('[data-day-hex]') && game.user.isGM && ev.target.validity.valid) this.save({hexPerDay:Number(ev.target.value)||2,travelPaid:false,travelLeft:0});
+      if(ev.target?.matches('[data-day-hex]') && game.user.isGM && ev.target.validity.valid) this.setPace(ev.target.value);
       if (ev.target?.matches('[data-transport]') && game.user.isGM) this.save({transport:ev.target.value});
       if (ev.target?.dataset?.te && this._te()) TravelEvents.read(this.root, this._te());
       if (ev.target?.dataset?.dg === 'gm') this._dgNote(ev.target.value);
@@ -190,8 +189,8 @@ export const Explore = {
       party: s.party ?? null,
       t0: Number.isFinite(s.t0) ? s.t0 : 0,
       lastDay: s.lastDay ?? 0,
-      hoursPerHex: Number(s.hoursPerHex)>0 ? Number(s.hoursPerHex) : 6,
-      hexPerDay: Number(s.hexPerDay)>=1 ? Number(s.hexPerDay) : 2,
+      // até a 0.12 o padrão era 2 por dia: um mapa antigo só guarda outro número se o mestre escolheu (pace)
+      hexPerDay: s.pace || Number(s.hexPerDay)!==2 ? hexPerDay(s) : 1,
       travelLeft: Number(s.travelLeft)||0,
       travelPaid: s.travelPaid ?? (Number(s.travelLeft)>0),
       transport: s.transport ?? 'walk',
@@ -265,9 +264,12 @@ export const Explore = {
     for (const v of [...set]) for (const n of this.neighbors(v)) set.add(n);
     return set;
   },
+  /** Segundos desde a manhã do primeiro dia deste mapa. */
+  elapsed(scene = canvas?.scene) {
+    return Math.max(0, (game.time?.worldTime ?? 0) - (this.state(scene).t0 || 0));
+  },
   clock() {
-    const st = this.state();
-    const dt = Math.max(0, (game.time?.worldTime ?? 0) - st.t0);
+    const dt = this.elapsed();
     const day = Math.floor(dt / (24 * HOUR)) + 1;
     const per = Math.floor((dt % (24 * HOUR)) / (6 * HOUR));
     return { day, per, label: PERIODS[per] ?? '' };
@@ -1127,6 +1129,10 @@ export const Explore = {
     canvas.animatePan({ x: c.x, y: c.y, scale, duration: 800 });
     Bus.emit('xpan', { s: canvas.scene.id, x: c.x, y: c.y, scale });
   },
+  /** Escala da mesa: quantos hexágonos o grupo anda a pé em um dia de Viagem. */
+  setPace(n) {
+    return this.save({ hexPerDay: hexPerDay({ hexPerDay: n }), pace: true, travelPaid: false, travelLeft: 0, routeDie: 0 });
+  },
   async advance(hours) {
     if (!game.user.isGM) return;
     await game.time.advance(hours * HOUR);
@@ -1134,10 +1140,12 @@ export const Explore = {
   async rest(scene = canvas.scene) {
     if (!game.user.isGM) return;
     const st = this.state(scene);
-    const dt = Math.max(0, game.time.worldTime - st.t0);
-    const next = dt + 6 * HOUR;
+    const dt = this.elapsed(scene);
+    // o descanso fecha o dia: o grupo acorda na manhã seguinte. Quem para ainda de manhã perde só um período
+    const now = dt % (24 * HOUR);
+    const next = now < 6 * HOUR ? dt + 6 * HOUR : dt - now + 24 * HOUR;
     await game.time.advance(next - dt);
-    const log = [...st.log, { d: Math.floor(next / (24 * HOUR)) + 1, p: Math.floor((next % (24 * HOUR))/(6*HOUR)), txt: 'Descanso · 6 horas' }].slice(-40);
+    const log = [...st.log, { d: Math.floor(next / (24 * HOUR)) + 1, p: Math.floor((next % (24 * HOUR)) / (6 * HOUR)), txt: 'O grupo descansou' }].slice(-40);
     await this.save({ carto: false, log, routeDie: 0, travelPaid:false,travelLeft:0 }, scene);
   },
 
@@ -1175,10 +1183,7 @@ export const Explore = {
     if (a === 'lq-route' && lequeOn()) return this._clickHex(b.dataset.v);
     const gm = game.user.isGM;
     if (a === 'lq-transport' && gm) return this.save({ transport: b.dataset.v });
-    if (a === 'lq-tuning' && gm) {
-      this._tuning = !this._tuning;
-      return this.refresh();
-    }
+    if (a === 'lq-pace' && gm) return this.setPace(b.dataset.v);
     if(a==='town' && !gm && !streamOn() && this.event?.pub?.set){
       return Settlements.visit(b.dataset.v,this.event.pub.set,this.heroes(),this.event.title);
     }
@@ -1375,9 +1380,8 @@ export const Explore = {
       mods.discoverBy ? `<div><b class="c2">Caçador de Tesouros</b> · ${esc(mods.discoverBy)} · descoberta 1–${mods.discover}</div>` : '',
       mods.resourceful.length ? `<div><b class="c1">Prático</b> · ${mods.resourceful.map((r) => esc(r.actor.name)).join(', ')} · +PI</div>` : '',
       mods.cartography.length ? `<div><b class="c3">Cartografia</b> · ${esc(mods.cartography[0])} · pode rolar de novo</div>` : '',
-      `<label class="osc-transport">Horas por hexágono a pé<input data-hex-hours type="number" min="0.01" step="any" value="${st.hoursPerHex||6}"></label>
-       <label class="osc-transport">Hexágonos por dia a pé<input data-day-hex type="number" min="1" step="1" value="${st.hexPerDay||2}"></label>
-       <div>${(st.travelPaid?'Teste já feito · restam ':'Até o teste · ')+Number((st.travelLeft||st.hexPerDay||2).toFixed(2))+' hex. a pé'}</div>`,
+      `<label class="osc-transport">Hexágonos por dia a pé<input data-day-hex type="number" min="1" step="1" value="${st.hexPerDay}"></label>
+       <div>${travelWait(st.travelPaid, hexesLeft(st, mode.current.mult))}</div>`,
       `<label class="osc-transport">Deslocamento<select data-transport>${mode.choices.map(v=>`<option value="${esc(v.id)}" ${v.id===mode.current.id?'selected':''}>${esc(v.label)} · ×${v.mult}</option>`).join('')}</select></label>`,
     ].join('');
     const log = st.log.slice(-4).reverse().map((l) => `<div><span>D${l.d} ${PERIODS[l.p]?.slice(0, 5) ?? ''}</span> ${esc(l.txt)}</div>`).join('') || '<div class="dim">nada ainda</div>';
@@ -1470,9 +1474,9 @@ export const Explore = {
     void pips;
     void sun;
     void clk;
-    const ctx = gm && !this.asPlayer && !(leque && !editor && !this._tuning)
+    const ctx = gm && !this.asPlayer && !(leque && !editor)
       ? `<div class="osc-z2">
-          ${leque ? (editor ? '' : travelContext({ hours: st.hoursPerHex || 6, perDay: st.hexPerDay || 2 })) : `<div class="osc-xpn">
+          ${leque ? '' : `<div class="osc-xpn">
             <div class="osc-xk">HEXÁGONO ATUAL</div>
             <div class="osc-xterr">${terr ? `${esc(terr.label).toUpperCase()} · ${THREAT[base] ?? ''}` : 'SEM GRUPO NO MAPA'}</div>
             <div class="osc-xk">AMEAÇA DO TRECHO</div>
@@ -1536,9 +1540,10 @@ export const Explore = {
       gm, stream: streamOn(), full: Leque.full, event, heroes, mods, suggested, die: finalDie(suggested, mods),
       me: heroes.find((h) => h.id === game.user.character?.id) ?? heroes.find((h) => h.isOwner && !game.user.isGM) ?? null,
       scene: canvas.scene.navName || canvas.scene.name || 'Região', terrain: nameOf(here), day: clk.day, period: clk.label,
-      locked: st.locked, editor: gm && this.editor, tuning: gm && this._tuning, asPlayer: this.asPlayer && Leque.gmView(),
+      locked: st.locked, editor: gm && this.editor, asPlayer: this.asPlayer && Leque.gmView(),
       dice: DICE.map((die) => ({ die, rolled: finalDie(die, mods) })), mode: transport(mods, st.transport),
-      paid: st.travelPaid, left: String(Number((st.travelLeft || st.hexPerDay || 2).toFixed(2))).replace('.', ','),
+      paid: st.travelPaid, perDay: st.hexPerDay, wait: travelWait(st.travelPaid, hexesLeft(st, transport(mods, st.transport).current.mult)),
+      rolled: this.rolled?.until > Date.now() ? this.rolled : null,
       log: st.log.slice(-2).reverse().map((l) => `D${l.d} ${(PERIODS[l.p] ?? '').toLowerCase()} · ${l.txt}`),
       routes: here && !st.locked && !event ? this._routes(here) : [],
       votes: this.votes.size, voted: !!mine, votedName: nameOf(mine), leading: nameOf(lead),

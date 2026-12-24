@@ -120,7 +120,7 @@ exports.explore = (page) => page.evaluate(async () => {
   game.combat = null;
   document.querySelector('#cena')?.remove();
   document.body.style.background = 'url(/art/mapa.jpg) center/cover fixed';
-  const flag = { on: true, hexPerDay: 2, hoursPerHex: 6, log: [{ d: 1, p: 0, txt: 'O grupo saiu de Raska.' }, { d: 2, p: 1, txt: 'Descoberta: um marco antigo.' }], terrain: { '5,5': 'campo', '4,5': 'floresta', '6,5': 'montanha', '5,4': 'agua' }, trail: ['5,5'], content: {} };
+  const flag = { on: true, log: [{ d: 1, p: 0, txt: 'O grupo saiu de Raska.' }, { d: 2, p: 1, txt: 'Descoberta: um marco antigo.' }], terrain: { '5,5': 'campo', '4,5': 'floresta', '6,5': 'montanha', '5,4': 'agua' }, trail: ['5,5'], content: {} };
   canvas.scene = { id: 'mapa', name: 'Vale de Raska', getFlag: () => flag, setFlag: async (_, _k, v) => { Object.assign(flag, v); Explore.refresh(); } };
   canvas.grid = { isHexagonal: true, size: 100, getCenterPoint: ({ i, j }) => ({ x: j * 100 + (i % 2) * 50, y: i * 87 }), getAdjacentOffsets: ({ i, j }) => [[0, -1], [0, 1], [-1, 0], [-1, 1], [1, 0], [1, 1]].map(([a, b]) => ({ i: i + a, j: j + b })) };
   Object.assign(Explore, { _redrawLayer() {}, _inside: () => true, partyHex: () => '5,5', partyToken: () => ({ actor: null }), heroes: () => game.actors.filter((a) => a.type === 'character'), _voters: () => [{ id: 'u1' }, { id: 'u2' }, { id: 'u3' }], save: async (p) => { Object.assign(flag, p); Explore.refresh(); } });

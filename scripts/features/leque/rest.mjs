@@ -135,7 +135,7 @@ export function restView(S) {
     const done = p.act && p.bond;
     const tag = aim ? (view.aim.on === h.id ? 'ESCOLHIDO' : 'ESCOLHER') : done ? 'PRONTO' : p.act ? 'ATIVIDADE ✓' : p.bond ? 'LAÇO ✓' : s.rested ? 'ESCOLHENDO' : '';
     return heroCard(h, {
-      ...(aim ? { il: 'lq-target' } : mine ? { il: 'choose' } : {}), on: h === hero, aim: aim && view.aim.on === h.id, pick: aim, tag, good: !!(p.act || p.bond),
+      ...(aim ? { il: 'lq-target' } : mine ? { il: 'choose' } : {}), identity: true, on: h === hero, aim: aim && view.aim.on === h.id, pick: aim, tag, good: !!(p.act || p.bond),
       hint: buffs.length ? `Benefícios: ${buffs.map((b) => b.name).join(', ')}` : mine ? 'clique para abrir as escolhas' : '',
     });
   });

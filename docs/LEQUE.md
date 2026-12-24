@@ -19,7 +19,7 @@ Nomes de magia, alvos em escolha, anotações da cidade e salas não reveladas n
 
 ## Retratos para o OBS
 
-`scripts/features/obs/portraits.mjs` grava `obs-retratos-<código>.json` na pasta persistente do módulo, no máximo uma vez por segundo e só quando algo muda. `obs/retratos.svg` lê esse arquivo sem login. O arquivo leva apenas heróis. Quem tiver o link vê esses dados; Trocar código invalida o link antigo.
+O Foundry não deixa páginas de módulo rodarem (.html vira texto; .svg também não abriu no teste real). Por isso o computador do mestre desenha cada quadro (`scripts/features/obs/card.mjs`: HTML com o CSS do Leque, virado PNG de 520 por 520) e `portraits.mjs` grava `obs-<código>-<herói>.png` na pasta persistente, só quem mudou e no máximo uma rodada por segundo. `obs-<código>.png` é um sinal: a largura dele muda a cada gravação. O OBS abre um .html baixado (`localPage`), que olha o sinal uma vez por segundo e troca as imagens. As imagens levam apenas heróis; Trocar código invalida os arquivos antigos.
 
 ## Conferência
 

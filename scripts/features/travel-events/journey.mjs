@@ -1,9 +1,12 @@
 import { esc, setting, isStreamUser } from '../../util.mjs';
 import { Bus, isActiveGM } from '../../core/bus.mjs';
-import { DICE, THREAT, TERRAINS, travelMods, travelStep, transport, finalDie } from '../../explore-travel.mjs';
+import { DICE, THREAT, TERRAINS, travelMods, travelStep, hexPerDay, transport, finalDie } from '../../explore-travel.mjs';
 import { ingredients } from '../interlude/camp.mjs';
+import { lequeOn } from '../leque/hud.mjs';
 
 const VOTE_DELAY = 3000;
+/** Quanto tempo o resultado da viagem fica na frase do alto. */
+const ROLL_MS = 9000;
 export const parse = (k) => {
   const [i, j] = String(k).split(',').map(Number);
   return { i, j };
@@ -85,12 +88,12 @@ export const journey = {
       const before = this.clock();
       const heroes = this.heroes();
       const mods = travelMods(heroes);
-      const progress=travelStep(st,transport(mods,st.transport).current.mult);
       const routeDie = Math.max(st.routeDie||0,this.dieOf(from),this.dieOf(k));
       const destination=st.on && this.content(k);
       const stop=['assentamento','ruina'].includes(this.terrainOf(k)) ||
         ['assentamento','ruina'].includes(destination?.type);
-      const due=progress.due || stop;
+      const progress=travelStep(st,transport(mods,st.transport).current.mult,{now:this.elapsed(),stop});
+      const {due}=progress;
       const needsTest=due && !st.travelPaid;
       const c = canvas.grid.getCenterPoint(parse(k));
       if(!dragFrom) await t.document.update({ x: c.x - t.w / 2, y: c.y - t.h / 2 },{oscTravel:true});
@@ -100,7 +103,7 @@ export const journey = {
       const log = [...st.log, { d: before.day, p: before.per, txt: `→ ${terr}` }].slice(-40);
       const trail = st.trail.at(-1) === from ? st.trail : [from];
       await this.save({visited,log,routeDie:st.travelPaid?0:routeDie,
-        travelPaid:!!st.travelPaid && !due,travelLeft:due?0:progress.travelLeft,trail:[...trail,k].slice(-128)});
+        travelPaid:!!st.travelPaid && !due,travelLeft:progress.travelLeft,trail:[...trail,k].slice(-128)});
       try { await game.time.advance(progress.seconds); }
       catch(err){console.warn('OtherSide | Relógio',err);ui.notifications.warn('O relógio não avançou. Confira o horário do mundo.');}
       try { this._emitPan(c, 1); } catch(err){ console.warn('OtherSide | Câmera',err); }
@@ -143,7 +146,11 @@ export const journey = {
   _notifyRoll({die,total,kind,reroll}){
     if(!DICE.includes(die)||!Number.isInteger(total)||total<1||total>die) return;
     this.lastTravel=(reroll?'Cartografia':'Viagem')+' d'+die+' → '+total+' · '+(kind==='perigo'?'Perigo':kind==='descoberta'?'Descoberta':'Sem incidentes');
-    globalThis.ui?.notifications?.info?.(this.lastTravel);
+    // no Leque o resultado aparece na frase do alto, para todos; nos outros layouts, no aviso do Foundry
+    if(lequeOn()){
+      this.rolled={die,total,kind,until:Date.now()+ROLL_MS};
+      setTimeout(()=>this.refresh(),ROLL_MS+50);
+    }else globalThis.ui?.notifications?.info?.(this.lastTravel);
     this.refresh();
   },
   async _logRoll(r, reroll = false, manual=false) {
@@ -153,7 +160,7 @@ export const journey = {
     const txt = `${reroll ? 'Cartografia' : 'Viagem'} d${r.die} → ${r.total} · ${r.kind ?? 'sem incidentes'}`;
     const st=this.state();
     const advance=manual && !st.routeDie;
-    const progress=reroll ? {} : {routeDie:0,travelPaid:advance,travelLeft:advance?(st.hexPerDay||2):0};
+    const progress=reroll ? {} : {routeDie:0,travelPaid:advance,travelLeft:advance?hexPerDay(st):0};
     try { await this.save({lastTravel:txt,...progress, log:[...st.log,{...this._now(),txt}].slice(-40)});
     } catch(err){
       console.warn("OtherSide | Diário",err);

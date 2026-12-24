@@ -4,7 +4,7 @@ Abre pelo botão ☾ INTERLÚDIO do mapa, pelo botão INTERLÚDIO das ferramenta
 descansar num assentamento ou no "descansar aqui" de uma descoberta.
 
 ## Descanso
-O Livro Básico (pp. 90–91) prevê quatro a seis horas de inatividade em geral. No mapa, o módulo avança um período de seis horas ao aplicar o descanso. PV e PM voltam ao máximo e as condições são removidas. Os PI não são repostos pelo descanso.
+O Livro Básico (pp. 90–91) prevê quatro a seis horas de inatividade em geral. No mapa, o módulo avança para a manhã seguinte ao aplicar o descanso (seis horas, se o grupo ainda está de manhã). PV e PM voltam ao máximo e as condições são removidas. Os PI não são repostos pelo descanso.
 
 Nos ermos, use barraca mágica (4 PI para o grupo), hospitalidade ou local seguro. Em assentamentos, escolha estalagem ou hospitalidade. Use **Já descansaram** se a recuperação já foi aplicada. Nesse caso o módulo pode não ter os valores anteriores para calcular Exploração.
 

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { travelMods, transport, travelStep, travelIdea } from '../scripts/explore-travel.mjs';
+import { travelMods, transport, travelStep, travelWait, travelIdea } from '../scripts/explore-travel.mjs';
 import { Explore } from '../scripts/explore.mjs';
 import { services, Settlements } from '../scripts/features/settlements/settlement.mjs';
 
@@ -64,54 +64,81 @@ test('mercado cobra somente o herói autorizado e exige um porte definido',async
   assert.deepEqual(writes,[{'system.resources.zenit.value':5,'system.resources.ip.value':3}]);
 });
 
-test('quatro passos, relógio, chat, aviso ao grupo e chegada após o perigo',async()=>{
-  const messages=[],notice=[],broadcast=[],arrived=[],dice=[3,6,1];
-  const st={log:[],visited:[],trail:[],routeDie:0};
+/** Mapa de mentira, com relógio, rolagens marcadas e tudo o que saiu para o grupo. */
+function table(dice,st){
+  const seen={messages:[],notice:[],broadcast:[],arrived:[]};
+  Object.assign(st,{log:[],visited:[],trail:[],routeDie:0,t0:0});
   globalThis.canvas={scene:{id:'map'},grid:{getCenterPoint:({i,j})=>({x:i,y:j})}};
-  globalThis.game={user:{isGM:true},time:{worldTime:0,async advance(n){this.worldTime+=n;}},socket:{emit:(_,m)=>broadcast.push(m)}};
-  globalThis.ui={notifications:{info:m=>notice.push(m),warn:assert.fail,error:assert.fail}};
-  globalThis.Roll=class{constructor(formula){this.formula=formula;}async evaluate(){this.total=dice.shift();return this;}async toMessage(){messages.push(this.formula);}};
+  globalThis.game={user:{isGM:true},time:{worldTime:0,async advance(n){this.worldTime+=n;}},socket:{emit:(_,m)=>seen.broadcast.push(m)}};
+  globalThis.ui={notifications:{info:m=>seen.notice.push(m),warn:assert.fail,error:assert.fail}};
+  globalThis.Roll=class{constructor(formula){this.formula=formula;}async evaluate(){this.total=dice.shift();return this;}async toMessage(){seen.messages.push(this.formula);}};
   const token={w:1,h:1,document:{async update(){}}};
   const x=Object.assign(Object.create(Explore),{
     state:()=>st,save:async patch=>Object.assign(st,patch),heroes:()=>[],partyHex:()=>st.trail.at(-1)??'0,0',
     partyToken:()=>token,votes:new Map(),dieOf:k=>k==='3,0'?12:8,terrainOf:()=> 'campo',
-    _emitPan(){},refresh(){},arrive:k=>arrived.push(k)
+    _emitPan(){},refresh(){},arrive:k=>seen.arrived.push(k)
   });
+  return {x,...seen};
+}
+const when=x=>{const c=x.clock();return `dia ${c.day} ${c.label}`};
+
+test('cada hexágono é um dia de viagem, com uma rolagem, relógio, chat, aviso e chegada após o perigo',async()=>{
+  const st={};
+  const {x,messages,notice,broadcast,arrived}=table([3,4,6,1],st);
   await Promise.all([x.step('1,0'),x.step('1,0')]);
-  assert.deepEqual(messages,[]);
+  assert.deepEqual(messages,['1d8'],'dois cliques no mesmo instante valem um passo');
+  assert.equal(when(x),'dia 1 TARDE');
+  await x.rest({id:'map'});
+  assert.equal(when(x),'dia 2 MANHÃ','acampar leva à manhã seguinte');
   await x.step('2,0');
+  assert.equal(when(x),'dia 2 TARDE');
   await x.step('3,0');
-  assert.deepEqual(messages,['1d8']);
-  await x.step('4,0','3,0');
-  assert.deepEqual(messages,['1d8','1d12']);
+  assert.equal(when(x),'dia 3 TARDE','sem acampar o dia também passa');
+  assert.deepEqual(messages,['1d8','1d8','1d12'],'vale a maior ameaça do trecho');
   assert.equal(x.event.kind,'perigo');
-  assert.deepEqual(arrived,['1,0','2,0','3,0']);
+  assert.deepEqual(arrived,['1,0','2,0'],'o perigo segura a chegada');
   await x._onClick({target:{closest:()=>({dataset:{x:'close'}})}});
-  assert.equal(game.time.worldTime,86400);
-  assert.deepEqual(arrived,['1,0','2,0','3,0','4,0']);
-  assert.equal(notice.length,2);
-  assert.equal(broadcast.filter(m=>m.t==='xtravel').length,2);
-  assert.equal(st.log.length,6);
-  await x._testTravel('4,0',8);
+  assert.deepEqual(arrived,['1,0','2,0','3,0']);
+  assert.equal(notice.length,3);
+  assert.equal(broadcast.filter(m=>m.t==='xtravel').length,3);
+  // rolagem adiantada pelo mestre: vale para o próximo hexágono, sem outra
+  await x._testTravel('3,0',8);
   assert.equal(x.event.kind,'descoberta');
   x.closeEvent();
-  await x.step('5,0');
-  await x.step('6,0');
+  assert.equal(st.travelPaid,true);
+  await x.step('4,0');
+  assert.equal(messages.length,4);
   assert.equal(st.travelPaid,false);
-  assert.equal(messages.length,3);
+});
+
+test('ritmo da mesa: a escolha vale, o padrão antigo de 2 por dia não',()=>{
+  const read=flag=>Object.create(Explore).state({getFlag:()=>flag}).hexPerDay;
+  assert.equal(read({}),1);
+  assert.equal(read({hexPerDay:2,hoursPerHex:6}),1);
+  assert.equal(read({hexPerDay:2,pace:true}),2);
+  assert.equal(read({hexPerDay:4}),4);
+  assert.equal(travelWait(false,1),'Ao entrar no próximo hexágono');
+  assert.equal(travelWait(false,3),'Daqui a 3 hexágonos');
 });
 
 test('escala da mesa, transporte aéreo e as duas tabelas do Guia',()=>{
-  const st={};
+  const st={hexPerDay:2};
   const rolls=[];
+  let now=0;
   for(let i=1;i<=12;i++){
-    const step=travelStep(st,3);
+    const step=travelStep(st,3,{now});
     st.travelLeft=step.travelLeft;
-    if(step.due) rolls.push(i);
-    assert.equal(step.seconds,7200);
+    now+=step.seconds;
+    if(step.due) rolls.push([i,now/3600]);
   }
-  assert.deepEqual(rolls,[6,12]);
-  assert.deepEqual(travelStep({hoursPerHex:4,hexPerDay:1},1),{seconds:14400,due:true,travelLeft:0});
+  assert.deepEqual(rolls,[[6,11],[12,35]],'seis hexágonos por dia, parando à tarde');
+  assert.deepEqual(travelStep({},1),{seconds:11*3600,due:true,travelLeft:0});
+  assert.deepEqual(travelStep({hexPerDay:4},1,{stop:true}),{seconds:11*3600,due:true,travelLeft:0},'chegar antes conta o dia inteiro');
+  for(const mult of [2,3]){
+    let left=0,n=0,due=false;
+    while(!due){({due,travelLeft:left}=travelStep({travelLeft:left},mult));n++;}
+    assert.equal(n,mult);
+  }
   for(const kind of ['perigo','descoberta']) for(let i=1;i<=20;i++) assert.ok(travelIdea(kind,i));
   assert.match(travelIdea('perigo',11),/vilão menor/);
 });

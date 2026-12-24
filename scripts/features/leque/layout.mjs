@@ -60,6 +60,8 @@ export function readable(hex,role){
   for(let i=0;i<20&&contrast(c,ink)<4.5;i++)c=c.map((v,k)=>Math.round(v+(goal[k]-v)*.12));
   return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');
 }
+/** Contorno branco some em volta de cor clara: aí ele fica preto. */
+export const outlineFor=hex=>contrast(rgb(hex),WHITE)<2.2?'var(--lq-k)':'#fff';
 export function clearSample(){sample=null}
 const variables=['--lq-b','--lq-p','--lq-nb'];
 export function applyLeque(root,enabled=true){

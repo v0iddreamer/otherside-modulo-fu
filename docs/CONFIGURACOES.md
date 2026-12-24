@@ -18,7 +18,7 @@ Gerado com `node tools/settings-inventory.mjs`. A leitura direta mostra onde com
 | `resultPanel` | Mesa | Combate · Painel de resultados | `features/shell/results.mjs`, `stage.mjs` |
 | `scanCard` | Mesa | Combate · Ficha do inimigo ao Estudar | `scan.mjs` |
 | `tokenLabels` | Mesa | Combate · Nome e barra embaixo dos tokens | `stage.mjs` |
-| `heroColors` | Mesa | Combate · Cor de cada herói na vez dele | `cutin.mjs`, `features/interlude/interlude.mjs`, `features/leque/hud.mjs`, `features/obs/portraits.mjs`, `hero-color.mjs`, `stage.mjs` |
+| `heroColors` | Mesa | Combate · Cor de cada herói na vez dele | `cutin.mjs`, `features/interlude/interlude.mjs`, `features/leque/hud.mjs`, `hero-color.mjs`, `stage.mjs` |
 | `autoFrame` | Mesa | Combate · Enquadrar retratos automaticamente | `art-fit.mjs` |
 | `foeFocus` | Mesa | Combate · Vez das criaturas em destaque | `stage.mjs` |
 | `glowTurn` | Mesa | Combate · Brilho glitch na criatura da vez | `main.mjs`, `stage.mjs` |
@@ -70,6 +70,7 @@ Gerado com `node tools/settings-inventory.mjs`. A leitura direta mostra onde com
 | `visualLibrary` | Mesa | Interno | `features/forge/collections.mjs` |
 | `obsOn` | Mesa | Interno | `features/obs/portraits.mjs` |
 | `obsKey` | Mesa | Interno | `features/obs/portraits.mjs` |
+| `obsLook` | Mesa | Interno | `features/obs/portraits.mjs` |
 
 ## Menus adicionais do Foundry
 

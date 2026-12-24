@@ -25,6 +25,7 @@ Uma nova versão: mude o número no `module.json`, anote abaixo, rode `npm run c
 
 ## Versões
 
+- 0.13.0: ajustes do terceiro teste em mesa. Retratos no OBS viram imagem pronta de 520 por 520, com fundo liso, retrato, vida, PI, PF e Identidade: o OBS abre um arquivo local baixado pela janela Retratos no OBS (os links antigos deixam de valer). Cor de cada herói, Identidade e selos de PI e PF em todas as telas. Viagem conforme o Livro Básico: um hexágono por dia e uma rolagem por dia; o ritmo muda em Deslocamento, sem painel à parte, e o resultado aparece no alto da tela.
 - 0.12.1: golpes no ritmo certo com o Azure. A velocidade dos ataques passa a valer para a animação inteira (antes só os vídeos ficavam lentos, a reação atrasava e o atacante sumia) e o padrão agora é 100%; o golpe não espera mais o download de todos os jogadores; vídeos usados em combate ficam prontos ao abrir a cena.
 - 0.12.0: ajustes do segundo teste em mesa. Descrição da opção acima do leque, para herói e criatura; Identidade embaixo do nome; retratos com o rosto do mesmo tamanho a partir do Ajustar olhar; cura só depois de aplicada; herói atacado aceso; ferramentas do mestre sem cobrir Confirmar; acampamento sem sobreposição; retratos do OBS de volta (o Foundry deixou de abrir páginas .html desde a 14.361).
 - 0.11.1: o contorno da criatura em foco virou imagem pronta (antes era refeito em todo quadro), a respiração dos tokens trabalha só 20 vezes por segundo, e Configurações do módulo → Medir desempenho mostra quanto cada parte pesa na sua máquina.
