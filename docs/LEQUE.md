@@ -31,3 +31,7 @@ Nomes de magia, alvos em escolha, anotações da cidade e salas não reveladas n
 - Traços das Pinceladas e névoa do Pixel são imagens prontas, geradas por `node tools/pinceladas.cjs`. Não use filtro SVG na hora: trava a mesa ao abrir um comando.
 - Janelas (preparar encontro, dano, eventos, menu do herói) e cura nos cartões: `styles/leque-janelas.css`.
 - Criatura da vez ou na mira: `popFoes` em `scripts/foe-idle.mjs` aumenta, ergue e contorna o próprio token.
+
+## Desempenho (0.11.1)
+
+Nenhum filtro do PIXI deve ficar ligado a cada quadro só para enfeite. O contorno da criatura em foco (`bakeRing` em `scripts/foe-idle.mjs`) é calculado uma vez, vira textura e acompanha o token. Criatura em vídeo não recebe contorno, só o salto. `scripts/perf.mjs` mede a cena aberta com cada parte ligada e desligada.

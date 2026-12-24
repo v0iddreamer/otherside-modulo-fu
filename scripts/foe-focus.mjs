@@ -3,6 +3,8 @@
  * Um filtro de cor do PIXI é posto no fundo da cena, nos tiles e nos tokens que não estão em foco.
  */
 let filter = null;
+let paused = false;
+let asked = [false];
 const touched = new Set(); // objetos do canvas que receberam o filtro
 
 function makeFilter() {
@@ -40,6 +42,8 @@ function remove(obj) {
 
 /** on: liga/desliga o cinza; keep: ids de tokens que continuam coloridos. */
 export function grayCanvas(on, keep = new Set(), fallen = new Set()) {
+  asked = [on, keep, fallen];
+  if (paused) on = false;
   try {
     if (!canvas?.ready) return;
     const want = new Set();
@@ -59,4 +63,13 @@ export function grayCanvas(on, keep = new Set(), fallen = new Set()) {
   } catch (err) {
     console.warn('otherside-modulo-fu | cinza da vez das criaturas', err);
   }
+}
+
+/** Quantos objetos do mapa estão em cinza agora. */
+export const grayCount = () => touched.size;
+
+/** Medidor de desempenho: tira o cinza por alguns segundos e devolve. */
+export function pauseGray(on) {
+  paused = on;
+  grayCanvas(...asked);
 }

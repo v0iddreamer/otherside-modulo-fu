@@ -2,6 +2,7 @@
 import {readFileSync,readdirSync} from 'node:fs';
 import {registerSettings,registerSessionSettings,registerBroadcastSettings} from '../scripts/settings.mjs';
 import {registerPortraits} from '../scripts/features/obs/portraits.mjs';
+import {registerMeter} from '../scripts/perf.mjs';
 import {registerVisual} from '../scripts/features/forge/visual-ui.mjs';
 import {registerAppearance} from '../scripts/personal.mjs';
 import {registerMigration} from '../scripts/core/migration.mjs';
@@ -21,6 +22,7 @@ registerBroadcastSettings(()=>{},()=>{});
 registerAppearance(()=>{});
 registerVisual();
 registerPortraits();
+registerMeter();
 registerMigration();
 
 const files=readdirSync('scripts',{recursive:true}).filter(f=>f.endsWith('.mjs')).sort();

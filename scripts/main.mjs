@@ -1,4 +1,5 @@
 import { registerPortraits, initPortraits } from './features/obs/portraits.mjs';
+import { registerMeter } from './perf.mjs';
 import { registerVisual } from './features/forge/visual-ui.mjs';
 import { NpcGen } from './features/npcs/npc-gen.mjs';
 import { registerMigration, openMigration } from './core/migration.mjs';
@@ -37,6 +38,7 @@ Hooks.once('init', () => {
   registerAppearance(() => Stage.refresh());
   registerVisual();
   registerPortraits();
+  registerMeter();
   let view='';
   registerSettings(() => {
     const key=['enabled','tableLayout','streamMode','lequeStyle','lequeTexture','lequePalette','lequeColors'].map(setting).join('|');

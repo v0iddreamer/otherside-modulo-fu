@@ -25,6 +25,7 @@ Uma nova versão: mude o número no `module.json`, anote abaixo, rode `npm run c
 
 ## Versões
 
+- 0.11.1: o contorno da criatura em foco virou imagem pronta (antes era refeito em todo quadro), a respiração dos tokens trabalha só 20 vezes por segundo, e Configurações do módulo → Medir desempenho mostra quanto cada parte pesa na sua máquina.
 - 0.11.0: ajustes do primeiro teste em mesa. Traços e névoa prontos em imagem e banners leves (menos travadas), banners no material de cada estilo, preparação do encontro no centro, janelas de dano, evento e herói com a moldura do tema, criatura em foco salta com contorno, alvo do mestre aparece como NA MIRA, cura em cima dos cartões, e nada passa por cima do menu do Foundry.
 - 0.10.0: HUD Leque em combate, viagem, masmorra, cidade e descanso; retratos para o OBS; cópia dos dados da V2.
 

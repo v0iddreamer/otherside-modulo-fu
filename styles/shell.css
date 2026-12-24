@@ -184,3 +184,13 @@
 #osc-root :is(.osc-z2, .osc-z4) .osc-xb.hot:hover { background: var(--accent); color: #07040e; }
 #osc-root :is(.osc-z2, .osc-z4) .osc-xb.on { background: var(--accent); border-color: var(--accent); color: #07040e; box-shadow: none; }
 #osc-root :is(.osc-z2, .osc-z4) .osc-xb.sm { font-size: var(--fs-1); padding: 2px 10px; }
+
+/* Medir desempenho (scripts/perf.mjs) */
+html.osc-medindo :is(#osc-root, #osc-prep) { display: none !important; }
+.osc-medidor {
+  position: fixed; left: 50%; top: 24px; z-index: 10000; translate: -50% 0; box-sizing: border-box; max-width: min(760px, 94vw); max-height: 90vh; overflow: auto;
+  padding: 18px 24px; background: #0a0a26; color: #fff; border: 3px solid #ffd93b; font: 16px/1.5 'Share Tech Mono', ui-monospace, monospace;
+}
+.osc-medidor b { display: block; margin-bottom: 6px; font-size: 20px; color: #ffd93b; }
+.osc-medidor pre { margin: 0 0 14px; white-space: pre-wrap; font: inherit; color: inherit; user-select: text; }
+.osc-medidor button { width: auto; margin-right: 10px; padding: 8px 18px; background: #ffd93b; color: #0a0a26; border: 0; font: inherit; cursor: pointer; }

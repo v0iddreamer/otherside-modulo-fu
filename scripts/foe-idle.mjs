@@ -16,11 +16,13 @@ const lunges = new Map(); // token id → início do avanço
 let popped = new Map(); // token id → 'vez' | 'mira'
 const raised = new Map(); // token id → quanto já saltou (0 a 1)
 let ticker = null;
+let paused = false;
+let drawn = 0;
 let guarded = [];
 let tokens = [];
 
 function enabled() {
-  return setting('foeIdle') !== false && !reduceFx();
+  return !paused && setting('foeIdle') !== false && !reduceFx();
 }
 
 /** Tokens hostis do combate ativo na cena atual. */
@@ -33,7 +35,7 @@ function collect() {
 }
 
 /* ---- contorno: branco por dentro e a cor de destaque por fora, como o recorte do retrato ---- */
-const OUTLINE = `
+const RING = `
 varying vec2 vTextureCoord;
 uniform sampler2D uSampler;
 uniform highp vec4 inputSize;
@@ -42,38 +44,98 @@ uniform vec3 uColor;
 uniform float uSize;
 float ring(float r) {
   float a = 0.0;
-  for (int i = 0; i < 16; i++) {
-    float t = float(i) * 0.39269908;
+  for (int i = 0; i < 32; i++) {
+    float t = float(i) * 0.19634954;
     a = max(a, texture2D(uSampler, clamp(vTextureCoord + vec2(cos(t), sin(t)) * r * inputSize.zw, inputClamp.xy, inputClamp.zw)).a);
   }
   return a;
 }
 void main() {
-  vec4 c = texture2D(uSampler, vTextureCoord);
-  float near = max(c.a, ring(uSize * 0.5));
+  float body = texture2D(uSampler, vTextureCoord).a;
+  float near = max(body, ring(uSize * 0.5));
   float far = max(near, ring(uSize));
-  vec4 edge = vec4(mix(uColor, vec3(1.0), near) * far, far);
-  gl_FragColor = c + edge * (1.0 - c.a);
+  gl_FragColor = vec4(mix(uColor, vec3(1.0), near) * far, far) * (1.0 - body);
 }`;
-let outlineFails = false;
-function outline(m, on) {
-  const old = m.filters?.find((f) => f.__oscSalto);
-  if (!on) {
-    if (old) m.filters = m.filters.length > 1 ? m.filters.filter((f) => f !== old) : null;
-    return;
+const RING_PX = 512; // lado maior da criatura na imagem pronta
+const RING_PAD = 20;
+const rings = new Map(); // token id → { sprite, image, k, tex }
+let ringFails = false;
+
+function dropRing(id) {
+  const r = rings.get(id);
+  if (!r) return;
+  rings.delete(id);
+  if (!r.sprite.destroyed) r.sprite.destroy();
+  r.image.destroy(true);
+}
+
+/**
+ * O contorno é calculado uma vez, vira imagem e acompanha o token. Como filtro ao vivo ele era refeito
+ * em todo quadro e, com uma criatura em foco, custava mais que desenhar o resto da cena.
+ */
+function bakeRing(texture, color) {
+  const k = RING_PX / Math.max(texture.width, texture.height);
+  const size = { width: Math.ceil(texture.width * k) + RING_PAD * 2, height: Math.ceil(texture.height * k) + RING_PAD * 2 };
+  const src = new PIXI.Sprite(texture);
+  src.scale.set(k);
+  src.position.set(RING_PAD, RING_PAD);
+  const f = new PIXI.Filter(undefined, RING, { uColor: color, uSize: 16 });
+  f.padding = RING_PAD;
+  src.filters = [f];
+  const box = new PIXI.Container();
+  box.addChild(src);
+  const out = PIXI.RenderTexture.create(size);
+  canvas.app.renderer.render(box, { renderTexture: out, clear: true });
+  src.filters = null;
+  box.destroy({ children: true });
+  f.destroy?.();
+  const sprite = new PIXI.Sprite(out);
+  sprite.eventMode = 'none';
+  return { sprite, image: out, k };
+}
+
+function ringColor() {
+  const css = getComputedStyle(document.getElementById('osc-root')).getPropertyValue('--lq-p').trim();
+  const hex = /^#[0-9a-f]{6}$/i.test(css) ? css : '#ff2f9e';
+  return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+}
+
+function outline(t, m, on) {
+  const id = t.document?.id;
+  let r = rings.get(id);
+  if (!on) return r && dropRing(id);
+  const tex = m.texture;
+  // criatura em vídeo muda de silhueta a cada quadro: fica só o salto
+  if (ringFails || !tex?.valid || !(tex.width > 1) || tex.baseTexture?.resource?.source?.tagName === 'VIDEO') return r && dropRing(id);
+  if (r && (r.sprite.destroyed || r.sprite.parent !== t || r.tex !== tex)) {
+    dropRing(id);
+    r = null;
   }
-  if (old || outlineFails) return;
   try {
-    const css = getComputedStyle(document.getElementById('osc-root')).getPropertyValue('--lq-p').trim();
-    const hex = /^#[0-9a-f]{6}$/i.test(css) ? css : '#ff2f9e';
-    const f = new PIXI.Filter(undefined, OUTLINE, { uColor: [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255), uSize: 9 });
-    f.padding = 12;
-    f.__oscSalto = true;
-    m.filters = [f, ...(m.filters ?? [])];
+    if (!r) {
+      r = { ...bakeRing(tex, ringColor()), tex };
+      t.addChild(r.sprite);
+      rings.set(id, r);
+    }
+    const s = r.sprite;
+    const at = (axis, side) => ((m.anchor?.[axis] ?? 0.5) * tex[side] * r.k + RING_PAD) / r.image[side];
+    s.anchor.set(at('x', 'width'), at('y', 'height'));
+    s.position.set(m.position.x - t.position.x, m.position.y - t.position.y);
+    s.scale.set(m.scale.x / r.k, m.scale.y / r.k);
+    s.angle = m.angle;
+    s.alpha = m.alpha;
+    s.visible = m.visible !== false;
   } catch (err) {
-    outlineFails = true; // sem contorno, o salto continua valendo
+    ringFails = true; // sem contorno, o salto continua valendo
+    dropRing(id);
     console.warn(`${MODULE_ID} | contorno do token`, err);
   }
+}
+
+/** Medidor de desempenho: para respiração, salto e contorno por alguns segundos. */
+export function pauseFoeIdle(on) {
+  paused = on;
+  updateFoeIdle();
 }
 
 /** Quem salta agora. Chamado pelo palco sempre que a vez ou os alvos mudam. */
@@ -85,7 +147,7 @@ export function popFoes(next) {
 
 function restore(t) {
   const m = t?.mesh;
-  if (m && !m.destroyed) outline(m, false);
+  dropRing(t?.document?.id);
   const s = m && state.get(m);
   if (!s) return;
   if (m.scale.x === s.lsx) m.scale.x = s.bsx;
@@ -131,6 +193,8 @@ function fixFlip(t, m, s) {
 function tick() {
   const now = performance.now();
   const breathe = enabled();
+  const calm = now - drawn < 50; // só respirando: 20 vezes por segundo bastam
+  if (!calm) drawn = now;
   for (const t of guarded) {
     const m=t.mesh;
     if(!m||m.destroyed)continue;
@@ -157,7 +221,8 @@ function tick() {
     let pop = raised.get(id) ?? 0;
     pop = !breathe || Math.abs(goal - pop) < 0.01 ? goal : pop + (goal - pop) * 0.2;
     raised.set(id, pop);
-    outline(m, goal > 0);
+    const moved = m.scale.x !== s.lsx || m.scale.y !== s.lsy || m.position.x !== s.lx || m.position.y !== s.ly;
+    if (calm && !moved && pop === goal && !shakes.has(id) && !lunges.has(id)) continue;
 
     const w = breathe ? Math.sin(now / 900 + s.phase) : 0; // ~5,6 s por respiração
     let sy = s.bsy * (1 + 0.022 * w) * (1 + 0.14 * pop);
@@ -189,6 +254,7 @@ function tick() {
     s.lsy = m.scale.y;
     s.ly = m.position.y;
     s.lx = m.position.x;
+    outline(t, m, goal > 0);
   }
 }
 
@@ -212,7 +278,7 @@ export function updateFoeIdle() {
     if (!all.length || !appTicker) return stop();
     if (ticker && ticker !== appTicker) stop();
     const fallen=new Set(FU.foesOf(FU.activeCombat()).filter(FU.outOfFight).map(c=>c.tokenId??c.token?.id));
-    const next = enabled() || popped.size || raised.size ? all.filter(t=>!fallen.has(t.document.id)) : [];
+    const next = !paused && (enabled() || popped.size || raised.size) ? all.filter(t=>!fallen.has(t.document.id)) : [];
     for (const t of tokens) if (!next.includes(t)) restore(t);
     guarded=all;
     tokens=next;
