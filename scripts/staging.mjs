@@ -3,7 +3,7 @@ import { layouts } from './settings.mjs';
 import { recoverPreparation, confirmEncounter, cancelEncounter, requireHost, changingEncounter } from './features/encounters/session.mjs';
 import { openRoster } from './features/forge/roster.mjs';
 import { openForge } from './features/forge/ui.mjs';
-import { MODULE_ID, setting, esc, streamOn } from './util.mjs';
+import { MODULE_ID, setting, esc, streamOn, forgeOn, route } from './util.mjs';
 import { wrap } from './core/patches.mjs';
 import { foesOf } from './fu.mjs';
 import { formation, explorationMap } from './scenes.mjs';
@@ -34,6 +34,7 @@ let original, args=[], busy=false, folded=false;
 export function renderPreparation(){
   const state=setting('staging') || {};
   document.getElementById('osc-prep')?.remove();
+  document.body.classList.toggle('osc-preparando',!!state.scene);
   if(!state.scene) return;
   const panel=document.createElement('section');
   panel.id='osc-prep';
@@ -56,20 +57,20 @@ export function renderPreparation(){
     const tokens=tokensOf(combat);
     const rows=tokens.map((t,i)=>`<button data-flip="${esc(t.id)}" title="Inverter direção">↔ ${i+1} · ${esc(t.name)}</button>`).join('');
     const leque=panel.dataset.layout==='leque';
+    const cards=tokens.map(t=>`<button data-flip="${esc(t.id)}" title="Virar para o outro lado"><img src="${esc(route(t.texture?.src||t.actor?.img||''))}" alt=""><b>${esc(t.name)}</b><span>↔ Virar</span></button>`).join('');
     const hud=`<label>HUD <select>${Object.entries(layouts).map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</select></label>`;
     const leave=`<button data-do="cancel">${owned?"Cancelar e voltar":"Encerrar espera"}</button>`;
     const absent=state.interrupted ? '<small>Preparação interrompida. Volte ao mapa e tente novamente.</small>' : '<small>Carregando a arena…</small>';
     panel.innerHTML=combat&&explorationMap(combat.scene)?`<strong>ENCONTRO NO MAPA</strong><small>Abra uma arena com os participantes selecionados. O registro antigo será preservado.</small><button data-do="roster">Abrir na arena</button><button data-do="cancel">Encerrar espera</button>`
-      : leque&&combat ? `<header><strong>PREPARAR ENCONTRO</strong><button data-do="fold" aria-expanded="${!folded}">${folded?'Abrir':'Recolher'}</button></header>
-      <div class="lq-prep"><section><h4>Arena</h4><button data-do="bg">Cenário e chão</button>${hud}
-        <h4>Criaturas</h4><button data-do="roster">Adicionar criaturas</button><button data-do="forge">Forja de Criaturas</button><button data-do="arrange">Organizar na arena</button></section>
-      <section><h4>Em campo (${tokens.length})</h4><div class="lq-prep-lista">${rows||'<small>Nenhuma criatura ainda.</small>'}</div>
-        <small>Clique no nome para virar a criatura. Recolha este painel para arrastar os tokens.</small></section></div>
+      : leque&&combat ? `<header><strong>Preparar combate</strong><button data-do="fold" aria-expanded="${!folded}">${folded?'Abrir':'Recolher'}</button></header>
+      <div class="lq-prep"><nav><button data-do="roster">Adicionar criaturas</button><button data-do="arrange">Organizar</button><button data-do="bg">Cenário e chão</button>${forgeOn()?'<button data-do="forge">Forja</button>':''}</nav>
+      <div class="lq-prep-lista">${cards||'<small>Nenhuma criatura ainda.</small>'}</div>
+      <small>Recolha este painel para arrastar as criaturas na arena.</small></div>
       <footer>${leave}<button data-do="release">Liberar combate</button></footer>`
       : `<strong>PREPARAR ENCONTRO</strong>
       ${combat ? `<button data-do="bg">Cenário e chão</button>
       ${hud}
-      <button data-do="roster">Adicionar criaturas</button><button data-do="forge">Forja de Criaturas</button><button data-do="arrange">Organizar criaturas</button>
+      <button data-do="roster">Adicionar criaturas</button>${forgeOn()?'<button data-do="forge">Forja de Criaturas</button>':''}<button data-do="arrange">Organizar criaturas</button>
       <small>Arraste tokens para posicionar. Clique no nome para inverter a direção. Use o rastreador para editar participantes.</small>
       <details open><summary>Criaturas (${tokens.length})</summary>${rows}</details><button data-do="release">Liberar combate</button>` : absent}
       ${leave}`;
@@ -81,12 +82,14 @@ export function renderPreparation(){
     }
     panel.onclick=async ev=>{
       const b=ev.target.closest('button');
-      if(!b || busy) return;
+      if(!b) return;
+      if(busy) return ui.notifications.info('Ainda terminando o passo anterior.');
       if(b.dataset.do==='fold'){folded=!folded;renderPreparation();return;}
       busy=true;
       try{
         requireHost();
-        if(changingEncounter() || state.combat!==setting('staging')?.combat || state.attempt!==setting('staging')?.attempt)return;
+        if(changingEncounter())throw Error('A arena ainda está sendo montada. Tente de novo em instantes.');
+        if(state.combat!==setting('staging')?.combat || state.attempt!==setting('staging')?.attempt)return renderPreparation();
         const action=b.dataset.do;
         if(action==='roster'||(action==='release'&&explorationMap(combat.scene)))await openRoster(null,combat);
         else if(action==='forge') await openForge();
@@ -98,10 +101,15 @@ export function renderPreparation(){
         }
         else if(action==='release'){
           if(canvas.scene?.id!==state.scene)throw Error('Abra a arena antes de liberar o combate.');
-          if(!combat.started) await original.apply(combat,args);
+          // o sistema pode perguntar qual lado começa: o painel sai da frente da pergunta
+          if(!combat.started){
+            panel.hidden=true;
+            try{await original.apply(combat,args);}
+            finally{panel.hidden=false;}
+          }
           if(combat.started)await confirmEncounter(combat);
           if(combat.started) await curtain(null);
-          else ui.notifications.warn('Confira a iniciativa e os participantes antes de iniciar.');
+          else ui.notifications.warn('O combate não começou. Escolha qual lado começa e confira se há heróis e criaturas.');
         } else if(action==='bg'){
           if(await pickBattleBg(combat.scene ?? canvas.scene)) await arrange(combat,false);
         } else if(action==='arrange') await arrange(combat,false);

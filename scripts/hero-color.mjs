@@ -3,6 +3,7 @@
  * Fora da vez de um herói (criaturas, sem turno), volta para o tema neutro da mesa.
  * A cor fica guardada no ator (flag), então vale para todo mundo e em todas as sessões.
  */
+import { Janela } from './features/leque/janela.mjs';
 import { MODULE_ID, esc, setting } from './util.mjs';
 
 export const FLAG_COLOR = 'color';
@@ -77,7 +78,7 @@ export async function pickHeroColor(actor) {
   const content = `<p>Na vez de <b>${esc(actor.name)}</b>, a interface toda troca para esta cor. Fora da vez dele, volta ao tema da mesa.</p>
     <div class="osc-swatches">${sw}</div>
     <label class="osc-colorrow">Outra cor: <input type="color" name="c" value="${cur}"></label>`;
-  const res = await foundry.applications.api.DialogV2.wait({
+  const res = await Janela.wait({
     window: { title: `Cor de ${actor.name}` },
     content,
     render: (_ev, dlg) => {

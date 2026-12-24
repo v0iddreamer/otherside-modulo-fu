@@ -5,7 +5,7 @@
  * o canvas fotografa esse SVG. Só entram as regras que o quadro usa; o resto do CSS ficaria pesado à toa.
  */
 import { MODULE_ID, esc, route } from '../../util.mjs';
-import { bar, chip, percent } from '../leque/hud.mjs';
+import { bar, percent } from '../leque/hud.mjs';
 import { THEMED } from '../leque/styles.mjs';
 
 /** Lado do quadro. */
@@ -72,19 +72,57 @@ const source = (src) => keep(`arte:${src}`, async () => {
     return { el: v, w: v.videoWidth, h: v.videoHeight };
   }
   const el = Object.assign(new Image(), { crossOrigin: 'anonymous', src });
-  await el.decode();
+  await new Promise((done, fail) => { el.onload = done; el.onerror = () => fail(Error(`imagem ilegível: ${src}`)); });
   return { el, w: el.naturalWidth || 512, h: el.naturalHeight || 512 };
 });
 
+/** Onde a figura está de verdade: a sobra transparente em volta do token não conta. */
+function figure({ el, w, h }) {
+  const k = Math.min(1, 200 / Math.max(w, h));
+  const cv = Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.round(w * k)), height: Math.max(1, Math.round(h * k)) });
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(el, 0, 0, cv.width, cv.height);
+  const { data } = ctx.getImageData(0, 0, cv.width, cv.height);
+  let [x0, y0, x1, y1] = [cv.width, cv.height, -1, -1];
+  for (let i = 3, n = 0; i < data.length; i += 4, n++) {
+    if (data[i] < 24) continue;
+    const x = n % cv.width;
+    const y = (n - x) / cv.width;
+    x0 = Math.min(x0, x);
+    x1 = Math.max(x1, x);
+    y0 = Math.min(y0, y);
+    y1 = Math.max(y1, y);
+  }
+  return x1 < 0 ? null : { x: x0 / k, y: y0 / k, w: (x1 - x0 + 1) / k, h: (y1 - y0 + 1) / k };
+}
+
+/** Herói sem token próprio na foto de corpo inteiro: id → true quando valeu a arte da ficha. */
+export const borrowed = new Map();
+/** A primeira imagem que abre e tem alguma coisa desenhada. */
+async function wholeBody(h) {
+  for (const src of [...h.arte.token, h.arte.olhar]) {
+    try {
+      const art = await source(src);
+      const box = figure(art);
+      if (!box) continue;
+      borrowed.set(h.id, !h.arte.token.includes(src));
+      return { ...art, box };
+    } catch (err) {
+      console.warn(`${MODULE_ID} | token do OBS`, err);
+    }
+  }
+  throw Error('nenhuma imagem do token abriu');
+}
+
 /** Recorta a arte no tamanho exato do espaço da foto. */
 async function photo(h, crop, w, high) {
-  const { el, w: aw, h: ah } = await source(crop === 'token' ? h.arte.token : h.arte.olhar);
+  const { el, w: aw, h: ah, box } = await (crop === 'token' ? wholeBody(h) : source(h.arte.olhar));
   const cv = Object.assign(document.createElement('canvas'), { width: w, height: high });
   const ctx = cv.getContext('2d');
   ctx.imageSmoothingQuality = 'high';
   if (crop === 'token') {
-    const k = Math.min(w / aw, high / ah);
-    ctx.drawImage(el, (w - aw * k) / 2, high - ah * k, aw * k, ah * k);
+    const k = Math.min(w / box.w, (high - 12) / box.h);
+    ctx.drawImage(el, (w - box.w * k) / 2 - box.x * k, high - (box.y + box.h) * k, aw * k, ah * k);
   } else {
     // o olhar é uma faixa; o rosto abre a mesma faixa para cima e para baixo
     const o = h.olhar;
@@ -97,6 +135,8 @@ async function photo(h, crop, w, high) {
 }
 
 /* ------------------------------------------------------------------ quadro */
+/** Pontos soltos (PI e PF): a sigla em cima, o número embaixo, na altura do nome com a Identidade. */
+const point = (label, value) => `<span class="lq-ponto"><i>${label}</i><u>${value}</u></span>`;
 function markup(h, theme, look) {
   const style = look.style || theme.estilo;
   const acting = h.situacao === 'agindo';
@@ -106,8 +146,8 @@ function markup(h, theme, look) {
   const names = ['lq-ob', `lq-${style}`, THEMED.has(style) && 'lq-tm', `lq-c-${look.crop}`, look.back === 'nada' && 'lq-vazado', acting && 'lq-acao', h.caido && 'lq-caido'].filter(Boolean).join(' ');
   return `<div class="${names}" data-lq-tx="${esc(theme.textura)}" style="--lq-b:${b};--lq-p:${h.cor ?? p};--lq-nb:${n}">
     <div class="lq-foto"><div class="lq-st">${tags.map(([t, k]) => `<span class="${k}">${esc(t)}</span>`).join('')}</div></div>
-    <div class="lq-dados"><div class="lq-topo"><b class="lq-nome">${esc(h.nome)}</b>${look.extra ? `${h.pi === null ? '' : chip('lq-pi', 'PI', h.pi)}${chip('lq-pf', 'PF', h.pf)}` : ''}</div>
-    ${look.ident && h.identidade ? `<small class="lq-idt">${esc(h.identidade)}</small>` : ''}${row('PV', 'lq-v', h.pv, h.crise)}${look.mp ? row('PM', 'lq-m', h.pm) : ''}</div></div>`;
+    <div class="lq-dados"><div class="lq-topo"><div><b class="lq-nome">${esc(h.nome)}</b>${look.ident && h.identidade ? `<small class="lq-idt">${esc(h.identidade)}</small>` : ''}</div>${look.extra ? `${h.pi === null ? '' : point('PI', h.pi)}${point('PF', h.pf)}` : ''}</div>
+    ${row('PV', 'lq-v', h.pv, h.crise)}${look.mp ? row('PM', 'lq-m', h.pm) : ''}</div></div>`;
 }
 
 async function shoot(card, css) {
@@ -128,7 +168,12 @@ export async function heroImage(h, theme, look) {
   const shadow = host.attachShadow({ mode: 'open' });
   shadow.innerHTML = markup(h, theme, look);
   const card = shadow.firstElementChild;
+  // a letra que entra no lugar de uma arte ilegível também precisa das regras dela
+  const initial = Object.assign(document.createElement('strong'), { textContent: h.nome.slice(0, 1) });
+  card.querySelector('.lq-foto').prepend(initial, document.createElement('img'));
   const css = await cssFor(card);
+  initial.nextSibling.remove();
+  initial.remove();
   // montado fora da tela só para medir: nome comprido encolhe, a foto ocupa o que sobrar
   shadow.append(Object.assign(document.createElement('style'), { textContent: css.replaceAll(':root', ':host') }));
   document.body.append(host);
@@ -143,7 +188,7 @@ export async function heroImage(h, theme, look) {
       box.prepend(img);
     } catch (err) {
       console.warn(`${MODULE_ID} | retrato do OBS sem arte`, err);
-      box.prepend(Object.assign(document.createElement('strong'), { textContent: h.nome.slice(0, 1) }));
+      box.prepend(initial);
     }
   } finally {
     host.remove();

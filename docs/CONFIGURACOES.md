@@ -2,13 +2,14 @@
 
 Gerado com `node tools/settings-inventory.mjs`. A leitura direta mostra onde começar a revisão. Uma referência no código não comprova o efeito durante uma sessão. As opções internas incluem dados salvos no mundo.
 
-## 39 opções visíveis
+## 40 opções visíveis
 
 | Chave | Escopo | Função | Leituras em scripts/ |
 |---|---|---|---|
-| `tableLayout` | Mesa | Interface · HUD de combate | `features/leque/hud.mjs`, `features/leque/layout.mjs`, `main.mjs`, `personal.mjs`, `stage.mjs`, `staging.mjs` |
+| `tableLayout` | Mesa | Interface · HUD de combate | `cutin.mjs`, `features/leque/hud.mjs`, `features/leque/layout.mjs`, `main.mjs`, `personal.mjs`, `stage.mjs`, `staging.mjs` |
 | `cardDouble` | Local | Interface · Duplo clique no cartão | `features/leque/combat.mjs`, `stage.mjs` |
 | `prepareBattle` | Mesa | Combate · Preparar antes de iniciar | `features/encounters/session.mjs`, `staging.mjs` |
+| `useForge` | Mesa | Criaturas · Usar a Forja de Criaturas | `util.mjs` |
 | `enabled` | Mesa | Interface · Ativar HUD | `azure-bridge.mjs`, `battle-stats.mjs`, `features/encounters/session.mjs`, `features/forge/automation.mjs`, `features/forge/powers.mjs`, `features/interlude/interlude.mjs`, `features/leque/hud.mjs`, `features/shell/results.mjs`, `features/shell/shell.mjs`, `main.mjs`, `scan.mjs`, `stage.mjs`, `staging.mjs` |
 | `theme` | Mesa | Interface · Tema | `main.mjs`, `personal.mjs`, `stage.mjs` |
 | `hud2Theme` | Local | Interface · Estilo da HUD | `features/shell/shell.mjs`, `personal.mjs`, `stage.mjs` |
@@ -46,7 +47,7 @@ Gerado com `node tools/settings-inventory.mjs`. A leitura direta mostra onde com
 | `streamView` | Mesa | Transmissão · Câmera | `broadcast.mjs` |
 | `streamVolume` | Mesa | Transmissão · Volume | `sfx.mjs` |
 
-## 20 registros internos
+## 21 registros internos
 
 | Chave | Escopo | Função | Leituras em scripts/ |
 |---|---|---|---|
@@ -77,4 +78,5 @@ Gerado com `node tools/settings-inventory.mjs`. A leitura direta mostra onde com
 - `appearance` · Aparência da HUD · Todos
 - `collections` · Forja · Biblioteca visual · Mestre
 - `obsRetratos` · Retratos no OBS · Mestre
+- `medir` · Medir desempenho · Todos
 - `migration` · Trazer dados da V2 · Todos

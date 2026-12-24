@@ -4,10 +4,13 @@
  * dificuldade e quem rola; cada jogador recebe um aviso na tela com o botão ROLAR.
  * O teste é o do próprio FU (game.projectfu.Checks.attributeCheck), então aparece no chat normal.
  */
-import { MODULE_ID, esc, num } from './util.mjs';
+import { Janela } from './features/leque/janela.mjs';
+import { MODULE_ID, esc, num, route } from './util.mjs';
 import { Bus } from './core/bus.mjs';
 
 const ATTR = { dex: 'DES', ins: 'AST', mig: 'VIG', wlp: 'VON' };
+/** Níveis de dificuldade do Livro Básico. */
+const DIFS = [[7, 'Fácil'], [10, 'Normal'], [13, 'Difícil'], [16, 'Muito difícil']];
 let onChange = null;
 
 export const GroupCheck = {
@@ -38,21 +41,33 @@ export const GroupCheck = {
   /** Mestre: abre a janela para pedir o teste. */
   async request(candidates) {
     if (!game.user.isGM) return;
-    const D = foundry.applications?.api?.DialogV2;
-    if (!D) return ui.notifications.error('Janela de diálogo do Foundry não encontrada.');
     const opts = (sel) => Object.entries(ATTR).map(([k, v]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${v}</option>`).join('');
     const boxes = candidates
-      .map((a) => `<label class="osc-gc-hero"><input type="checkbox" name="a-${a.id}" checked> ${esc(a.name)}</label>`)
+      .map((a) => `<label class="j-ficha"><input type="checkbox" name="a-${a.id}" checked>${a.img ? `<img src="${esc(route(a.img))}" alt="">` : ''}<span>${esc(a.name)}</span></label>`)
       .join('');
     const content = `<div class="osc-gc-form">
-      <label>O que é o teste (aparece para os jogadores)<input type="text" name="label" placeholder="Ex.: escapar do Pisotear"></label>
+      <label>O que é o teste (os jogadores leem)<input type="text" name="label" placeholder="Ex.: escapar do Pisotear"></label>
       <div class="osc-gc-row"><label>Atributo 1<select name="primary">${opts('dex')}</select></label>
       <label>Atributo 2<select name="secondary">${opts('ins')}</select></label>
       <label>Dificuldade<input type="number" name="difficulty" value="10" min="0" step="1"></label></div>
-      <p>Quem rola:</p><div class="osc-gc-heroes">${boxes || '<em>Nenhum herói no combate.</em>'}</div></div>`;
-    const res = await D.prompt({
-      window: { title: 'Pedir teste a todos (Otherside)' },
+      <div class="osc-gc-difs">${DIFS.map(([n, l]) => `<button type="button" data-dif="${n}">${l} ${n}</button>`).join('')}</div>
+      <h3>Quem rola</h3><div class="j-fichas">${boxes || '<p>Nenhum herói na cena.</p>'}</div></div>`;
+    const res = await Janela.prompt({
+      window: { title: 'Pedir teste' },
+      position: { width: 460 },
       content,
+      render: (ev, dlg) => {
+        const form = (dlg ?? ev.target).element.querySelector('.osc-gc-form');
+        const field = form.querySelector('[name=difficulty]');
+        const mark = () => form.querySelectorAll('[data-dif]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.dif === field.value)));
+        form.addEventListener('click', (e) => {
+          const n = e.target.closest('[data-dif]')?.dataset.dif;
+          if (n) field.value = n;
+          mark();
+        });
+        field.addEventListener('input', mark);
+        mark();
+      },
       ok: {
         label: 'Pedir teste',
         callback: (_ev, button) => {

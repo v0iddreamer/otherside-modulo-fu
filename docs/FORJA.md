@@ -1,5 +1,7 @@
 # Forja de Criaturas · OtherSide V2
 
+> Desligada por padrão desde a 0.14.0. Para religar: Configurações, OtherSide, **Usar a Forja de Criaturas**, e recarregue a mesa. As criaturas já criadas e seus poderes continuam funcionando com ela desligada.
+
 Use uma cópia do mundo com Foundry 14 e ProjectFU 5.0.1. Entre as variantes do OtherSide, ative apenas a V2 estável. O mestre abre **Forja** no editor do mapa ou na proposta de encontro, **Forja de Criaturas** durante a preparação da cena ou **Forja de Criaturas · adaptar** no menu de um NPC. O acesso por macro é `game.modules.get("otherside-combat-v2").api.openForge()`.
 
 O [Oráculo e a galeria de arte](ORACULO.md) ajudam a montar uma proposta e escolher o retrato. Escolha o conjunto ou defina token, retrato e apresentação separadamente.

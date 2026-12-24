@@ -1,9 +1,10 @@
 /**
  * Personalização de cada pessoa (0.18.0). Tudo fica salvo só neste computador (setting client 'personal'),
  * então o jogador mexe à vontade sem mudar a tela do mestre, dos outros jogadores ou do OBS.
- * Painel: botão 🎨 PERSONALIZAR, com prévia ao vivo; SALVAR grava, CANCELAR volta como estava.
+ * Painel: AJUSTES, APARÊNCIA, com prévia ao vivo; SALVAR grava, CANCELAR volta como estava.
  */
-import {appearanceLeque,clearSample} from './features/leque/layout.mjs';
+import { clearSample, lequeForm, lequePick } from './features/leque/layout.mjs';
+import { dress, movable } from './features/leque/janela.mjs';
 import { MODULE_ID, esc, setting, isStreamUser } from './util.mjs';
 import { HUD2_THEMES } from './features/hud2/presentation.mjs';
 import { THEMES } from './settings.mjs';
@@ -26,6 +27,15 @@ const HIDE = {
   minis: 'Barras pequenas dos inimigos',
   strip: 'Faixa "RODADA · VEZ DOS…"',
   conds: 'Condições acima dos cards',
+  pops: 'Números de dano e cura',
+  worldnames: 'Nomes embaixo dos tokens',
+};
+
+const HIDE_LEQUE = {
+  banner: 'Barra do chefe',
+  minis: 'Barras das outras criaturas',
+  strip: 'Frase do alto (rodada e vez)',
+  conds: 'Condições nos cartões',
   pops: 'Números de dano e cura',
   worldnames: 'Nomes embaixo dos tokens',
 };
@@ -182,8 +192,24 @@ export function openPersonalize(refresh) {
   const el = document.createElement('div');
   el.className = 'osc-pz';
   let saveLeque;
-  const draw = () => {
-    el.innerHTML = `<div class="osc-pz-head"><b>🎨 PERSONALIZAR HUD</b><small>${game.user.isGM && setting('streamFollowsGm')!==false?'A transmissão acompanha o mestre ativo ao salvar.':'Preferências desta tela.'}</small></div>
+  const table = game.user.isGM && !isStreamUser();
+  const slider = (attr, key, label, min, max, value) => `<label><span>${label} <em data-out="${key}">${value}%</em></span><input type="range" min="${min}" max="${max}" step="5" data-${attr}="${key}" value="${value}"></label>`;
+  const check = (attr, key, label, on) => `<label class="osc-pz-chk"><input type="checkbox" data-${attr}="${key}"${on ? ' checked' : ''}> ${esc(label)}</label>`;
+  /** No Leque a cor, a letra e a moldura são da mesa: aqui ficam só as opções que mudam alguma coisa. */
+  const lequeHtml = () => `<header class="j-topo"><h1>Aparência</h1><button type="button" data-a="cancel" aria-label="Fechar">✕</button></header>
+    <div class="j-corpo"><div class="j-colunas">
+      ${table ? `<section><h3>Mesa toda</h3><small>A prévia aparece só para você. Salvar muda para todos.</small>${lequeForm()}</section>` : ''}
+      <section><h3>Só nesta tela</h3>
+        ${slider('s', 'uiScale', 'Tamanho da HUD', 70, 115, Math.min(115, preview.s.uiScale))}
+        ${slider('fx', 'sfxVolume', 'Volume dos sons', 0, 100, fx.sfxVolume)}
+        ${check('fx', 'showCutIns', 'Mostrar cut-ins', fx.showCutIns)}
+        ${check('fx', 'reduceFx', 'Menos movimento, sem tremidas e flashes', fx.reduceFx)}
+        <h4>Esconder no combate</h4>
+        ${Object.entries(HIDE_LEQUE).map(([key, label]) => check('hide', key, label, p.hide?.[key])).join('')}
+      </section></div>
+    ${table ? '<div class="lq-layout"></div>' : ''}</div>
+    <footer class="j-pe"><button type="button" data-a="reset">Restaurar esta tela</button><span></span><button type="button" data-a="cancel">Cancelar</button><button type="button" data-a="save" class="is-main">Salvar</button></footer>`;
+  const classicHtml = () => `<div class="osc-pz-head"><b>PERSONALIZAR HUD</b><small>${game.user.isGM && setting('streamFollowsGm')!==false?'A transmissão acompanha o mestre ativo ao salvar.':'Preferências desta tela.'}</small></div>
     <div class="osc-pz-body">
       <section><h4>Interface</h4>
         <label><span>Estilo da HUD</span><select data-hud-style>${Object.entries({ ...HUD2_THEMES, legacy: 'HUD clássica' }).map(([id, name]) => opt(id, name, hud)).join('')}</select></label>
@@ -221,24 +247,39 @@ export function openPersonalize(refresh) {
       </section>
     </div>
     <div class="osc-pz-foot"><button type="button" data-a="reset">PADRÃO</button><span></span><button type="button" data-a="cancel">CANCELAR</button><button type="button" data-a="save" class="is-main">SALVAR</button></div>`;
-    saveLeque=appearanceLeque(el,refresh);
-    if(game.user.isGM&&!isStreamUser()){
-      const chooser=document.createElement('label');
-      chooser.innerHTML='<span>Layout da mesa</span><select name="lq-table"><option value="original">Original · horizontal</option><option value="horizon">Horizonte · vertical</option><option value="leque">Leque · retrato à direita</option></select>';
-      const select=chooser.querySelector('select');
-      select.value=setting('tableLayout')||'original';
-      select.onchange=async()=>{
-        select.disabled=true;
-        try{
-          await game.settings.set(MODULE_ID,'tableLayout',select.value);
-          clearSample();delete el.dataset.leque;
-          draw();refresh();
-        }catch(err){select.disabled=false;select.value=setting('tableLayout');ui.notifications.error(err.message)}
-      };
-      const note=document.createElement('small');
-      note.textContent='Trocar o layout aplica imediatamente para todos.';
-      el.querySelector('.osc-pz-body').prepend(chooser,note);
-    }
+  const show = () => {
+    refresh();
+    dress(el);
+  };
+  const draw = () => {
+    const leque = setting('tableLayout') === 'leque';
+    el.classList.toggle('osc-pz-leque', leque);
+    el.innerHTML = leque ? lequeHtml() : classicHtml();
+    dress(el);
+    saveLeque = leque ? lequePick(el, show) : null;
+    if (leque) movable(el, el.querySelector('.j-topo'));
+    if (!table) return;
+    const chooser = document.createElement('label');
+    chooser.innerHTML = '<span>Layout da mesa</span><select name="lq-table"><option value="original">Original · horizontal</option><option value="horizon">Horizonte · vertical</option><option value="leque">Leque · retrato à direita</option></select>';
+    const select = chooser.querySelector('select');
+    select.value = setting('tableLayout') || 'original';
+    select.onchange = async () => {
+      select.disabled = true;
+      try {
+        await game.settings.set(MODULE_ID, 'tableLayout', select.value);
+        clearSample();
+        el.removeAttribute('style');
+        draw();
+        refresh();
+      } catch (err) {
+        select.disabled = false;
+        select.value = setting('tableLayout');
+        ui.notifications.error(err.message);
+      }
+    };
+    const note = document.createElement('small');
+    note.textContent = 'Trocar o layout aplica na hora para todos.';
+    el.querySelector(leque ? '.lq-layout' : '.osc-pz-body').prepend(chooser, note);
   };
   draw();
   document.body.appendChild(el);

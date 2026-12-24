@@ -9,6 +9,7 @@
  * ganha uma linha aqui. Assim uma atualização do Foundry ou do sistema aparece aqui primeiro,
  * e não no meio da sessão.
  */
+import { Janela } from '../features/leque/janela.mjs';
 import { MODULE_ID, esc } from '../util.mjs';
 import { patched } from './patches.mjs';
 import { recent } from './log.mjs';
@@ -120,8 +121,7 @@ export async function diagnose({ dialog = true } = {}) {
   console.table(rows.map((r) => ({ área: r.area, item: r.item, ok: r.ok ? '✔' : r.level === ERR ? '✖ ERRO' : '⚠ aviso', detalhe: r.detail })));
   console.groupEnd();
 
-  const D = foundry.applications?.api?.DialogV2;
-  if (dialog && D) {
+  if (dialog && foundry.applications?.api?.DialogV2) {
     const line = (r) => {
       const mark = r.ok ? '<b style="color:#3c3">✔</b>' : r.level === ERR ? '<b style="color:#e44">✖</b>' : '<b style="color:#e90">⚠</b>';
       return `<tr><td>${mark}</td><td>${esc(r.area)}</td><td>${esc(r.item)}</td><td>${esc(r.detail)}</td></tr>`;
@@ -131,7 +131,7 @@ export async function diagnose({ dialog = true } = {}) {
     const errs = recent.slice(-10).reverse().map((e) => `<li><code>${esc(e.at)}</code> ${esc(e.part)}: ${esc(e.msg)}</li>`).join('');
     const tail = errs ? `<p>Últimos erros tolerados (${recent.length}):</p><ul style="font-size:11px">${errs}</ul>` : '';
     const table = `<table style="font-size:12px"><tbody>${[...bad, ...rows.filter((r) => r.ok)].map(line).join('')}</tbody></table>`;
-    await D.prompt({ window: { title: 'Otherside: diagnóstico' }, position: { width: 620 }, content: head + sum + table + tail, ok: { label: 'Fechar' } }).catch(() => null);
+    await Janela.prompt({ window: { title: 'Otherside: diagnóstico' }, position: { width: 620 }, content: head + sum + table + tail, ok: { label: 'Fechar' } }).catch(() => null);
   }
   return rows;
 }

@@ -11,6 +11,8 @@ export const setting = (key) => {
     return undefined;
   }
 };
+/** A Forja de Criaturas fica fora dos menus até o mestre religar nas configurações. */
+export const forgeOn = () => setting('useForge') === true;
 export const log = (...a) => console.log(`${MODULE_ID} |`, ...a);
 export const warn = (...a) => console.warn(`${MODULE_ID} |`, ...a);
 

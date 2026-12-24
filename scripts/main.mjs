@@ -1,4 +1,5 @@
 import { registerPortraits, initPortraits } from './features/obs/portraits.mjs';
+import { dressAll } from './features/leque/janela.mjs';
 import { registerMeter } from './perf.mjs';
 import { registerVisual } from './features/forge/visual-ui.mjs';
 import { NpcGen } from './features/npcs/npc-gen.mjs';
@@ -9,7 +10,7 @@ import { openForge } from './features/forge/ui.mjs';
 import { initStaging,renderPreparation } from './staging.mjs';
 import { initBattleStats, renderReview } from './battle-stats.mjs';
 import { frameStage } from './scenes.mjs';
-import { MODULE_ID, setting } from './util.mjs';
+import { MODULE_ID, setting, forgeOn } from './util.mjs';
 import { layouts, registerSettings, registerSessionSettings, registerBroadcastSettings } from './settings.mjs';
 import { isActiveGM } from './core/bus.mjs';
 import { activeCombat, finishIfOnlyDefeated, patchFaction, patchTargets } from './fu.mjs';
@@ -36,7 +37,6 @@ Hooks.once('init', () => {
   if (duplicate()) return;
   registerMigration();
   registerAppearance(() => Stage.refresh());
-  registerVisual();
   registerPortraits();
   registerMeter();
   let view='';
@@ -51,9 +51,11 @@ Hooks.once('init', () => {
     }
     syncScan();
     Stage.refresh();
+    dressAll();
     updateFoeIdle();
     if (game.ready && game.user?.isGM) shareGmPersonal();
   });
+  if (forgeOn()) registerVisual();
   registerSessionSettings({
     refreshMap: redraw => Explore.refresh(redraw),
     refreshCamp: () => Interlude.refresh(),
@@ -72,7 +74,7 @@ Hooks.once('init', () => {
         { label:'Adicionar ao combate · OtherSide',icon:'<i class="fa-solid fa-plus"></i>',
           visible:li=>game.user.isGM&&actorOf(li)?.type==='npc',callback:li=>openRoster(actorOf(li)) },
         { label:'Forja de Criaturas · adaptar',icon:'<i class="fa-solid fa-hammer"></i>',
-          visible:li=>game.user.isGM&&actorOf(li)?.type==='npc',callback:li=>openForge({},actorOf(li)) },
+          visible:li=>forgeOn()&&game.user.isGM&&actorOf(li)?.type==='npc',callback:li=>openForge({},actorOf(li)) },
         {
           label: 'Arte do busto e cut-in (Otherside)',
           icon: '<i class="fa-solid fa-user-astronaut"></i>',

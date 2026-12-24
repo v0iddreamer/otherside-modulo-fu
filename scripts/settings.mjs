@@ -30,6 +30,7 @@ export function registerSettings(onChange) {
   registerLeque(onChange);
   client('cardDouble','Interface · Duplo clique no cartão','Shift + clique abre a ficha. Se escolher Ficha, use AGIR para iniciar o turno.',String,'turn',{choices:{turn:'Iniciar turno',sheet:'Abrir ficha'}});
   world('prepareBattle','Combate · Preparar antes de iniciar','Mantém os jogadores em espera até o mestre liberar a batalha.',Boolean,true);
+  world('useForge','Criaturas · Usar a Forja de Criaturas','Desligada, a Forja sai de todos os menus. As criaturas já feitas nela continuam no mundo, com os poderes funcionando. Recarregue a mesa depois de mudar.',Boolean,false,{requiresReload:true});
   game.settings.register(MODULE_ID,'staging',{scope:'world',config:false,type:Object,default:{},onChange:()=>Hooks.callAll(MODULE_ID+'.staging')});
   world('enabled', 'Interface · Ativar HUD', 'Desligue para voltar ao Foundry puro sem desinstalar.', Boolean, true);
   world('theme', 'Interface · Tema', 'Define a paleta da mesa. Em Aparência da HUD, selecione Igual ao da mesa para acompanhar as alterações.', String, 'otherside', { choices: THEMES });

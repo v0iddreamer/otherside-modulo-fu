@@ -1,0 +1,226 @@
+/*
+ * Janelas do módulo fora do palco (scripts/features/leque/janela.mjs): os diálogos do Foundry e os painéis próprios.
+ * Primeira parte: a organização de dentro, igual em todos os layouts. Segunda: a roupa de cada estilo do Leque.
+ * --j é a escala da HUD; o resto é medido em em, a partir da letra da janela.
+ */
+.osc-janela { --j-fundo: var(--lq-sup, #17132b); --j-campo: var(--lq-sup2, #262040); --j-letra: var(--lq-txt, #f6f3ff); --j-letra2: var(--lq-txt2, #c9c2e6); --j-cor: var(--lq-acento, #8ff1ff); --j-forte: var(--lq-p, #ff4f97); }
+.osc-janela [hidden] { display: none !important; }
+
+/* fichas: marcar várias coisas, com rosto e nome */
+.osc-janela :is(.j-fichas, .j-ops) { display: flex; flex-wrap: wrap; gap: .4em; }
+.osc-janela .j-ficha { position: relative; display: flex; align-items: center; gap: .5em; width: auto; margin: 0; padding: .3em .7em .3em .3em; background: var(--j-campo); color: var(--j-letra); cursor: pointer; }
+.osc-janela .j-ficha input { position: absolute; opacity: 0; }
+.osc-janela .j-ficha img { flex: none; width: 2em; height: 2em; border: 0; object-fit: cover; object-position: 50% 12%; }
+.osc-janela .j-ficha:not(:has(img)) { padding-left: .7em; }
+.osc-janela .j-ficha:not(:has(:checked)) { opacity: .55; }
+.osc-janela .j-ficha:has(:checked) { box-shadow: inset 0 -.18em 0 var(--j-forte); }
+.osc-janela .j-ficha:has(:focus-visible) { outline: 3px solid var(--j-cor); }
+
+/* Preparar combate e Adicionar criaturas */
+.os-roster { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 1.4em; height: min(62vh, 34em); }
+.os-roster :is(section, aside) { display: flex; flex-direction: column; gap: .6em; min-width: 0; min-height: 0; margin: 0; padding: 0; background: none; }
+.os-roster h3 { margin: .2em 0 0; }
+.os-roster .os-filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(6em, 1fr)); gap: .4em; }
+.os-roster .os-filtros select { width: 100%; min-width: 0; height: auto; }
+.os-roster .os-lista { flex: 1; min-height: 0; padding-right: .3em; overflow: hidden auto; scrollbar-width: thin; }
+.os-roster .os-lista h4 { position: sticky; top: 0; z-index: 1; margin: 0; padding: .45em 0 .3em; border: 0; background: var(--j-fundo); }
+.os-roster .os-cri { content-visibility: auto; contain-intrinsic-height: auto 3em; }
+.os-roster .os-cri > button { display: flex; align-items: center; gap: .7em; box-sizing: border-box; width: 100%; height: auto; min-height: 0; margin: 0 0 .25em; padding: .3em .6em .3em .3em; border: 0; background: var(--j-campo); color: var(--j-letra); text-align: left; }
+.os-roster .os-cri :is(img, i) { flex: none; width: 2.5em; height: 2.5em; border: 0; object-fit: contain; }
+.os-roster .os-cri span { flex: 1; min-width: 0; }
+.os-roster .os-cri :is(b, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.os-roster .os-cri b { font-size: 1.1em; font-weight: 400; line-height: 1.1; }
+.os-roster .os-cri small { color: var(--j-letra2); }
+.os-roster .os-cri em { font-size: 1.5em; font-style: normal; line-height: 1; }
+.os-roster .os-cri.on > button { box-shadow: inset .28em 0 0 var(--j-forte); }
+.os-roster aside > .j-fichas { flex: 0 1 auto; max-height: 45%; overflow: hidden auto; scrollbar-width: thin; }
+.os-roster .os-grupo { flex: 1; min-height: 3em; overflow: hidden auto; scrollbar-width: thin; }
+.os-roster .os-grupo > div { display: grid; grid-template-columns: minmax(0, 1fr) 2em 2.8em 2em; align-items: center; gap: .3em; margin-bottom: .35em; }
+.os-roster .os-grupo b { overflow: hidden; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+.os-roster .os-grupo :is(button, input) { box-sizing: border-box; width: 100%; min-width: 0; height: 2em; min-height: 0; margin: 0; padding: 0; text-align: center; line-height: 1; appearance: textfield; }
+.os-roster .os-grupo input::-webkit-inner-spin-button { appearance: none; }
+.os-roster p { margin: 0; color: var(--j-letra2); }
+.os-roster output { display: block; min-height: 1.2em; font-size: 1.15em; }
+@media (max-width: 760px) { .os-roster { display: flex; flex-direction: column; height: 66vh; overflow: auto; } .os-roster :is(.os-lista, .os-grupo) { flex: none; max-height: 40vh; } }
+
+/* Pedir teste */
+.osc-gc-form { display: grid; gap: .8em; }
+.osc-gc-form > label, .osc-gc-row label { display: grid; gap: .25em; margin: 0; }
+.osc-gc-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8em; }
+.osc-gc-form :is(input[type="text"], input[type="number"], select) { box-sizing: border-box; width: 100%; }
+.osc-gc-difs { display: flex; flex-wrap: wrap; gap: .4em; }
+.osc-gc-difs button { flex: 1; height: auto; white-space: nowrap; }
+.osc-gc-form h3 { margin: .2em 0 0; }
+
+/* ==== painéis próprios ==== */
+:is(.lq-ajuste, .lq-obs, .osc-medidor, .osc-pz-leque) { position: fixed; z-index: 10000; left: 50%; top: 50%; right: auto; bottom: auto; translate: -50% -50%; box-sizing: border-box; display: flex; flex-direction: column; max-width: 98vw; max-height: 96vh; background: var(--j-fundo); color: var(--j-letra); }
+:is(.lq-ajuste, .lq-obs, .osc-medidor):not([data-layout]) { padding: 18px 22px; border: 2px solid #8f82c4; font: 16px/1.35 'OSC Chakra', sans-serif; }
+:is(.lq-ajuste, .lq-obs, .osc-medidor):not([data-layout]) button { width: auto; border: 0; background: var(--j-campo); color: inherit; }
+:is(.lq-ajuste, .lq-obs, .osc-medidor):not([data-layout]) button.is-main { background: var(--j-forte); color: #0a0716; }
+.osc-janela .j-topo { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 1em; margin: 0 0 .7em; cursor: move; user-select: none; touch-action: none; }
+.osc-janela .j-topo h1 { flex: 1; margin: 0; border: 0; font-size: 1.7em; line-height: 1; }
+.osc-janela .j-topo button { flex: none; }
+.osc-janela .j-corpo { flex: 1; min-height: 0; overflow: hidden auto; scrollbar-width: thin; }
+.osc-janela .j-pe { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: .5em; margin: 1em 0 0; }
+.osc-janela .j-pe span { flex: 1; }
+.osc-janela .j-corpo label:not(.j-op, .j-ficha) { display: grid; gap: .2em; margin: 0; }
+.osc-janela .j-corpo label:is(.osc-pz-chk, .lq-caixa) { display: flex; align-items: center; gap: .55em; }
+.osc-janela .j-corpo label:not(.j-op, .j-ficha) > span { color: inherit; display: flex; justify-content: space-between; gap: 1em; }
+.osc-janela .j-corpo label em { font-style: normal; color: var(--j-cor); }
+.osc-janela .j-corpo input[type="range"] { width: 100%; margin: 0; }
+
+.osc-pz-leque { width: calc(1180px * var(--j, 1)); }
+.osc-pz-leque:not(:has(.lq-mesa-toda)) { width: calc(620px * var(--j, 1)); }
+.osc-pz-leque .j-colunas { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 2.4em; }
+.osc-pz-leque:not(:has(.lq-mesa-toda)) .j-colunas { grid-template-columns: 1fr; }
+.osc-pz.osc-pz-leque section { display: flex; flex-direction: column; gap: .6em; padding: 0; border: 0; }
+.osc-pz-leque section > :is(h3, h4) { margin: 0; }
+.osc-pz-leque .lq-mesa-toda { display: grid; gap: .5em; }
+.osc-pz-leque .lq-mesa-toda h4 { margin: .5em 0 .3em; }
+.osc-janela .j-op { position: relative; display: block; width: auto; margin: 0; cursor: pointer; }
+.osc-janela .j-op input { position: absolute; opacity: 0; }
+.osc-janela .j-op > span { display: flex; align-items: center; justify-content: center; gap: .5em; box-sizing: border-box; height: 100%; padding: .4em .8em .5em; background: var(--j-campo); color: var(--j-letra); }
+.osc-janela .j-op :checked + span { background: var(--j-forte); color: #0a0716; }
+.osc-janela .j-op :focus-visible + span { outline: 3px solid var(--j-cor); outline-offset: 2px; }
+.osc-janela .j-op i { display: flex; }
+.osc-janela .j-op u { width: .85em; height: 1.1em; }
+.osc-pz-leque .lq-estilos { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+/* cada estilo se apresenta com a própria letra e o próprio material */
+.osc-janela .lq-estilos .j-op > span { height: 3em; padding: .2em; font: 400 1.05em/1 'OSC Jersey'; text-align: center; }
+.osc-janela .lq-estilos [data-op="pinceladas"] { -webkit-mask: var(--lq-m-barra) 0 0/100% 100%; mask: var(--lq-m-barra) 0 0/100% 100%; }
+.osc-janela .lq-estilos [data-op="pixel"] { box-shadow: inset 0 0 0 .2em #ff9c86; }
+.osc-janela .lq-estilos [data-op="olhar"] { clip-path: polygon(8% 0, 100% 6%, 93% 100%, 0 92%); font: 400 1.05em/1 'OSC Anton' !important; }
+.osc-janela .lq-estilos .j-op > span:is([data-op="olhar"], [data-op="colagem"], [data-op="constelacao"]) { height: 3.6em; }
+.osc-janela .lq-estilos .j-op > span[data-op="colagem"] { background: #f3e9d2; color: #14101f; font: 400 .85em/1 'LQ Slab'; clip-path: polygon(1% 4%, 30% 0, 62% 5%, 99% 1%, 97% 48%, 100% 95%, 66% 100%, 33% 95%, 2% 99%, 4% 50%); }
+.osc-janela .lq-estilos .j-op > span[data-op="constelacao"] { border: 2px solid #ffe0a0; border-radius: .5em 1.4em 1.4em .5em; background: #0d1444; color: #ffe0a0; font: 400 .8em/1 'LQ Philo'; }
+.osc-janela .lq-estilos .j-op :checked + span:is([data-op="colagem"], [data-op="constelacao"]) { background: var(--j-forte); color: #0a0716; }
+.osc-pz-leque .lq-cores { display: flex; gap: 1em; }
+.osc-pz-leque .lq-cores label { flex: 1; }
+.osc-janela input[type="color"] { width: 100%; height: 2.2em; padding: .15em; }
+.osc-pz-leque .lq-layout { display: flex; align-items: center; gap: .8em; margin-top: 1.2em; }
+.osc-pz-leque .lq-layout label { display: flex; align-items: center; gap: .8em; }
+
+.lq-ajuste { width: calc(640px * var(--j, .72)); }
+:is(.lq-ajuste, .lq-obs) .lq-previa { position: relative; overflow: hidden; }
+.lq-ajuste .lq-previa { height: 9em; margin: 0 0 .8em; background: var(--lq-b, #2f3cf2); }
+.lq-ajuste .j-corpo label { grid-template-columns: 6em 1fr; align-items: center; margin: .5em 0; }
+.lq-obs { width: calc(1500px * var(--j, .8)); }
+.lq-obs .lq-colunas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr) minmax(0, 1.15fr); gap: 1.6em; align-items: start; }
+.lq-obs form { display: grid; gap: .6em; margin: 0; }
+.lq-obs .j-corpo form label:not(.lq-caixa) { grid-template-columns: 4.6em minmax(0, 1fr); align-items: center; }
+.lq-obs .lq-previa { display: grid; aspect-ratio: 1; background: repeating-conic-gradient(#3a3654 0 25%, #2b2740 0 50%) 0 0/28px 28px; }
+.lq-obs .lq-previa.lq-varios { grid-template-columns: 1fr 1fr; align-content: start; }
+.lq-obs .lq-previa img { display: block; width: 100%; border: 0; }
+.lq-obs output { display: block; min-height: 2.6em; margin-top: .5em; color: var(--j-cor); }
+.lq-obs .lq-passos { display: grid; gap: .6em; }
+.lq-obs .lq-passos :is(p, ol, h3) { margin: 0; }
+.lq-obs .lq-passos ol { padding-left: 1.3em; }
+.lq-obs .lq-passos li { margin: 0 0 .55em; }
+.lq-obs .lq-passos li button { display: block; margin-bottom: .3em; }
+.lq-obs details .j-fichas { margin: .5em 0; }
+.osc-medidor { width: calc(980px * var(--j, .8)); }
+.osc-medidor pre { margin: 0; background: none; border: 0; color: inherit; font: inherit; white-space: pre-wrap; user-select: text; }
+
+/* ==================================================== Leque ==== */
+.osc-janela[data-layout="leque"] {
+  --input-text-color: var(--lq-txt); --color-text-primary: var(--lq-txt); --color-text-secondary: var(--lq-txt2); --color-text-emphatic: var(--lq-txt); --color-form-label: var(--lq-txt); --color-form-hint: var(--lq-txt2);
+  box-sizing: border-box; max-width: 98vw; max-height: 96vh; padding: 1.1em 1.5em 1.3em; border: 0; border-radius: 0; background: var(--lq-sup); box-shadow: none; color: var(--lq-txt);
+  font: 400 calc(23px * var(--j, 1))/1.15 var(--lq-fx); letter-spacing: 0; text-shadow: none; backdrop-filter: none;
+}
+.osc-janela[data-layout="leque"].application { height: auto !important; }
+.osc-janela[data-layout="leque"] :not(i, svg, path) { letter-spacing: 0; text-shadow: none; }
+.osc-janela[data-layout="leque"] .window-header { flex: none; display: flex; align-items: center; gap: .6em; height: auto; min-height: 0; margin: 0 0 .7em; padding: 0; border: 0; background: none; color: var(--lq-txt); }
+.osc-janela[data-layout="leque"] :is(.window-title, .j-topo h1) { flex: 1; margin: 0; border: 0; color: var(--lq-txt); font: 400 2.1em/1 var(--lq-ft); text-align: left; white-space: normal; }
+.osc-janela[data-layout="leque"] .window-header > :is(i, .window-icon) { display: none; }
+.osc-janela[data-layout="leque"] .window-header button { flex: none; width: 2em; height: 2em; min-height: 0; padding: 0; color: var(--lq-txt); font-size: 1em; }
+.osc-janela[data-layout="leque"] .window-content { display: flex; flex-direction: column; min-height: 0; padding: 0; overflow: hidden; border: 0; background: none; color: inherit; scrollbar-width: thin; }
+.osc-janela[data-layout="leque"] :is(.dialog-form, .dialog-content) { gap: .6em; margin: 0; padding: 0; background: none; color: inherit; font: inherit; }
+.osc-janela[data-layout="leque"] .dialog-form { display: flex; flex-direction: column; min-height: 0; }
+.osc-janela[data-layout="leque"] .dialog-content { flex: 1 1 auto; min-height: 0; overflow: hidden auto; scrollbar-width: thin; }
+.osc-janela[data-layout="leque"] .form-footer { flex: none; display: flex; flex-flow: row-reverse wrap; justify-content: space-between; gap: .6em; margin: 1em 0 0; padding: 0; border: 0; }
+.osc-janela[data-layout="leque"] .form-footer button { flex: none; }
+.osc-janela[data-layout="leque"].j-escolha .form-footer { flex-direction: row; justify-content: flex-start; }
+
+.osc-janela[data-layout="leque"] :is(h3, h4, summary) { border: 0; color: var(--lq-acento); font: 400 1.35em/1 var(--lq-ft); text-align: left; }
+.osc-janela[data-layout="leque"] h4 { font-size: 1.12em; }
+.osc-janela[data-layout="leque"] summary { font-size: 1.05em; cursor: pointer; }
+.osc-janela[data-layout="leque"] :is(p, li, label, small, span, b, strong, em, output, td, th, pre) { font-family: var(--lq-fx); }
+.osc-janela[data-layout="leque"] :is(p, li, label) { color: inherit; font-size: 1em; font-weight: 400; line-height: 1.2; }
+.osc-janela[data-layout="leque"] p { margin: 0 0 .5em; }
+.osc-janela[data-layout="leque"] :is(small, .hint) { color: var(--lq-txt2); font-size: .9em; opacity: 1; }
+.osc-janela[data-layout="leque"] :is(b, strong) { font-weight: 400; color: var(--lq-acento); }
+.osc-janela[data-layout="leque"] button b { color: inherit; }
+.osc-janela[data-layout="leque"] a { color: var(--lq-acento); }
+.osc-janela[data-layout="leque"] table { margin: 0; border: 0; background: none; color: inherit; }
+.osc-janela[data-layout="leque"] td { padding: .15em .5em .15em 0; vertical-align: top; }
+
+.osc-janela[data-layout="leque"] button { width: auto; height: auto; min-height: 0; margin: 0; padding: .4em .85em .5em; border: 0; border-radius: var(--lq-raio); background: var(--lq-sup2); box-shadow: none; color: var(--lq-txt); font: 400 1.1em/1 var(--lq-ft); cursor: pointer; }
+.osc-janela[data-layout="leque"] button:is(:hover, [aria-pressed="true"]) { background: var(--lq-txt); color: var(--lq-sup); }
+.osc-janela[data-layout="leque"] button:hover :is(small, em, b, span) { color: inherit; }
+.osc-janela[data-layout="leque"] :is(button.is-main, .form-footer button:first-child:not(:only-child), .form-footer button[data-action="ok"]) { padding: .45em 1.2em .55em; background: var(--lq-p); color: var(--lq-k); font-size: 1.3em; }
+.osc-janela[data-layout="leque"].j-escolha .form-footer button { background: var(--lq-sup2); color: var(--lq-txt); }
+.osc-janela[data-layout="leque"] :is(button.is-main, .form-footer button):hover { background: var(--lq-txt); color: var(--lq-sup); }
+.osc-janela[data-layout="leque"] button:disabled { opacity: .45; cursor: default; }
+.osc-janela[data-layout="leque"] :is(button, input, select, textarea, summary):focus-visible { outline: 3px solid var(--lq-acento); outline-offset: 2px; box-shadow: none; }
+
+.osc-janela[data-layout="leque"] :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select, textarea) { box-sizing: border-box; height: auto; min-height: 2em; padding: .25em .55em; border: 2px solid color-mix(in srgb, var(--lq-txt2) 60%, transparent); border-radius: var(--lq-raio); background: var(--lq-sup2); box-shadow: none; color: var(--lq-txt); font: 400 1em/1.1 var(--lq-fx); }
+.osc-janela[data-layout="leque"] ::placeholder { color: var(--lq-txt2); opacity: .8; }
+.osc-janela[data-layout="leque"] option { background: var(--lq-sup); color: var(--lq-txt); }
+.osc-janela[data-layout="leque"] .os-grupo :is(input, button) { min-height: 0; padding: 0; }
+.osc-janela[data-layout="leque"] input[type="color"] { border: 2px solid var(--lq-txt2); border-radius: var(--lq-raio); background: var(--lq-sup2); }
+.osc-janela[data-layout="leque"] input[type="range"] { height: 1.1em; accent-color: var(--lq-p); }
+.osc-janela[data-layout="leque"] :not(.j-ficha) > input[type="checkbox"] { appearance: none; flex: none; position: relative; width: 1.15em; height: 1.15em; margin: 0; border: 2px solid var(--lq-txt2); border-radius: min(var(--lq-raio), .3em); background: var(--lq-sup2); font-size: 1em; }
+.osc-janela[data-layout="leque"] input[type="checkbox"]::after { content: none; }
+.osc-janela[data-layout="leque"] input[type="checkbox"]::before { content: ''; position: absolute; inset: .14em; background: none; }
+.osc-janela[data-layout="leque"] input[type="checkbox"]:checked::before { background: var(--lq-p); }
+.osc-janela[data-layout="leque"].osc-janela :is(.j-ficha, .j-op > span) { border-radius: var(--lq-raio); }
+.osc-janela[data-layout="leque"] .os-cri > button { width: 100%; margin: 0 0 .25em; padding: .3em .6em .3em .3em; font: inherit; text-align: left; }
+.osc-janela[data-layout="leque"] .os-filtros select { padding: .25em .3em; font-size: .9em; }
+.osc-janela[data-layout="leque"] .osc-gc-difs button { flex: 1 0 auto; padding: .4em .6em .5em; font-size: 1em; }
+.osc-janela[data-layout="leque"] .dialog-content > label { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: .8em; }
+.osc-janela[data-layout="leque"] .os-cri b { font-family: var(--lq-ft); }
+.osc-janela[data-layout="leque"] .os-cri em { color: var(--lq-p); font-family: var(--lq-ft); }
+.osc-janela[data-layout="leque"] .os-grupo b { color: var(--lq-txt); }
+
+/* demais formulários do módulo */
+.osc-janela[data-layout="leque"] .osc-exp-form { gap: .8em; }
+.osc-janela[data-layout="leque"] .osc-exp-form label { gap: .25em; }
+.osc-janela[data-layout="leque"] :is(label.row, .osc-addlist label, .camp-grid label) { display: flex; flex-direction: row; align-items: center; gap: .55em; }
+.osc-janela[data-layout="leque"] label.row input[type="number"] { flex: none; width: 5em; margin-left: auto; }
+.osc-janela[data-layout="leque"] :is(.osc-xpool, .osc-addlist, .camp-grid) { display: grid; grid-template-columns: 1fr 1fr; gap: .4em 1.2em; max-height: 46vh; padding: 2px; overflow: hidden auto; scrollbar-width: thin; }
+.osc-janela[data-layout="leque"] .osc-xpool > :is(b, p) { grid-column: 1 / -1; padding: .4em 0 0; color: var(--lq-acento); font: 400 1.1em/1 var(--lq-ft); }
+.osc-janela[data-layout="leque"] :is(.osc-xpool, .osc-addlist) img { flex: none; width: 1.9em; height: 1.9em; border: 0; }
+.osc-janela[data-layout="leque"] .osc-xbattle-row { grid-template-columns: 6em 1fr 1fr; gap: .8em; }
+.osc-janela[data-layout="leque"] .osc-swatches { gap: .5em; }
+.osc-janela[data-layout="leque"] button.osc-sw { height: 2.2em; padding: 0; background: var(--sw); }
+.osc-janela[data-layout="leque"] .osc-colorrow { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .8em; }
+.osc-janela[data-layout="leque"] .osc-surface { max-height: none; padding: 2px; overflow: visible; font: inherit; }
+.osc-janela[data-layout="leque"] .osc-surface canvas { max-height: 34vh; border: 0; background: var(--lq-sup2); }
+.osc-janela[data-layout="leque"] .osc-surface button { border: 0; background: var(--lq-sup2); color: var(--lq-txt); }
+.osc-janela[data-layout="leque"] .osc-surface button:hover { background: var(--lq-txt); color: var(--lq-sup); }
+.osc-janela[data-layout="leque"] .osc-surface select { background: var(--lq-sup2); color: var(--lq-txt); color-scheme: normal; }
+.osc-janela[data-layout="leque"] .osc-surface :is(output, small) { color: var(--lq-txt2); }
+
+/* a moldura de cada estilo, a mesma dos outros painéis */
+.osc-janela[data-layout="leque"][data-leque-style="pinceladas"] { padding: 2.3em 3em 2.5em 2.8em; background: var(--lq-sup); -webkit-mask: var(--lq-m-carta) 0 0/100% 100%; mask: var(--lq-m-carta) 0 0/100% 100%; }
+.osc-janela[data-layout="leque"][data-leque-style="pixel"] { --d: calc(8px * var(--j, 1)); padding: 1.3em 1.5em 1.4em; border: var(--d) solid #ff9c86; background: radial-gradient(#2f3cf244 3px, #0000 3.6px) 0 0/16px 16px, var(--lq-sup); clip-path: polygon(0 var(--d), var(--d) var(--d), var(--d) 0, calc(100% - var(--d)) 0, calc(100% - var(--d)) var(--d), 100% var(--d), 100% calc(100% - var(--d)), calc(100% - var(--d)) calc(100% - var(--d)), calc(100% - var(--d)) 100%, var(--d) 100%, var(--d) calc(100% - var(--d)), 0 calc(100% - var(--d))); }
+.osc-janela[data-layout="leque"][data-leque-style="olhar"] { padding: 1.7em 2.6em 1.9em 2.9em; background: linear-gradient(91deg, #fff 0 1.1em, var(--lq-p) 1.12em 1.5em, var(--lq-sup) 1.52em); clip-path: polygon(0 0, 100% 1.5%, 98.6% 100%, .8% 98.5%); }
+.osc-janela[data-layout="leque"][data-leque-style="colagem"] { padding: 1.9em 2.1em 2.1em; background: radial-gradient(#0a071618 2.4px, #0000 3px) 0 0/12px 12px, linear-gradient(90deg, #fff 0 .6em, #0000 .6em calc(100% - .6em), #fff calc(100% - .6em)), linear-gradient(#fff 0 .7em, var(--lq-sup) .7em calc(100% - .7em), #fff calc(100% - .7em)); -webkit-mask: var(--lq-r-folha-fora) 0 0/100% 100%; mask: var(--lq-r-folha-fora) 0 0/100% 100%; }
+.osc-janela[data-layout="leque"][data-leque-style="constelacao"] { padding: 1.3em 1.6em 1.5em; border: 3px solid #ffe0a0; border-radius: .6em 1.7em 1.7em .6em; background: url("leque/ceu-3.svg") 0 0/420px auto, linear-gradient(165deg, #1b2566, #0d1444 55%, #080c2c); box-shadow: inset 0 0 0 4px #080c2c, inset 0 0 0 5.5px #ffe0a077; --lq-raio: .7em; }
+.osc-janela[data-layout="leque"][data-leque-style="constelacao"] .os-lista h4 { background: #121a52; }
+.osc-janela[data-layout="leque"][data-leque-style="olhar"] :is(button:not(.os-cri > button, .osc-sw, .os-grupo button), .j-op > span) { clip-path: polygon(.35em 0, 100% 0, calc(100% - .35em) 100%, 0 100%); }
+.osc-janela[data-layout="leque"][data-leque-style="pixel"] button:not(.os-cri > button) { clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)); }
+.osc-janela[data-layout="leque"][data-leque-style="colagem"] button { box-shadow: 2px 3px 0 #0a071640; }
+.osc-janela[data-layout="leque"][data-leque-style="colagem"] .os-cri.on > button { box-shadow: inset .28em 0 0 var(--lq-p); }
+.osc-janela[data-layout="leque"][data-leque-style="pinceladas"] :is(button.is-main, .form-footer button:first-child:not(:only-child), .form-footer button[data-action="ok"]) { padding: .5em 1.6em .6em; -webkit-mask: var(--lq-m-barra) 0 0/100% 100%; mask: var(--lq-m-barra) 0 0/100% 100%; }
+.osc-janela[data-layout="leque"][data-leque-style="olhar"] :is(button.is-main, .form-footer button, .window-title, .j-topo h1) { font-size: 1.15em; }
+.osc-janela[data-layout="leque"][data-leque-style="olhar"] :is(.window-title, .j-topo h1) { font-size: 1.8em; }
+
+/* o editor de retrato fica preso no centro de um fundo escuro */
+.osc-fe .osc-janela[data-layout="leque"] { display: flex; flex-direction: column; gap: .6em; }
+.osc-fe .osc-janela[data-layout="leque"] .osc-fe-head { color: var(--lq-txt); font: 400 2em/1 var(--lq-ft); }
+.osc-fe .osc-janela[data-layout="leque"] .osc-fe-hint { color: var(--lq-txt2); font: inherit; }
+.osc-janela .lq-estilos .j-op > span:is([data-op="colagem"], [data-op="constelacao"]) { height: 3.9em; }
+.osc-janela[data-layout="leque"][data-leque-style="colagem"] .osc-gc-difs button { padding: .4em .45em .5em; font-size: .84em; }
+/* o recorte cresce com a largura: a janela mais larga precisa de mais margem */
+.lq-obs[data-layout="leque"]:is([data-leque-style="colagem"], [data-leque-style="pinceladas"]) { padding-inline: 3.6em; }

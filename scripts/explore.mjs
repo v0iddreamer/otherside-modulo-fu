@@ -1,3 +1,4 @@
+import { Janela } from './features/leque/janela.mjs';
 import { journey, parse } from './features/travel-events/journey.mjs';
 import { openForge } from './features/forge/ui.mjs';
 import { startEncounter, cancelEncounter, finishReturn, changingEncounter } from './features/encounters/session.mjs';
@@ -282,7 +283,7 @@ export const Explore = {
   async toggle(scene = canvas?.scene) {
     if (!scene || !game.user.isGM) return;
     if (!scene.getFlag(MODULE_ID, FLAG)?.on) return this.enable(scene);
-    const ok = await foundry.applications.api.DialogV2.confirm({
+    const ok = await Janela.confirm({
       window: { title: 'Mapa de região' },
       content: '<p>Desligar o Modo Exploração nesta cena? Terreno, caminho e conteúdo ficam guardados para quando ligar de novo.</p>',
     });
@@ -293,7 +294,7 @@ export const Explore = {
     const G = CONST.GRID_TYPES;
     const hex = [G.HEXODDR, G.HEXEVENR, G.HEXODDQ, G.HEXEVENQ].includes(scene.grid?.type);
     if (!hex) {
-      const ok = await foundry.applications.api.DialogV2.confirm({
+      const ok = await Janela.confirm({
         window: { title: 'Mapa de região' },
         content: '<p>Esta cena não tem grade hexagonal. Trocar para <b>hexagonal (linhas ímpares)</b>? Depois você ajusta o tamanho do hexágono na configuração da cena.</p>',
       });
@@ -658,8 +659,7 @@ export const Explore = {
       <label class="row"><input type="checkbox" name="once" ${c.once !== false ? 'checked' : ''}> Acontece uma vez só</label>
       ${c.done ? '<label class="row"><input type="checkbox" name="reset"> Já aconteceu: reativar</label>' : ''}
     </div>`;
-    const DialogV2 = foundry.applications.api.DialogV2;
-    const res = await DialogV2.wait({
+    const res = await Janela.wait({
       window: { title: isTown?'Configurar local':'Conteúdo do hexágono' },
       content: html,
       buttons: [
@@ -726,7 +726,7 @@ export const Explore = {
       return `<select name="${k}.${when}"><option value="">${when === 'day' ? '(a própria cena do mapa)' : '(a mesma do dia)'}</option>${o}</select>`;
     };
     const rows = Object.entries(this._places()).map(([k, l]) => `<div class="osc-xbattle-row"><b>${esc(l)}</b><label>Dia ${sel(k, 'day')}</label><label>Noite ${sel(k, 'night')}</label></div>`).join('');
-    const res = await foundry.applications.api.DialogV2.wait({
+    const res = await Janela.wait({
       window: { title: 'Cena de batalha por terreno' },
       position: { width: 640 },
       content: `<div class="osc-exp-form"><p class="hint">Combate num hexágono sem cena própria abre a cena do terreno. À noite (noite e madrugada) usa a cena da noite, se houver.</p>${rows}</div>`,
@@ -854,7 +854,7 @@ export const Explore = {
       const c = dg.clocks[v];
       c.filled = Math.max(0, Math.min(c.size, c.filled + Number(b.dataset.d)));
     } else if (a === 'dg-addclk') {
-      const name = await foundry.applications.api.DialogV2.prompt({
+      const name = await Janela.prompt({
         window: { title: `Novo relógio de perigo (${v} seções)` },
         content: '<input name="n" placeholder="ex.: monstros errantes" autofocus>',
         ok: { callback: (_e, btn) => btn.form.elements.n.value },
@@ -870,7 +870,7 @@ export const Explore = {
     } else if (a === 'dg-rest') {
       ui.notifications.info('O mestre decide quais relógios avançam durante o descanso (LB p.111).');
     } else if (a === 'dg-regen') {
-      const ok = await foundry.applications.api.DialogV2.confirm({ window: { title: 'Outra masmorra' }, content: '<p>Sortear outra masmorra do mesmo tema? O progresso desta se perde.</p>', rejectClose: false });
+      const ok = await Janela.confirm({ window: { title: 'Outra masmorra' }, content: '<p>Sortear outra masmorra do mesmo tema? O progresso desta se perde.</p>', rejectClose: false });
       if (!ok) return;
       dg = Dungeons.generate(dg.theme, dg.style);
       this.dgx = null;

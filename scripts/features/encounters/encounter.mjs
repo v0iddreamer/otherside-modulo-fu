@@ -1,6 +1,7 @@
+import { Janela } from '../leque/janela.mjs';
 import { partyLevel, threatBand } from '../../rules/table.mjs';
 // Livro Básico pp. 293–295. O sorteio propõe uma composição entre as fichas disponíveis.
-import { MODULE_ID, esc, setting } from '../../util.mjs';
+import { MODULE_ID, esc, setting, forgeOn } from '../../util.mjs';
 import { NPC_INDEX_FIELDS, npcProfile, RANK_PT } from '../../fu.mjs';
 import { AZURE_ADVERSARIES, AZURE_HABITATS } from './habitats.mjs';
 import { quiet, fail } from '../../core/log.mjs';
@@ -68,7 +69,7 @@ export const Encounters = {
   async chooseTheme(current,world=false) {
     const {id,strict}=this.theme(current);
     const options=Object.entries(THEMES).map(([key,label])=>`<option value="${key}" ${id===key?'selected':''}>${label}</option>`).join('');
-    const result=await foundry.applications.api.DialogV2.wait({
+    const result=await Janela.wait({
       window:{title:'Tema dos encontros'},position:{width:440},
       content:`<div class="osc-exp-form osc-theme">
         <label>Tema<select name="theme"><option value="">Seguir o terreno</option>${options}</select></label>
@@ -128,7 +129,7 @@ export const Encounters = {
 
   /** Monta um encontro (sem criar nada ainda). */
   async configure(enc){
-    return foundry.applications.api.DialogV2.wait({
+    return Janela.wait({
       window:{title:'Composição · Livro Básico, pp. 293–294'},
       content:`<div class="osc-exp-form osc-theme"><label>Ameaça dos inimigos<select name="threat">${Object.entries(ranges).map(([k,v])=>`<option value="${k}" ${enc.threat===k?'selected':''}>${v}</option>`).join('')}</select></label>
         <label>Origem<select name="origin">${Object.entries(sources).map(([k,v])=>`<option value="${k}" ${enc.origin===k?'selected':''}>${v}</option>`).join('')}</select></label><label>NPCs aliados poderosos com turnos próprios<input name="allies" type="number" min="0" max="100" step="1" value="${enc.allies??0}"></label></div>`,
@@ -222,7 +223,7 @@ export const Encounters = {
   html(enc, placeLabel) {
     if (!enc) return '';
     const head = `<div class="osc-xk">ENCONTRO · ${esc(placeLabel)} · ${enc.night ? 'NOITE' : 'DIA'}</div>
-      <div class="osc-xev-btns"><button class="osc-xb sm" data-x="forge">FORJA</button><button class="osc-xb sm" data-x="enc-settings">${ranges[enc.threat]??ranges.normal} · ${sources[enc.origin]??sources.all} · +${enc.allies??0} aliados</button><button class="osc-xb sm" data-x="enc-theme">TEMA · ${THEMES[enc.theme?.id] ?? 'Seguir o terreno'}${enc.theme?.id && enc.theme.strict?' + terreno':''}</button>
+      <div class="osc-xev-btns">${forgeOn()?'<button class="osc-xb sm" data-x="forge">FORJA</button>':''}<button class="osc-xb sm" data-x="enc-settings">${ranges[enc.threat]??ranges.normal} · ${sources[enc.origin]??sources.all} · +${enc.allies??0} aliados</button><button class="osc-xb sm" data-x="enc-theme">TEMA · ${THEMES[enc.theme?.id] ?? 'Seguir o terreno'}${enc.theme?.id && enc.theme.strict?' + terreno':''}</button>
       ${enc.theme?.id?'<button class="osc-xb sm" data-x="enc-theme-list">Editar tema</button>':''}</div>`;
     const diffs = Object.entries(DIFFS).map(([k, d]) => `<button class="osc-xb sm ${enc.diff === k ? 'on' : ''}" data-x="enc-diff" data-v="${k}">${d.label}</button>`).join('');
     if(!enc.diff) return `<div class="osc-xenc">${head}<div class="osc-xenc-meta">Escolha a dificuldade · ${enc.nPC} PJ · nível ${enc.group}</div><div class="osc-xev-btns">${diffs}</div></div>`;
@@ -251,14 +252,13 @@ export const Encounters = {
   async poolDialog(place, places, heroes=[],threat="normal") {
     const group=partyLevel(heroes);
     const all = (await this.candidates(place)).sort((a, b) => Number(inRange(b,group,threat))-Number(inRange(a,group,threat)) || a.prof.level - b.prof.level || a.name.localeCompare(b.name));
-    const DialogV2 = foundry.applications.api.DialogV2;
     const opts = Object.entries({...places,...themePlaces}).map(([k, l]) => `<option value="${k}" ${k === place ? 'selected' : ''}>${esc(l)}</option>`).join('');
     const current=all.filter(c=>inRange(c,group,threat)).length;
     const rows = all
       .map((c, i) => `${i===0 && current?'<b>Na faixa do grupo</b>':''}${i===current?'<b>Fora da faixa</b>':''}<label class="row osc-xpool-row"><input type="checkbox" name="on${i}" ${c.off ? '' : 'checked'}><img src="${esc(c.img || '')}" alt=""> ${esc(c.name)} <small>nv ${c.prof.level} · ${RANK_PT[c.prof.rank] ?? c.prof.rank}${c.prof.villain ? ' · vilão' : ''}${c.night ? ' · noite' : ''}${c.mine ? ' · sua' : ''}</small></label>`)
       .join('') || '<p class="hint">Nenhuma criatura ainda.</p>';
     let switchTo = null;
-    const res = await DialogV2.wait({
+    const res = await Janela.wait({
       window: { title: 'Criaturas do lugar' },
       position: { width: 520 },
       content: `<div class="osc-exp-form">

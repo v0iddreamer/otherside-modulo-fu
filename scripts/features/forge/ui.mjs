@@ -5,7 +5,7 @@ import { artButtons } from './art.mjs';
 import { profiles } from './catalog.mjs';
 import { openRoster } from './roster.mjs';
 import { interpret, importDraft, promptFor } from './oracle.mjs';
-import { MODULE_ID, esc, route } from '../../util.mjs';
+import { MODULE_ID, esc, route, forgeOn } from '../../util.mjs';
 import { DMG_TYPES_PT as damage, HAZARD_STATUS as status } from '../../fu.mjs';
 import { TERRAINS } from '../../explore-travel.mjs';
 import { THEMES } from '../encounters/encounter.mjs';
@@ -143,6 +143,7 @@ function visualSummary(d){
 
 export function openForge(enc = {}, original = null) {
   if (!game.user.isGM) return;
+  if (!forgeOn()) return ui.notifications.info('A Forja de Criaturas está desligada. Para religar: Configurações do OtherSide, Usar a Forja de Criaturas.');
   let d = initial(enc),
     src = null,
     busy = false;

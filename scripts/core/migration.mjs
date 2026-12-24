@@ -1,4 +1,5 @@
 // Copia para este módulo os dados que o OtherSide Combat V2 gravou no mesmo mundo. Ler a origem crua permite deixá-lo desativado.
+import { Janela } from '../features/leque/janela.mjs';
 import { MODULE_ID, esc } from '../util.mjs';
 import { isActiveGM } from './bus.mjs';
 
@@ -173,11 +174,11 @@ export function migrationDialog(plan){
 
 export async function openMigration(){
   try{
-    const plan=inventory(), D=foundry.applications.api.DialogV2;
-    const result=await D.wait(migrationDialog(plan));
+    const plan=inventory();
+    const result=await Janela.wait(migrationDialog(plan));
     if(result==='export')return download(plan);
     if(result!=='copy')return;
-    if(!await D.confirm({window:{title:'Confirmar migração'},content:'<p>Confirme que tem um backup do mundo. Os dados da V2 continuam guardados. Recarregue a mesa após a transferência.</p>',defaultYes:false}))return;
+    if(!await Janela.confirm({window:{title:'Confirmar migração'},content:'<p>Confirme que tem um backup do mundo. Os dados da V2 continuam guardados. Recarregue a mesa após a transferência.</p>',defaultYes:false}))return;
     const count=await transfer(plan);
     ui.notifications.info('OtherSide · '+count+' registros copiados e conferidos. Recarregue o mundo.');
   }catch(err){

@@ -13,7 +13,7 @@ import {reactions} from '../forge/powers.mjs';
  * qual modo está ativo, desenha a faixa e a barra do mestre e mede onde a interface do Foundry está
  * (variáveis --sh-l, --sh-r, --sh-t, --sh-b no #osc-root), para nada ficar por cima dela.
  */
-import { MODULE_ID, esc, setting, streamOn, isStreamUser } from '../../util.mjs';
+import { MODULE_ID, esc, setting, streamOn, isStreamUser, forgeOn } from '../../util.mjs';
 import { pset } from '../../personal.mjs';
 import { quiet, fail } from '../../core/log.mjs';
 import { Leque, lequeOn } from '../leque/hud.mjs';
@@ -219,19 +219,19 @@ export const Shell = {
     const fight = mode === 'combat';
     const map = mode === 'explore' || mode === 'dungeon';
     const add = { act: 'addheroes', label: 'HERÓIS', text: 'Adiciona os heróis ausentes.', button: 'ABRIR' };
-    const forge = { act: 'openforge', label: 'FORJA', text: 'Cria criaturas para a mesa.', button: 'ABRIR' };
+    const forge = forgeOn() ? [{ act: 'openforge', label: 'FORJA', text: 'Cria criaturas para a mesa.', button: 'ABRIR' }] : [];
     const check = { act: 'gcheck', label: 'PEDIR TESTE' };
     const tune = { label: 'AJUSTES', subs: [
       { act: 'personal', label: 'APARÊNCIA', text: 'Estilo, textura, cores, tamanho e sons.', button: 'ABRIR' },
       { act: 'retratos', label: 'RETRATOS NO OBS', text: 'Vida e status dos heróis para a live.', button: 'ABRIR' },
       { act: 'migration', label: 'TRAZER DADOS DA V2', text: 'Copia mapas, criaturas e ajustes feitos com o OtherSide Combat V2 neste mundo.', button: 'ABRIR' },
       { act: 'settings', label: 'CONFIGURAÇÕES', text: 'Todas as opções do módulo.', button: 'ABRIR' }] };
-    if (fight) return [{ act: 'battlebg', label: 'CENÁRIO' }, { label: 'ADICIONAR', subs: [{ act: 'roster', label: 'CRIATURAS', text: 'Traz criaturas para esta cena.', button: 'ABRIR' }, add, forge] }, check, tune, { act: 'endcombat', label: 'ENCERRAR COMBATE', end: true }];
+    if (fight) return [{ act: 'battlebg', label: 'CENÁRIO' }, { label: 'ADICIONAR', subs: [{ act: 'roster', label: 'CRIATURAS', text: 'Traz criaturas para esta cena.', button: 'ABRIR' }, add, ...forge] }, check, tune, { act: 'endcombat', label: 'ENCERRAR COMBATE', end: true }];
     return [
       { act: 'exploremap', label: map ? 'FECHAR MAPA' : 'ABRIR MAPA' },
       { act: 'addheroes', label: 'PREPARAR COMBATE' },
       ...(mode === 'interlude' ? [] : [{ act: 'interlude', label: 'DESCANSO' }]),
-      check, { act: 'openforge', label: 'FORJA' }, tune,
+      check, ...forge.map(({ act, label }) => ({ act, label })), tune,
       { act: 'endsession', label: 'FIM DA SESSÃO', end: true },
     ];
   },
@@ -334,7 +334,7 @@ export const Shell = {
       <div class="osc-z3-sec" data-sec="mesa">
         ${inCombat ? reactions(game.combat).map(it=>this.button(it)).join('') : ''}
         ${inCombat ? this.button({ act: 'battlebg', label: 'Cenário', title: 'Fundo de batalha desta cena' }) : ''}
-        ${this.button({act:'openforge',label:'Forja de Criaturas'})}
+        ${forgeOn()?this.button({act:'openforge',label:'Forja de Criaturas'}):''}
         ${inCombat?this.button({act:'roster',label:'Adicionar criaturas'}):''}
         ${this.button({ act: 'addheroes', label: inCombat ? 'Adicionar heróis' : 'Preparar encontro', title: inCombat ? 'Adiciona os heróis ausentes' : 'Escolha os heróis e as criaturas para a arena' })}
         ${inCombat ? '' : this.button({act:'endsession',label:'Fim da sessão',title:'Conferir ou retomar EXP sem acampar'})}

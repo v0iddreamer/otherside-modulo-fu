@@ -1,3 +1,4 @@
+import { Janela } from './features/leque/janela.mjs';
 import { actorKey } from './state/combat.mjs';
 import { canAct, guardOnce } from './features/combat/turns.mjs';
 import { candidates, drawPool, drawTargets, resolveSelection } from './features/combat/targets.mjs';
@@ -2528,7 +2529,7 @@ export async function addHeroes() {
     <div class="osc-addlist">${rows
       .map((a) => `<label><input type="checkbox" name="h" value="${a.id}" checked> <img src="${esc(a.img)}" width="28" height="28"> ${esc(a.name)}</label>`)
       .join('')}</div>`;
-  const ids = await foundry.applications.api.DialogV2.wait({
+  const ids = await Janela.wait({
     window: { title: 'Adicionar heróis ao combate' },
     content,
     buttons: [

@@ -1081,10 +1081,6 @@ body.osc-stream .osc-stream-exit { display: block; }
 .osc-gc-p b { color: #7dffb0; font-weight: 400; }
 .osc-gc-p i { color: var(--muted); font-style: normal; }
 .osc-gc-p button { font-family: var(--f-px); font-size: 15px; letter-spacing: 2px; padding: 2px 14px; background: var(--accent); color: var(--ink-dark); border: 2px solid var(--ink); cursor: pointer; animation: osc-pulse 1.1s ease-in-out infinite; width: auto; line-height: 1.2; }
-.osc-gc-form label { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; }
-.osc-gc-row { display: flex; gap: 8px; }
-.osc-gc-heroes { display: flex; flex-wrap: wrap; gap: 6px 14px; }
-.osc-gc-hero { flex-direction: row !important; align-items: center; gap: 4px !important; }
 
 /* engrenagem */
 #osc-stage .osc-tool.is-icon { padding: 2px 8px; font-size: 14px; }
@@ -1810,21 +1806,7 @@ body.osc-stream-user .osc-stream-exit { display: none !important; }
 .osf .os-oracle [data-forge=suggest]{background:#9af2eb;color:#181329}
 .osf .os-oracle-msg{white-space:pre-line;overflow-wrap:anywhere;color:#ffdb9a}
 
-.os-roster{background:#100f20;color:#faf8ff;padding:14px;max-height:65vh;overflow:auto;font:14px/1.4 system-ui}
-.os-roster h3{color:#c2a7ff;margin:8px 0;font:bold 15px system-ui}
-.os-roster>div{max-height:22vh;overflow:auto}
-.os-roster label{display:flex;align-items:center;gap:10px;padding:5px 8px;border-bottom:1px solid #bcaaff30}
-.os-roster label:hover{background:#7367ae30}
-.os-roster small{color:#79e8ec;margin-left:6px}
-.os-roster input[type=number]{margin-left:auto;width:76px;flex:none;background:#242039;color:white;border:1px solid #8479b5}
-.os-roster p{font-size:13px;color:#cbc5e2}
 
-.os-roster fieldset{display:flex;gap:8px;padding:0;border:0;margin:0 0 8px}
-.os-roster :is(input[type=search],select,option){background:#211c37;color:#f7f6ff;border:1px solid #7466a8;min-width:0}
-.os-roster select{flex:0 0 138px}
-.os-roster label[hidden]{display:none}
-.os-roster output{display:block;color:#7cf2e5;padding:8px 0;border-top:1px solid #776794}
-.os-roster label:has(input:focus-visible){background:#463865}
 
 /* Seleção local de artes da Forja */
 .osf .os-art {margin:10px 0 6px;padding:8px 0;border-block:1px solid #685683}

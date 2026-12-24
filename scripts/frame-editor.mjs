@@ -1,8 +1,9 @@
 /**
  * Editor do enquadramento do retrato (0.17.0). Clique direito no card ou na placa → AJUSTAR RETRATO.
  * Arrastar move a arte, a roda do mouse (ou − / +) dá zoom. O ajuste fica salvo no ator e vale para
- * o retrato da vez, os retratos na mira e o cut-in. AUTOMÁTICO apaga o ajuste manual.
+ * o retrato da vez, os retratos na mira e o cut-in. Automático apaga o ajuste manual.
  */
+import { dress } from './features/leque/janela.mjs';
 import { MODULE_ID, esc, clamp } from './util.mjs';
 import * as FU from './fu.mjs';
 import { FLAG_FRAME, frameOf, autoFrame, faceFrame, measureArt, applyFrame } from './art-fit.mjs';
@@ -21,7 +22,7 @@ export async function openFrameEditor(actor, box = null) {
   const el = document.createElement('div');
   el.className = 'osc-fe';
   el.innerHTML = `<div class="osc-fe-box">
-      <div class="osc-fe-head">AJUSTAR RETRATO · ${esc(actor.name.toUpperCase())}</div>
+      <div class="osc-fe-head">Retrato de ${esc(actor.name)}</div>
       <div class="osc-fe-view">
         <div class="osc-fe-frame" style="width:${W}px;height:${H}px">
           <img class="osc-fe-img" src="${esc(art)}" alt="" draggable="false">
@@ -34,11 +35,12 @@ export async function openFrameEditor(actor, box = null) {
         <button type="button" data-k="out" title="Diminuir">−</button>
         <button type="button" data-k="in" title="Aumentar">+</button>
         <span class="osc-fe-sp"></span>
-        <button type="button" data-k="auto">AUTOMÁTICO</button>
-        <button type="button" data-k="cancel">CANCELAR</button>
-        <button type="button" data-k="save" class="is-main">SALVAR</button>
+        <button type="button" data-k="auto">Automático</button>
+        <button type="button" data-k="cancel">Cancelar</button>
+        <button type="button" data-k="save" class="is-main">Salvar</button>
       </div>
     </div>`;
+  dress(el.querySelector('.osc-fe-box'));
   document.body.appendChild(el);
   const img = el.querySelector('.osc-fe-img');
   const frame = el.querySelector('.osc-fe-frame');

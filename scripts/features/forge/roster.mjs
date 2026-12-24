@@ -1,10 +1,14 @@
 import { requireHost, opponents } from '../encounters/session.mjs';
-import { MODULE_ID, esc, setting } from '../../util.mjs';
-import { Encounters } from '../encounters/encounter.mjs';
+import { MODULE_ID, esc, route, setting } from '../../util.mjs';
+import { Encounters, THEMES } from '../encounters/encounter.mjs';
 import { AZURE_HABITATS } from '../encounters/habitats.mjs';
-import { HAZARD_STATUS, foesOf, NPC_INDEX_FIELDS, npcProfile, RANK_PT } from '../../fu.mjs';
+import { HAZARD_STATUS, foesOf, NPC_INDEX_FIELDS, npcProfile } from '../../fu.mjs';
+import { partyLevel, threatBand } from '../../rules/table.mjs';
+import { species } from './rules.mjs';
+import { Janela } from '../leque/janela.mjs';
 import { explorationMap, spawnEnemies } from '../../scenes.mjs';
 
+const { esquecido: _night, ...PLACES } = THEMES;
 let busy = false;
 const forged = (a) => a.type === 'npc' && !!a.getFlag?.(MODULE_ID, 'forge');
 const party = (c) =>
@@ -50,67 +54,179 @@ export async function addOpponents(combat, actors, summoned=false) {
     await arrange(combat, false);
   }
 }
-export function rosterHtml(heroes, creatures, selected, counts, adding) {
-  const heroRows = heroes
-    .map(
-      (a) =>
-        `<label><input type="checkbox" name="hero" value="${esc(a.id)}" ${selected.has(a.id) ? 'checked' : ''}>${esc(a.name)}</label>`,
-    )
-    .join('');
-  const npcRows=creatures.map(a=>{
-    const prof=npcProfile(a);
-    const recipe=a.getFlag?.(MODULE_ID,'forge')?.draft;
-    const origin=a.azure?'Azure':forged(a)?'Forja':'Mundo';
-    const tags=[a.tags,recipe?.theme,recipe?.place].filter(Boolean).join(' ');
-    return `<label data-origin="${origin}" data-tags="${esc(tags)}"><span>${esc(a.name)}
-      <small>${origin} · NV ${prof.level} · ${RANK_PT[prof.rank]??'Especial'}</small></span>
-      <input type="number" name="copies" data-weight="${prof.soldiers}" data-id="${esc(a.id)}" min="0" step="1" value="${counts.get(a.id)??0}"></label>`;
-  }).join('');
-  return `<div class="os-roster">${adding?'':'<h3>Heróis</h3><div>'+heroRows+'</div>'}
-    <h3>Criaturas · quantidade</h3>
-    <fieldset><input type="search" placeholder="Nome, nível ou ambiente" aria-label="Pesquisar criaturas">
-      <select aria-label="Origem" name="source"><option>Todas</option><option>Forja</option><option>Mundo</option>${creatures.some(a=>a.azure)?'<option>Azure</option>':''}<option>Selecionadas</option></select></fieldset>
-    <div>${npcRows||'Crie uma ficha na Forja para adicioná-la aqui.'}</div>
-    <output aria-live="polite"></output>
-    <p>${adding?'Cada cópia entra no encontro atual com PV próprios.':'A arena é separada. A referência para um encontro normal é de um soldado por herói, sem aliados extras.'} ${creatures.some(a=>a.azure)?'As fichas Azure escolhidas serão importadas ao confirmar.':''}</p></div>`;
-}
-function filters(ev,dlg){
-  const root=(dlg?.element??ev?.target?.element)?.querySelector('.os-roster');
-  if(!root)return;
-  const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
-  const refresh=()=>{
-    const query=norm(root.querySelector('input[type=search]').value);
-    const source=root.querySelector('[name=source]').value;
-    let count=0, visible=0, weight=0;
-    for(const row of root.querySelectorAll('[data-origin]')){
-      const input=row.querySelector('input');
-      const n=Math.max(0,input.valueAsNumber||0);
-      const show=source==='Todas'||source===row.dataset.origin||(source==='Selecionadas'&&n>0);
-      row.hidden=!show||!norm(row.textContent+' '+row.dataset.tags).includes(query);
-      if(!row.hidden)visible++;
-      count+=n;
-      weight+=n*Number(input.dataset.weight);
-    }
-    const heroes=root.querySelectorAll('[name=hero]:checked').length;
-    root.querySelector('output').textContent='Visíveis '+visible+' · Escolhidas '+count+' · Soldados '+weight+(heroes?' / PJ '+heroes:'');
+const option = (value, label, on = false) => `<option value="${esc(value)}"${on ? ' selected' : ''}>${esc(label)}</option>`;
+const plain = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const RANKS = { soldier: 'Soldado', elite: 'Elite', champion: 'Campeão', companion: 'Companheiro' };
+const sourceOf = (a) => a.getFlag?.(MODULE_ID, 'enc')?.src ?? a._stats?.compendiumSource ?? a.flags?.core?.sourceId ?? null;
+/** O sorteio batiza as cópias dele de "Nome · nv 7"; o nível já está no título do grupo. */
+const nameOf = (a) => (a.getFlag?.(MODULE_ID, 'enc') ? a.name.replace(/ · nv \d+$/, '') : a.name);
+const placesOf = (a) => {
+  const id = String(a.azure ? a.uuid : sourceOf(a) ?? '').split('.').pop();
+  const made = forged(a) ? a.getFlag(MODULE_ID, 'forge')?.draft : null;
+  return [...(AZURE_HABITATS[id]?.[0].split(',') ?? []), made?.theme, made?.place].filter(Boolean);
+};
+
+/**
+ * Uma linha por criatura. A ficha do mundo vale mais que a do compêndio (é ela que o mestre pode ter ajustado),
+ * e cópias idênticas da mesma origem aparecem uma vez. Fichas em keep nunca somem.
+ */
+export function tidy(creatures, keep = new Set()) {
+  const seen = new Set();
+  const world = [];
+  const same = (a) => {
+    const p = npcProfile(a);
+    return `${plain(nameOf(a))}|${p.level}|${p.rank}`;
   };
-  root.addEventListener('input',refresh);
-  refresh();
-}
-async function catalogue(){
-  const creatures=game.actors.filter(a=>a.type==='npc');
-  const pack=game.modules?.get && Encounters.azurePack();
-  if(pack){
-    try{
-      const index=await pack.getIndex({fields:NPC_INDEX_FIELDS});
-      for(const e of index){
-        if(e.type!=='npc')continue;
-        const uuid=e.uuid??`Compendium.${pack.collection}.Actor.${e._id}`;
-        creatures.push({id:uuid,uuid,name:e.name,system:e.system,azure:true,tags:AZURE_HABITATS[e._id]?.[0]});
-      }
-    }catch(err){ui.notifications.warn('Índice Azure indisponível · '+err.message);}
+  const known = new Set();
+  for (const a of creatures) {
+    if (a.azure) continue;
+    const src = sourceOf(a);
+    const twin = src && `${src}|${same(a)}|${a.system?.resources?.hp?.max}|${a.items?.size ?? 0}`;
+    if (twin && seen.has(twin) && !keep.has(a.id)) continue;
+    if (twin) seen.add(twin);
+    known.add(same(a));
+    world.push(a);
   }
-  return creatures.sort((a,b)=>Number(forged(b))-Number(forged(a))||a.name.localeCompare(b.name,'pt-BR'));
+  return [...world, ...creatures.filter((a) => a.azure && (keep.has(a.id) || !known.has(same(a))))];
+}
+
+export function rosterHtml(heroes, creatures, selected, counts, adding) {
+  const group = partyLevel(heroes.filter((a) => selected.has(a.id)));
+  const chips = heroes
+    .map((a) => `<label class="j-ficha"><input type="checkbox" name="hero" value="${esc(a.id)}" data-level="${Number(a.system?.level?.value) || 1}" ${selected.has(a.id) ? 'checked' : ''}>${a.img ? `<img src="${esc(route(a.img))}" alt="" loading="lazy">` : ''}<span>${esc(a.name)}</span></label>`)
+    .join('');
+  const list = creatures
+    .map((a) => ({ a, prof: npcProfile(a), name: nameOf(a) }))
+    .sort((x, y) => x.prof.level - y.prof.level || x.name.localeCompare(y.name, 'pt-BR'));
+  // nome repetido no mesmo nível: a pasta ou a origem diz qual é qual
+  const twins = new Map();
+  for (const { prof, name } of list) twins.set(`${prof.level}|${name}`, (twins.get(`${prof.level}|${name}`) ?? 0) + 1);
+  let level = null;
+  const rows = list.map(({ a, prof, name }) => {
+    const from = a.azure ? 'Azure' : 'Mundo';
+    const about = [prof.villain ? 'Vilão' : RANKS[prof.rank] ?? 'Especial', species[prof.species],
+      twins.get(`${prof.level}|${name}`) > 1 ? a.folder?.name ?? from : ''].filter(Boolean).join(' · ');
+    const head = prof.level === level ? '' : `<h4 data-nivel="${prof.level}">Nível ${prof.level}</h4>`;
+    level = prof.level;
+    return `${head}<div class="os-cri" data-origin="${from}" data-rank="${esc(prof.rank)}" data-level="${prof.level}" data-places="${esc(placesOf(a).join(' '))}">
+      <button type="button" data-mais="${esc(a.id)}" title="Colocar no encontro">${a.img ? `<img src="${esc(route(a.img))}" alt="" loading="lazy">` : '<i></i>'}<span><b>${esc(name)}</b><small>${esc(about)}</small></span><em></em></button>
+      <input type="number" name="copies" data-weight="${prof.soldiers}" data-id="${esc(a.id)}" min="0" step="1" value="${counts.get(a.id) ?? 0}" hidden></div>`;
+  }).join('');
+  const azure = creatures.some((a) => a.azure);
+  return `<div class="os-roster"${adding ? ` data-grupo="${group}"` : ''}>
+    <section>
+      <input type="search" placeholder="Buscar pelo nome" aria-label="Buscar criaturas">
+      <div class="os-filtros">
+        <select name="band" aria-label="Nível">${option('', 'Níveis')}${option('normal', 'Do nível do grupo')}${option('weak', 'Abaixo do grupo')}${option('above', 'Acima do grupo')}</select>
+        <select name="rank" aria-label="Patente">${option('', 'Patentes')}${Object.entries(RANKS).slice(0, 3).map(([k, v]) => option(k, v)).join('')}</select>
+        <select name="place" aria-label="Ambiente">${option('', 'Ambientes')}${Object.entries(PLACES).map(([k, v]) => option(k, v)).join('')}</select>
+        ${azure ? `<select name="source" aria-label="Origem">${option('', 'Origens')}${option('Mundo', 'Só do mundo')}${option('Azure', 'Só da Azure')}</select>` : ''}
+      </div>
+      <div class="os-lista">${rows || '<p>Nenhuma criatura neste mundo. Crie um NPC na barra de atores ou ative o compêndio da Azure.</p>'}<p class="os-nada" hidden>Nenhuma criatura com esses filtros.</p></div>
+    </section>
+    <aside>
+      ${adding ? '' : `<h3>Heróis</h3><div class="j-fichas">${chips || '<p>Nenhum herói neste mundo.</p>'}</div>`}
+      <h3>${adding ? 'Vão entrar' : 'No encontro'}</h3>
+      <div class="os-grupo"></div>
+      <output aria-live="polite"></output>
+      ${adding ? '<small>Cada cópia entra no combate atual com PV próprios.</small>' : ''}
+    </aside></div>`;
+}
+
+const HARD = [[-2, 'muito fácil'], [-1, 'fácil'], [0, 'normal'], [1, 'difícil'], [Infinity, 'acima do difícil']];
+function filters(ev, dlg) {
+  const root = (dlg?.element ?? ev?.target?.element)?.querySelector('.os-roster');
+  if (!root) return;
+  const get = (name) => root.querySelector(`[name=${name}]`)?.value ?? '';
+  const rows = [...root.querySelectorAll('.os-cri')].map((el) => ({
+    el, input: el.querySelector('[name=copies]'), name: el.querySelector('b').textContent, text: plain(el.querySelector('span').textContent), places: el.dataset.places.split(' '),
+  }));
+  const byId = new Map(rows.map((r) => [r.input.dataset.id, r]));
+  const count = (r) => Math.max(0, Math.floor(r.input.valueAsNumber) || 0);
+  const box = root.querySelector('.os-grupo');
+  const heroes = () => [...root.querySelectorAll('[name=hero]:checked')];
+
+  const sift = () => {
+    const query = plain(root.querySelector('input[type=search]').value);
+    const band = get('band');
+    const [rank, place, source] = ['rank', 'place', 'source'].map(get);
+    const chosen = heroes();
+    const party = chosen.length ? chosen : [...root.querySelectorAll('[name=hero]')];
+    const group = Math.max(Number(root.dataset.grupo) || 1, ...party.map((h) => Number(h.dataset.level)));
+    const levels = new Set();
+    for (const r of rows) {
+      const d = r.el.dataset;
+      const threat = band && threatBand(Number(d.level), group);
+      const show = r.text.includes(query) && (!rank || d.rank === rank) && (!place || r.places.includes(place)) && (!source || d.origin === source)
+        && (!band || (band === 'above' ? ['high', 'extreme'].includes(threat) : threat === band));
+      r.el.hidden = !show;
+      if (show) levels.add(d.level);
+    }
+    for (const h of root.querySelectorAll('[data-nivel]')) h.hidden = !levels.has(h.dataset.nivel);
+    root.querySelector('.os-nada').hidden = levels.size > 0 || !rows.length;
+  };
+  const total = () => {
+    let weight = 0;
+    let n = 0;
+    for (const r of rows) {
+      const k = count(r);
+      n += k;
+      weight += k * Number(r.input.dataset.weight);
+      r.el.classList.toggle('on', k > 0);
+      r.el.querySelector('em').textContent = k ? `×${k}` : '';
+    }
+    const pcs = heroes().length;
+    const soldiers = `${weight} ${weight === 1 ? 'soldado' : 'soldados'}`;
+    root.querySelector('output').textContent = !n ? '' : pcs
+      ? `${soldiers} para ${pcs} ${pcs === 1 ? 'herói' : 'heróis'}: ${HARD.find(([d]) => weight - pcs <= d)[1]}` : `Equivale a ${soldiers}`;
+  };
+  const group = () => {
+    const chosen = rows.filter((r) => count(r) > 0);
+    box.innerHTML = chosen.map((r) => {
+      const id = esc(r.input.dataset.id);
+      return `<div><b>${esc(r.name)}</b><button type="button" data-menos="${id}" aria-label="Tirar uma">−</button><input type="number" data-de="${id}" min="0" step="1" value="${count(r)}" aria-label="Quantidade de ${esc(r.name)}"><button type="button" data-mais="${id}" aria-label="Colocar mais uma">+</button></div>`;
+    }).join('') || '<p>Clique nas criaturas da lista para colocar aqui.</p>';
+    total();
+  };
+  root.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-mais], [data-menos]');
+    const r = b && byId.get(b.dataset.mais ?? b.dataset.menos);
+    if (!r) return;
+    r.input.value = Math.max(0, count(r) + (b.dataset.mais ? 1 : -1));
+    group();
+  });
+  root.addEventListener('input', (e) => {
+    const id = e.target.dataset.de;
+    if (id) {
+      byId.get(id).input.value = Math.max(0, Math.floor(e.target.valueAsNumber) || 0);
+      return total();
+    }
+    if (e.target.name === 'hero') total();
+    sift();
+  });
+  // Enter na busca não abre a arena sem querer
+  root.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.matches('input')) e.preventDefault();
+  });
+  sift();
+  group();
+}
+async function catalogue(keep) {
+  const creatures = game.actors.filter((a) => a.type === 'npc');
+  const pack = game.modules?.get && Encounters.azurePack();
+  if (pack) {
+    try {
+      const index = await pack.getIndex({ fields: [...NPC_INDEX_FIELDS, 'img'] });
+      for (const e of index) {
+        if (e.type !== 'npc') continue;
+        const uuid = e.uuid ?? `Compendium.${pack.collection}.Actor.${e._id}`;
+        creatures.push({ id: uuid, uuid, name: e.name, img: e.img, system: e.system, azure: true });
+      }
+    } catch (err) {
+      ui.notifications.warn('Índice Azure indisponível · ' + err.message);
+    }
+  }
+  return tidy(creatures, keep);
 }
 export async function openRoster(preselect = null, source = null) {
   if (!game.user.isGM || busy) return;
@@ -135,12 +251,13 @@ export async function openRoster(preselect = null, source = null) {
         counts.set(id, (counts.get(id) || 0) + 1);
       }
     if (preselect) counts.set(preselect.id, Math.max(1, counts.get(preselect.id) || 0));
-    const creatures=await catalogue();
+    const creatures=await catalogue(new Set(counts.keys()));
     const options=new Map(creatures.map(a=>[a.id,a]));
     if (canvas.scene?.id!==scene.id)throw Error('A cena mudou. Reabra a seleção.');
-    const choice = await foundry.applications.api.DialogV2.wait({
+    const choice = await Janela.wait({
       window: { title: adding ? 'Adicionar criaturas' : 'Preparar combate' },
-      position: { width: 540 },
+      position: { width: 780 },
+      classes: ['j-larga'],
       render: filters,
       rejectClose: false,
       content: rosterHtml(heroes, creatures, selected, counts, adding),

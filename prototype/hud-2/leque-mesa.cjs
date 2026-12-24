@@ -176,3 +176,31 @@ exports.check = (page) => page.evaluate(async () => {
   const { GroupCheck } = await import('/scripts/group-check.mjs');
   GroupCheck._apply({ id: 't1', primary: 'dex', secondary: 'ins', difficulty: 10, label: 'Escapar do Pisotear', actors: ['h0', 'h1', 'h2', 'h3'], done: ['h1'] });
 });
+
+/** Diálogos do Foundry simulados: a marcação do DialogV2 e o CSS de base que costuma vazar para dentro. */
+exports.dialogs = (page) => page.evaluate(() => {
+  document.head.insertAdjacentHTML('afterbegin', '<style>@layer f{.application{position:fixed;z-index:100;display:flex;flex-direction:column;background:#222;color:#ddd;font:14px sans-serif}.application button{height:32px;width:100%}.application select{height:32px;width:100%}.application label{line-height:32px;flex:1}.application input[type=checkbox]{appearance:none}h3,h4{border-bottom:2px solid red}}</style>');
+  const wait = (o) => new Promise((done) => {
+    const el = document.createElement('dialog');
+    el.className = `application dialog ${(o.classes ?? []).join(' ')}`;
+    el.open = true;
+    el.style.margin = 0;
+    const buttons = o.buttons ?? (o.ok ? [{ action: 'ok', ...o.ok }] : [{ action: 'yes', label: 'Sim', callback: () => true }, { action: 'no', label: 'Não', callback: () => false }]);
+    el.innerHTML = `<header class="window-header"><h1 class="window-title">${o.window.title}</h1><button type="button" class="header-control">✕</button></header><section class="window-content"><form class="dialog-form standard-form"><div class="dialog-content standard-form">${o.content}</div><footer class="form-footer">${buttons.map((b) => `<button type="submit" data-action="${b.action}">${b.label}</button>`).join('')}</footer></form></section>`;
+    document.body.append(el);
+    const app = { element: el, close() { el.remove(); done(null); }, setPosition(p) { for (const k of ['width', 'left', 'top']) if (p[k] !== undefined) el.style[k] = `${p[k]}px`; } };
+    el.querySelector('form').addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const b = buttons.find((x) => x.action === ev.submitter.dataset.action);
+      const value = b.callback ? b.callback(ev, ev.submitter) : b.action;
+      el.remove();
+      done(value);
+    });
+    el.querySelector('.header-control').onclick = () => app.close();
+    o.render?.({ target: app }, app);
+  });
+  Object.assign(foundry.applications.api, { DialogV2: { wait, confirm: wait, prompt: wait } });
+  foundry.utils.getRoute = (s) => `/${s.replace('modules/otherside-modulo-fu/', '')}`;
+  Hooks.off = () => {};
+  game.users.activeGM = game.user;
+});

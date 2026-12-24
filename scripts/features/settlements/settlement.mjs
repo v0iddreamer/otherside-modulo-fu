@@ -1,4 +1,5 @@
 // Livro Básico, pp. 90, 105 e 124–125. Os números são chaves de compatibilidade do mapa.
+import { Janela } from '../leque/janela.mjs';
 import { resumeRest } from '../interlude/operations.mjs';
 import { esc, setting } from '../../util.mjs';
 import { spendZenit, zenitOf, ipRoom, gainIP } from '../../fu.mjs';
@@ -69,7 +70,7 @@ export const Settlements = {
       if(key==='market'){
         const max=Math.min(ipRoom(h),Math.floor(zenitOf(null,[h])/IP_PRICE));
         if(max<1) return ui.notifications.info('Inventário cheio ou saldo inferior a 10z.');
-        const n=await foundry.applications.api.DialogV2.wait({
+        const n=await Janela.wait({
           window:{title:'Mercado · '+h.name},
           content:`<label>Reposição · 10z por PI<select name="qty">${Array.from({length:max},(_,i)=>`<option value="${i+1}">${i+1} PI · ${(i+1)*IP_PRICE}z</option>`).join('')}</select></label>`,
           buttons:[{action:'buy',label:'Comprar',callback:(_,btn)=>Number(btn.form.querySelector('select').value)},{action:'cancel',label:'Voltar',callback:()=>0}],rejectClose:false
@@ -124,9 +125,9 @@ export const Settlements = {
   async _pickHero(list, title) {
     if (!list.length) return null;
     if (list.length === 1) return list[0];
-    const D = foundry.applications.api.DialogV2;
-    const id = await D.wait({
+    const id = await Janela.wait({
       window: { title },
+      classes: ['j-escolha'],
       content: '<p>Escolha o herói.</p>',
       buttons: list.map((h) => ({ action: h.id, label: h.name, callback: () => h.id })),
       rejectClose: false,
@@ -137,9 +138,8 @@ export const Settlements = {
   async _ipDialog(party, heroes) {
     const rows = heroes.filter((h) => ipRoom(h) > 0)
       .map((h, i) => `<label class="row">${esc(h.name)} (faltam ${ipRoom(h)}) <input type="number" name="h${i}" data-id="${h.id}" min="0" max="${ipRoom(h)}" value="${ipRoom(h)}"></label>`).join('');
-    const D = foundry.applications.api.DialogV2;
     let picks = null;
-    const ok = await D.wait({
+    const ok = await Janela.wait({
       window: { title: `Recarga de PI · ${IP_PRICE}z cada` },
       content: `<div class="osc-exp-form"><p class="hint">Grupo tem ${zenitOf(party, heroes)}z. Sem ator Grupo, cada herói paga a parte dele.</p>${rows}</div>`,
       buttons: [

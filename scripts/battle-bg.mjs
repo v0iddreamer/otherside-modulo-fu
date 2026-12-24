@@ -2,6 +2,7 @@
  * Fundo de batalha: uma imagem (ou vídeo) por cena que substitui o fundo do mapa só durante o combate.
  * Nada é gravado na cena além da escolha (flag); ao fim do combate o fundo original volta.
  */
+import { Janela } from './features/leque/janela.mjs';
 import { explorationMap } from './scenes.mjs';
 import { floorOptions, surfaces, loadStill, composeFloor, paintFloor } from './battle-floor.mjs';
 import { MODULE_ID, route, warn, setting } from './util.mjs';
@@ -188,7 +189,7 @@ export async function pickBattleBg(scene) {
     <label data-tint><input type="checkbox" name="tint" ${floor.tint?'checked':''}> Harmonizar com as cores do cenário</label>
     </div></section>`;
   let ready=false,rev=0;
-  const result=await foundry.applications.api.DialogV2.wait({
+  const result=await Janela.wait({
     window:{title:'Cenário de batalha · '+scene.name},position:{width:580},content,
     buttons:[{action:'apply',label:'Aplicar',callback:()=>ready},{action:'cancel',label:'Cancelar',callback:()=>false}],
     rejectClose:false,

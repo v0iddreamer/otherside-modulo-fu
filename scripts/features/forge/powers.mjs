@@ -1,3 +1,4 @@
+import { Janela } from '../leque/janela.mjs';
 import { partyLevel, hazardDamage, inCrisis } from '../../rules/table.mjs';
 // Estado de conflito no combatente. Os efeitos de ficha abaixo são temporários.
 import { MODULE_ID as ID, setting, esc } from '../../util.mjs';
@@ -308,20 +309,19 @@ export async function choosePower(b,{id,key,v}){
   const valid=()=>isActiveGM()&&game.combat===b&&b.started&&b.combatant?.id===t?.id&&present(b).includes(c);
   choosing=true;
   try{
-    const D=foundry.applications.api.DialogV2;
     if(key==='aura'&&skilled(c,'auraSlow')){
       const targets=present(b).filter(x=>x!==c&&same(c,x));
-      const selected=await D.wait({window:{title:'Aura tranquilizadora · '+c.actor.name},rejectClose:false,
+      const selected=await Janela.wait({window:{title:'Aura tranquilizadora · '+c.actor.name},rejectClose:false,
         content:'<p>Marque os aliados que veem ou ouvem a sentinela. Atualize quando isso mudar.</p>'+targets.map(x=>
           `<label style="display:block"><input type="checkbox" name="heard" value="${esc(x.id)}" ${state(c,'heard')?.includes(x.id)?'checked':''}> ${esc(x.actor.name)}</label>`).join(''),
         buttons:[{action:'ok',label:'Aplicar aura',callback:(_,btn)=>Array.from(btn.form.querySelectorAll('[name=heard]:checked'),i=>i.value)},{action:'cancel',label:'Cancelar',default:true}]});
       if(valid()&&Array.isArray(selected))await serial(async()=>{await mark(c,'heard',selected);await syncFields(b);});
     }else if(key===boss(c)&&key==='opposed'&&t&&active(b,t)&&!same(c,t)){
       const debuff=t.actor.statuses?.has('slow')?'weak':'slow';
-      if(await D.confirm({window:{title:'Desgaste'},content:`<p>${esc(c.actor.name)} falhou no teste oposto no turno de ${esc(t.actor.name)}? Aplicar ${HAZARD_STATUS[debuff]}?</p>`,defaultYes:false})&&valid()&&active(b,t))await status(b,t,debuff);
+      if(await Janela.confirm({window:{title:'Desgaste'},content:`<p>${esc(c.actor.name)} falhou no teste oposto no turno de ${esc(t.actor.name)}? Aplicar ${HAZARD_STATUS[debuff]}?</p>`,defaultYes:false})&&valid()&&active(b,t))await status(b,t,debuff);
     }else if(key===boss(c)&&['charge','summon'].includes(key)&&active(b,c)){
       const prompt=key==='charge'?'Usar uma ação e retirar até 30 PM de cada soldado aliado?':'Usar uma ação e 1 PU para convocar '+Number(v)+' no fim da rodada?';
-      if(await D.confirm({window:{title:bosses[key][0]},content:'<p>'+prompt+'</p>',defaultYes:false})&&valid())await serial(()=>doBossAction(b,c,Number(v)));
+      if(await Janela.confirm({window:{title:bosses[key][0]},content:'<p>'+prompt+'</p>',defaultYes:false})&&valid())await serial(()=>doBossAction(b,c,Number(v)));
     }
   }finally{choosing=false;}
 }

@@ -3,6 +3,7 @@
  * x = centro do rosto, y = alto da faixa, h = altura da faixa, em frações da imagem.
  * Sem ajuste, parte da altura dos olhos de um personagem em pé, medida na parte visível da arte.
  */
+import { dress, movable } from './janela.mjs';
 import { MODULE_ID, esc } from '../../util.mjs';
 import { artOf } from '../../fu.mjs';
 import { measureArt } from '../../art-fit.mjs';
@@ -60,12 +61,14 @@ export async function adjustEyes(actor) {
   if (old) old.remove();
   const box = document.createElement('div');
   box.className = 'lq-ajuste';
+  dress(box);
   const slider = (k, label, min, max) => `<label><span>${label}</span><input type="range" name="${k}" min="${min}" max="${max}" step="0.5"></label>`;
-  box.innerHTML = `<h3>Olhar de ${esc(actor.name)}</h3><div class="lq-previa"><img src="${esc(artOf(actor))}" alt=""></div>
+  box.innerHTML = `<header class="j-topo"><h1>Olhar de ${esc(actor.name)}</h1></header><div class="j-corpo"><div class="lq-previa"><img src="${esc(artOf(actor))}" alt=""></div>
     <p>Mova até os olhos ficarem no meio da faixa. Vale para o grupo, o golpe e o OBS.</p>
     ${slider('x', 'Lado', 0, 100)}${slider('y', 'Altura', 0, 100)}${slider('h', 'Distância', 4, 70)}
-    <footer><button type="button" data-a="auto">Automático</button><button type="button" data-a="fechar">Cancelar</button><button type="button" data-a="salvar">Salvar</button></footer>`;
+    </div><footer class="j-pe"><button type="button" data-a="auto">Automático</button><span></span><button type="button" data-a="fechar">Cancelar</button><button type="button" data-a="salvar" class="is-main">Salvar</button></footer>`;
   document.body.append(box);
+  movable(box, box.querySelector('.j-topo'));
   const img = box.querySelector('img');
   const inputs = Object.fromEntries([...box.querySelectorAll('input')].map((el) => [el.name, el]));
   let auto = !eyesOf(actor);

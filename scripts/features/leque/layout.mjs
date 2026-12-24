@@ -83,48 +83,35 @@ export function applyLeque(root,enabled=true){
   return true;
 }
 
-// A amostra fica no painel local até a confirmação do mestre.
-export function appearanceLeque(panel,refresh){
-  if(setting('tableLayout')!=='leque')return;
-  panel.dataset.leque='1';
-  for(const section of panel.querySelectorAll('.osc-pz-body > section')){
-    if(section.querySelector('[data-hud-style],[data-k=theme],[data-k=accent],[data-k=fTitle],[data-a=copy]'))section.hidden=true;
-  }
-  for(const control of panel.querySelectorAll('[data-k=corners],[data-k=opacity],[data-k=glitch]'))control.closest('label').hidden=true;
-  if(!game.user.isGM||streamOn())return;
+const chip=(key,id,name,extra='')=>`<label class="j-op"><input type="radio" name="${key}" value="${id}"><span data-op="${id}">${extra}${name}</span></label>`;
+const swatch=colors=>`<i>${colors.map(c=>`<u style="background:${c}"></u>`).join('')}</i>`;
+/** Metade "Mesa toda" da janela Aparência: só o mestre vê, e vale para todos ao salvar. */
+export const lequeForm=()=>`<div class="lq-mesa-toda">
+  <h4>${fields.lequeStyle[0]}</h4><div class="j-ops lq-estilos">${Object.entries(LEQUE_STYLES).map(([id,name])=>chip('lequeStyle',id,name.replace(/ \(.*/,''))).join('')}</div>
+  <div data-se="pinceladas"><h4>${fields.lequeTexture[0]}</h4><div class="j-ops">${Object.entries(fields.lequeTexture[1]).map(([id,name])=>chip('lequeTexture',id,name)).join('')}</div></div>
+  <h4>${fields.lequePalette[0]}</h4><div class="j-ops lq-paletas">${Object.entries(fields.lequePalette[1]).map(([id,name])=>chip('lequePalette',id,name,palettes[id]?swatch(palettes[id]):'')).join('')}</div>
+  <div class="lq-cores">${['Base','Destaque','Apoio'].map(name=>`<label><span>${name}</span><input type="color" aria-label="${name}"></label>`).join('')}</div></div>`;
+
+/** Liga o formulário acima. A amostra fica só nesta tela até o mestre salvar; devolve a função que salva. */
+export function lequePick(panel,refresh){
+  const form=panel.querySelector('.lq-mesa-toda');
+  if(!form||!game.user.isGM||streamOn())return;
   const original=read(), draft=structuredClone(original);
-  const section=document.createElement('section');
-  section.className='osc-lq-settings';
-  section.innerHTML='<h4>Leque · mesa toda</h4><small>A prévia fica nesta tela. Salvar aplica o visual à mesa.</small>';
-  for(const [key,[title,choices]] of Object.entries(fields)){
-    const label=document.createElement('label');
-    label.innerHTML='<span>'+title+'</span><select name="'+key+'"></select>';
-    const select=label.querySelector('select');
-    for(const [id,name] of Object.entries(choices))select.add(new Option(name,id));
-    select.value=draft[key];
-    select.onchange=()=>{draft[key]=select.value;preview()};
-    section.append(label);
-  }
-  const row=document.createElement('div');
-  row.style.cssText='display:flex;gap:6px;margin:8px 0';
-  const inputs=['Base','Destaque','Apoio'].map((name,i)=>{
-    const input=document.createElement('input');
-    input.type='color';input.title=name;input.setAttribute('aria-label',name);
-    input.style.cssText='flex:1;min-width:0;height:32px;opacity:1';
-    input.oninput=()=>{draft.lequeColors[i]=input.value;sample=draft;refresh()};
-    row.append(input);
-    return input;
+  const inputs=[...form.querySelectorAll('.lq-cores input')];
+  const preview=()=>{
+    sample=draft;
+    for(const key of Object.keys(fields))form.querySelector(`[name=${key}][value=${draft[key]}]`).checked=true;
+    form.querySelector('[data-se]').hidden=draft.lequeStyle!=='pinceladas';
+    form.querySelector('.lq-cores').hidden=draft.lequePalette!=='propria';
+    inputs.forEach((input,i)=>{input.value=draft.lequeColors[i];});
+    refresh();
+  };
+  form.addEventListener('input',ev=>{
+    const {name,value}=ev.target;
+    if(Object.hasOwn(fields,name)){draft[name]=value;return preview();}
+    const i=inputs.indexOf(ev.target);
+    if(i>=0){draft.lequeColors[i]=value;sample=draft;refresh();}
   });
-  function preview(){
-    sample=draft;refresh();
-    section.querySelector('[name=lequeTexture]').parentElement.style.display=draft.lequeStyle==='pinceladas'?'':'none';
-    inputs.forEach((input,i)=>{
-      input.disabled=draft.lequePalette!=='propria';
-      input.value=(palettes[draft.lequePalette]??draft.lequeColors)[i];
-    });
-  }
-  section.append(row);
-  panel.querySelector('.osc-pz-body').prepend(section);
   preview();
   return async()=>{
     if(!game.user.isGM||streamOn()||setting('tableLayout')!=='leque')return;

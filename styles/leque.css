@@ -712,11 +712,11 @@ body.osc-limpo :is(#ui-left, #ui-right, #ui-top, #ui-bottom, #sidebar, #scene-co
 body.osc-limpo :is(#ui-left, #ui-right, #ui-top, #ui-bottom, #sidebar, #scene-controls, #scene-navigation, #hotbar, #players) * { visibility: hidden !important; pointer-events: none !important; }
 
 /* ---- fontes e superfícies das janelas, por estilo ---- */
-#osc-root[data-layout="leque"], #osc-prep[data-layout="leque"] { --lq-ft: 'OSC Jersey'; --lq-fx: 'OSC VT'; --lq-sup: #0a0716; --lq-sup2: #1d1838; --lq-txt: #fff; --lq-txt2: #d2cdf0; --lq-lin: #fff; --lq-acento: var(--lq-nb); --lq-raio: 0px; }
-:is(#osc-root, #osc-prep)[data-layout="leque"][data-leque-style="pixel"] { --lq-sup: #0a0a26; --lq-lin: #ff9c86; }
-:is(#osc-root, #osc-prep)[data-layout="leque"][data-leque-style="olhar"] { --lq-ft: 'OSC Anton'; }
-:is(#osc-root, #osc-prep)[data-layout="leque"][data-leque-style="colagem"] { --lq-ft: 'LQ Slab'; --lq-fx: 'LQ Barlow'; --lq-sup: #f3e9d2; --lq-sup2: #e2d5b8; --lq-txt: #14101f; --lq-txt2: #4b4358; --lq-lin: #fff; --lq-acento: #2b36c9; --lq-raio: 3px; }
-:is(#osc-root, #osc-prep)[data-layout="leque"][data-leque-style="constelacao"] { --lq-ft: 'LQ Philo'; --lq-fx: 'LQ Philo'; --lq-sup: #0d1444; --lq-sup2: #1b2566; --lq-lin: #ffe0a0; --lq-acento: #ffe0a0; --lq-raio: 22px; }
+#osc-root[data-layout="leque"], #osc-prep[data-layout="leque"], .osc-janela[data-layout="leque"] { --lq-ft: 'OSC Jersey'; --lq-fx: 'OSC VT'; --lq-sup: #0a0716; --lq-sup2: #1d1838; --lq-txt: #fff; --lq-txt2: #d2cdf0; --lq-lin: #fff; --lq-acento: var(--lq-nb); --lq-raio: 0px; }
+:is(#osc-root, #osc-prep, .osc-janela)[data-layout="leque"][data-leque-style="pixel"] { --lq-sup: #0a0a26; --lq-lin: #ff9c86; }
+:is(#osc-root, #osc-prep, .osc-janela)[data-layout="leque"][data-leque-style="olhar"] { --lq-ft: 'OSC Anton'; }
+:is(#osc-root, #osc-prep, .osc-janela)[data-layout="leque"][data-leque-style="colagem"] { --lq-ft: 'LQ Slab'; --lq-fx: 'LQ Barlow'; --lq-sup: #f3e9d2; --lq-sup2: #e2d5b8; --lq-txt: #14101f; --lq-txt2: #4b4358; --lq-lin: #fff; --lq-acento: #2b36c9; --lq-raio: 3px; }
+:is(#osc-root, #osc-prep, .osc-janela)[data-layout="leque"][data-leque-style="constelacao"] { --lq-ft: 'LQ Philo'; --lq-fx: 'LQ Philo'; --lq-sup: #0d1444; --lq-sup2: #1b2566; --lq-lin: #ffe0a0; --lq-acento: #ffe0a0; --lq-raio: 22px; }
 
 /* As janelas ficam fora do palco e continuam com os próprios campos e cliques: só mudam de roupa, na mesma escala. */
 #osc-root[data-layout="leque"] :is(.osc-z2, .osc-z4, .osc-ap, .osc-ctx, .osc-benefits, .osc-qbadge, .osc-travel-last), #osc-prep[data-layout="leque"], #osc-root[data-layout="leque"] #osc-stage #osc-resolution {
@@ -833,36 +833,6 @@ body.osc-limpo :is(#ui-left, #ui-right, #ui-top, #ui-bottom, #sidebar, #scene-co
 #osc-root[data-layout="leque"] .osc-fx-hit i { border-color: var(--lq-p); box-shadow: none; }
 #osc-root[data-layout="leque"] .osc-fx-hit b { color: #fff; font: 400 64px/1 var(--lq-ft); -webkit-text-stroke: 10px var(--lq-k); paint-order: stroke fill; text-shadow: none; }
 #osc-root[data-layout="leque"] #osc-cutin { --panel: var(--lq-sup); --panel-a: var(--lq-sup); --ink: var(--lq-txt); --ink-dark: var(--lq-sup); --accent: var(--lq-p); --rgb-a: var(--lq-p); --rgb-b: var(--lq-nb); --f-title: var(--lq-ft); --f-px: var(--lq-fx); --f-ui: var(--lq-fx); }
-
-/* ==== janelas do módulo fora do palco ==== */
-:is(.lq-ajuste, .lq-obs) { position: fixed; z-index: 10000; left: 50%; top: 50%; translate: -50% -50%; box-sizing: border-box; max-width: 96vw; max-height: 94vh; padding: 18px 22px; overflow: auto; border: 3px solid #fff; background: #0a0716; box-shadow: 8px 8px 0 #0a0716aa; color: #fff; font: 15px/1.4 'OSC Chakra', sans-serif; }
-.lq-ajuste { width: 460px; }
-:is(.lq-ajuste, .lq-obs) h3 { margin: 0; border: 0; color: #fff; font: 400 30px/1.1 'OSC Jersey'; }
-:is(.lq-ajuste, .lq-obs) button { width: auto; height: auto; min-height: 0; margin: 0; padding: 7px 14px; border: 0; border-radius: 0; background: #2b2550; color: #fff; font: 600 15px/1.2 'OSC Chakra', sans-serif; cursor: pointer; }
-:is(.lq-ajuste, .lq-obs) button:is(.lq-forte, [data-a="salvar"]) { background: #ff2f9e; color: #0a0716; }
-:is(.lq-ajuste, .lq-obs) :is(button, input, select):focus-visible { outline: 3px solid #5ef0ff; outline-offset: 2px; }
-.lq-ajuste .lq-previa { position: relative; height: 130px; margin: 12px 0; overflow: hidden; background: #2f3cf2; }
-.lq-ajuste label { display: grid; grid-template-columns: 90px 1fr; align-items: center; margin: 8px 0; }
-.lq-ajuste footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
-.lq-obs header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-.lq-obs .lq-colunas { display: flex; gap: 24px; align-items: flex-start; }
-.lq-obs form { display: grid; gap: 10px; width: 330px; }
-.lq-obs label { display: grid; grid-template-columns: 80px 1fr; align-items: center; margin: 0; }
-.lq-obs label[hidden] { display: none; }
-.lq-obs label.lq-caixa { grid-template-columns: 24px 1fr; }
-.lq-obs select { height: 34px; padding: 2px 8px; border: 1px solid #a9a4c8; background: #1d1838; color: #fff; }
-.lq-obs option { background: #1d1838; color: #fff; }
-.lq-obs p { margin: 0; color: #d2cdf0; }
-.lq-obs output { min-height: 20px; color: #5ef0ff; }
-.lq-obs output input { width: 100%; }
-.lq-obs .lq-previa { position: relative; overflow: hidden; background: repeating-conic-gradient(#3a3654 0 25%, #2b2740 0 50%) 0 0/28px 28px; }
-.lq-obs .lq-previa { display: grid; width: 380px; min-height: 380px; }
-.lq-obs .lq-previa.lq-varios { grid-template-columns: 1fr 1fr; align-content: start; min-height: 0; }
-.lq-obs .lq-previa img { display: block; width: 100%; }
-.osc-pz[data-leque="1"] [hidden] { display: none !important; }
-.osc-pz[data-leque="1"] .osc-pz-head { background: #141131; color: #fff; }
-.osc-pz[data-leque="1"] .osc-lq-settings { padding: 12px; border-left: 4px solid #ff2f9e; background: #191635; }
-.osc-pz[data-leque="1"] .osc-lq-settings h4 { color: #5ef0ff; }
 
 /* Personalizar HUD · Esconder */
 #osc-root[data-mode="combat"][data-hide-banner="1"] #lq-cri .lq-tc:not(.lq-pick, .lq-texto),

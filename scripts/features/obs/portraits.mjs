@@ -6,6 +6,7 @@
  * Nenhuma página é servida pelo Foundry: ele não deixa páginas de módulo rodarem. A imagem só leva o que já
  * aparece na live: heróis, nunca criaturas, anotações ou alvos ainda em escolha.
  */
+import { dress, movable } from '../leque/janela.mjs';
 import { MODULE_ID, esc, route, setting, streamOn, warn } from '../../util.mjs';
 import { isActiveGM } from '../../core/bus.mjs';
 import * as FU from '../../fu.mjs';
@@ -14,7 +15,7 @@ import { eyesOf, guessEyes, adjustEyes } from '../leque/eyes.mjs';
 import { currentStyle, currentColors, LEQUE_STYLES } from '../leque/layout.mjs';
 import { identityOf, toneOf } from '../leque/hud.mjs';
 import { slug } from '../../explore-travel.mjs';
-import { heroImage, SIDE } from './card.mjs';
+import { heroImage, borrowed, SIDE } from './card.mjs';
 
 const EVERY = 1000;
 /** O que o quadro mostra. Uma escolha para a mesa toda, para os heróis combinarem na live. */
@@ -64,6 +65,14 @@ async function eyes(actor, src) {
   }
 }
 
+/** Imagens de token do herói, da mais certa para a menos: a que está na cena, a do protótipo, as sorteáveis. */
+async function tokenArt(actor, combatant) {
+  const own = actor.prototypeToken?.texture?.src;
+  const list = [combatant?.token?.texture?.src, actor.getActiveTokens?.(false, true)?.[0]?.texture?.src, own];
+  if (own?.includes('*')) list.push(...await actor.getTokenImages?.().catch(() => []) ?? []);
+  return [...new Set(list)].filter((src) => src && !src.includes('*') && !src.endsWith('icons/svg/mystery-man.svg')).slice(0, 4);
+}
+
 /** Só o que a live pode ver. */
 export async function snapshot() {
   const combat = FU.activeCombat();
@@ -76,7 +85,7 @@ export async function snapshot() {
     const down = r.hp.max > 0 && r.hp.value <= 0;
     return {
       id: actor.id, nome: actor.name, identidade: identityOf(actor),
-      arte: { olhar: art, token: actor.prototypeToken?.texture?.src || art },
+      arte: { olhar: art, token: await tokenArt(actor, combatant) },
       olhar: await eyes(actor, art),
       pv: [r.hp.value, r.hp.max], pm: [r.mp.value, r.mp.max], pi: r.ip.max ? r.ip.value : null, pf: r.fp,
       crise: !down && FU.inCrisis(actor), caido: down,
@@ -231,24 +240,28 @@ export async function openPortraits() {
   const now = look();
   const box = document.createElement('div');
   box.className = 'lq-obs';
+  dress(box);
   const select = (name, label, options) => `<label><span>${label}</span><select name="${name}">${options.map(([v, l]) => `<option value="${esc(v)}"${v === now[name] ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
   const check = (name, label, on = now[name]) => `<label class="lq-caixa"><input type="checkbox" name="${name}"${on ? ' checked' : ''}><span>${label}</span></label>`;
-  box.innerHTML = `<header><h3>Retratos no OBS</h3><button type="button" data-a="fechar" aria-label="Fechar">✕</button></header>
-    <div class="lq-colunas"><form>
+  box.innerHTML = `<header class="j-topo"><h1>Retratos no OBS</h1><button type="button" data-a="fechar" aria-label="Fechar">✕</button></header>
+    <div class="j-corpo lq-colunas"><form>
       ${check('on', 'Enviar vida e status para o OBS', setting('obsOn') === true)}
       ${select('hero', 'Herói', [...list.map((a) => [a.id, a.name]), ['grupo', 'Grupo todo']])}
       ${select('crop', 'Imagem', [['rosto', 'Rosto'], ['olhar', 'Só o olhar'], ['token', 'Token inteiro']])}
       ${select('back', 'Fundo', [['quadro', 'Liso, igual ao cartão'], ['nada', 'Transparente atrás do retrato']])}
       ${select('style', 'Estilo', [['', 'Igual à mesa'], ...Object.entries(LEQUE_STYLES)])}
       ${check('ident', 'Mostrar Identidade')}${check('mp', 'Mostrar PM')}${check('extra', 'Mostrar PI e PF')}
-      <button type="button" data-a="arquivo" class="lq-forte">Baixar arquivo para o OBS</button>
-      <p>No OBS: Fontes, +, Navegador. Marque <b>Arquivo local</b> e escolha o arquivo baixado. <b class="lq-medida"></b></p>
-      <output role="status"></output>
-      <button type="button" data-a="imagem">Baixar só a imagem (PNG)</button>
-      <button type="button" data-a="janela">Abrir em janela</button>
-      <button type="button" data-a="dano">Testar dano</button><button type="button" data-a="olhar">Ajustar olhar</button><button type="button" data-a="codigo">Trocar código</button>
-    </form><div class="lq-previa"></div></div>`;
+    </form><div><div class="lq-previa"></div><output role="status"></output></div>
+    <section class="lq-passos"><h3>Como colocar no OBS</h3><p>É uma vez só. Depois a vida, as condições e os pontos mudam sozinhos no OBS, cerca de um segundo depois de mudarem na mesa.</p>
+      <ol><li><button type="button" data-a="arquivo" class="is-main">Baixar o arquivo</button> Guarde numa pasta que você não vá apagar.</li>
+      <li>No OBS, em <b>Fontes</b>, clique em <b>+</b> e escolha <b>Navegador</b>.</li>
+      <li>Marque <b>Arquivo local</b>, clique em <b>Procurar</b> e escolha o arquivo.</li>
+      <li class="lq-medida"></li></ol>
+      <p>Deixe o Foundry aberto com o mestre: é ele que manda as imagens. Mudou uma opção aqui, o OBS muda junto, sem baixar de novo.</p>
+      <details><summary>Mais opções</summary><div class="j-fichas"><button type="button" data-a="dano">Testar dano</button><button type="button" data-a="olhar">Ajustar olhar</button><button type="button" data-a="janela">Abrir em janela</button><button type="button" data-a="imagem">Baixar imagem parada</button><button type="button" data-a="codigo">Trocar código</button></div>
+      <small>A imagem parada não atualiza. Trocar o código desliga os arquivos já baixados.</small></details></section></div>`;
   document.body.append(box);
+  movable(box, box.querySelector('.j-topo'));
   const f = box.querySelector('form').elements;
   const out = box.querySelector('output');
   const view = box.querySelector('.lq-previa');
@@ -260,9 +273,10 @@ export async function openPortraits() {
     if (test) return;
     view.classList.toggle('lq-varios', ids().length > 1);
     view.replaceChildren(...ids().map((id) => Object.assign(new Image(), { alt: '', src: images.get(id)?.href ?? '' })).filter((x) => x.getAttribute('src')));
-    box.querySelector('.lq-medida').textContent = `Largura ${SIDE * ids().length}, altura ${SIDE}.`;
+    box.querySelector('.lq-medida').textContent = `Em Largura ponha ${SIDE * ids().length}, em Altura ${SIDE}, e confirme.`;
   };
   viewers.add(see);
+  see();
   /** Desenha, grava se estiver ligado e confere do jeito que o OBS vai ler. */
   const refresh = async (done = '') => {
     out.textContent = 'Desenhando…';
@@ -272,8 +286,9 @@ export async function openPortraits() {
       see();
       if (setting('obsOn') === true) {
         await published(ids()[0]);
-        out.textContent = done || 'Ligado. A imagem está publicada e é esta da prévia.';
+        out.textContent = done || `Ligado. O OBS recebe a imagem publicada às ${new Date(last).toLocaleTimeString('pt-BR')}.`;
       } else out.textContent = done || 'Desligado: a prévia aparece só aqui.';
+      if (f.crop.value === 'token' && ids().some((id) => borrowed.get(id))) out.textContent += ' Sem imagem de token na ficha: usei a arte do personagem.';
     } catch (err) {
       out.textContent = `Não consegui: ${err.message}`;
       warn('retratos do OBS', err);

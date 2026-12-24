@@ -7,7 +7,7 @@
 #osc-root[data-layout="leque"] :is(.osc-z2, .osc-z4, .osc-ap, .osc-ctx, .osc-benefits), #osc-prep[data-layout="leque"]:not(.waiting), #osc-root[data-layout="leque"] #osc-stage #osc-resolution { box-sizing: border-box; box-shadow: none; }
 
 /* Pinceladas: mancha de tinta */
-:is(#osc-root[data-layout="leque"][data-leque-style="pinceladas"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-leque-style="pinceladas"]:not(.waiting)) { padding: 58px 84px 62px 78px; border: 0; background: linear-gradient(100deg, var(--lq-p) 0 26px, var(--lq-sup) 27px); -webkit-mask: var(--lq-m-carta) 0 0/100% 100%; mask: var(--lq-m-carta) 0 0/100% 100%; }
+:is(#osc-root[data-layout="leque"][data-leque-style="pinceladas"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-leque-style="pinceladas"]:not(.waiting)) { padding: 58px 84px 62px 78px; border: 0; background: var(--lq-sup); -webkit-mask: var(--lq-m-carta) 0 0/100% 100%; mask: var(--lq-m-carta) 0 0/100% 100%; }
 /* Pixel: canto em degrau */
 :is(#osc-root[data-layout="leque"][data-leque-style="pixel"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-leque-style="pixel"]:not(.waiting)) { border: 8px solid #ff9c86; clip-path: polygon(0 16px, 8px 16px, 8px 8px, 16px 8px, 16px 0, calc(100% - 16px) 0, calc(100% - 16px) 8px, calc(100% - 8px) 8px, calc(100% - 8px) 16px, 100% 16px, 100% calc(100% - 16px), calc(100% - 8px) calc(100% - 16px), calc(100% - 8px) calc(100% - 8px), calc(100% - 16px) calc(100% - 8px), calc(100% - 16px) 100%, 16px 100%, 16px calc(100% - 8px), 8px calc(100% - 8px), 8px calc(100% - 16px), 0 calc(100% - 16px)); background: linear-gradient(#ff9c86, #ff9c86) 0 0/8px 8px no-repeat, linear-gradient(#ff9c86, #ff9c86) 100% 0/8px 8px no-repeat, linear-gradient(#ff9c86, #ff9c86) 0 100%/8px 8px no-repeat, linear-gradient(#ff9c86, #ff9c86) 100% 100%/8px 8px no-repeat, radial-gradient(#2f3cf255 3px, #0000 3.6px) 0 0/16px 16px, var(--lq-sup); }
 /* Olhar: lâmina com fio branco */
@@ -43,16 +43,18 @@
 #osc-prep[data-layout="leque"]:not(.waiting) { zoom: var(--lq-janela, 1); position: fixed; left: var(--lq-meio, 50%); top: 5%; translate: -50% 0; display: flex; flex-direction: column; gap: 20px; width: 1120px; max-width: var(--lq-livre, 94%); max-height: 90%; overflow: hidden; }
 #osc-prep[data-layout="leque"] header, #osc-prep[data-layout="leque"] footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 #osc-prep[data-layout="leque"] strong { font-size: 66px; }
-#osc-prep[data-layout="leque"] .lq-prep { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; min-height: 0; }
-#osc-prep[data-layout="leque"] section { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
-#osc-prep[data-layout="leque"] h4 { margin: 0; border: 0; color: var(--lq-acento); font: 400 36px/1 var(--lq-ft); }
-#osc-prep[data-layout="leque"] section h4:not(:first-child) { margin-top: 12px; }
+#osc-prep[data-layout="leque"] .lq-prep { display: flex; flex-direction: column; gap: 18px; min-height: 0; }
+#osc-prep[data-layout="leque"] nav { display: flex; flex-wrap: wrap; gap: 12px; }
 #osc-prep[data-layout="leque"] button { font-size: 32px; padding: 10px 24px 13px; }
 #osc-prep[data-layout="leque"] :is(small, label) { font-size: 27px; }
 #osc-prep[data-layout="leque"] label { display: flex; gap: 14px; }
 #osc-prep[data-layout="leque"] select { flex: 1; min-width: 0; font-size: 28px; }
-#osc-prep[data-layout="leque"] .lq-prep-lista { display: flex; flex-direction: column; gap: 8px; max-height: 330px; overflow: hidden auto; scrollbar-width: thin; }
-#osc-prep[data-layout="leque"] .lq-prep-lista button { flex: none; overflow: hidden; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+#osc-prep[data-layout="leque"] .lq-prep-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; max-height: 420px; overflow: hidden auto; scrollbar-width: thin; }
+#osc-prep[data-layout="leque"] .lq-prep-lista button { display: grid; justify-items: center; gap: 8px; min-width: 0; padding: 14px 12px 12px; }
+#osc-prep[data-layout="leque"] .lq-prep-lista img { width: 100%; height: 104px; border: 0; object-fit: contain; }
+#osc-prep[data-layout="leque"] .lq-prep-lista b { max-width: 100%; overflow: hidden; font: 400 28px/1.05 var(--lq-ft); text-overflow: ellipsis; white-space: nowrap; }
+#osc-prep[data-layout="leque"] .lq-prep-lista span { font-size: 24px; }
+#osc-prep[data-layout="leque"] .lq-prep-lista button:hover span { color: inherit; }
 #osc-prep[data-layout="leque"] button[data-do="release"] { font-size: 44px; }
 #osc-prep[data-layout="leque"].lq-recolhido { width: 860px; }
 #osc-prep[data-layout="leque"].lq-recolhido :is(.lq-prep, footer) { display: none; }
@@ -108,3 +110,6 @@
 #lq-st.lq-colagem .lq-info p.lq-falta { color: #b3122f; }
 #lq-st.lq-constelacao .lq-plV { display: block; text-align: left; padding: 8px 34px 14px 28px; }
 #lq-st.lq-constelacao .lq-plV i { font-size: 26px; }
+
+/* enquanto o encontro é preparado, só o painel dele: o menu do mestre volta com o combate liberado */
+body.osc-preparando #osc-root[data-layout="leque"] #lq-st { display: none !important; }

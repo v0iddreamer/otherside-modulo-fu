@@ -39,3 +39,9 @@ Nenhum filtro do PIXI deve ficar ligado a cada quadro só para enfeite. O contor
 ## Ficha, retrato e OBS (0.12.0)
 
 A ficha (`Leque._inform`) mostra resumo e texto da opção em foco ou da escolhida, sempre acima do leque; embaixo da lista ficam só os botões. O retrato usa o recorte do olhar (`faceFrame` em `scripts/art-fit.mjs`) para todo rosto ter tamanho e altura parecidos; o ajuste manual do Leque fica na flag `quadroLeque`, separada da `frame` do Original. A página do OBS é `.svg` porque o Foundry entrega `.html` como texto puro desde a 14.361; `Abrir em janela` é o plano B, com fundo verde.
+
+## Janelas fora do palco
+
+Todo diálogo do módulo abre por `Janela` (`scripts/features/leque/janela.mjs`) e todo painel próprio passa por `dress()`. As duas portas aplicam a classe `osc-janela`, o estilo, a textura e as cores da mesa; a aparência fica em `styles/leque-dialogos.css`. Janela nova não precisa de CSS de tema. Em Original e Horizonte vale a aparência do Foundry.
+
+O painel de preparação fica abaixo das janelas do Foundry (z-index 95) e some enquanto o sistema inicia o combate, porque o sistema pode fazer uma pergunta nessa hora.

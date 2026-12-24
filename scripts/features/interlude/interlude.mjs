@@ -1,3 +1,4 @@
+import { Janela } from '../leque/janela.mjs';
 import { sessionExp } from '../../rules/table.mjs';
 import { awardSession } from './operations.mjs';
 /**
@@ -424,7 +425,7 @@ export const Interlude = {
   },
   async newSession(){
     if(!isActiveGM() || this.awarding || !setting('sessionPoints')?.receipt)return;
-    if(!await foundry.applications.api.DialogV2.confirm({
+    if(!await Janela.confirm({
       window:{title:'Nova sessão'},content:'<p>A distribuição anterior já foi concluída. Iniciar outra sessão mantendo os gastos novos?</p>',defaultYes:false
     }))return;
     const reset=async()=>{
@@ -445,23 +446,22 @@ export const Interlude = {
     this.sessionDialog=true;
     try{
       await this.pointWrites;
-      const D=foundry.applications.api.DialogV2;
       const sp=setting('sessionPoints');
       if(sp.receipt){
-        const result=await D.wait({window:{title:'Sessão concluída'},rejectClose:false,
+        const result=await Janela.wait({window:{title:'Sessão concluída'},rejectClose:false,
           content:`<p>${sp.receipt.count} fichas receberam ${sp.receipt.each} EXP cada.</p>`,
           buttons:[{action:'close',label:'Fechar',default:true},{action:'new',label:'Nova sessão',callback:()=>true}]});
         if(result===true)await this.newSession();
         return;
       }
-      const selection=sp.award?null:await D.wait({window:{title:'Fim da sessão · EXP'},rejectClose:false,
+      const selection=sp.award?null:await Janela.wait({window:{title:'Fim da sessão · EXP'},rejectClose:false,
         content:'<p>Marque quem participou da sessão e confira os gastos.</p>'+this._xpFields(this.heroes(true),sp),
         buttons:[{action:'review',label:'Conferir EXP',callback:(_e,b)=>this._shares(b.form)},{action:'close',label:'Cancelar'}]});
       if(!sp.award && !selection?.heroes)return;
       if(selection && !selection.heroes.length)throw Error('Escolha os participantes.');
       const names=selection?selection.heroes.map(h=>h.name):sp.award.changes.filter(c=>!c.done).map(c=>this.heroes(true).find(h=>(h.uuid??h.id)===c.id)?.name??c.id);
       const each=selection?.each??sp.award.each;
-      if(!await D.confirm({window:{title:selection?'Distribuir EXP':'Retomar distribuição'},
+      if(!await Janela.confirm({window:{title:selection?'Distribuir EXP':'Retomar distribuição'},
         content:`<p>${each} EXP por participante · ${esc(names.join(', ')||'Concluir recibo')}</p><p>Confirme que a EXP desta sessão não foi paga por outra ferramenta.</p>`,defaultYes:false}))return;
       if(JSON.stringify(sp)!==JSON.stringify(setting('sessionPoints')))throw Error('Os gastos mudaram. Reabra Fim da sessão.');
       await this._exp(selection);

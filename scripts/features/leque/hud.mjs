@@ -15,6 +15,7 @@
  * data-act, data-x e data-il de sempre: regras, permissões e sockets continuam onde estavam.
  * O layout é uma opção de mundo (tableLayout), então mestre, jogadores e transmissão veem o mesmo.
  */
+import { pset } from '../../personal.mjs';
 import { esc, setting, clamp, num, streamOn } from '../../util.mjs';
 import { res, inCrisis, statusIcons, artOf } from '../../fu.mjs';
 import { fitAll, frameAttr, FLAG_FRAME_LEQUE } from '../../art-fit.mjs';
@@ -251,7 +252,7 @@ export const Leque = {
   /* ------------------------------------------------------------------ medidas */
   /** Lugar livre entre as barras do Foundry. A escala vem da janela inteira: abrir o chat não encolhe as letras à toa. */
   _measure({ l, r, t, b }) {
-    const user = clamp(num(setting('uiScale')) || 100, 70, 115) / 100;
+    const user = clamp(num(pset('uiScale')) || 100, 70, 115) / 100;
     const w = Math.max(320, window.innerWidth - l - r);
     const h = Math.max(240, window.innerHeight - t - b);
     const s = Math.max(Math.min(window.innerWidth / DESIGN_W, h / DESIGN_MIN_H) * user, 0.25);

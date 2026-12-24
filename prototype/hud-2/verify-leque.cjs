@@ -214,12 +214,98 @@ async function main(){
   run('cancelar a prévia devolve o visual da mesa',{},async p=>{
     await p.evaluate(async()=>{(await import('/scripts/personal.mjs')).openPersonalize(()=>mesa.Stage.refresh())});
     const style=()=>p.locator('#osc-root').getAttribute('data-leque-style');
-    await p.selectOption('[name=lequeStyle]','pixel');
+    await p.click('[data-op=pixel]');
     await p.waitForTimeout(150);
     assert.equal(await style(),'pixel');
-    await p.click('[data-a=cancel]');
+    await p.click('.j-pe [data-a=cancel]');
     await p.waitForTimeout(150);
     assert.equal(await style(),'pinceladas');
+  });
+  /** Texto cortado, campo gigante ou peça para fora da janela. */
+  const broken=(p,sel)=>p.evaluate(sel=>{
+    const w=document.querySelector(sel),b=w.getBoundingClientRect(),out=[];
+    if(b.left<0||b.top<0||b.right>innerWidth||b.bottom>innerHeight)out.push('janela fora da tela');
+    for(const el of w.querySelectorAll('button,select,input,h1,h3,h4,.j-op>span')){
+      if(!el.checkVisibility()||el.closest('.os-cri'))continue;
+      const r=el.getBoundingClientRect(),name=(el.textContent||el.name||el.type).trim().slice(0,24);
+      if(r.width&&(r.left<b.left||r.right>b.right+1))out.push('para fora: '+name);
+      if(el.scrollWidth>el.clientWidth+2&&el.matches('button,.j-op>span,h1'))out.push('cortado: '+name);
+      if(el.matches('select,input:not([type=range])')&&r.height>70)out.push('gigante: '+name);
+    }
+    return out;
+  },sel);
+  const npcs=p=>p.evaluate(()=>{
+    const npc=(name,level,rank,species)=>({name,type:'npc',img:'/styles/portrait.svg',system:{level:{value:level},rank:{value:rank,replacedSoldiers:4},species:{value:species}}});
+    const all=[npc('Acolyte',5,'soldier','humanoid'),npc('Aerial Breaker',20,'champion','construct'),npc('Black Wolf',12,'elite','beast'),npc('Giant Slime',10,'soldier','monster')];
+    game.actors.push(...all.slice(0,2).map((a,i)=>({...a,id:'w'+i,uuid:'Actor.w'+i,getFlag:()=>null})));
+    game.modules.set('fu-azure-compendia',{active:true});
+    game.packs={get:()=>({collection:'x',getIndex:async()=>all.map((a,i)=>({...a,_id:'a'+i}))})};
+    game.combat=null;canvas.scene={id:'s',getFlag:()=>null};
+  });
+  for(const style of ['pinceladas','pixel','olhar','colagem','constelacao'])run(`janelas no tema ${style}`,{style,role:'mestre'},async p=>{
+    await mesa.dialogs(p);
+    await npcs(p);
+    p.evaluate(async()=>{const {Explore}=await import('/scripts/explore.mjs');Explore.heroes=()=>game.actors.filter(a=>a.type==='character');Explore._startCombat=async ct=>{window.started=ct};(await import('/scripts/features/forge/roster.mjs')).openRoster()});
+    await p.waitForSelector('.os-cri');
+    assert.equal(await p.getAttribute('.osc-janela','data-leque-style'),style);
+    assert.deepEqual(await broken(p,'.osc-janela'),[]);
+    assert.deepEqual(await p.locator('.os-cri b').allInnerTexts(),['Acolyte','Giant Slime','Black Wolf','Abominação Ancestral','Aerial Breaker'],'uma linha por criatura, por nível');
+    await p.click('.os-cri:has-text("Black Wolf") button');
+    await p.click('.os-grupo [data-mais]');
+    assert.match(await p.innerText('.os-roster output'),/4 soldados para 4 heróis: normal/);
+    await p.fill('.os-roster [type=search]','slime');
+    await p.press('.os-roster [type=search]','Enter');
+    assert.equal(await p.locator('.os-cri:visible').count(),1);
+    await p.click('[data-action=ok]');
+    assert.equal(await p.evaluate(()=>started.actors.length),2);
+    p.evaluate(async()=>{(await import('/scripts/group-check.mjs')).GroupCheck.request(game.actors.filter(a=>a.type==='character'))});
+    await p.waitForSelector('.osc-gc-form');
+    assert.deepEqual(await broken(p,'.osc-janela'),[]);
+    await p.click('[data-dif="13"]');
+    await p.click('[data-action=ok]');
+    assert.equal(await p.evaluate(()=>sent.find(m=>m.t==='gcheck').state.difficulty),13);
+    await p.evaluate(async()=>{(await import('/scripts/personal.mjs')).openPersonalize(()=>mesa.Stage.refresh())});
+    await p.waitForTimeout(200);
+    assert.deepEqual(await broken(p,'.osc-pz'),[]);
+  });
+  run('liberar combate com pergunta do sistema na frente',{role:'mestre',foes:'grupo'},async p=>{
+    await mesa.dialogs(p);
+    await p.evaluate(async()=>{
+      CONFIG.Combat={documentClass:class{async startCombat(){this.started=await foundry.applications.api.DialogV2.confirm({window:{title:'Quem começa?'},content:''})}}};
+      const c=Object.setPrototypeOf(game.combat,CONFIG.Combat.documentClass.prototype);
+      c.started=false;c.scene=canvas.scene={id:'s',getFlag:()=>null,updateEmbeddedDocuments:async()=>{}};
+      canvas.grid={size:50};canvas.dimensions={sceneRect:{x:0,y:0,width:1920,height:1080}};
+      for(const x of c.combatants)if(x.token)Object.assign(x.token,{width:1,height:1,texture:{src:x.actor.img}});
+      game.combats={get:id=>id===c.id?c:null,[Symbol.iterator]:()=>[c][Symbol.iterator]()};
+      window.changed=k=>k==='staging'&&Hooks.callAll('otherside-modulo-fu.staging');
+      config.prepareBattle=true;
+      (await import('/scripts/staging.mjs')).initStaging();
+      await c.startCombat();
+    });
+    await p.waitForSelector('#osc-prep [data-do=release]');
+    assert.equal(await p.locator('#osc-prep [data-do=forge]').count(),0,'Forja desligada');
+    assert.equal(await p.locator('#lq-st').isVisible(),false,'menu do mestre atrás do painel');
+    await p.click('[data-do=release]');
+    await p.click('[data-action=no]');
+    await p.waitForSelector('#osc-prep [data-do=release]');
+    await p.click('[data-do=release]');
+    await p.click('[data-action=yes]');
+    await p.waitForSelector('#osc-prep',{state:'detached'});
+    assert.equal(await p.locator('#lq-st').isVisible(),true);
+  });
+  run('OBS: token inteiro sem token na ficha usa a arte',{role:'mestre'},async p=>{
+    await mesa.dialogs(p);
+    const r=await p.evaluate(async()=>{
+      const o=await import('/scripts/features/obs/portraits.mjs'),{heroImage,borrowed}=await import('/scripts/features/obs/card.mjs');
+      o.initPortraits(()=>new Set());
+      game.actors[0].prototypeToken={texture:{src:'/nada/token-que-nao-existe.webp'}};
+      const s=await o.snapshot(),b=await heroImage(s.herois[0],s.tema,{crop:'token',back:'nada',style:'',mp:true,extra:true,ident:true});
+      const im=await createImageBitmap(b),c=new OffscreenCanvas(520,260).getContext('2d');c.drawImage(im,0,0);
+      return [c.getImageData(0,0,520,240).data.filter((v,i)=>i%4===3&&v>200).length,borrowed.get('h0')];
+    });
+    assert.ok(r[0]>5000,'foto vazia');
+    assert.equal(r[1],true);
+    p.errors=p.errors.filter(e=>!/token do OBS/.test(e));
   });
   run('esconder peças em Personalizar HUD',{foes:'grupo'},async p=>{
     const seen=()=>p.evaluate(()=>['#lq-cri .lq-tc','#lq-cri .lq-ln:not(.lq-tc)','#lq-fx','#lq-gr .lq-cd p strong'].map(s=>document.querySelector(s).checkVisibility()));
@@ -402,7 +488,7 @@ async function main(){
     assert.match(d.suggestedFilename(),/^retrato-cain\.html$/);
     await p.waitForFunction(()=>/envio ligado/.test(document.querySelector('.lq-obs output').textContent));
     assert.equal(srv.files.size,5);
-    const [w]=await Promise.all([p.context().waitForEvent('page'),p.click('[data-a=janela]')]);
+    const [w]=await Promise.all([p.context().waitForEvent('page'),p.evaluate(()=>{document.querySelector('.lq-passos details').open=true;document.querySelector('[data-a=janela]').click()})]);
     await w.waitForFunction(()=>document.querySelector('img')?.naturalWidth===520);
     await w.close();
     const before=await p.getAttribute('.lq-previa img','src');

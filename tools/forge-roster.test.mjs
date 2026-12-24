@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { openRoster, addOpponents, rosterHtml } from '../scripts/features/forge/roster.mjs';
+import { openRoster, addOpponents, rosterHtml, tidy } from '../scripts/features/forge/roster.mjs';
 import { MODULE_ID } from '../scripts/util.mjs';
 
 const list = (...items) =>
@@ -189,6 +189,14 @@ test('Bloqueia inserção no mapa e desfaz só os tokens novos se o rastreador f
   assert.deepEqual(arena.tokens, [{ id: 'old' }]);
   game.user.isGM = false;
   await assert.rejects(addOpponents(c, [npc]));
+});
+test('Lista de criaturas: a ficha do mundo substitui a do compêndio e cópias iguais somem', () => {
+  const npc = (id, name, extra = {}, level = 5) => ({ id, name, type: 'npc', system: { level: { value: level }, resources: { hp: { max: 40 } } }, ...extra });
+  const src = { _stats: { compendiumSource: 'C.1' } };
+  const list = [npc('a', 'Acolyte', src), npc('b', 'Acolyte', src), npc('c', 'Acolyte', { ...src, system: { level: { value: 5 }, resources: { hp: { max: 90 } } } }),
+    npc('C.1', 'Acolyte', { azure: true }), npc('C.2', 'Wolf', { azure: true }), npc('C.3', 'Acolyte', { azure: true }, 10)];
+  assert.deepEqual(tidy(list).map((x) => x.id), ['a', 'c', 'C.2', 'C.3']);
+  assert.ok(tidy(list, new Set(['b'])).some((x) => x.id === 'b'), 'a já escolhida fica');
 });
 test('Quantidade pré-selecionada para ficha salva, com nomes escapados', () => {
   const { npc } = setup();

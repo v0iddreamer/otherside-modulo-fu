@@ -173,9 +173,10 @@ body.osc-combat :is(#chat-notifications,.chat-notifications,#chat-message-notifi
   }
 }
 @keyframes osc-hz-rise {from{transform:translateY(36%);opacity:0}to{transform:none;opacity:1}}
+#osc-prep[hidden] {display:none!important}
 #osc-prep {
   position:fixed;top:12vh;left:6vw;width:min(280px,85vw);max-height:76vh;
-  overflow:auto;display:flex;flex-direction:column;gap:8px;z-index:110;
+  overflow:auto;display:flex;flex-direction:column;gap:8px;z-index:95; /* abaixo das janelas do Foundry, que começam em 100 */
   background:linear-gradient(115deg,#100e25fa,#15122ced);border-left:3px solid #af8eff;
   color:#fff;padding:16px;font:500 15px/1.3 'OSC Chakra',sans-serif;
   & strong {font:700 19px 'OSC Pixel',monospace;letter-spacing:1px}
