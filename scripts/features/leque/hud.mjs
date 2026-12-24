@@ -80,8 +80,13 @@ export function line(o) {
 /** Marcadores de um relógio. */
 export const clock = (filled, size) => `<div class="lq-pp">${Array.from({ length: size }, (_, i) => `<i${i < filled ? ' class="lq-ch"' : ''}></i>`).join('')}</div>`;
 
-/** PI e PF na mesma linha, com a letra e a barra de PV e PM. PF não tem máximo: só o número. */
-export const points = (ip, fp) => `<div class="lq-ro lq-x">${ip?.max ? `<span>PI</span>${bar(percent(ip), 'lq-pi', Math.min(10, ip.max))}<u>${ip.value}</u>` : ''}<span>PF</span><u>${fp}</u></div>`;
+/** PI e PF: pontos que se contam e gastam um a um, por isso símbolo e número no lugar da barra. */
+const POINTS = {
+  pi: 'M8 1h8v3h-1v5l6 10a3 3 0 0 1-3 4H6a3 3 0 0 1-3-4L9 9V4H8zM10 13l-3 5h10l-3-5z',
+  pf: 'M12 1l3.200 7.200 7.800.8-5.800 5.300 1.600 7.700-6.800-3.900L5.200 22l1.600-7.700L1 9l7.800-.8z',
+};
+const point = (kind, value) => `<svg class="lq-${kind}" viewBox="0 0 24 24" fill-rule="evenodd" aria-hidden="true"><path d="${POINTS[kind]}"/></svg><span>${kind.toUpperCase()}</span><u>${value}</u>`;
+export const points = (ip, fp) => `<div class="lq-ro lq-x">${ip === null ? '' : point('pi', ip)}${point('pf', fp)}</div>`;
 
 /** Cartão de um herói do grupo. */
 export function heroCard(actor, o = {}) {
@@ -97,7 +102,7 @@ export function heroCard(actor, o = {}) {
   const title = [actor.name, identity, `PF ${r.fp}`, r.ip.max ? `PI ${r.ip.value}/${r.ip.max}` : '', conds.join(', '), o.hint].filter(Boolean).join(' · ');
   const body = o.xp
     ? `<div class="lq-ro lq-v"><span>EXP</span>${bar(percent({ value: o.xp.value, max: o.xp.max }), 'lq-xp')}<u>${o.xp.value}<s>/${o.xp.max}</s></u></div><p>Nível ${o.xp.level}</p>`
-    : `${row('PV', 'lq-v', r.hp)}${row('PM', 'lq-m', r.mp)}${points(r.ip, r.fp)}${conds.length ? `<strong class="lq-conds">${esc(conds[0])}${conds.length > 1 ? ` +${conds.length - 1}` : ''}</strong>` : ''}`;
+    : `${row('PV', 'lq-v', r.hp)}${row('PM', 'lq-m', r.mp)}${points(r.ip.max ? r.ip.value : null, r.fp)}${conds.length ? `<strong class="lq-conds">${esc(conds[0])}${conds.length > 1 ? ` +${conds.length - 1}` : ''}</strong>` : ''}`;
   return `<div class="${cls('lq-cd', o.on && 'lq-on', o.aim && 'lq-mira', (o.off || ko) && 'lq-off', crisis && 'lq-cz', ko && 'lq-ko', o.pick && 'lq-pick', identity && 'lq-ci')}"${tone ? ` style="--lq-p:${tone};--lq-borda:${outlineFor(tone)}"` : ''}${attrs(o)} data-id="${esc(o.id ?? actor.id)}" data-actor="${esc(actor.id)}" role="button" tabindex="0" title="${esc(title)}">
     <div class="lq-ey">${eyes(actor, o.art)}</div><b class="lq-nome">${esc(actor.name)}</b>${identity ? `<small class="lq-idt">${esc(identity)}</small>` : ''}${tag ? `<em class="${alarm ? 'lq-cr' : o.good ? 'lq-ok' : ''}"${o.tagAct ? attrs(o.tagAct) : ''}>${esc(tag)}</em>` : ''}${body}</div>`;
 }

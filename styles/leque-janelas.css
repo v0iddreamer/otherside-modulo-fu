@@ -92,7 +92,7 @@
 #lq-info.lq-estreita { width: 410px; right: 24px; }
 #lq-st .lq-info { box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 26px 34px 30px; color: #fff; pointer-events: auto; }
 #lq-st.lq-pinceladas .lq-info { padding: 44px 70px 50px 66px; }
-.lq-info h4 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 18px; margin: 0; border: 0; font: 400 46px/1 var(--lq-ft); color: inherit; }
+.lq-info h4 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 18px; margin: 0; border: 0; font: 400 38px/1.05 var(--lq-ft); color: inherit; }
 .lq-info h4 small { font: 32px/1 var(--lq-fx); color: var(--lq-nb); }
 .lq-info > div { min-height: 0; overflow: hidden auto; scrollbar-width: thin; }
 .lq-info p { margin: 0 0 8px; font: 30px/1.12 var(--lq-fx); color: inherit; }

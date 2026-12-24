@@ -19,7 +19,9 @@ Nomes de magia, alvos em escolha, anotações da cidade e salas não reveladas n
 
 ## Retratos para o OBS
 
-O computador do mestre desenha cada quadro (`scripts/features/obs/card.mjs`: HTML com o CSS do Leque, virado PNG de 520 por 600, ou 520 por 800 com o token inteiro) e `portraits.mjs` grava `retrato-<nome>.png` na pasta persistente do módulo, só quem mudou. O OBS usa uma fonte **Imagem** apontada para esse arquivo: ela olha a data uma vez por segundo e recarrega. A data é lida em segundos inteiros, por isso o mesmo arquivo nunca é gravado duas vezes em menos de 1,1 s. As imagens levam apenas heróis.
+O computador do mestre desenha cada imagem (`scripts/features/obs/card.mjs`: HTML com o CSS do Leque, virado PNG) e `portraits.mjs` grava `<nome>.png` em `Data/otherside-avatares`, só quem mudou. O OBS usa uma fonte **Imagem** por herói: ela olha a data do arquivo uma vez por segundo e recarrega. A data é lida em segundos inteiros, por isso o mesmo arquivo nunca é gravado duas vezes em menos de 1,1 s. As imagens levam apenas heróis.
+
+Formatos: **Moldura da webcam** (640 por 560, transparente; a faixa de 560 cobre a borda de baixo da moldura e o avatar passa até 80 para o lado), **Cartão do jogador** (980 por 480, com um furo de 600 por 338 para a câmera, que fica atrás dele no OBS) e **Quadro solto** (520 por 600, ou 520 por 800 com o token inteiro).
 
 Não voltar à fonte Navegador: o Foundry não deixa páginas de módulo rodarem (.html vira texto; .svg também não abriu no teste real) e o OBS 33 abre arquivo local como `http://absolute/`, de onde o Chromium bloqueia pedidos a localhost. Com o OBS em outro computador, use Abrir em janela e capture a janela.
 

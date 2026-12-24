@@ -3,9 +3,11 @@
  * Estilos: .lq-pinceladas (5 texturas), .lq-pixel, .lq-olhar, .lq-colagem e .lq-constelacao.
  * Cores da mesa: --lq-b (base), --lq-p (destaque) e --lq-nb (apoio). PV, PM e Crise não mudam com a paleta.
  */
-@font-face { font-family: 'LQ Slab'; src: url("../fonts/AlfaSlab.woff2"); }
-@font-face { font-family: 'LQ Barlow'; src: url("../fonts/BarlowCondensed.woff2"); }
-@font-face { font-family: 'LQ Philo'; src: url("../fonts/Philosopher.woff2"); }
+/* size-adjust: estas letras são mais largas e altas que as das Pinceladas; 10% menores, sem mexer nas medidas */
+@font-face { font-family: 'LQ Anton'; src: url("../fonts/Anton.woff2"); size-adjust: 90%; }
+@font-face { font-family: 'LQ Slab'; src: url("../fonts/AlfaSlab.woff2"); size-adjust: 90%; }
+@font-face { font-family: 'LQ Barlow'; src: url("../fonts/BarlowCondensed.woff2"); size-adjust: 90%; }
+@font-face { font-family: 'LQ Philo'; src: url("../fonts/Philosopher.woff2"); size-adjust: 90%; }
 :root { --lq-k: #0a0716; --lq-w: #fff; --lq-pn: #0a0a26; --lq-r-tira-fora: url("leque/papel-tira-fora.webp"); --lq-r-tira-dentro: url("leque/papel-tira-dentro.webp"); --lq-r-folha-fora: url("leque/papel-folha-fora.webp"); --lq-r-folha-dentro: url("leque/papel-folha-dentro.webp"); --lq-r-barra-fora: url("leque/papel-barra-fora.webp"); --lq-r-barra-dentro: url("leque/papel-barra-dentro.webp"); }
 :root, [data-lq-tx="seca"] { --lq-m-barra: url("leque/seca-barra.webp"); --lq-m-tracos: url("leque/seca-tracos.webp"); --lq-m-grao: url("leque/seca-grao.webp"); --lq-m-linha: url("leque/seca-linha.webp"); --lq-m-carta: url("leque/seca-carta.webp"); --lq-m-olho: url("leque/seca-olho.webp"); }
 [data-lq-tx="nanquim"] { --lq-m-barra: url("leque/nanquim-barra.webp"); --lq-m-tracos: url("leque/nanquim-tracos.webp"); --lq-m-grao: none; --lq-m-linha: url("leque/nanquim-linha.webp"); --lq-m-carta: url("leque/nanquim-carta.webp"); --lq-m-olho: url("leque/nanquim-olho.webp"); }
@@ -57,7 +59,7 @@
 .lq-band .lq-w { background:#fff; }
 .lq-band .lq-c { inset:9px; background:var(--lq-b); overflow:hidden; clip-path:polygon(0 24%,100% 0,93% 100%,0 100%); }
 .lq-band img { position:absolute; }
-.lq-olhar .lq-cmd, .lq-olhar .lq-rib { font:60px/1 'OSC Anton'; display:flex; align-items:center; height:64px; padding:0 34px 0 26px; color:#fff; background:linear-gradient(90deg,var(--lq-k) 72%,transparent); }
+.lq-olhar .lq-cmd, .lq-olhar .lq-rib { font:60px/1 'LQ Anton'; display:flex; align-items:center; height:64px; padding:0 34px 0 26px; color:#fff; background:linear-gradient(90deg,var(--lq-k) 72%,transparent); }
 .lq-olhar .lq-cmd b, .lq-olhar .lq-rib b { font-weight:400; transform:skewX(-12deg); font-size:46px; }
 .lq-olhar .lq-cmd small, .lq-olhar .lq-rib small { font:34px/1 'OSC Jersey'; margin-left:16px; color:#c9d4ff; }
 .lq-olhar .lq-cmd.lq-on { background:var(--lq-p); color:var(--lq-k); clip-path:polygon(0 0,100% 8%,96% 100%,2% 92%); height:76px; }
@@ -119,7 +121,7 @@
 .lq-plV small { display:block; font:36px/1 'OSC VT'; color:#cfc9ff; }
 .lq-plV b { font:400 84px/.9 'OSC Jersey'; text-shadow:-4px 0 0 var(--lq-p),4px 0 0 var(--lq-nb); }
 .lq-olhar .lq-plV { left:1130px; top:925px; }
-.lq-olhar .lq-plV b { font:400 74px/1 'OSC Anton'; transform:skewX(-10deg); display:block; }
+.lq-olhar .lq-plV b { font:400 74px/1 'LQ Anton'; transform:skewX(-10deg); display:block; }
 .lq-esp.lq-olhar .lq-cmd, .lq-esp.lq-olhar .lq-rib { background:linear-gradient(270deg,var(--lq-k) 72%,transparent); padding:0 26px 0 40px; }
 .lq-esp.lq-olhar .lq-cmd.lq-on { background:var(--lq-p); }
 .lq-esp.lq-olhar .lq-rib.lq-hot { background:#fff; }
@@ -183,7 +185,7 @@
 .lq-olhar .lq-ln.lq-tc { width:590px; padding:16px 60px 24px 40px; margin-bottom:10px; }
 .lq-olhar .lq-ln.lq-tc:before { inset:0; background:#fff; clip-path:polygon(0 0,100% 12%,94% 100%,0 88%); }
 .lq-olhar .lq-ln.lq-tc:after { content:''; position:absolute; inset:5px 9px 6px 0; background:var(--lq-b); clip-path:polygon(0 0,100% 12.5%,94% 100%,0 87%); z-index:-1; }
-.lq-olhar .lq-ln b { font:400 27px/1.15 'OSC Anton'; transform:skewX(-10deg); display:inline-block; }
+.lq-olhar .lq-ln b { font:400 27px/1.15 'LQ Anton'; transform:skewX(-10deg); display:inline-block; }
 .lq-olhar .lq-ln.lq-tc b { font-size:50px; -webkit-text-stroke:9px var(--lq-k); paint-order:stroke fill; }
 .lq-olhar .lq-ln small { right:52px; }
 .lq-olhar .lq-ln.lq-tc small { right:76px; top:36px; color:#fff; }
@@ -200,8 +202,8 @@
 .lq-pinceladas #lq-fx span { clip-path:none; background:none; font-size:44px; padding:0; color:var(--lq-p); -webkit-text-stroke:9px var(--lq-k); paint-order:stroke fill; transform:rotate(-3deg); }
 .lq-pixel #lq-fx { filter:drop-shadow(4px 0 0 #ff9c86) drop-shadow(-4px 0 0 #ff9c86) drop-shadow(0 4px 0 #ff9c86) drop-shadow(0 -4px 0 #ff9c86); padding:12px 34px 14px; }
 .lq-pixel #lq-fx:before, .lq-pixel #lq-fx span { clip-path:polygon(0 8px,8px 8px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 8px) calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 8px),0 calc(100% - 8px)); }
-.lq-olhar #lq-fx b { font:400 36px/1.1 'OSC Anton'; transform:skewX(-10deg); }
-.lq-olhar #lq-fx span { font:400 29px/1.1 'OSC Anton'; padding:5px 22px 6px; }
+.lq-olhar #lq-fx b { font:400 36px/1.1 'LQ Anton'; transform:skewX(-10deg); }
+.lq-olhar #lq-fx span { font:400 29px/1.1 'LQ Anton'; padding:5px 22px 6px; }
 .lq-olhar #lq-fx:before { clip-path:polygon(20px 0,100% 12%,97% 100%,0 88%); }
 #lq-gr { position:absolute; left:44px; bottom:24px; display:flex; gap:10px; z-index:3; }
 .lq-cd { position:relative; width:229px; height:222px; padding:10px 14px; isolation:isolate; }
@@ -249,9 +251,9 @@
 .lq-olhar .lq-cd:after { content:''; position:absolute; left:0; right:7px; top:-5px; height:103px; background:#fff; clip-path:polygon(0 16%,100% 0,93% 90%,0 100%); z-index:-2; }
 .lq-olhar .lq-cd.lq-on:after { background:var(--lq-p); }
 .lq-olhar .lq-cd.lq-off:after { background:#77718f; }
-.lq-olhar .lq-cd>b { display:block; font:400 33px/1 'OSC Anton'; transform:skewX(-10deg) rotate(-3deg); margin:-17px 0 7px; -webkit-text-stroke:8px var(--lq-k); paint-order:stroke fill; }
-.lq-olhar .lq-cd em { top:-10px; right:14px; font:400 19px/1 'OSC Anton'; padding:4px 10px 5px; transform:skewX(-10deg); }
-.lq-olhar .lq-ro u { font:400 26px/1 'OSC Anton'; width:66px; }
+.lq-olhar .lq-cd>b { display:block; font:400 33px/1 'LQ Anton'; transform:skewX(-10deg) rotate(-3deg); margin:-17px 0 7px; -webkit-text-stroke:8px var(--lq-k); paint-order:stroke fill; }
+.lq-olhar .lq-cd em { top:-10px; right:14px; font:400 19px/1 'LQ Anton'; padding:4px 10px 5px; transform:skewX(-10deg); }
+.lq-olhar .lq-ro u { font:400 26px/1 'LQ Anton'; width:66px; }
 .lq-olhar .lq-ro u s { font-size:16px; }
 .lq-olhar .lq-ro .lq-bx { height:17px; }
 .lq-olhar .lq-ro.lq-m .lq-bx { height:12px; }
@@ -272,16 +274,16 @@
 .lq-olhar #lq-ctr { padding:34px 70px 40px 60px; left:650px; width:850px; }
 .lq-olhar #lq-ctr:before { background:#fff; clip-path:polygon(2% 0,100% 7%,95% 100%,0 94%); }
 .lq-olhar #lq-ctr:after { content:''; position:absolute; inset:7px 11px 8px 8px; background:var(--lq-k); clip-path:polygon(2% 0,100% 7%,95% 100%,0 94%); z-index:-1; }
-.lq-olhar #lq-ctr h2 { font:400 70px/1.05 'OSC Anton'; transform:skewX(-10deg) rotate(-1.5deg); }
-.lq-olhar #lq-ctr h3 { font:400 28px/1.2 'OSC Anton'; transform:skewX(-10deg); }
-.lq-olhar #lq-ctr .lq-big { font:400 150px/1 'OSC Anton'; transform:skewX(-10deg); }
-.lq-olhar #lq-ctr .lq-rs { font:400 32px/1.1 'OSC Anton'; }
+.lq-olhar #lq-ctr h2 { font:400 70px/1.05 'LQ Anton'; transform:skewX(-10deg) rotate(-1.5deg); }
+.lq-olhar #lq-ctr h3 { font:400 28px/1.2 'LQ Anton'; transform:skewX(-10deg); }
+.lq-olhar #lq-ctr .lq-big { font:400 150px/1 'LQ Anton'; transform:skewX(-10deg); }
+.lq-olhar #lq-ctr .lq-rs { font:400 32px/1.1 'LQ Anton'; }
 .lq-tt { display:grid; gap:12px; margin-top:20px; }
 .lq-tt div { display:flex; align-items:center; gap:20px; font:44px/1 'OSC Jersey'; }
 .lq-tt b { font-weight:400; width:270px; }
 .lq-tt u { text-decoration:none; color:#a9a4c8; }
 .lq-tt .lq-ok u { color:var(--lq-nb); }
-.lq-olhar .lq-tt div { font:400 34px/1.1 'OSC Anton'; }
+.lq-olhar .lq-tt div { font:400 34px/1.1 'LQ Anton'; }
 #lq-sl { position:absolute; left:640px; top:156px; display:flex; align-items:center; gap:22px; z-index:2; }
 .lq-sa { position:relative; width:112px; height:112px; display:grid; place-items:center; font:60px/1 'OSC Jersey'; isolation:isolate; color:#fff; }
 .lq-sa:before { content:''; position:absolute; inset:0; background:var(--lq-k); z-index:-1; }
@@ -337,7 +339,7 @@
 .lq-pinceladas #lq-ds p { max-width:430px; }
 .lq-pinceladas #lq-ds p { max-width:390px; font-size:36px; }
 .lq-num { position:absolute; transform:translate(-50%,-50%) rotate(-5deg); font:130px/.8 'OSC Jersey'; color:#fff; -webkit-text-stroke:18px var(--lq-k); paint-order:stroke fill; white-space:nowrap; }
-.lq-olhar .lq-num { font:400 100px/1 'OSC Anton'; transform:translate(-50%,-50%) skewX(-10deg); }
+.lq-olhar .lq-num { font:400 100px/1 'LQ Anton'; transform:translate(-50%,-50%) skewX(-10deg); }
 .lq-cd.lq-mira .lq-ey { background:var(--lq-p); }
 .lq-cd.lq-mira em { background:var(--lq-p); color:var(--lq-k); }
 .lq-pinceladas .lq-cd.lq-mira em { background:none; color:var(--lq-p); }
@@ -363,8 +365,8 @@
 .lq-olhar #lq-res { padding:26px 50px 28px 44px; width:600px; right:300px; bottom:236px; }
 .lq-olhar #lq-res:before { background:#fff; clip-path:polygon(0 0,100% 5%,96% 100%,2% 95%); }
 .lq-olhar #lq-res:after { content:''; position:absolute; inset:6px 9px 7px 7px; background:var(--lq-k); z-index:-1; clip-path:polygon(0 0,100% 5%,96% 100%,2% 95%); }
-.lq-olhar #lq-res h4, .lq-olhar #lq-res div b { font:400 32px/1.1 'OSC Anton'; transform:skewX(-10deg); }
-.lq-olhar #lq-res button { font:400 28px/1.1 'OSC Anton'; transform:skewX(-10deg); padding:6px 20px 8px; }
+.lq-olhar #lq-res h4, .lq-olhar #lq-res div b { font:400 32px/1.1 'LQ Anton'; transform:skewX(-10deg); }
+.lq-olhar #lq-res button { font:400 28px/1.1 'LQ Anton'; transform:skewX(-10deg); padding:6px 20px 8px; }
 #lq-df { position:absolute; right:40px; bottom:40px; width:640px; display:grid; gap:26px; z-index:3; }
 .lq-dq { position:relative; height:176px; isolation:isolate; }
 .lq-dq .lq-ey { height:176px; margin:0; }
@@ -379,7 +381,7 @@
 .lq-olhar .lq-dq .lq-ey { height:176px; margin:0; }
 .lq-olhar .lq-dq .lq-ey img { margin-top:0; }
 .lq-olhar .lq-dq:after { content:''; position:absolute; inset:-8px -9px -8px -9px; background:#fff; z-index:-2; clip-path:polygon(0 16%,100% 0,93% 90%,0 100%); }
-.lq-olhar .lq-dq b, .lq-olhar .lq-dq u { font-family:'OSC Anton'; transform:skewX(-10deg); }
+.lq-olhar .lq-dq b, .lq-olhar .lq-dq u { font-family:'LQ Anton'; transform:skewX(-10deg); }
 .lq-olhar .lq-dq b { font-size:50px; }
 .lq-olhar .lq-dq u { font-size:104px; line-height:1; }
 .lq-olhar .lq-dq.lq-es u { font-size:54px; }
@@ -715,7 +717,7 @@ body.osc-limpo :is(#ui-left, #ui-right, #ui-top, #ui-bottom, #sidebar, #scene-co
 /* ---- fontes e superfícies das janelas, por estilo ---- */
 #osc-root[data-layout="leque"], #osc-prep[data-layout="leque"], .osc-janela[data-layout="leque"] { --lq-ft: 'OSC Jersey'; --lq-fx: 'OSC VT'; --lq-sup: #0a0716; --lq-sup2: #1d1838; --lq-txt: #fff; --lq-txt2: #d2cdf0; --lq-lin: #fff; --lq-acento: var(--lq-nb); --lq-raio: 0px; }
 :is(#osc-root, #osc-prep, .osc-janela)[data-layout="leque"][data-leque-style="pixel"] { --lq-sup: #0a0a26; --lq-lin: #ff9c86; }
-:is(#osc-root, #osc-prep, .osc-janela)[data-layout="leque"][data-leque-style="olhar"] { --lq-ft: 'OSC Anton'; }
+:is(#osc-root, #osc-prep, .osc-janela)[data-layout="leque"][data-leque-style="olhar"] { --lq-ft: 'LQ Anton'; }
 :is(#osc-root, #osc-prep, .osc-janela)[data-layout="leque"][data-leque-style="colagem"] { --lq-ft: 'LQ Slab'; --lq-fx: 'LQ Barlow'; --lq-sup: #f3e9d2; --lq-sup2: #e2d5b8; --lq-txt: #14101f; --lq-txt2: #4b4358; --lq-lin: #fff; --lq-acento: #2b36c9; --lq-raio: 3px; }
 :is(#osc-root, #osc-prep, .osc-janela)[data-layout="leque"][data-leque-style="constelacao"] { --lq-ft: 'LQ Philo'; --lq-fx: 'LQ Philo'; --lq-sup: #0d1444; --lq-sup2: #1b2566; --lq-lin: #ffe0a0; --lq-acento: #ffe0a0; --lq-raio: 22px; }
 
@@ -855,18 +857,18 @@ body.osc-limpo :is(#ui-left, #ui-right, #ui-top, #ui-bottom, #sidebar, #scene-co
 body.osc-leque :is(#chat-notifications, .chat-notifications) .message:has(.osc-exp-chat) { display: none !important; }
 body.osc-leque-aberto :is(#chat-notifications, .chat-notifications) { translate: -38vw 0; }
 
-/* ---- 0.15.0: PI e PF na linguagem de PV e PM; condições sobre o olhar ---- */
-.lq-bx.lq-pi { --lq-c: #25c796; --lq-c2: #b2ffe2; }
-.lq-ro.lq-x u { width: auto; min-width: 16px; }
-.lq-ro.lq-x u + span { margin-left: 8px; }
-.lq-ro.lq-x .lq-bx { height: 10px; }
-.lq-pixel .lq-ro.lq-x .lq-bx { height: 14px; }
-.lq-pixel .lq-bx.lq-pi span { box-shadow: 0 -3px 0 #8f8ac0, 0 3px 0 #8f8ac0, -3px 0 0 #8f8ac0, 3px 0 0 #8f8ac0; }
-.lq-olhar .lq-ro.lq-x .lq-bx { height: 12px; }
-.lq-tm .lq-ro.lq-x .lq-bx { height: 13px; }
-.lq-constelacao .lq-ro.lq-x .lq-bx { height: 17px; }
+/* ---- PI e PF são pontos contados, não medidas: símbolo, sigla e número, sem barra. Condições sobre o olhar ---- */
+.lq-ro.lq-x { gap: 6px; }
+.lq-ro.lq-x svg { flex: none; width: 20px; height: 20px; fill: #35d6a4; }
+.lq-ro.lq-x svg.lq-pf { margin-left: auto; fill: #ffd93b; }
+.lq-ro.lq-x svg:first-child { margin-left: 0; }
+.lq-ro.lq-x u { width: auto; margin-left: 2px; text-align: left; }
+.lq-ro.lq-x::after { content: ''; flex: 0 1 22px; }
+.lq-colagem .lq-ro.lq-x svg { fill: #0f7f5c; }
+.lq-colagem .lq-ro.lq-x svg.lq-pf { fill: #c07a00; }
+.lq-cd.lq-off .lq-ro.lq-x svg { filter: grayscale(.9) brightness(.7); }
 .lq-cd .lq-conds { position: absolute; left: 8px; top: -12px; z-index: 2; max-width: 190px; overflow: hidden; padding: 2px 9px 4px; background: var(--lq-k); color: #ffb31a; font: 400 24px/1 'OSC Jersey'; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
-.lq-olhar .lq-cd .lq-conds { top: -16px; font: 400 18px/1.1 'OSC Anton'; transform: skewX(-10deg); }
+.lq-olhar .lq-cd .lq-conds { top: -16px; font: 400 18px/1.1 'LQ Anton'; transform: skewX(-10deg); }
 .lq-tm .lq-cd .lq-conds { font-family: var(--lq-ft); font-size: 18px; }
 .lq-colagem .lq-cd.lq-cz .lq-conds { color: #ffb31a; }
 
@@ -883,4 +885,3 @@ body.osc-leque-aberto :is(#chat-notifications, .chat-notifications) { translate:
 .lq-emb { position: absolute; left: 130px; bottom: 210px; width: 440px; height: 440px; display: grid; place-items: center; color: #ffd93b; }
 .lq-emb svg { width: 290px; height: 290px; transform: rotate(-6deg); }
 .lq-pinceladas.lq-m-mestre .lq-plV b { color: #ffd93b; text-shadow: none; }
-:is(.lq-olhar, .lq-constelacao) .lq-ro.lq-x .lq-bx + u { margin-left: 9px; }

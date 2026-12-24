@@ -1,10 +1,9 @@
 /*
- * O quadro de cada herói para o OBS (scripts/features/obs/card.mjs): 520 por 520, com o mesmo fundo liso dos
- * cartões do estilo da mesa. As barras, os selos e a Identidade vêm de leque.css.
+ * O quadro de cada herói para o OBS (scripts/features/obs/card.mjs): o quadro solto tem o mesmo fundo liso dos
+ * cartões do estilo da mesa; o da webcam (.lq-wc) é transparente. As barras, os selos e a Identidade vêm de leque.css.
  */
 @font-face { font-family: 'OSC Jersey'; src: url("../fonts/Jersey10.woff2"); }
 @font-face { font-family: 'OSC VT'; src: url("../fonts/VT323.woff2"); }
-@font-face { font-family: 'OSC Anton'; src: url("../fonts/Anton.woff2"); }
 .lq-ob { --lq-sup: #0a0716; --lq-sup2: #262138; --lq-e: 2; position: relative; box-sizing: border-box; display: flex; flex-direction: column; width: 520px; height: 520px; overflow: hidden; background: var(--lq-sup); color: #fff; line-height: 1; }
 .lq-ob.lq-pixel { --lq-sup: #0a0a26; --lq-sup2: #24244a; }
 .lq-ob.lq-colagem { --lq-sup: #f3e9d2; --lq-sup2: #d9ccae; color: var(--lq-k); }
@@ -19,7 +18,7 @@
 .lq-ob .lq-st span.lq-cs { background: #ff9d1c; color: var(--lq-k); }
 .lq-ob .lq-st span.lq-ac { background: var(--lq-p); color: var(--lq-k); }
 .lq-ob .lq-st span.lq-kk { background: #5a5570; color: #fff; }
-.lq-ob.lq-olhar .lq-st span { font: 400 27px/1.1 'OSC Anton'; transform: skewX(-12deg); }
+.lq-ob.lq-olhar .lq-st span { font: 400 27px/1.1 'LQ Anton'; transform: skewX(-12deg); }
 .lq-ob.lq-tm .lq-st span { font-family: var(--lq-ft); font-size: 27px; }
 .lq-ob.lq-constelacao .lq-st span { border-radius: 20px; }
 /* os cartões da mesa em dobro: 240 de largura vira 480 */
@@ -27,7 +26,7 @@
 .lq-ob .lq-topo { display: flex; align-items: stretch; gap: 10px; }
 .lq-ob .lq-topo > div { flex: 1; min-width: 0; align-self: center; }
 .lq-ob .lq-nome { display: block; overflow: hidden; font: 400 36px/1 'OSC Jersey'; white-space: nowrap; }
-.lq-ob.lq-olhar .lq-nome { font: 400 27px/1.25 'OSC Anton'; }
+.lq-ob.lq-olhar .lq-nome { font: 400 27px/1.25 'LQ Anton'; }
 .lq-ob.lq-tm .lq-nome { font-family: var(--lq-ft); font-size: 28px; }
 .lq-ob .lq-ro .lq-bx { flex: 1; }
 .lq-ob.lq-acao .lq-nome { color: var(--lq-p); }
@@ -38,5 +37,64 @@
 .lq-ob.lq-colagem .lq-ro u s { font-size: 16px; }
 .lq-ob .lq-topo .lq-idt { display: -webkit-box; height: auto; max-height: 38px; font-size: 19px; line-height: 19px; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .lq-ob.lq-tm .lq-topo .lq-idt { font-size: 17px; line-height: 18px; }
-.lq-ob .lq-ro.lq-x { margin-top: 1px; }
-.lq-ob .lq-ro.lq-x u { min-width: 18px; }
+
+/* ---- moldura da webcam: 640 por 560, com 560 de moldura e 80 de folga para o avatar ---- */
+.lq-ob.lq-wc { display: block; background: none; }
+.lq-wc .lq-foto { position: absolute; right: 0; bottom: 124px; width: 400px; height: 380px; border: 0; background: none; }
+.lq-wc .lq-foto > img { filter: drop-shadow(3px 0 0 var(--lq-k)) drop-shadow(-3px 0 0 var(--lq-k)) drop-shadow(0 -3px 0 var(--lq-k)); }
+.lq-wc.lq-esq .lq-foto { right: auto; left: 0; }
+.lq-wc .lq-foto > strong { font-size: 160px; }
+.lq-wc .lq-faixa { position: absolute; left: 0; bottom: 0; width: 560px; height: 140px; isolation: isolate; }
+.lq-wc.lq-esq .lq-faixa { left: 80px; }
+.lq-wc .lq-faixa > i { position: absolute; inset: 0; z-index: -1; background: linear-gradient(var(--lq-p) 0 7px, var(--lq-sup) 7px); }
+.lq-wc .lq-dados { width: 280px; height: 70px; padding: 6px 9px 2px 10px; background: none; }
+.lq-wc .lq-ro { gap: 7px; height: 30px; }
+.lq-wc .lq-ro.lq-v .lq-bx { height: 17px; }
+.lq-wc .lq-ro.lq-m .lq-bx { height: 13px; }
+.lq-wc .lq-ro.lq-m .lq-bx { min-width: 0; }
+.lq-wc .lq-ro u { width: auto; }
+.lq-wc .lq-dupla { display: flex; gap: 10px; }
+.lq-wc .lq-dupla .lq-m { flex: 1; min-width: 0; }
+.lq-wc .lq-ro.lq-x { gap: 4px; }
+.lq-wc .lq-ro.lq-x svg { width: 17px; height: 17px; }
+.lq-wc .lq-ro.lq-x svg.lq-pf { margin-left: 5px; }
+.lq-wc .lq-ro.lq-x::after, .lq-wc .lq-ro.lq-x span { display: none; }
+.lq-wc .lq-st { left: 10px; right: auto; bottom: 150px; max-width: 200px; flex-direction: column; align-items: flex-start; }
+.lq-wc.lq-esq .lq-st { left: auto; right: 10px; align-items: flex-end; }
+.lq-wc.lq-pinceladas .lq-faixa > i { inset: -10px -8px -8px; background: var(--lq-sup); -webkit-mask: var(--lq-m-carta) 0 0/100% 100%; mask: var(--lq-m-carta) 0 0/100% 100%; }
+.lq-wc.lq-pixel .lq-faixa > i { background: var(--lq-sup); box-shadow: inset 0 0 0 6px var(--lq-p); }
+.lq-wc.lq-olhar .lq-faixa > i { background: linear-gradient(94deg, #fff 0 10px, var(--lq-p) 10.5px 16px, var(--lq-sup) 16.5px); }
+.lq-wc.lq-constelacao .lq-faixa > i { border-radius: 14px; background: var(--lq-sup); box-shadow: inset 0 0 0 4px #ffe0a0; }
+.lq-wc.lq-colagem .lq-faixa > i { background: radial-gradient(#0a07161c 2.4px, #0000 3px) 0 0/12px 12px, linear-gradient(var(--lq-p) 0 7px, #fff 7px 13px, var(--lq-sup) 13px); }
+.lq-wc .lq-st { flex-wrap: nowrap; }
+.lq-wc:is(.lq-olhar, .lq-constelacao) .lq-ro .lq-bx { margin-right: 7px; }
+
+/* ---- cartão do jogador: 980 por 480, com o furo da câmera em 16:9 ---- */
+.lq-ob.lq-ct { display: block; background: none; }
+.lq-ct .lq-furo { position: absolute; left: 16px; top: 62px; width: 600px; height: 338px; box-shadow: 0 0 0 5px var(--lq-p), 0 0 0 1000px var(--lq-sup); }
+.lq-ct .lq-fundo { position: absolute; left: 637px; top: 57px; width: 327px; height: 348px; background: linear-gradient(200deg, color-mix(in srgb, var(--lq-p) 55%, var(--lq-sup)), var(--lq-sup2) 75%); }
+.lq-ct .lq-foto { position: absolute; left: 590px; top: 8px; width: 382px; height: 397px; border: 0; background: none; }
+.lq-ct .lq-foto > img { filter: drop-shadow(3px 0 0 var(--lq-k)) drop-shadow(-3px 0 0 var(--lq-k)) drop-shadow(0 -3px 0 var(--lq-k)); }
+.lq-ct .lq-foto > strong { font-size: 180px; }
+.lq-ct .lq-cab { position: absolute; left: 18px; top: 0; display: flex; align-items: center; gap: 18px; width: 590px; height: 56px; }
+.lq-ct .lq-nome { flex: 0 1 auto; min-width: 0; font-size: 54px; }
+.lq-ct.lq-olhar .lq-nome { font-size: 42px; }
+.lq-ct.lq-tm .lq-nome { font-size: 42px; }
+.lq-ct .lq-idt { flex: 1 1 0; min-width: 0; height: auto; margin: 0; font-size: 30px; line-height: 34px; }
+.lq-ct.lq-tm .lq-idt { font-size: 27px; }
+.lq-ct .lq-st { left: 26px; right: auto; bottom: 90px; max-width: 560px; }
+.lq-ct .lq-dados { position: absolute; left: 0; bottom: 0; display: flex; align-items: center; gap: 11px; width: 490px; height: 37px; padding: 0 9px; background: none; }
+.lq-ct .lq-dados .lq-ro:not(.lq-x) { flex: 1; min-width: 0; gap: 7px; }
+.lq-ct .lq-ro.lq-v { flex-grow: 1.4 !important; }
+.lq-ct .lq-ro .lq-bx { min-width: 0; height: 15px !important; }
+.lq-ct .lq-ro u { width: auto; }
+.lq-ct .lq-ro.lq-x { gap: 4px; }
+.lq-ct .lq-ro.lq-x svg { width: 17px; height: 17px; }
+.lq-ct .lq-ro.lq-x svg.lq-pf { margin-left: 5px; }
+.lq-ct .lq-ro.lq-x::after, .lq-ct .lq-ro.lq-x span { display: none; }
+.lq-ct:is(.lq-olhar, .lq-constelacao) .lq-ro .lq-bx { margin-right: 7px; }
+.lq-ct.lq-esq .lq-furo { left: 364px; }
+.lq-ct.lq-esq .lq-fundo { left: 16px; }
+.lq-ct.lq-esq .lq-foto { left: 8px; }
+.lq-ct.lq-esq .lq-cab { left: 366px; }
+.lq-ct.lq-esq .lq-st { left: 374px; }

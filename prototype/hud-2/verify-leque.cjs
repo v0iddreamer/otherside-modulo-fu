@@ -336,7 +336,7 @@ async function main(){
     assert.equal(await p.locator('.osc-fan:visible').count(),1);
   });
 
-  /** Pasta persistente de mentira: um servidor à parte guarda as imagens. */
+  /** Pasta de avatares de mentira: um servidor à parte guarda as imagens. */
   const obsTable=async p=>{
     const files=new Map(),log=[];
     const srv=require('http').createServer((q,r)=>{const f=files.get(new URL(q.url,'http://x').pathname);r.writeHead(f?200:404,f?{'content-type':'image/png','access-control-allow-origin':'*'}:{});r.end(f)});
@@ -344,10 +344,10 @@ async function main(){
     const base=`http://127.0.0.1:${srv.address().port}/`;
     await p.exposeFunction('gravado',(name,bytes)=>{files.set('/'+name,Buffer.from(bytes));log.push({name,at:Date.now()})});
     await p.evaluate(base=>{
-      Object.assign(config,{obsOn:true,obsLook:{}});
-      foundry.utils.getRoute=s=>s.includes('/storage/')?base+s.split('/storage/')[1]:'/'+s.replace('modules/otherside-modulo-fu/','');
-      foundry.applications.apps={FilePicker:{implementation:{async uploadPersistent(id,dir,file,body,opts){
-        if(dir!==''||opts.notify)throw Error('destino');
+      Object.assign(config,{obsOn:true,obsLook:{format:'quadro'}});
+      foundry.utils.getRoute=s=>s.startsWith('otherside-avatares/')?base+s.split('/')[1]:'/'+s.replace('modules/otherside-modulo-fu/','');
+      foundry.applications.apps={FilePicker:{implementation:{async browse(){if(!window.pasta)throw Error('não existe')},async createDirectory(where,dir){if(window.pasta)throw Error('já existe');window.pasta=where+':'+dir},async upload(where,dir,file,body,opts){
+        if(window.pasta!==where+':'+dir||where!=='data'||dir!=='otherside-avatares'||opts.notify)throw Error('destino');
         await gravado(file.name,[...new Uint8Array(await file.arrayBuffer())]);
         return {path:file.name};
       }}}};
@@ -370,8 +370,8 @@ async function main(){
     });
     for(let i=0;i<60&&srv.files.size<4;i++)await p.waitForTimeout(250);
     await p.waitForTimeout(1200);
-    assert.deepEqual([...srv.files.keys()].sort(),['cain','img-src-x-onerror-alert-1','luna','sussubean'].map(x=>`/retrato-${x}.png`),'uma imagem por herói');
-    const full=await look(p,srv.files.get('/retrato-cain.png'));
+    assert.deepEqual([...srv.files.keys()].sort(),['cain','img-src-x-onerror-alert-1','luna','sussubean'].map(x=>`/${x}.png`),'uma imagem por herói');
+    const full=await look(p,srv.files.get('/cain.png'));
     assert.deepEqual([full.w,full.h],[520,600]);
     assert.equal(full.clear,0,'fundo do quadro com furo');
     assert.ok(full.pv>200,'barra de vida não saiu na imagem');
@@ -383,11 +383,28 @@ async function main(){
     await p.evaluate(()=>{dano('h0',20);setTimeout(()=>dano('h0',20),500)});
     await p.waitForTimeout(3600);
     const again=srv.log.slice(count);
-    assert.ok(again.length&&again.every(x=>x.name==='retrato-cain.png'),'só quem mudou é gravado');
+    assert.ok(again.length&&again.every(x=>x.name==='cain.png'),'só quem mudou é gravado');
     // o OBS compara segundos inteiros: duas gravações no mesmo segundo esconderiam a última
     again.slice(1).forEach((x,k)=>assert.ok(x.at-again[k].at>1000,'gravações coladas'));
-    const less=await look(p,srv.files.get('/retrato-cain.png'));
+    const less=await look(p,srv.files.get('/cain.png'));
     assert.ok(less.pv<full.pv,'a barra não desceu na imagem');
+    // moldura da webcam: transparente em cima, faixa sólida embaixo, avatar do lado pedido
+    for(const side of ['direita','esquerda']){
+      const from=srv.log.length;
+      await p.evaluate(side=>{config.obsLook={side};Hooks.callAll('updateActor',mesa.cs[0].actor)},side);
+      for(let i=0;i<60&&!srv.log.slice(from).some(x=>x.name==='cain.png');i++)await p.waitForTimeout(200);
+      const cam=await p.evaluate(async b=>{const i=await createImageBitmap(new Blob([new Uint8Array(b)]));const c=new OffscreenCanvas(i.width,i.height).getContext('2d',{willReadFrequently:true});c.drawImage(i,0,0);const at=(x,y,w,h)=>{const d=c.getImageData(x,y,w,h).data;let n=0;for(let k=3;k<d.length;k+=4)n+=d[k]>200;return n/(w*h)};return {w:i.width,h:i.height,left:at(0,0,220,380),right:at(420,0,220,380),band:at(100,450,440,90)}},[...srv.files.get('/cain.png')]);
+      assert.deepEqual([cam.w,cam.h],[640,560]);
+      assert.ok(cam.band>.99,`faixa com furo ${cam.band}`);
+      const [with_,free]=side==='direita'?[cam.right,cam.left]:[cam.left,cam.right];
+      assert.ok(with_>.1&&free<.05,`avatar do lado errado ${JSON.stringify(cam)}`);
+    }
+    // cartão do jogador: o furo da câmera fica vazio, o resto fechado
+    const from=srv.log.length;
+    await p.evaluate(()=>{config.obsLook={format:'cartao'};Hooks.callAll('updateActor',mesa.cs[0].actor)});
+    for(let i=0;i<60&&!srv.log.slice(from).some(x=>x.name==='cain.png');i++)await p.waitForTimeout(200);
+    const hole=await p.evaluate(async b=>{const i=await createImageBitmap(new Blob([new Uint8Array(b)]));const c=new OffscreenCanvas(i.width,i.height).getContext('2d',{willReadFrequently:true});c.drawImage(i,0,0);const at=(x,y,w,h)=>{const d=c.getImageData(x,y,w,h).data;let n=0;for(let k=3;k<d.length;k+=4)n+=d[k]>0;return n/(w*h)};return [i.width,i.height,at(20,66,540,240),at(0,410,980,70)]},[...srv.files.get('/cain.png')]);
+    assert.deepEqual(hole,[980,480,0,1]);
     srv.close();
   });
 
@@ -490,14 +507,15 @@ async function main(){
     await p.click('[data-a=copiar]');
     await p.waitForFunction(()=>/envio ligado/.test(document.querySelector('.lq-obs output').textContent));
     assert.equal(srv.files.size,4);
-    assert.equal(await p.evaluate(()=>copiado),'%localappdata%\\FoundryVTT\\Data\\modules\\otherside-modulo-fu\\storage\\retrato-cain.png');
+    assert.equal(await p.evaluate(()=>copiado),'%localappdata%\\FoundryVTT\\Data\\otherside-avatares');
     const [w]=await Promise.all([p.context().waitForEvent('page'),p.evaluate(()=>{document.querySelector('.lq-passos details').open=true;document.querySelector('[data-a=janela]').click()})]);
     await w.waitForFunction(()=>document.querySelector('img')?.naturalWidth===520);
     await w.close();
     const before=await p.getAttribute('.lq-previa img','src');
+    assert.equal(await p.locator('.lq-obs [name=side]').isVisible(),false);
     await p.selectOption('.lq-obs [name=back]','nada');
     await p.waitForFunction(src=>document.querySelector('.lq-previa img')?.src!==src&&/gravada/.test(document.querySelector('.lq-obs output').textContent),before);
-    assert.ok((await look(p,srv.files.get('/retrato-cain.png'))).clear>=0);
+    assert.ok((await look(p,srv.files.get('/cain.png'))).clear>=0);
     srv.close();
   });
   for(const style of ['pinceladas','pixel','olhar','colagem','constelacao'])run(`acampamento sem sobreposição ${style}`,{style,role:'mestre'},async p=>{

@@ -1,7 +1,8 @@
 /**
- * Retratos para o OBS: um quadro por herói, com fundo liso, retrato, vida e status, em imagem pronta.
+ * Retratos para o OBS: uma imagem por herói, com avatar, vida e status.
  *
- * O computador do mestre ativo desenha cada quadro (card.mjs) e grava um PNG na pasta persistente do módulo.
+ * O computador do mestre ativo desenha cada quadro (card.mjs) e grava um PNG em
+ * Data/otherside-avatares, uma pasta só deles, fácil de achar no Windows.
  * O OBS usa uma fonte "Imagem" apontada para esse arquivo: ele mesmo olha a data a cada segundo e recarrega.
  * Fonte "Navegador" não serve: o Foundry não deixa páginas de módulo rodarem e o OBS 33 bloqueia arquivo local
  * que busca algo em localhost. A imagem só leva o que já
@@ -16,12 +17,12 @@ import { eyesOf, guessEyes, adjustEyes } from '../leque/eyes.mjs';
 import { currentStyle, currentColors, LEQUE_STYLES } from '../leque/layout.mjs';
 import { identityOf, toneOf } from '../leque/hud.mjs';
 import { slug } from '../../explore-travel.mjs';
-import { heroImage, borrowed, SIDE } from './card.mjs';
+import { heroImage, borrowed, size } from './card.mjs';
 
 /** O OBS compara a data do arquivo em segundos: duas gravações no mesmo segundo esconderiam a última. */
 const EVERY = 1100;
 /** O que o quadro mostra. Uma escolha para a mesa toda, para os heróis combinarem na live. */
-const LOOK = { crop: 'rosto', back: 'quadro', style: '', mp: true, extra: true, ident: true };
+const LOOK = { format: 'webcam', side: 'direita', crop: 'rosto', back: 'quadro', style: '', mp: true, extra: true, ident: true };
 const look = () => ({ ...LOOK, ...setting('obsLook') });
 const HOOKS = ['updateActor', 'createActiveEffect', 'updateActiveEffect', 'deleteActiveEffect', 'createCombat', 'updateCombat', 'createCombatant', 'updateCombatant', 'deleteCombatant', 'deleteCombat', `${MODULE_ID}.golpe`];
 
@@ -84,7 +85,7 @@ export async function snapshot() {
       id: actor.id, nome: actor.name, identidade: identityOf(actor),
       arte: { olhar: art, token: await tokenArt(actor, combatant) },
       olhar: await eyes(actor, art),
-      pv: [r.hp.value, r.hp.max], pm: [r.mp.value, r.mp.max], pi: r.ip.max ? [r.ip.value, r.ip.max] : null, pf: r.fp,
+      pv: [r.hp.value, r.hp.max], pm: [r.mp.value, r.mp.max], pi: r.ip.max ? r.ip.value : null, pf: r.fp,
       crise: !down && FU.inCrisis(actor), caido: down,
       situacao: active && combatant?.id === active.id ? 'agindo' : aimed.has(actorKey(actor)) ? 'mira' : '',
       cor: toneOf(actor),
@@ -95,20 +96,29 @@ export async function snapshot() {
 }
 
 /* ------------------------------------------------------------------ gravação */
-/** Nome do arquivo de um herói: legível na janela do OBS. Dois heróis com o mesmo nome ganham o id. */
+/** Nome do arquivo de um herói: legível na pasta. Dois heróis com o mesmo nome ganham o id. */
 export function fileName(id) {
   const all = heroes().map(({ actor }) => ({ id: actor.id, name: slug(actor.name) || actor.id }));
   const mine = all.find((x) => x.id === id)?.name ?? id;
-  return `retrato-${mine}${all.filter((x) => x.name === mine).length > 1 ? `-${id}` : ''}.png`;
+  return `${mine}${all.filter((x) => x.name === mine).length > 1 ? `-${id}` : ''}.png`;
 }
-/** Pasta padrão no Windows. O seletor de arquivos aceita o atalho %localappdata% colado no nome. */
-const FOLDER = `%localappdata%\\FoundryVTT\\Data\\modules\\${MODULE_ID}\\storage\\`;
-const address = (name) => new URL(route(`modules/${MODULE_ID}/storage/${name}`), location.origin).href;
+const DIR = 'otherside-avatares';
+/** Pasta padrão no Windows: o Explorador entende o atalho %localappdata% colado na barra de endereço. */
+const FOLDER = `%localappdata%\\FoundryVTT\\Data\\${DIR}`;
+const address = (name) => new URL(route(`${DIR}/${name}`), location.origin).href;
 
+let folder = null;
 async function upload(name, blob) {
   const picker = foundry.applications?.apps?.FilePicker?.implementation ?? globalThis.FilePicker;
-  if (!picker?.uploadPersistent) throw Error('Este Foundry não oferece gravação persistente.');
-  const result = await picker.uploadPersistent(MODULE_ID, '', new File([blob], name, { type: 'image/png' }), {}, { notify: false });
+  // a pasta é criada uma vez; se já existe, abrir basta
+  folder ??= picker.browse('data', DIR).catch(() => picker.createDirectory('data', DIR, {}));
+  try {
+    await folder;
+  } catch (err) {
+    folder = null;
+    throw err;
+  }
+  const result = await picker.upload('data', DIR, new File([blob], name, { type: 'image/png' }), {}, { notify: false });
   if (!result || result.error || result.success === false) throw Error(result?.error || 'O servidor recusou a gravação.');
 }
 
@@ -164,7 +174,8 @@ function queue() {
 /* ------------------------------------------------------------------ o lado do OBS */
 /** Os mesmos quadros numa janela comum, para a captura de janela do OBS. Não passa pelo servidor. */
 function openWindow(ids) {
-  const w = window.open('', 'osc-retratos', `popup,width=${SIDE * Math.min(ids.length, 3)},height=${SIDE}`);
+  const [wide, high] = size(look());
+  const w = window.open('', 'osc-retratos', `popup,width=${wide * Math.min(ids.length, 3)},height=${high}`);
   if (!w) return false;
   w.document.title = 'OtherSide · Retratos';
   w.document.body.style.cssText = 'margin:0;display:flex;background:#0a0716;overflow:hidden';
@@ -187,7 +198,7 @@ async function published(id) {
   if (!answer.ok || !answer.headers.get('content-type')?.startsWith('image/')) throw Error(`o endereço da imagem respondeu ${answer.status}`);
 }
 
-/** Janela do mestre: escolher o que aparece, ver o quadro de verdade e copiar o endereço da imagem. */
+/** Janela do mestre: escolher o que aparece, ver o quadro de verdade e copiar o endereço da pasta. */
 export async function openPortraits() {
   if (!allowed()) return ui.notifications.warn('Os retratos do OBS são ligados pelo mestre ativo, fora da transmissão.');
   if (document.querySelector('.lq-obs')) return;
@@ -203,17 +214,21 @@ export async function openPortraits() {
     <div class="j-corpo lq-colunas"><form>
       ${check('on', 'Enviar vida e status para o OBS', setting('obsOn') === true)}
       ${select('hero', 'Herói', list.map((a) => [a.id, a.name]))}
-      ${select('crop', 'Imagem', [['rosto', 'Rosto'], ['olhar', 'Só o olhar'], ['token', 'Token inteiro']])}
-      ${select('back', 'Fundo', [['quadro', 'Liso, igual ao cartão'], ['nada', 'Transparente atrás do retrato']])}
+      ${select('format', 'Formato', [['webcam', 'Moldura da webcam'], ['cartao', 'Cartão do jogador'], ['quadro', 'Quadro solto']])}
+      <div class="lq-menos-quadro">${select('side', 'Avatar', [['direita', 'À direita'], ['esquerda', 'À esquerda']])}</div>
+      <div class="lq-so-quadro">${select('crop', 'Imagem', [['rosto', 'Rosto'], ['olhar', 'Só o olhar'], ['token', 'Token inteiro']])}
+      ${select('back', 'Fundo', [['quadro', 'Liso, igual ao cartão'], ['nada', 'Transparente atrás do retrato']])}</div>
       ${select('style', 'Estilo', [['', 'Igual à mesa'], ...Object.entries(LEQUE_STYLES)])}
-      ${check('ident', 'Mostrar Identidade')}${check('mp', 'Mostrar PM')}${check('extra', 'Mostrar PI e PF')}
+      <div class="lq-menos-webcam">${check('ident', 'Mostrar Identidade')}</div>${check('mp', 'Mostrar PM')}${check('extra', 'Mostrar PI e PF')}
     </form><div><div class="lq-previa"></div><output role="status"></output></div>
-    <section class="lq-passos"><h3>Como colocar no OBS</h3><p>É uma vez só por herói. Depois a vida, as condições e os pontos mudam sozinhos no OBS, um ou dois segundos depois da mesa.</p>
-      <ol><li>No OBS, em <b>Fontes</b>, clique em <b>+</b> e escolha <b>Imagem</b>.</li>
-      <li><button type="button" data-a="copiar" class="is-main">Copiar endereço</button> <span class="lq-arquivo"></span></li>
-      <li>No OBS, clique em <b>Procurar</b>, cole no campo <b>Nome</b> e abra.</li></ol>
-      <p>O OBS precisa estar no mesmo computador que o Foundry. Deixe o Foundry aberto com o mestre: é ele que grava as imagens.</p>
-      <details><summary>Não achou o arquivo, ou outras opções</summary><p>Na tela inicial do Foundry, em Configuração, veja o <b>Caminho de dados do usuário</b>. Dentro dele, abra Data, modules, ${MODULE_ID}, storage.</p><div class="j-fichas"><button type="button" data-a="dano">Testar dano</button><button type="button" data-a="olhar">Ajustar olhar</button><button type="button" data-a="janela">Abrir em janela</button></div>
+    <section class="lq-passos"><h3>Como colocar no OBS</h3>
+      <ol><li><button type="button" data-a="copiar" class="is-main">Copiar pasta</button></li>
+      <li>Abra uma pasta qualquer do Windows, cole na <b>barra de endereço</b> e aperte Enter. Ali há uma imagem por herói.</li>
+      <li>Arraste as imagens para dentro da cena no OBS.</li>
+      <li class="lq-so-webcam">Ajuste cada uma até a <b>faixa</b> ficar da largura da moldura da webcam, encostada embaixo.</li>
+      <li class="lq-so-cartao">Ponha a webcam <b>atrás</b> do cartão, na lista de Fontes, e ajuste-a ao espaço vazio.</li></ol>
+      <p>É uma vez só. Depois tudo muda sozinho, um ou dois segundos depois da mesa. O OBS precisa estar no mesmo computador que o Foundry, com o mestre conectado.</p>
+      <details><summary>Não achou a pasta, ou outras opções</summary><p>Na tela inicial do Foundry, em Configuração, veja o <b>Caminho de dados do usuário</b>. Dentro dele, abra Data e depois ${DIR}.</p><div class="j-fichas"><button type="button" data-a="dano">Testar dano</button><button type="button" data-a="olhar">Ajustar olhar</button><button type="button" data-a="janela">Abrir em janela</button></div>
       <small>Com o OBS em outro computador, use Abrir em janela e capture essa janela.</small></details></section></div>`;
   document.body.append(box);
   movable(box, box.querySelector('.j-topo'));
@@ -226,7 +241,7 @@ export async function openPortraits() {
     if (!box.isConnected) return viewers.delete(see);
     if (test) return;
     view.replaceChildren(...ids().map((id) => Object.assign(new Image(), { alt: '', src: images.get(id)?.href ?? '' })).filter((x) => x.getAttribute('src')));
-    box.querySelector('.lq-arquivo').textContent = `É a imagem ${fileName(ids()[0])}.`;
+    box.dataset.formato = f.format.value;
   };
   viewers.add(see);
   see();
@@ -241,7 +256,7 @@ export async function openPortraits() {
         await published(ids()[0]);
         out.textContent = done || `Ligado. Imagem gravada às ${new Date(last).toLocaleTimeString('pt-BR')}.`;
       } else out.textContent = done || 'Desligado: a prévia aparece só aqui.';
-      if (f.crop.value === 'token' && ids().some((id) => borrowed.get(id))) out.textContent += ' Sem imagem de token na ficha: usei a arte do personagem.';
+      if ((f.format.value !== 'quadro' || f.crop.value === 'token') && ids().some((id) => borrowed.get(id))) out.textContent += ' Sem imagem de token na ficha: usei a arte do personagem.';
     } catch (err) {
       out.textContent = `Não consegui: ${err.message}`;
       warn('retratos do OBS', err);
@@ -256,7 +271,7 @@ export async function openPortraits() {
     const { name } = ev.target;
     if (name === 'hero') return see();
     if (name === 'on') await game.settings.set(MODULE_ID, 'obsOn', f.on.checked);
-    else await game.settings.set(MODULE_ID, 'obsLook', { crop: f.crop.value, back: f.back.value, style: f.style.value, ident: f.ident.checked, mp: f.mp.checked, extra: f.extra.checked });
+    else await game.settings.set(MODULE_ID, 'obsLook', { format: f.format.value, side: f.side.value, crop: f.crop.value, back: f.back.value, style: f.style.value, ident: f.ident.checked, mp: f.mp.checked, extra: f.extra.checked });
     return refresh(name === 'on' && !f.on.checked ? 'Desligado. O OBS mantém a última imagem.' : '');
   });
   box.addEventListener('click', async (ev) => {
@@ -267,10 +282,9 @@ export async function openPortraits() {
     }
     if (a === 'copiar') {
       // quem copia o endereço quer usar: o envio liga junto
-      const path = FOLDER + fileName(ids()[0]);
-      const copied = await navigator.clipboard?.writeText(path).then(() => true, () => false);
+      const copied = await navigator.clipboard?.writeText(FOLDER).then(() => true, () => false);
       await turnOn();
-      await refresh(copied ? 'Endereço copiado e envio ligado. Agora é só colar no OBS.' : `Envio ligado. Copie este endereço: ${path}`);
+      await refresh(copied ? 'Pasta copiada e envio ligado. Cole na barra de endereço do Windows.' : `Envio ligado. Copie este endereço: ${FOLDER}`);
     }
     if (a === 'janela' && !openWindow(list.map((x) => x.id))) out.textContent = 'O navegador bloqueou a janela. Libere pop-ups para este endereço.';
     if (a === 'dano') {

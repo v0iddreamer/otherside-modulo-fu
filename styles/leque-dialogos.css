@@ -89,7 +89,7 @@
 .osc-janela .lq-estilos .j-op > span { height: 3em; padding: .2em; font: 400 1.05em/1 'OSC Jersey'; text-align: center; }
 .osc-janela .lq-estilos [data-op="pinceladas"] { -webkit-mask: var(--lq-m-barra) 0 0/100% 100%; mask: var(--lq-m-barra) 0 0/100% 100%; }
 .osc-janela .lq-estilos [data-op="pixel"] { box-shadow: inset 0 0 0 .2em #ff9c86; }
-.osc-janela .lq-estilos [data-op="olhar"] { clip-path: polygon(8% 0, 100% 6%, 93% 100%, 0 92%); font: 400 1.05em/1 'OSC Anton' !important; }
+.osc-janela .lq-estilos [data-op="olhar"] { clip-path: polygon(8% 0, 100% 6%, 93% 100%, 0 92%); font: 400 1.05em/1 'LQ Anton' !important; }
 .osc-janela .lq-estilos .j-op > span:is([data-op="olhar"], [data-op="colagem"], [data-op="constelacao"]) { height: 3.6em; }
 .osc-janela .lq-estilos .j-op > span[data-op="colagem"] { background: #f3e9d2; color: #14101f; font: 400 .85em/1 'LQ Slab'; clip-path: polygon(1% 4%, 30% 0, 62% 5%, 99% 1%, 97% 48%, 100% 95%, 66% 100%, 33% 95%, 2% 99%, 4% 50%); }
 .osc-janela .lq-estilos .j-op > span[data-op="constelacao"] { border: 2px solid #ffe0a0; border-radius: .5em 1.4em 1.4em .5em; background: #0d1444; color: #ffe0a0; font: 400 .8em/1 'LQ Philo'; }
@@ -223,3 +223,6 @@
 .osc-janela[data-layout="leque"][data-leque-style="colagem"] .osc-gc-difs button { padding: .4em .45em .5em; font-size: .84em; }
 /* o recorte cresce com a largura: a janela mais larga precisa de mais margem */
 .lq-obs[data-layout="leque"]:is([data-leque-style="colagem"], [data-leque-style="pinceladas"]) { padding-inline: 3.6em; }
+.lq-obs:not([data-formato="quadro"]) .lq-so-quadro, .lq-obs:not([data-formato="webcam"]) .lq-so-webcam, .lq-obs:not([data-formato="cartao"]) .lq-so-cartao,
+.lq-obs[data-formato="quadro"] .lq-menos-quadro, .lq-obs[data-formato="webcam"] .lq-menos-webcam { display: none; }
+.lq-obs form > div { display: grid; gap: inherit; }

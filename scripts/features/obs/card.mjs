@@ -8,9 +8,14 @@ import { MODULE_ID, esc, route } from '../../util.mjs';
 import { bar, percent, points } from '../leque/hud.mjs';
 import { THEMED } from '../leque/styles.mjs';
 
-/** Largura do quadro; a altura cresce com o token inteiro: um corpo em pé precisa dela. */
-export const SIDE = 520;
-const tall = (look) => (look.crop === 'token' ? 800 : 600);
+/**
+ * Formatos. webcam: transparente, feito para ficar por cima da moldura da câmera do jogador. A faixa tem a largura
+ * da moldura e cobre a borda de baixo; o avatar fica em pé atrás dela e só ele passa um pouco para o lado.
+ * cartao: a peça inteira do jogador, com um furo de 600 por 338 (16:9) para a câmera, que fica atrás no OBS.
+ * quadro: a ficha solta; a altura cresce com o token inteiro.
+ */
+const SIZES = { webcam: [640, 560], cartao: [980, 480] };
+export const size = (look) => SIZES[look.format] ?? [520, look.crop === 'token' ? 800 : 600];
 const SHEETS = ['leque', 'leque-obs'];
 const url = (path) => new URL(route(`modules/${MODULE_ID}/styles/${path}`), location.origin).href;
 
@@ -116,14 +121,15 @@ async function wholeBody(h) {
 }
 
 /** Recorta a arte no tamanho exato do espaço da foto. */
-async function photo(h, crop, w, high) {
+async function photo(h, crop, w, high, side) {
   const { el, w: aw, h: ah, box } = await (crop === 'token' ? wholeBody(h) : source(h.arte.olhar));
   const cv = Object.assign(document.createElement('canvas'), { width: w, height: high });
   const ctx = cv.getContext('2d');
   ctx.imageSmoothingQuality = 'high';
   if (crop === 'token') {
     const k = Math.min(w / box.w, (high - 12) / box.h);
-    ctx.drawImage(el, (w - box.w * k) / 2 - box.x * k, high - (box.y + box.h) * k, aw * k, ah * k);
+    const rest = w - box.w * k;
+    ctx.drawImage(el, (side === 'direita' ? rest : side === 'esquerda' ? 0 : rest / 2) - box.x * k, high - (box.y + box.h) * k, aw * k, ah * k);
   } else {
     // o olhar é uma faixa; o rosto abre a mesma faixa para cima e para baixo
     const o = h.olhar;
@@ -142,28 +148,47 @@ function markup(h, theme, look) {
   const tags = [h.caido ? ['CAÍDO', 'lq-kk'] : acting ? ['AGINDO', 'lq-ac'] : h.situacao === 'mira' ? ['NA MIRA', 'lq-ac'] : null, h.crise && ['CRISE', 'lq-cs'], ...h.condicoes.slice(0, 4).map((c) => [c.toLocaleUpperCase('pt-BR'), ''])].filter(Boolean);
   const row = (label, kind, [value, max], crisis) => `<div class="lq-ro ${kind}"><span>${label}</span>${bar(percent({ value, max }), `${kind}${crisis ? ' lq-cr' : ''}`)}<u>${value}<s>/${max}</s></u></div>`;
   const [b, p, n] = theme.cores;
+  const [w, high] = size(look);
+  const vars = `--lq-b:${b};--lq-p:${h.cor ?? p};--lq-nb:${n};width:${w}px;height:${high}px`;
+  const face = [acting && 'lq-acao', h.caido && 'lq-caido'];
+  if (look.format === 'cartao') {
+    const names = ['lq-ob', 'lq-ct', `lq-${style}`, THEMED.has(style) && 'lq-tm', look.side === 'esquerda' && 'lq-esq', ...face].filter(Boolean).join(' ');
+    return `<div class="${names}" data-lq-tx="${esc(theme.textura)}" style="${vars}"><div class="lq-furo"></div><div class="lq-fundo"></div><div class="lq-foto"></div>
+      <div class="lq-cab"><b class="lq-nome">${esc(h.nome)}</b>${look.ident && h.identidade ? `<small class="lq-idt">${esc(h.identidade)}</small>` : ''}</div>
+      <div class="lq-st">${tags.slice(0, 3).map(([t, k]) => `<span class="${k}">${esc(t)}</span>`).join('')}</div>
+      <div class="lq-dados">${row('PV', 'lq-v', h.pv, h.crise)}${look.mp ? row('PM', 'lq-m', h.pm) : ''}${look.extra ? points(h.pi, h.pf) : ''}</div></div>`;
+  }
+  if (look.format === 'webcam') {
+    const names = ['lq-ob', 'lq-wc', `lq-${style}`, THEMED.has(style) && 'lq-tm', look.side === 'esquerda' && 'lq-esq', ...face].filter(Boolean).join(' ');
+    return `<div class="${names}" data-lq-tx="${esc(theme.textura)}" style="${vars}"><div class="lq-foto"></div>
+      <div class="lq-st">${tags.slice(0, 2).map(([t, k]) => `<span class="${k}">${esc(t)}</span>`).join('')}</div>
+      <div class="lq-faixa"><i></i><div class="lq-dados">${row('PV', 'lq-v', h.pv, h.crise)}
+        <div class="lq-dupla">${look.mp ? row('PM', 'lq-m', h.pm) : ''}${look.extra ? points(h.pi, h.pf) : ''}</div></div></div></div>`;
+  }
   const names = ['lq-ob', `lq-${style}`, THEMED.has(style) && 'lq-tm', `lq-c-${look.crop}`, look.back === 'nada' && 'lq-vazado', acting && 'lq-acao', h.caido && 'lq-caido'].filter(Boolean).join(' ');
-  return `<div class="${names}" data-lq-tx="${esc(theme.textura)}" style="--lq-b:${b};--lq-p:${h.cor ?? p};--lq-nb:${n};height:${tall(look)}px">
+  return `<div class="${names}" data-lq-tx="${esc(theme.textura)}" style="${vars}">
     <div class="lq-foto"><div class="lq-st">${tags.map(([t, k]) => `<span class="${k}">${esc(t)}</span>`).join('')}</div></div>
     <div class="lq-dados"><div class="lq-topo"><div><b class="lq-nome">${esc(h.nome)}</b>${look.ident && h.identidade ? `<small class="lq-idt">${esc(h.identidade)}</small>` : ''}</div></div>
-    ${row('PV', 'lq-v', h.pv, h.crise)}${look.mp ? row('PM', 'lq-m', h.pm) : ''}${look.extra ? points(h.pi && { value: h.pi[0], max: h.pi[1] }, h.pf) : ''}</div></div>`;
+    ${row('PV', 'lq-v', h.pv, h.crise)}${look.mp ? row('PM', 'lq-m', h.pm) : ''}${look.extra ? points(h.pi, h.pf) : ''}</div></div>`;
 }
 
-async function shoot(card, css, high) {
+async function shoot(card, css, [w, high]) {
   const xml = new XMLSerializer().serializeToString(card);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${SIDE}" height="${high}"><style>${css.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</style><foreignObject width="100%" height="100%">${xml}</foreignObject></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${high}"><style>${css.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</style><foreignObject width="100%" height="100%">${xml}</foreignObject></svg>`;
   const img = new Image();
   img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   await img.decode();
-  const cv = Object.assign(document.createElement('canvas'), { width: SIDE, height: high });
+  const cv = Object.assign(document.createElement('canvas'), { width: w, height: high });
   cv.getContext('2d').drawImage(img, 0, 0);
   return new Promise((done, fail) => cv.toBlob((b) => (b ? done(b) : fail(Error('a imagem saiu vazia'))), 'image/png'));
 }
 
 /** Imagem do quadro de um herói. */
 export async function heroImage(h, theme, look) {
+  const [wide, high] = size(look);
+  const crop = SIZES[look.format] ? 'token' : look.crop;
   const host = document.createElement('div');
-  host.style.cssText = `position:fixed;left:-9999px;top:0;width:${SIDE}px;height:${tall(look)}px;visibility:hidden`;
+  host.style.cssText = `position:fixed;left:-9999px;top:0;width:${wide}px;height:${high}px;visibility:hidden`;
   const shadow = host.attachShadow({ mode: 'open' });
   shadow.innerHTML = markup(h, theme, look);
   const card = shadow.firstElementChild;
@@ -178,12 +203,13 @@ export async function heroImage(h, theme, look) {
   document.body.append(host);
   try {
     const name = card.querySelector('.lq-nome');
-    await document.fonts.load(getComputedStyle(name).font).catch(() => {});
-    if (name.scrollWidth > name.clientWidth) name.style.fontSize = `${Math.max(0.55, name.clientWidth / name.scrollWidth) * parseFloat(getComputedStyle(name).fontSize)}px`;
+    await document.fonts.load(getComputedStyle(card.querySelector('u')).font).catch(() => {});
+    if (name) await document.fonts.load(getComputedStyle(name).font).catch(() => {});
+    if (name && name.scrollWidth > name.clientWidth) name.style.fontSize = `${Math.max(0.55, name.clientWidth / name.scrollWidth) * parseFloat(getComputedStyle(name).fontSize)}px`;
     const box = card.querySelector('.lq-foto');
     try {
       const img = document.createElement('img');
-      img.src = await photo(h, look.crop, box.clientWidth, box.clientHeight);
+      img.src = await photo(h, crop, box.clientWidth, box.clientHeight, look.format === 'webcam' ? look.side : '');
       box.prepend(img);
     } catch (err) {
       console.warn(`${MODULE_ID} | retrato do OBS sem arte`, err);
@@ -192,5 +218,5 @@ export async function heroImage(h, theme, look) {
   } finally {
     host.remove();
   }
-  return shoot(card, css, tall(look));
+  return shoot(card, css, [wide, high]);
 }
