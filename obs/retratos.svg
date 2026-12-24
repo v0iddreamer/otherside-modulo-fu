@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100%" height="100%">
+  <title>OtherSide · Retratos</title>
+  <foreignObject width="100%" height="100%">
+    <html xmlns="http://www.w3.org/1999/xhtml">
+      <link rel="stylesheet" href="../styles/leque.css"/>
+      <link rel="stylesheet" href="../styles/leque-obs.css"/>
+      <div id="sai"></div>
+    </html>
+  </foreignObject>
+  <script href="retratos.js" xlink:href="retratos.js"/>
+</svg>

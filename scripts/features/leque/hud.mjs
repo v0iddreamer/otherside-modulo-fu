@@ -6,6 +6,7 @@
  *   frase      embaixo da faixa: quem, faz o quê, em quem
  *   grupo      embaixo, à esquerda: um cartão por herói, com o olhar dele
  *   leque      à direita: retrato de quem decide, os comandos à esquerda dele e as opções ao lado
+ *   ficha      acima do leque: o que faz a opção em foco ou a escolhida
  *   centro     evento, sala ou teste em andamento
  *   atingidos  no lugar do leque, quando uma criatura acerta heróis
  *   mestre     aba amarela que troca o leque pelas ferramentas da mesa
@@ -16,26 +17,31 @@
  */
 import { esc, setting, clamp, num, streamOn } from '../../util.mjs';
 import { res, inCrisis, statusIcons, artOf } from '../../fu.mjs';
-import { fitAll, frameAttr } from '../../art-fit.mjs';
+import { fitAll, frameAttr, FLAG_FRAME_LEQUE } from '../../art-fit.mjs';
 import { colorOf } from '../../hero-color.mjs';
 import { STYLES, THEMED, letters, element } from './styles.mjs';
 import { currentStyle, readable } from './layout.mjs';
-import { eyes, fitEyes } from './eyes.mjs';
+import { eyes, eyesOf, fitEyes } from './eyes.mjs';
 
 /** Medidas do desenho: o palco tem 1920 de largura e escala por igual. */
 const DESIGN_W = 1920;
 const DESIGN_MIN_H = 1000;
 const MIN_W = 1800;
-const PARTS = ['cri', 'fx', 'ac', 'sl', 'ctr', 'zn', 'gr', 'df', 'ok', 'aba', 'gav'];
+const PARTS = ['cri', 'fx', 'ac', 'sl', 'ctr', 'zn', 'gr', 'df', 'ok', 'aba', 'gav', 'info'];
 const DATA = ['act', 'x', 'il', 'v', 'id', 'cat', 'key', 'actor', 'te', 'd', 'lq'];
 const MAX_ITEMS = 7;
 const MIN_NAME = 25;
 const MAX_RIBS = 6;
+/** Sem o olhar ajustado, a arte larga pode passar das laterais do quadro: encolher deixaria o rosto pequeno. */
+const PORTRAIT_FIT = { fill: 0.98, maxW: 1.6 };
 /** Largura livre para os cartões do grupo antes de encostar no leque. */
 const GROUP_W = 960;
-/** Descrição da opção com os botões: largura comum e altura contada da última opção. */
+/** Botões da opção em foco: largura comum e altura contada da última opção. */
 const DESC_W = 440;
-const DESC_H = 190;
+const DESC_H = 140;
+/** Ficha da opção: menor e maior altura que ela pode ocupar acima do leque. */
+const INFO_MIN = 190;
+const INFO_MAX = 430;
 
 export const lequeOn = () => setting('enabled') !== false && setting('tableLayout') === 'leque';
 
@@ -43,6 +49,12 @@ const attrs = (o) => DATA.filter((k) => o?.[k] !== undefined && o[k] !== null).m
 const press = (o) => `${attrs(o)} role="button" tabindex="0"`;
 const cls = (...list) => list.filter(Boolean).join(' ');
 const upper = (s) => String(s ?? '').toLocaleUpperCase('pt-BR');
+/** A Identidade da ficha, a frase que define o personagem; sem ela, Tema e Origem. */
+function identityOf(actor) {
+  const r = actor.system?.resources ?? {};
+  const own = String(r.identity?.name ?? '').trim();
+  return own || [r.theme?.name, r.origin?.name].map((x) => String(x ?? '').trim()).filter(Boolean).join(' · ');
+}
 export const percent = (r) => (r.max > 0 ? clamp((r.value / r.max) * 100, 0, 100) : 0);
 
 /** Barra de vida, mana ou experiência. O desenho muda com o estilo; os blocos só aparecem no Pixel. */
@@ -100,6 +112,12 @@ function fold(items) {
 /** Primeira posição do leque usada por uma lista de n comandos. */
 const firstSlot = (n, style) => (style.eye ? Math.max(0, MAX_ITEMS - n) : n >= 7 ? 0 : n >= 5 ? 1 : n >= 2 ? 2 : 3);
 
+/** Quadro do retrato, para a janela AJUSTAR RETRATO. cut: parte de baixo que fica fora da tela. */
+export const portraitBox = () => {
+  const paint = Leque.style === STYLES.pinceladas;
+  return { flag: FLAG_FRAME_LEQUE, width: 720, height: paint ? 940 : 980, cut: paint ? 110 / 940 : 60 / 980, fit: PORTRAIT_FIT };
+};
+
 export const Leque = {
   root: null,
   /** @type {Record<string, HTMLElement>} */
@@ -129,7 +147,7 @@ export const Leque = {
     root.id = 'lq-st';
     root.hidden = true;
     root.innerHTML = `${PARTS.map((k) => `<div id="lq-${k}" hidden></div>`).join('')}
-      <div id="lq-hz" hidden><div id="lq-art"></div><div id="lq-fan"></div><div id="lq-ds"><p></p><b role="button" tabindex="0"></b><span role="button" tabindex="0" data-lq="volta">VOLTAR</span></div>
+      <div id="lq-hz" hidden><div id="lq-art"></div><div id="lq-fan"></div><div id="lq-ds"><b role="button" tabindex="0"></b><span role="button" tabindex="0" data-lq="volta">VOLTAR</span></div>
       <div id="lq-hero"></div><div id="lq-pl"></div><div id="lq-mais"></div></div>`;
     parent.appendChild(root);
     this.root = root;
@@ -275,9 +293,6 @@ export const Leque = {
     this.els.cri.className = cls(list.length > 8 && 'lq-muitas', list.length > 12 && 'lq-rola');
     this._set('fx', v.top ? `<b>${esc(upper(v.top[0]))}</b>${v.top[1] ? `<span>${esc(upper(v.top[1]))}</span>` : ''}${v.clock ? '<i></i>' : ''}${v.top[2] ? `<small>${esc(v.top[2])}</small>` : ''}` : '');
     this._set('ac', v.say ? `<span>${esc(upper(v.say[0]))}</span>${v.say[1] ? `<span class="lq-q">${esc(upper(v.say[1]))}</span>` : ''}${v.say[2] ? `<span class="lq-d">${v.sayHtml ?? esc(upper(v.say[2]))}</span>` : ''}` : '');
-    // frase comprida encolhe para caber até a borda
-    const free = this.root.offsetWidth - this.els.ac.offsetLeft - 30;
-    this.els.ac.style.transform = this.els.ac.offsetWidth > free ? `scale(${(free / this.els.ac.offsetWidth).toFixed(3)})` : 'none';
     this._set('sl', v.rooms ?? '');
     this._set('ctr', v.classic ? '' : v.center ?? '');
     this._set('zn', v.money ? esc(v.money) : '');
@@ -295,7 +310,8 @@ export const Leque = {
     const hits = v.hits ?? [];
     if (this._set('df', hits.join(''))) fitEyes(this.els.df);
     this.els.df.className = hits.length > 4 ? 'lq-n6' : hits.length > 2 ? 'lq-n4' : '';
-    this._set('ok', (v.ok ?? []).filter(Boolean).map((o) => {
+    // com as ferramentas abertas os botões da jogada saem: os dois ocupam o mesmo canto
+    this._set('ok', (fan?.tools ? [] : v.ok ?? []).filter(Boolean).map((o) => {
       const tag = o.go ? 'b' : 'span';
       return `<${tag} class="${cls(o.off && 'lq-fora', o.end && 'lq-fim')}"${o.off ? '' : press(o)}${o.title ? ` title="${esc(o.title)}"` : ''}>${esc(upper(o.label))}</${tag}>`;
     }).join(''));
@@ -307,6 +323,10 @@ export const Leque = {
     this.host.dataset.lqClassico = v.classic ? '1' : '0';
     if (!v.more) this.full = false;
     this._setFan(fan);
+    // frase comprida encolhe para caber até a borda, ou até a ficha da opção
+    const { ac, info } = this.els;
+    const free = (info.hidden ? this.root.offsetWidth : info.offsetLeft) - ac.offsetLeft - 30;
+    ac.style.transform = ac.offsetWidth > free ? `scale(${(free / ac.offsetWidth).toFixed(3)})` : 'none';
   },
 
   /** Os botões da jogada ficam entre o grupo e o retrato: sem lugar para todos numa linha, quebram em duas. */
@@ -341,19 +361,22 @@ export const Leque = {
         el.replaceChildren();
         el._h = '';
       }
+      this._set('info', '');
       this.root.classList.remove('lq-open');
       return;
     }
     // o retrato e a placa de quem decide
     const a = fan.gm ? null : fan.hero;
     const art = a ? fan.art ?? artOf(a) : '';
-    const img = a && !this.style.eye ? `<img class="lq-arte" src="${esc(art)}"${frameAttr(a)} alt="">` : '';
+    const face = a && eyesOf(a);
+    const img = a && !this.style.eye ? `<img class="lq-arte" src="${esc(art)}"${frameAttr(a, FLAG_FRAME_LEQUE)}${face ? ` data-rosto="${face.x},${face.y},${face.h}"` : ''} alt="">` : '';
     if (hero._h !== img) {
       hero.innerHTML = img;
       hero._h = img;
-      fitAll(hero, '.lq-arte', { fill: 0.98, maxW: 1.1 });
+      fitAll(hero, '.lq-arte', PORTRAIT_FIT);
     }
-    const plate = a ? `<div class="lq-plV" data-id="${esc(fan.id ?? a.id)}" data-actor="${esc(a.id)}"><small>${esc(fan.small ?? 'Vez de')}</small><b class="lq-nome">${esc(upper(a.name))}</b></div>` : '';
+    const identity = a ? identityOf(a) : '';
+    const plate = a ? `<div class="lq-plV" data-id="${esc(fan.id ?? a.id)}" data-actor="${esc(a.id)}"><small>${esc(fan.small ?? 'Vez de')}</small><b class="lq-nome">${esc(upper(a.name))}</b>${identity ? `<i>${esc(identity)}</i>` : ''}</div>` : '';
     if (pl._h !== plate) {
       pl.innerHTML = plate;
       pl._h = plate;
@@ -498,7 +521,11 @@ export const Leque = {
       el.style.transitionDelay = shown && !jump ? `${clamp(at, 0, 5) * 0.03}s` : '0s';
     });
 
-    this._describe(open ? subs[s.hot] : null, last, subs.length, s, zero[1] + lift);
+    const top = zero[1] + lift;
+    this._describe(open ? subs[s.hot] : null, last, subs.length, s, top, edges);
+    const pager = subs.length > MAX_RIBS ? (paint ? 185 : 110) : 60;
+    const about = open ? subs[s.hot] : fan.so ? items[s.i] : null;
+    this._inform(about, Math.min(...edges.map(([y]) => y - 60)), open ? { top: top - pager, right: zero[0] + st.shift + push } : null);
   },
 
   /** Quanto subir as opções (borda esquerda x, última em y) para não caírem em cima dos cartões do grupo. */
@@ -513,8 +540,22 @@ export const Leque = {
     return Math.max(0, y - floor);
   },
 
-  /** O que a opção faz, com o botão dela, embaixo da última. */
-  _describe(x, last, total, s, top) {
+  /** Ficha da opção em foco, solta acima do leque. top: até onde ela pode descer, na medida do leque; ribs: a lista ao lado. */
+  _inform(x, top, ribs) {
+    const said = [x?.no && x.why ? `<p class="lq-falta">${esc(x.why)}</p>` : '', x?.sum && x.sum !== x.text ? `<p class="lq-soma">${esc(x.sum)}</p>` : '', x?.text ? `<p>${esc(x.text)}</p>` : ''].join('');
+    const fresh = this._set('info', said ? `<div class="lq-info"><h4>${esc(x.label)}${x.cost || x.small ? `<small>${esc(x.cost || x.small)}</small>` : ''}</h4><div>${said}</div></div>` : '');
+    if (!said) return;
+    const { info, ctr } = this.els;
+    info.classList.toggle('lq-estreita', !ctr.hidden);
+    const k = this._fan.gm ? 0.62 : 0.7;
+    if (ribs && this.root.offsetWidth - ribs.right * k > info.offsetLeft) top = Math.min(top, ribs.top);
+    const room = this.root.offsetHeight - (1080 - top) * k - info.offsetTop - 12;
+    info.firstElementChild.style.maxHeight = `${clamp(room, INFO_MIN, INFO_MAX).toFixed(0)}px`;
+    if (fresh) info.firstElementChild.lastElementChild.scrollTop = 0;
+  },
+
+  /** O botão da opção em foco, embaixo da última. */
+  _describe(x, last, total, s, top, edges) {
     const { ds, mais } = this.els;
     ds.style.display = x ? '' : 'none';
     const more = x && total > MAX_RIBS;
@@ -522,18 +563,18 @@ export const Leque = {
     if (!x) return;
     const st = this.style;
     const inset = this._fan.gm ? st.dsGm : this.root.dataset.cena === 'combat' ? st.dsFight ?? st.ds : st.ds;
-    const at = `translate(${(-last[0] + inset).toFixed(1)}px,${(last[1] + 52).toFixed(1)}px)`;
+    // os botões não encostam nos comandos que estão na mesma altura
+    const y = last[1] + 52;
+    const wall = Math.max(0, ...edges.filter(([c]) => c > y - 45 && c < y + 95).map(([, w]) => w));
+    const at = `translate(${(-Math.max(last[0] - inset, wall ? wall + 24 : 0)).toFixed(1)}px,${y.toFixed(1)}px)`;
     ds.style.transform = at;
-    const [text, go, back] = ds.children;
+    const [go, back] = ds.children;
     const point = (el, o) => {
       for (const k of DATA) {
         if (o?.[k] === undefined || o[k] === null) delete el.dataset[k];
         else el.dataset[k] = o[k];
       }
     };
-    const said = x.no && x.why ? x.why : x.text ?? '';
-    if (text.textContent !== said) text.textContent = said;
-    text.classList.toggle('lq-falta', !!(x.no && x.why));
     go.style.display = x.off || !x.button ? 'none' : '';
     go.textContent = upper(x.button);
     point(go, x);

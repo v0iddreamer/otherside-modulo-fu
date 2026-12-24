@@ -3,11 +3,13 @@
  * Página dos retratos para o OBS. Lê o arquivo que o mestre grava e redesenha só o que mudou.
  * Nomes e condições entram sempre como texto. Se os dados pararem de chegar, fica o último estado.
  */
-const q = new URLSearchParams(location.search);
+// a janela avulsa (portraits.mjs) não tem endereço próprio: ela diz onde está e o que mostrar
+const here = globalThis.oscRetratos?.href ?? location.href;
+const q = new URL(here).searchParams;
 const key = q.get('k') ?? '';
 const STYLES = ['pinceladas', 'pixel', 'olhar', 'colagem', 'constelacao'];
 const TEXTURES = ['seca', 'nanquim', 'aquarela', 'giz', 'spray'];
-const root = new URL('../../../', location.href);
+const root = new URL('../../../', here);
 const out = document.getElementById('sai');
 const shown = new Map();
 let state = null;
@@ -16,7 +18,7 @@ const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const text = (v) => String(v ?? '').slice(0, 60);
 const color = (v, other) => (/^#[0-9a-f]{6}$/i.test(v) ? v : other);
 function make(tag, name = '', content = '') {
-  const el = document.createElement(tag);
+  const el = document.createElementNS('http://www.w3.org/1999/xhtml', tag); // a página é um SVG
   if (name) el.className = name;
   if (content !== '') el.textContent = content;
   return el;
@@ -140,7 +142,7 @@ function draw(data) {
 
 async function refresh() {
   try {
-    const answer = await fetch(`../storage/obs-retratos-${key}.json`, { credentials: 'omit', cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(4500) });
+    const answer = await fetch(new URL(`../storage/obs-retratos-${key}.json`, here), { credentials: 'omit', cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(4500) });
     if (answer.ok) {
       const data = await answer.json();
       if (data?.v === 1) {

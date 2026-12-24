@@ -5,15 +5,18 @@
  */
 import { MODULE_ID, esc, clamp } from './util.mjs';
 import * as FU from './fu.mjs';
-import { FLAG_FRAME, frameOf, autoFrame, measureArt, applyFrame } from './art-fit.mjs';
+import { FLAG_FRAME, frameOf, autoFrame, faceFrame, measureArt, applyFrame } from './art-fit.mjs';
 
-// mesmo formato do retrato no palco (300 × 420), um pouco maior para ajustar com calma
-const W = 330;
-const H = 330; // 0.21.1: quadro quadrado, igual ao retrato
+const VIEW = 330; // 0.21.1: quadro quadrado, igual ao retrato
+const VIEW_TALL = 480;
 
-export async function openFrameEditor(actor) {
+/** box: quadro de outro layout, { flag, width, height, cut, fit, eyes }. Sem ele, o quadrado do Original. */
+export async function openFrameEditor(actor, box = null) {
   if (!actor?.isOwner) return;
   document.querySelector('.osc-fe')?.remove();
+  const flag = box?.flag ?? FLAG_FRAME;
+  const H = box ? VIEW_TALL : VIEW;
+  const W = box ? Math.round((H * box.width) / box.height) : VIEW;
   const art = FU.artOf(actor);
   const el = document.createElement('div');
   el.className = 'osc-fe';
@@ -23,10 +26,10 @@ export async function openFrameEditor(actor) {
         <div class="osc-fe-frame" style="width:${W}px;height:${H}px">
           <img class="osc-fe-img" src="${esc(art)}" alt="" draggable="false">
           <div class="osc-fe-mask"></div>
-          <div class="osc-fe-plate">PLACA DO NOME</div>
+          <div class="osc-fe-plate"${box ? ` style="left:46%;width:46%;bottom:${(box.cut * H + 14).toFixed(0)}px"` : ''}>PLACA DO NOME</div>${box ? `<div class="osc-fe-corte" style="bottom:${(box.cut * H).toFixed(0)}px"></div>` : ''}
         </div>
       </div>
-      <div class="osc-fe-hint">Arraste para mover · roda do mouse para zoom · o que fica fora do quadro não aparece</div>
+      <div class="osc-fe-hint">Arraste para mover · roda do mouse para zoom · ${box ? 'abaixo da linha fica fora da tela' : 'o que fica fora do quadro não aparece'}</div>
       <div class="osc-fe-bar">
         <button type="button" data-k="out" title="Diminuir">−</button>
         <button type="button" data-k="in" title="Aumentar">+</button>
@@ -56,8 +59,8 @@ export async function openFrameEditor(actor) {
     const iw = H * ar;
     return { h: 1, x: (0.4 * (W - iw) + iw / 2) / W, b: 0 };
   };
-  const auto = async () => autoFrame(await measureArt(img), ar, W, H) ?? contain();
-  let f = frameOf(actor) ?? (await auto());
+  const auto = async () => (box?.eyes ? faceFrame(await measureArt(img), ar, box.eyes, W, H) : autoFrame(await measureArt(img), ar, W, H, box?.fit)) ?? contain();
+  let f = frameOf(actor, flag) ?? (await auto());
   const draw = () => applyFrame(img, f, W, H);
   draw();
 
@@ -112,14 +115,14 @@ export async function openFrameEditor(actor) {
     if (k === 'cancel') return el.remove();
     if (k === 'auto') {
       el.remove();
-      await actor.unsetFlag(MODULE_ID, FLAG_FRAME);
+      await actor.unsetFlag(MODULE_ID, flag);
       ui.notifications?.info(`Retrato de ${actor.name} de volta ao enquadramento automático.`);
       return;
     }
     if (k === 'save') {
       el.remove();
       const r = (n) => Math.round(n * 10000) / 10000;
-      await actor.setFlag(MODULE_ID, FLAG_FRAME, { h: r(f.h), x: r(f.x), b: r(f.b) });
+      await actor.setFlag(MODULE_ID, flag, { h: r(f.h), x: r(f.x), b: r(f.b) });
       ui.notifications?.info(`Retrato de ${actor.name} ajustado.`);
     }
   });

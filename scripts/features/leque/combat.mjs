@@ -27,12 +27,17 @@ function missing(actor, x) {
   return n && have !== undefined ? `Faltam ${Number(n) - have} ${kind.toUpperCase()}.` : 'Recurso insuficiente.';
 }
 
+/** Resumo, custo e texto completo, para a ficha acima do leque. */
+function about(x) {
+  const sum = x.summary?.replace('Dano de físico', 'Dano físico') ?? '';
+  return { sum, text: x.desc || '', cost: x.cost || '' };
+}
+
 /** Uma entrada da ficha como opção do leque. */
 function option(actor, x, { act, tag = '' }) {
-  const text = x.summary?.replace('Dano de físico', 'Dano físico') || x.desc || '';
   return {
     act, cat: x.cat, key: x.key, label: x.name, el: x.el, no: x.dim, why: missing(actor, x),
-    small: tag || x.cost || (x.tag ? x.tag.toLowerCase() : ''), text, button: aims(x) ? 'ESCOLHER ALVO' : 'USAR',
+    small: tag || x.cost || (x.tag ? x.tag.toLowerCase() : ''), ...about(x), button: aims(x) ? 'ESCOLHER ALVO' : 'USAR',
   };
 }
 
@@ -108,7 +113,7 @@ function group(S) {
     const waiting = !state.active && state.side === FU.FRIENDLY && info.left > 0;
     const tag = aim ? 'NA MIRA' : info.active ? 'AGINDO' : can ? (sure ? 'CONFIRMAR?' : 'AGIR ▶') : FU.hasGuard(a) ? 'GUARDA' : info.done && !waiting ? 'JÁ AGIU' : '';
     return heroCard(a, {
-      act: 'card', id: c.id, art: FU.artOf(a, c), on: info.active || can, aim, off: info.done && !info.active && !waiting, tag, good: can, pick: pickable,
+      act: 'card', id: c.id, art: FU.artOf(a, c), on: info.active || can, aim, off: info.done && !info.active && !waiting && !aim, tag, good: can, pick: pickable,
       tagAct: can && sheet ? { act: 'start', id: c.id } : null,
       hint: pickable ? 'clique para mirar' : can && !sheet ? 'clique duas vezes para agir · Shift + clique abre a ficha' : 'Shift + clique abre a ficha · botão direito personaliza',
     });
@@ -136,10 +141,10 @@ function choice(S) {
 /** Um comando só, com o que foi escolhido, enquanto se mira, confere ou espera o resultado. */
 function chosen(S, actor) {
   const { picking: p, preview } = S;
-  if (p) return { label: p.label, small: p.costTxt || '' };
+  if (p) return { label: p.label, small: p.costTxt || '', ...(p.entry && about(p.entry)) };
   if (!preview) return null;
   const x = S.entries(actor, preview.cat).find((y) => y.key === preview.key);
-  return x && { label: x.name, small: x.cost || '', text: x.summary || x.desc };
+  return x && { label: x.name, small: x.cost || '', ...about(x) };
 }
 
 function actionSay(S, name, act) {
@@ -168,7 +173,7 @@ function heroTurn(S, hero, view) {
   const pick = chosen(S, a);
   if (pick) {
     Object.assign(fan, { so: true, sel: 0, items: [{ ...pick, off: true }] });
-    view.say = [name, pick.label, S.picking ? targetsText(S, S.picking.ids) || 'ESCOLHA OS ALVOS' : pick.text || ''];
+    view.say = [name, pick.label, S.picking ? targetsText(S, S.picking.ids) || 'ESCOLHA OS ALVOS' : pick.sum || ''];
     view.ok = choice(S);
     return;
   }
@@ -259,7 +264,7 @@ function foeTurn(S, foe, view) {
   const pick = chosen(S, foe.actor);
   if (pick) {
     view.fan = { key: `criatura:${foe.id}`, gm: true, so: true, sel: 0, items: [{ ...pick, off: true }] };
-    view.say = [nameOf(foe), pick.label, S.picking ? targetsText(S, S.picking.ids) || 'QUEM ELA VAI ATINGIR?' : pick.text || ''];
+    view.say = [nameOf(foe), pick.label, S.picking ? targetsText(S, S.picking.ids) || 'QUEM ELA VAI ATINGIR?' : pick.sum || ''];
     view.ok = choice(S);
     return;
   }

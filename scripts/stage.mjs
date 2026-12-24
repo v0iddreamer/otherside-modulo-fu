@@ -28,10 +28,10 @@ import { Bus } from './core/bus.mjs';
 import { quiet } from './core/log.mjs';
 import { Shell } from './features/shell/shell.mjs';
 import { Results } from './features/shell/results.mjs';
-import { Leque, lequeOn } from './features/leque/hud.mjs';
+import { Leque, lequeOn, portraitBox } from './features/leque/hud.mjs';
 import { combatView } from './features/leque/combat.mjs';
 import { applyLeque } from './features/leque/layout.mjs';
-import { adjustEyes } from './features/leque/eyes.mjs';
+import { adjustEyes, eyesOf } from './features/leque/eyes.mjs';
 import { openPortraits } from './features/obs/portraits.mjs';
 
 const DESIGN_W = 1280;
@@ -228,7 +228,7 @@ export class Stage {
     Hooks.on('createChatMessage', (msg) => (lequeOn() ? setTimeout(() => this.#attackFx(msg), 80) : this.#attackFx(msg)));
     Hooks.on('createChatMessage', (msg) => this.#rememberTargets(msg));
     Hooks.on('createChatMessage', (msg) => this.#recordAction(msg));
-    Hooks.on('createChatMessage', (msg) => this.#support(msg));
+    Hooks.on('createActiveEffect', (effect) => this.#support(effect));
     Sync.init(() => this.refresh());
     Hooks.on('preUpdateActor', (actor) => this.#remember(actor));
     Hooks.on('updateActor', (actor, changes) => this.#onResource(actor, changes));
@@ -924,28 +924,15 @@ export class Stage {
     return out;
   }
 
-  /**
-   * Leque: cura e apoio aparecem em cima do cartão de cada herói que recebeu. O desenho do Azure toca no mapa,
-   * que fica por baixo da HUD, e com a vida cheia nenhum número sobe: sem isto a mesa não vê quem foi curado.
-   */
-  static #support(msg) {
-    if (!lequeOn() || this.els.stage.hidden || !visibleAction(msg)) return;
-    try {
-      const combat = FU.activeCombat();
-      const check = msg.getFlag?.('projectfu', 'Check');
-      const uuid = msg.getFlag?.('projectfu', 'Item');
-      if (!combat || !uuid) return;
-      const item = fromUuidSync(uuid);
-      const actor = (check?.actorUuid ? fromUuidSync(check.actorUuid) : null) ?? item?.parent;
-      if (actor?.type !== 'character') return;
-      const marked = (check?.additionalData?.targets ?? []).map((t) => (t?.uuid ? fromUuidSync(t.uuid) : null)).map((t) => t?.actor ?? t);
-      const list = marked.length ? marked : FU.recentTargets(actor, item);
-      list.filter((a) => a?.type === 'character').forEach((a, i) => setTimeout(() => this.#bless(combat, a), 200 + i * 140));
-    } catch (err) {
-      warn('apoio', err);
-    }
+  /** Leque: apoio sem cura (proteção, bênção) aparece no cartão quando o efeito entra na ficha, nunca ao lançar. */
+  static #support(effect) {
+    const actor = effect?.parent;
+    const combat = FU.activeCombat();
+    if (!combat || actor?.type !== 'character' || effect.disabled || effect.statuses?.size || this.els.stage.hidden) return;
+    this.#bless(combat, actor);
   }
 
+  /** Luz sobre o cartão de quem recebeu. O desenho do Azure toca no mapa, que fica por baixo da HUD. */
   static #blessed = new Map();
   static #bless(combat, actor, kind = 'hp') {
     if (!lequeOn() || reduceFx()) return;
@@ -2323,7 +2310,7 @@ export class Stage {
       close();
       if (k === 'color') pickHeroColor(actor);
       if (k === 'art') pickArt(actor);
-      if (k === 'frame') openFrameEditor(actor);
+      if (k === 'frame') openFrameEditor(actor, lequeOn() ? { ...portraitBox(), eyes: eyesOf(actor) } : null);
       if (k === 'eyes') adjustEyes(actor);
     });
   }

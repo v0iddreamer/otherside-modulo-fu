@@ -19,7 +19,7 @@ Nomes de magia, alvos em escolha, anotações da cidade e salas não reveladas n
 
 ## Retratos para o OBS
 
-`scripts/features/obs/portraits.mjs` grava `obs-retratos-<código>.json` na pasta persistente do módulo, no máximo uma vez por segundo e só quando algo muda. `obs/retratos.html` lê esse arquivo sem login. O arquivo leva apenas heróis. Quem tiver o link vê esses dados; Trocar código invalida o link antigo.
+`scripts/features/obs/portraits.mjs` grava `obs-retratos-<código>.json` na pasta persistente do módulo, no máximo uma vez por segundo e só quando algo muda. `obs/retratos.svg` lê esse arquivo sem login. O arquivo leva apenas heróis. Quem tiver o link vê esses dados; Trocar código invalida o link antigo.
 
 ## Conferência
 
@@ -35,3 +35,7 @@ Nomes de magia, alvos em escolha, anotações da cidade e salas não reveladas n
 ## Desempenho (0.11.1)
 
 Nenhum filtro do PIXI deve ficar ligado a cada quadro só para enfeite. O contorno da criatura em foco (`bakeRing` em `scripts/foe-idle.mjs`) é calculado uma vez, vira textura e acompanha o token. Criatura em vídeo não recebe contorno, só o salto. `scripts/perf.mjs` mede a cena aberta com cada parte ligada e desligada.
+
+## Ficha, retrato e OBS (0.12.0)
+
+A ficha (`Leque._inform`) mostra resumo e texto da opção em foco ou da escolhida, sempre acima do leque; embaixo da lista ficam só os botões. O retrato usa o recorte do olhar (`faceFrame` em `scripts/art-fit.mjs`) para todo rosto ter tamanho e altura parecidos; o ajuste manual do Leque fica na flag `quadroLeque`, separada da `frame` do Original. A página do OBS é `.svg` porque o Foundry entrega `.html` como texto puro desde a 14.361; `Abrir em janela` é o plano B, com fundo verde.

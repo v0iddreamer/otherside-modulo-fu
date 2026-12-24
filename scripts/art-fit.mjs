@@ -80,17 +80,19 @@ function reset(img) {
 }
 
 export const FLAG_FRAME = 'frame';
+/** O retrato do Leque tem outro formato de quadro: ajuste próprio, sem mexer no do Original. */
+export const FLAG_FRAME_LEQUE = 'quadroLeque';
 
 /** Ajuste manual salvo no ator (0.17.0): { h, x, b } em frações do quadro. */
-export function frameOf(actor) {
-  const f = actor?.getFlag?.(MODULE_ID, FLAG_FRAME);
+export function frameOf(actor, flag = FLAG_FRAME) {
+  const f = actor?.getFlag?.(MODULE_ID, flag);
   if (!f || !(f.h > 0) || !Number.isFinite(f.x) || !Number.isFinite(f.b)) return null;
   return { h: +f.h, x: +f.x, b: +f.b };
 }
 
 /** Texto curto para pôr em data-frame no <img> (o HTML leva o ajuste junto). */
-export function frameAttr(actor) {
-  const f = frameOf(actor);
+export function frameAttr(actor, flag) {
+  const f = frameOf(actor, flag);
   return f ? ` data-frame="${f.h.toFixed(4)},${f.x.toFixed(4)},${f.b.toFixed(4)}"` : '';
 }
 
@@ -143,6 +145,20 @@ export function autoFrame(box, ar, W, H, { fill = 0.97, cx = 0.5, maxW = 2.2 } =
   return { h: ih / H, x: (left + iw / 2) / W, b: (-(1 - box.y1) * ih) / H };
 }
 
+/**
+ * Enquadramento pelo rosto: usa o recorte dos olhos (AJUSTAR OLHAR) para todo herói ficar com o rosto do mesmo
+ * tamanho e na mesma altura, mesmo quando a arte tem braços, asas ou objetos compridos.
+ */
+export function faceFrame(box, ar, eyes, W, H) {
+  const { y0, y1 } = box ?? { y0: 0, y1: 1 };
+  const whole = (H * 0.98) / (y1 - y0);
+  const ih = Math.min(Math.max((H * 0.135) / eyes.h, whole * 0.8), whole * 2.2);
+  const iw = ih * ar;
+  // o corpo sempre chega à base do quadro
+  const top = Math.max(H * 0.39 - (eyes.y + eyes.h / 2) * ih, H - y1 * ih);
+  return { h: ih / H, x: 0.5 + ((0.5 - eyes.x) * iw) / W, b: (H - top - ih) / H };
+}
+
 /** Mede a arte (para o editor começar do enquadramento automático). */
 export function measureArt(img) {
   return measure(img);
@@ -166,7 +182,9 @@ export async function fitArt(img, opts = {}) {
   if (manual) return applyFrame(img, manual, W, H);
   if (opts.manualOnly || setting('autoFrame') === false) return reset(img);
   const box = await measure(img);
-  const f = autoFrame(box, img.naturalWidth / img.naturalHeight, W, H, opts);
+  const [x, y, h] = (img.dataset.rosto ?? '').split(',').map(Number);
+  const ar = img.naturalWidth / img.naturalHeight;
+  const f = h > 0 ? faceFrame(box, ar, { x, y, h }, W, H) : autoFrame(box, ar, W, H, opts);
   if (!f) return reset(img);
   applyFrame(img, f, W, H);
 }

@@ -1,9 +1,11 @@
 /**
  * Retratos para o OBS: vida e status de cada herói em uma página solta, de fundo transparente.
  *
- * O computador do mestre ativo grava um JSON na pasta persistente do módulo; a página obs/retratos.html lê
+ * O computador do mestre ativo grava um JSON na pasta persistente do módulo; a página obs/retratos.svg lê
  * esse arquivo uma vez por segundo, sem login no Foundry. O arquivo só leva o que já aparece na live:
  * heróis, nunca criaturas, anotações ou alvos ainda em escolha.
+ *
+ * A página é SVG porque, desde a 14.361, o Foundry entrega todo .html como texto puro.
  */
 import { MODULE_ID, esc, route, setting, streamOn, warn } from '../../util.mjs';
 import { isActiveGM } from '../../core/bus.mjs';
@@ -118,7 +120,7 @@ function queue() {
 }
 
 export function link({ hero = 'grupo', crop = 'olhar', above = false, mp = true, extra = true, style = '' } = {}) {
-  const url = new URL(route(`modules/${MODULE_ID}/obs/retratos.html`), location.origin);
+  const url = new URL(route(`modules/${MODULE_ID}/obs/retratos.svg`), location.origin);
   const q = { k: setting('obsKey'), heroi: hero, corte: crop };
   if (above) q.vida = 'cima';
   if (!mp) q.pm = '0';
@@ -126,6 +128,21 @@ export function link({ hero = 'grupo', crop = 'olhar', above = false, mp = true,
   if (style) q.estilo = style;
   for (const [k, v] of Object.entries(q)) url.searchParams.set(k, v);
   return url.href;
+}
+
+/** Plano B: os mesmos retratos numa janela comum, com fundo verde, para a captura de janela do OBS. */
+function openWindow(href, width, height) {
+  const w = window.open('', 'osc-retratos', `popup,width=${width},height=${height}`);
+  if (!w) return false;
+  w.oscRetratos = { href };
+  const d = w.document;
+  d.head.replaceChildren();
+  d.title = 'OtherSide · Retratos';
+  d.body.innerHTML = '<div id="sai"></div>';
+  d.body.style.cssText = 'margin:0;background:#00ff00';
+  for (const css of ['leque', 'leque-obs']) d.head.append(Object.assign(d.createElement('link'), { rel: 'stylesheet', href: new URL(`../styles/${css}.css`, href).href }));
+  d.body.append(Object.assign(d.createElement('script'), { src: new URL('retratos.js', href).href }));
+  return true;
 }
 
 /** Janela do mestre: escolher, ver a página de verdade e copiar o link. */
@@ -149,6 +166,7 @@ export async function openPortraits() {
       <p>No OBS: Fontes, +, Navegador, cole o link. <b class="lq-medida"></b> Depois, encaixe onde quiser na sua cena.</p>
       <output role="status"></output>
       <button type="button" data-a="copiar" class="lq-forte">Copiar link</button>
+      <button type="button" data-a="janela">Abrir em janela (fundo verde)</button>
       <button type="button" data-a="dano">Testar dano</button><button type="button" data-a="olhar">Ajustar olhar</button><button type="button" data-a="codigo">Trocar código</button>
     </form><div class="lq-previa"><iframe title="Prévia do retrato"></iframe></div></div>`;
   document.body.append(box);
@@ -157,10 +175,10 @@ export async function openPortraits() {
   const frame = box.querySelector('iframe');
   const out = box.querySelector('output');
   const current = () => link({ hero: f.hero.value, crop: f.crop.value, above: !!f.above.value, mp: f.mp.checked, extra: f.extra.checked, style: f.style.value });
+  const size = () => [f.hero.value === 'grupo' ? 520 * Math.max(1, list.length) : 520, f.crop.value === 'token' ? 1010 : 580];
   const show = () => {
     const tall = f.crop.value === 'token';
-    const wide = f.hero.value === 'grupo' ? 520 * Math.max(1, list.length) : 520;
-    const high = tall ? 1010 : 580;
+    const [wide, high] = size();
     box.querySelector('.lq-medida').textContent = `Largura ${wide}, altura ${high}.`;
     f.above.closest('label').hidden = !tall;
     const k = Math.min(380 / wide, 470 / high);
@@ -172,8 +190,13 @@ export async function openPortraits() {
     out.textContent = 'Gravando…';
     try {
       await write(true);
-      out.textContent = 'Ligado. A prévia ao lado lê o mesmo arquivo que o OBS vai ler.';
       show();
+      out.textContent = 'Ligado. Conferindo a prévia…';
+      // a prévia é a mesma página do OBS: se ela não desenhar aqui, lá também não vai
+      setTimeout(() => {
+        const ok = !!frame.contentDocument?.getElementById('sai')?.childElementCount;
+        out.textContent = ok ? 'Ligado. A prévia ao lado é o que o OBS vai mostrar.' : 'Este Foundry não abriu a página dos retratos. Use Abrir em janela: no OBS, Captura de janela com filtro Chroma Key verde.';
+      }, 2500);
     } catch (err) {
       out.textContent = `Não consegui gravar: ${err.message}`;
     }
@@ -189,10 +212,16 @@ export async function openPortraits() {
   box.addEventListener('click', async (ev) => {
     const a = ev.target.closest('button')?.dataset.a;
     if (a === 'fechar') box.remove();
+    if ((a === 'copiar' || a === 'janela') && setting('obsOn') !== true) {
+      // quem copia o link quer usar: o envio liga junto
+      f.on.checked = true;
+      game.settings.set(MODULE_ID, 'obsOn', true).then(start);
+    }
+    if (a === 'janela' && !openWindow(current(), ...size())) out.textContent = 'O navegador bloqueou a janela. Libere pop-ups para este endereço.';
     if (a === 'copiar') {
       try {
         await navigator.clipboard.writeText(current());
-        out.textContent = setting('obsOn') === true ? 'Link copiado.' : 'Link copiado. Ligue o envio para os retratos aparecerem.';
+        out.textContent = 'Link copiado.';
       } catch {
         out.innerHTML = '<input readonly>';
         out.firstElementChild.value = current();

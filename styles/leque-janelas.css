@@ -7,21 +7,21 @@
 #osc-root[data-layout="leque"] :is(.osc-z2, .osc-z4, .osc-ap, .osc-ctx, .osc-benefits), #osc-prep[data-layout="leque"]:not(.waiting), #osc-root[data-layout="leque"] #osc-stage #osc-resolution { box-sizing: border-box; box-shadow: none; }
 
 /* Pinceladas: mancha de tinta */
-:is(#osc-root[data-layout="leque"][data-leque-style="pinceladas"] :is(.osc-z4, .osc-ap, .osc-ctx), #osc-prep[data-leque-style="pinceladas"]:not(.waiting)) { padding: 58px 84px 62px 78px; border: 0; background: linear-gradient(100deg, var(--lq-p) 0 26px, var(--lq-sup) 27px); -webkit-mask: var(--lq-m-carta) 0 0/100% 100%; mask: var(--lq-m-carta) 0 0/100% 100%; }
+:is(#osc-root[data-layout="leque"][data-leque-style="pinceladas"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-leque-style="pinceladas"]:not(.waiting)) { padding: 58px 84px 62px 78px; border: 0; background: linear-gradient(100deg, var(--lq-p) 0 26px, var(--lq-sup) 27px); -webkit-mask: var(--lq-m-carta) 0 0/100% 100%; mask: var(--lq-m-carta) 0 0/100% 100%; }
 /* Pixel: canto em degrau */
-:is(#osc-root[data-layout="leque"][data-leque-style="pixel"] :is(.osc-z4, .osc-ap, .osc-ctx), #osc-prep[data-leque-style="pixel"]:not(.waiting)) { border: 8px solid #ff9c86; clip-path: polygon(0 16px, 8px 16px, 8px 8px, 16px 8px, 16px 0, calc(100% - 16px) 0, calc(100% - 16px) 8px, calc(100% - 8px) 8px, calc(100% - 8px) 16px, 100% 16px, 100% calc(100% - 16px), calc(100% - 8px) calc(100% - 16px), calc(100% - 8px) calc(100% - 8px), calc(100% - 16px) calc(100% - 8px), calc(100% - 16px) 100%, 16px 100%, 16px calc(100% - 8px), 8px calc(100% - 8px), 8px calc(100% - 16px), 0 calc(100% - 16px)); background: linear-gradient(#ff9c86, #ff9c86) 0 0/8px 8px no-repeat, linear-gradient(#ff9c86, #ff9c86) 100% 0/8px 8px no-repeat, linear-gradient(#ff9c86, #ff9c86) 0 100%/8px 8px no-repeat, linear-gradient(#ff9c86, #ff9c86) 100% 100%/8px 8px no-repeat, radial-gradient(#2f3cf255 3px, #0000 3.6px) 0 0/16px 16px, var(--lq-sup); }
+:is(#osc-root[data-layout="leque"][data-leque-style="pixel"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-leque-style="pixel"]:not(.waiting)) { border: 8px solid #ff9c86; clip-path: polygon(0 16px, 8px 16px, 8px 8px, 16px 8px, 16px 0, calc(100% - 16px) 0, calc(100% - 16px) 8px, calc(100% - 8px) 8px, calc(100% - 8px) 16px, 100% 16px, 100% calc(100% - 16px), calc(100% - 8px) calc(100% - 16px), calc(100% - 8px) calc(100% - 8px), calc(100% - 16px) calc(100% - 8px), calc(100% - 16px) 100%, 16px 100%, 16px calc(100% - 8px), 8px calc(100% - 8px), 8px calc(100% - 16px), 0 calc(100% - 16px)); background: linear-gradient(#ff9c86, #ff9c86) 0 0/8px 8px no-repeat, linear-gradient(#ff9c86, #ff9c86) 100% 0/8px 8px no-repeat, linear-gradient(#ff9c86, #ff9c86) 0 100%/8px 8px no-repeat, linear-gradient(#ff9c86, #ff9c86) 100% 100%/8px 8px no-repeat, radial-gradient(#2f3cf255 3px, #0000 3.6px) 0 0/16px 16px, var(--lq-sup); }
 /* Olhar: lâmina com fio branco */
-:is(#osc-root[data-layout="leque"][data-leque-style="olhar"] :is(.osc-z4, .osc-ap, .osc-ctx), #osc-prep[data-leque-style="olhar"]:not(.waiting)) { padding: 40px 64px 44px 66px; border: 0; clip-path: polygon(0 0, 100% 3%, 97% 100%, 2.5% 97%); background: linear-gradient(94deg, #fff 0 34px, var(--lq-p) 34.5px 44px, var(--lq-sup) 44.5px); }
+:is(#osc-root[data-layout="leque"][data-leque-style="olhar"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-leque-style="olhar"]:not(.waiting)) { padding: 40px 64px 44px 66px; border: 0; clip-path: polygon(0 0, 100% 3%, 97% 100%, 2.5% 97%); background: linear-gradient(94deg, #fff 0 34px, var(--lq-p) 34.5px 44px, var(--lq-sup) 44.5px); }
 /* Colagem: folha rasgada */
-:is(#osc-root[data-layout="leque"][data-leque-style="colagem"] :is(.osc-z4, .osc-ap, .osc-ctx), #osc-prep[data-leque-style="colagem"]:not(.waiting)) { padding: 44px 46px 48px; border: 0; border-radius: 0; background: radial-gradient(#0a07161c 2.4px, #0000 3px) 0 0/12px 12px, linear-gradient(90deg, #fff 0 12px, #0000 12px calc(100% - 12px), #fff calc(100% - 12px)), linear-gradient(#fff 0 14px, var(--lq-sup) 14px calc(100% - 14px), #fff calc(100% - 14px)); -webkit-mask: var(--lq-r-folha-fora) 0 0/100% 100%; mask: var(--lq-r-folha-fora) 0 0/100% 100%; }
+:is(#osc-root[data-layout="leque"][data-leque-style="colagem"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-leque-style="colagem"]:not(.waiting)) { padding: 44px 46px 48px; border: 0; border-radius: 0; background: radial-gradient(#0a07161c 2.4px, #0000 3px) 0 0/12px 12px, linear-gradient(90deg, #fff 0 12px, #0000 12px calc(100% - 12px), #fff calc(100% - 12px)), linear-gradient(#fff 0 14px, var(--lq-sup) 14px calc(100% - 14px), #fff calc(100% - 14px)); -webkit-mask: var(--lq-r-folha-fora) 0 0/100% 100%; mask: var(--lq-r-folha-fora) 0 0/100% 100%; }
 /* Constelação: carta do céu, filete dourado duplo */
-:is(#osc-root[data-layout="leque"][data-leque-style="constelacao"] :is(.osc-z4, .osc-ap, .osc-ctx), #osc-prep[data-leque-style="constelacao"]:not(.waiting)) { border: 4px solid #ffe0a0; border-radius: 12px 40px 40px 12px; background: url("leque/ceu-3.svg") 0 0/420px auto, linear-gradient(165deg, #1b2566, #0d1444 55%, #080c2c); box-shadow: inset 0 0 0 5px #080c2c, inset 0 0 0 6.5px #ffe0a077; }
+:is(#osc-root[data-layout="leque"][data-leque-style="constelacao"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-leque-style="constelacao"]:not(.waiting)) { border: 4px solid #ffe0a0; border-radius: 12px 40px 40px 12px; background: url("leque/ceu-3.svg") 0 0/420px auto, linear-gradient(165deg, #1b2566, #0d1444 55%, #080c2c); box-shadow: inset 0 0 0 5px #080c2c, inset 0 0 0 6.5px #ffe0a077; }
 
 /* botões das janelas, no mesmo material */
-:is(#osc-root[data-layout="leque"][data-leque-style="pixel"] :is(.osc-z4, .osc-ap, .osc-ctx), #osc-prep[data-leque-style="pixel"]:not(.waiting)) button:not(.osc-ap-link) { clip-path: polygon(0 6px, 6px 6px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 6px, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 6px calc(100% - 6px), 0 calc(100% - 6px)); }
-:is(#osc-root[data-layout="leque"][data-leque-style="olhar"] :is(.osc-z4, .osc-ap, .osc-ctx), #osc-prep[data-leque-style="olhar"]:not(.waiting)) button:not(.osc-ap-link) { clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+:is(#osc-root[data-layout="leque"][data-leque-style="pixel"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-leque-style="pixel"]:not(.waiting)) button:not(.osc-ap-link) { clip-path: polygon(0 6px, 6px 6px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 6px, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 6px calc(100% - 6px), 0 calc(100% - 6px)); }
+:is(#osc-root[data-layout="leque"][data-leque-style="olhar"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-leque-style="olhar"]:not(.waiting)) button:not(.osc-ap-link) { clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
 :is(#osc-root[data-layout="leque"][data-leque-style="pinceladas"] .osc-ap, #osc-prep[data-leque-style="pinceladas"]:not(.waiting)) :is(button.is-main, button[data-do="release"]) { padding: 12px 34px 14px; -webkit-mask: var(--lq-m-barra) 0 0/100% 100%; mask: var(--lq-m-barra) 0 0/100% 100%; }
-:is(#osc-root[data-layout="leque"][data-leque-style="colagem"] :is(.osc-z4, .osc-ap, .osc-ctx), #osc-prep[data-leque-style="colagem"]:not(.waiting)) button:not(.osc-ap-link) { box-shadow: 3px 4px 0 #0a071666; }
+:is(#osc-root[data-layout="leque"][data-leque-style="colagem"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-leque-style="colagem"]:not(.waiting)) button:not(.osc-ap-link) { box-shadow: 3px 4px 0 #0a071666; }
 
 /* ---- aplicar dano ---- */
 #osc-root[data-layout="leque"] .osc-ap { width: 600px; max-height: 560px; overflow: hidden auto; scrollbar-width: none; }
@@ -84,3 +84,27 @@
 #lq-st.lq-esp #lq-hz { left: auto; right: 0; }
 #lq-st.lq-tm #lq-ok:not(.lq-alto) { bottom: 22px; gap: 6px; }
 #lq-st:not(.lq-tm) #lq-ok:not(.lq-alto) { flex-wrap: wrap; justify-content: flex-end; }
+
+/* ---- ficha da opção, solta acima do leque ---- */
+#lq-info { position: absolute; right: 44px; top: 118px; z-index: 5; width: 640px; pointer-events: none; }
+#lq-info.lq-estreita { width: 410px; right: 24px; }
+#lq-st .lq-info { box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 26px 34px 30px; color: #fff; pointer-events: auto; }
+#lq-st.lq-pinceladas .lq-info { padding: 44px 70px 50px 66px; }
+.lq-info h4 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 18px; margin: 0; border: 0; font: 400 46px/1 var(--lq-ft); color: inherit; }
+.lq-info h4 small { font: 32px/1 var(--lq-fx); color: var(--lq-nb); }
+.lq-info > div { min-height: 0; overflow: hidden auto; scrollbar-width: thin; }
+.lq-info p { margin: 0 0 8px; font: 30px/1.12 var(--lq-fx); color: inherit; }
+.lq-info p.lq-soma { color: var(--lq-p); }
+.lq-info p.lq-falta { color: #ffd93b; }
+
+/* Identidade, embaixo do nome: a placa cresce para cima */
+#lq-st .lq-plV { top: auto; bottom: 14px; max-width: 440px; box-sizing: border-box; }
+#lq-st .lq-plV i { display: -webkit-box; max-width: 380px; margin-top: 8px; overflow: hidden; font: normal 30px/1 var(--lq-fx); color: #fff; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+#lq-st.lq-colagem .lq-plV i { color: var(--lq-k); }
+.osc-fe-corte { position: absolute; left: -60px; right: -60px; border-top: 2px dashed #ffd93b; pointer-events: none; }
+#lq-st.lq-colagem .lq-plV { max-width: 400px; }
+#lq-st.lq-colagem .lq-info { color: var(--lq-k); }
+#lq-st.lq-colagem .lq-info :is(h4 small, p.lq-soma) { color: #2b36c9; }
+#lq-st.lq-colagem .lq-info p.lq-falta { color: #b3122f; }
+#lq-st.lq-constelacao .lq-plV { display: block; text-align: left; padding: 8px 34px 14px 28px; }
+#lq-st.lq-constelacao .lq-plV i { font-size: 26px; }

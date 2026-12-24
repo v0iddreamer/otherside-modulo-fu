@@ -273,9 +273,9 @@ async function main(){
     let data=now, down=false;
     obs.on('pageerror',e=>errors.push(e.message));
     await obs.route('**/storage/**',r=>down?r.abort():r.fulfill({json:data}));
-    await obs.goto(`${t.url}/obs/retratos.html?k=Abc123Abc123Abc1&heroi=h0`);
+    await obs.goto(`${t.url}/obs/retratos.svg?k=Abc123Abc123Abc1&heroi=h0`);
     await obs.waitForSelector('.lq-ob');
-    assert.equal(await obs.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgba(0, 0, 0, 0)');
+    assert.equal(await obs.evaluate(()=>getComputedStyle(document.documentElement).backgroundColor),'rgba(0, 0, 0, 0)');
     data=structuredClone(now);
     data.herois[0].pv[0]=10;
     await obs.waitForFunction(()=>document.querySelector('.lq-ob u').textContent.startsWith('10'));
@@ -283,7 +283,7 @@ async function main(){
     await obs.waitForTimeout(1300);
     assert.equal(await obs.locator('.lq-ob').count(),1,'queda da rede mantém o retrato');
     down=false;
-    await obs.goto(`${t.url}/obs/retratos.html?k=Abc123Abc123Abc1&corte=token`);
+    await obs.goto(`${t.url}/obs/retratos.svg?k=Abc123Abc123Abc1&corte=token`);
     await obs.waitForSelector('.lq-ob');
     assert.equal(await obs.locator('.lq-ob').count(),4);
     assert.equal(await obs.locator('.lq-ob b img').count(),0,'nome virou HTML');
@@ -325,6 +325,72 @@ async function main(){
     });
     assert.equal(out,false);
   });
+  run('segundo teste: mira acesa, Identidade, ferramentas e cura',{role:'mestre',foes:'grupo'},async p=>{
+    await turn(p,'cf0');
+    await p.waitForSelector('.lq-fim, .lq-cmd'); // o golpe só vale depois de a vez aparecer na tela
+    await p.waitForTimeout(300);
+    await p.evaluate(()=>golpe('f0','Mordida',[['h3','hit']]));
+    await p.waitForSelector('.lq-cd.lq-mira[data-actor=h3]:not(.lq-off)');
+    await p.evaluate(()=>{mesa.cs[0].actor.system.resources.identity={name:'Príncipe exilado'};mesa.flags.h0={olhar:{x:.4,y:.37,h:.13}};mesa.flags.h1={olhar:{x:.55,y:.19,h:.2}}});
+    await turn(p,'ch1');await p.waitForTimeout(400);
+    const face=()=>p.evaluate(()=>{const i=document.querySelector('#lq-hero img');return i.offsetHeight*Number(i.dataset.rosto.split(',')[2])});
+    const big=await face();
+    await turn(p,'ch0');await p.waitForTimeout(400);
+    const small=await face();
+    assert.ok(Math.abs(big/small-1)<.25,`rostos de tamanhos diferentes: ${big} e ${small}`);
+    assert.match(await p.locator('.lq-plV i').innerText(),/Príncipe exilado/);
+    await p.evaluate(()=>golpe('h0','Heal',[['h1',null]]));
+    await p.waitForTimeout(500);
+    assert.equal(await p.locator('.lq-cura').count(),0,'cura antes de aplicar');
+    await p.evaluate(()=>dano('h1',-9));
+    assert.equal(await p.locator('.lq-cura').count(),1,'cura aplicada sem efeito');
+    await turn(p,'cf0');await p.waitForTimeout(300);
+    if(await p.locator('[data-lq=denovo]').count())await p.click('[data-lq=denovo]');
+    await p.click('.lq-cmd[data-cat=attack]');await p.waitForTimeout(400);
+    assert.ok((await p.locator('.lq-info').innerText()).length>30);
+    assert.equal(await crossing(p,'.lq-info','.lq-rib.lq-hot, #lq-ds b, #lq-aba > div, .lq-cmd'),false,'ficha em cima do leque');
+    await p.click('#lq-ds b');await p.waitForTimeout(300);
+    await p.click('[data-lq=mesa]');await p.waitForTimeout(300);
+    assert.equal(await p.locator('#lq-ok > *:visible').count(),0,'ferramentas em cima de Confirmar');
+    await p.click('[data-lq=mesa]');await p.waitForTimeout(300);
+    assert.ok(await p.locator('#lq-ok > *:visible').count());
+  });
+  run('janela dos retratos: prévia e janela avulsa',{role:'mestre'},async p=>{
+    await p.route('**/storage/**',r=>r.fulfill({json:p.saved??{}}));
+    await p.exposeFunction('gravado',x=>{p.saved=JSON.parse(x)});
+    await p.evaluate(async()=>{
+      Object.assign(config,{obsOn:false,obsKey:'Abc123Abc123Abc1'});
+      foundry.utils.getRoute=s=>'/'+s;
+      foundry.applications.apps={FilePicker:{implementation:{async uploadPersistent(id,dir,file){await gravado(await file.text());return {path:file.name};}}}};
+      Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.copiado=t}}});
+      (await import('/scripts/features/obs/portraits.mjs')).openPortraits();
+    });
+    await p.click('[data-a=copiar]');
+    await p.waitForFunction(()=>/o que o OBS vai mostrar/.test(document.querySelector('.lq-obs output').textContent));
+    assert.match(await p.evaluate(()=>copiado),/retratos\.svg\?k=/);
+    await p.unroute('**/storage/**'); // com interceptação ligada, o Playwright segura os pedidos da janela nova
+    const [w]=await Promise.all([p.context().waitForEvent('page'),p.evaluate(dados=>{
+      const open=window.open;
+      window.open=(...a)=>{const w=open(...a);w.fetch=async()=>({ok:true,json:async()=>dados});return w};
+      document.querySelector('[data-a=janela]').click();
+    },p.saved)]);
+    await w.waitForSelector('.lq-ob .lq-ey img',{timeout:6000,state:'attached'});
+    await w.close();
+  });
+  for(const style of ['pinceladas','pixel','olhar','colagem','constelacao'])run(`acampamento sem sobreposição ${style}`,{style,role:'mestre'},async p=>{
+    await mesa.rest(p,{rested:true});
+    await p.waitForTimeout(300);
+    await p.locator('.lq-cd').nth(3).click();
+    await p.waitForTimeout(300);
+    await p.evaluate(()=>[...document.querySelectorAll('.lq-cmd')].find(x=>/REPERT/i.test(x.textContent)).click());
+    await p.waitForTimeout(600);
+    for(let i=0;i<9;i++){
+      assert.equal(await crossing(p,'#lq-ds b, .lq-rib.lq-hot','#lq-gr .lq-cd'),false,'opções em cima do grupo');
+      assert.equal(await crossing(p,'.lq-info','.lq-rib.lq-hot, #lq-mais b, #lq-ds b, .lq-cmd, #lq-gr .lq-cd'),false,'ficha em cima de algo');
+      await p.locator('#lq-mais [data-lq=mais]').click();
+      await p.waitForTimeout(220);
+    }
+  });
   run('evento completo sem cartões por cima',{role:'mestre'},async p=>{
     await mesa.explore(p);
     await mesa.event(p,'assentamento');
@@ -334,11 +400,11 @@ async function main(){
     assert.equal(await p.locator('#lq-gr').isVisible(),false);
     assert.equal(await crossing(p,'.osc-z4','#lq-gr .lq-cd'),false);
   });
-  run('cura em cima de quem recebeu, com a vida cheia',{role:'jogador'},async p=>{
+  run('cura em cima de quem recebeu',{role:'jogador'},async p=>{
     await turn(p,'ch3');
     await p.waitForTimeout(300);
-    await p.evaluate(()=>golpe('h3','Heal',[['h0',null],['h3',null]]));
-    await p.waitForTimeout(560);
+    await p.evaluate(()=>{golpe('h3','Heal',[['h0',null],['h3',null]]);dano('h0',-5);dano('h3',-4)});
+    await p.waitForTimeout(260);
     assert.equal(await p.locator('.lq-cura').count(),2);
     assert.equal(await crossing(p,'.lq-cura','#lq-gr .lq-cd[data-actor=h3]'),true);
     await p.waitForTimeout(1500);
