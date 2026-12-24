@@ -20,7 +20,7 @@ import { esc, setting, clamp, num, streamOn } from '../../util.mjs';
 import { res, inCrisis, statusIcons, artOf } from '../../fu.mjs';
 import { fitAll, frameAttr, FLAG_FRAME_LEQUE } from '../../art-fit.mjs';
 import { colorOf } from '../../hero-color.mjs';
-import { STYLES, THEMED, letters, element } from './styles.mjs';
+import { STYLES, THEMED, letters, element, glyph, emblem } from './styles.mjs';
 import { currentStyle, readable, outlineFor } from './layout.mjs';
 import { eyes, eyesOf, fitEyes } from './eyes.mjs';
 
@@ -80,8 +80,8 @@ export function line(o) {
 /** Marcadores de um relógio. */
 export const clock = (filled, size) => `<div class="lq-pp">${Array.from({ length: size }, (_, i) => `<i${i < filled ? ' class="lq-ch"' : ''}></i>`).join('')}</div>`;
 
-/** Um recurso curto: a sigla no selo e o número ao lado. */
-export const chip = (kind, label, value) => `<span class="lq-rc ${kind}${value > 0 ? '' : ' lq-nada'}"><i>${label}</i><u>${value}</u></span>`;
+/** PI e PF na mesma linha, com a letra e a barra de PV e PM. PF não tem máximo: só o número. */
+export const points = (ip, fp) => `<div class="lq-ro lq-x">${ip?.max ? `<span>PI</span>${bar(percent(ip), 'lq-pi', Math.min(10, ip.max))}<u>${ip.value}</u>` : ''}<span>PF</span><u>${fp}</u></div>`;
 
 /** Cartão de um herói do grupo. */
 export function heroCard(actor, o = {}) {
@@ -97,7 +97,7 @@ export function heroCard(actor, o = {}) {
   const title = [actor.name, identity, `PF ${r.fp}`, r.ip.max ? `PI ${r.ip.value}/${r.ip.max}` : '', conds.join(', '), o.hint].filter(Boolean).join(' · ');
   const body = o.xp
     ? `<div class="lq-ro lq-v"><span>EXP</span>${bar(percent({ value: o.xp.value, max: o.xp.max }), 'lq-xp')}<u>${o.xp.value}<s>/${o.xp.max}</s></u></div><p>Nível ${o.xp.level}</p>`
-    : `${row('PV', 'lq-v', r.hp)}${row('PM', 'lq-m', r.mp)}<p class="lq-rcs">${r.ip.max ? chip('lq-pi', 'PI', r.ip.value) : ''}${chip('lq-pf', 'PF', r.fp)}${conds.length ? ` <strong>${esc(conds[0])}${conds.length > 1 ? ` +${conds.length - 1}` : ''}</strong>` : ''}</p>`;
+    : `${row('PV', 'lq-v', r.hp)}${row('PM', 'lq-m', r.mp)}${points(r.ip, r.fp)}${conds.length ? `<strong class="lq-conds">${esc(conds[0])}${conds.length > 1 ? ` +${conds.length - 1}` : ''}</strong>` : ''}`;
   return `<div class="${cls('lq-cd', o.on && 'lq-on', o.aim && 'lq-mira', (o.off || ko) && 'lq-off', crisis && 'lq-cz', ko && 'lq-ko', o.pick && 'lq-pick', identity && 'lq-ci')}"${tone ? ` style="--lq-p:${tone};--lq-borda:${outlineFor(tone)}"` : ''}${attrs(o)} data-id="${esc(o.id ?? actor.id)}" data-actor="${esc(actor.id)}" role="button" tabindex="0" title="${esc(title)}">
     <div class="lq-ey">${eyes(actor, o.art)}</div><b class="lq-nome">${esc(actor.name)}</b>${identity ? `<small class="lq-idt">${esc(identity)}</small>` : ''}${tag ? `<em class="${alarm ? 'lq-cr' : o.good ? 'lq-ok' : ''}"${o.tagAct ? attrs(o.tagAct) : ''}>${esc(tag)}</em>` : ''}${body}</div>`;
 }
@@ -294,7 +294,7 @@ export const Leque = {
     const boss = !!fan?.gm;
     this.root.dataset.lqTx = texture;
     this.root.dataset.cena = mode ?? '';
-    const name = cls('lq-cp lq-esp', `lq-${style}`, THEMED.has(style) && 'lq-tm', `lq-t-${v.scene ?? mode ?? 'mesa'}`, boss && 'lq-m-mestre', fan?.so && 'lq-so', gm && 'lq-gm', setting('reduceFx') === true && 'lq-calmo', this.root.classList.contains('lq-open') && 'lq-open');
+    const name = cls('lq-cp lq-esp', `lq-${style}`, THEMED.has(style) && 'lq-tm', `lq-t-${v.scene ?? mode ?? 'mesa'}`, boss && 'lq-m-mestre', fan?.figure && 'lq-figura', fan?.so && 'lq-so', gm && 'lq-gm', setting('reduceFx') === true && 'lq-calmo', this.root.classList.contains('lq-open') && 'lq-open');
     if (this.root.className !== name) this.root.className = name;
     const own = boss ? null : toneOf(fan?.hero);
     for (const [k, v] of [['--lq-p', own], ['--lq-borda', own && outlineFor(own)]]) {
@@ -383,16 +383,19 @@ export const Leque = {
     }
     // o retrato e a placa de quem decide
     const a = fan.gm ? null : fan.hero;
+    const own = fan.gm && this.style === STYLES.pinceladas; // as Pinceladas dão figura também ao menu do mestre
     const art = a ? fan.art ?? artOf(a) : '';
     const face = a && eyesOf(a);
     const img = a && !this.style.eye ? `<img class="lq-arte" src="${esc(art)}"${frameAttr(a, FLAG_FRAME_LEQUE)}${face ? ` data-rosto="${face.x},${face.y},${face.h}"` : ''} alt="">` : '';
-    if (hero._h !== img) {
-      hero.innerHTML = img;
-      hero._h = img;
+    const shown = img || (own ? (fan.figure ? `<img class="lq-fera" src="${esc(fan.figure)}" alt="">` : emblem()) : '');
+    if (hero._h !== shown) {
+      hero.innerHTML = shown;
+      hero._h = shown;
       fitAll(hero, '.lq-arte', PORTRAIT_FIT);
     }
     const identity = a ? identityOf(a) : '';
-    const plate = a ? `<div class="lq-plV" data-id="${esc(fan.id ?? a.id)}" data-actor="${esc(a.id)}"><small>${esc(fan.small ?? 'Vez de')}</small><b class="lq-nome">${esc(upper(a.name))}</b>${identity ? `<i>${esc(identity)}</i>` : ''}</div>` : '';
+    const plate = a ? `<div class="lq-plV" data-id="${esc(fan.id ?? a.id)}" data-actor="${esc(a.id)}"><small>${esc(fan.small ?? 'Vez de')}</small><b class="lq-nome">${esc(upper(a.name))}</b>${identity ? `<i>${esc(identity)}</i>` : ''}</div>`
+      : own ? `<div class="lq-plV"><small>${esc(fan.figure ? 'Vez de' : 'Ferramentas do')}</small><b class="lq-nome">${esc(upper(fan.figure ? fan.name : 'Mestre'))}</b></div>` : '';
     if (pl._h !== plate) {
       pl.innerHTML = plate;
       pl._h = plate;
@@ -420,7 +423,7 @@ export const Leque = {
       const el = element(x.el);
       return `<span class="${cls('lq-rib', x.no && 'lq-no', x.on && 'lq-esc', el && 'lq-el')}" data-i="${i}"${x.off ? '' : press(x)}>${el?.html ?? ''}<b>${esc(upper(x.label))}</b>${x.small ? `<small>${esc(x.small)}</small>` : ''}</span>`;
     }).join('');
-    const cmds = fan.items.map((x, i) => `<div class="${cls('lq-cmd', x.end && 'lq-end', x.dim && 'lq-fraco')}" data-i="${i}"${x.subs || x.off ? ' role="button" tabindex="0"' : press(x)}${x.title ? ` title="${esc(x.title)}"` : ''}><b>${paper ? letters(upper(x.label)) : esc(upper(x.label))}</b>${x.small ? `<small>${esc(x.small)}</small>` : ''}</div>`).join('');
+    const cmds = fan.items.map((x, i) => `<div class="${cls('lq-cmd', x.end && 'lq-end', x.dim && 'lq-fraco')}" data-i="${i}"${x.subs || x.off ? ' role="button" tabindex="0"' : press(x)}${x.title ? ` title="${esc(x.title)}"` : ''}>${fan.gm && this.style === STYLES.pinceladas ? glyph(x) : ''}<b>${paper ? letters(upper(x.label)) : esc(upper(x.label))}</b>${x.small ? `<small>${esc(x.small)}</small>` : ''}</div>`).join('');
     const el = this.els.fan;
     const opened = this._shown !== `${fan.key}|${s.i}` || !this.root.classList.contains('lq-open');
     if (el._h !== ribs + cmds) {
@@ -544,11 +547,16 @@ export const Leque = {
     this._inform(about, Math.min(...edges.map(([y]) => y - 60)), open ? { top: top - pager, right: zero[0] + st.shift + push } : null);
   },
 
+  /** Escala do leque (a mesma de #lq-hz no CSS). */
+  _zoom() {
+    return this._fan.gm && !(this._fan.figure && this.style === STYLES.pinceladas) ? 0.62 : 0.7;
+  },
+
   /** Quanto subir as opções (borda esquerda x, última em y) para não caírem em cima dos cartões do grupo. */
   _overGroup(x, y) {
     const end = this.els.gr.lastElementChild;
     if (!end) return 0;
-    const k = this._fan.gm ? 0.62 : 0.7;
+    const k = this._zoom();
     const s = this._groupScale;
     const left = this.root.offsetWidth - x * k;
     if (left > this.els.gr.offsetLeft + (end.offsetLeft + end.offsetWidth) * s + 20) return 0;
@@ -563,7 +571,7 @@ export const Leque = {
     if (!said) return;
     const { info, ctr } = this.els;
     info.classList.toggle('lq-estreita', !ctr.hidden);
-    const k = this._fan.gm ? 0.62 : 0.7;
+    const k = this._zoom();
     if (ribs && this.root.offsetWidth - ribs.right * k > info.offsetLeft) top = Math.min(top, ribs.top);
     const room = this.root.offsetHeight - (1080 - top) * k - info.offsetTop - 12;
     info.firstElementChild.style.maxHeight = `${clamp(room, INFO_MIN, INFO_MAX).toFixed(0)}px`;

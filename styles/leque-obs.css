@@ -26,16 +26,6 @@
 .lq-ob .lq-dados { flex: none; box-sizing: border-box; width: 260px; padding: 5px 11px 6px; zoom: 2; background: var(--lq-sup); }
 .lq-ob .lq-topo { display: flex; align-items: stretch; gap: 10px; }
 .lq-ob .lq-topo > div { flex: 1; min-width: 0; align-self: center; }
-.lq-ob .lq-ponto { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 25px; padding-left: 9px; border-left: 1.5px solid var(--lq-sup2); }
-.lq-ob .lq-ponto i { color: var(--lq-nb); font: normal 400 18px/.8 'OSC VT'; }
-.lq-ob .lq-ponto:last-child i { color: var(--lq-p); }
-.lq-ob .lq-ponto u { font: 400 38px/.86 'OSC Jersey'; text-decoration: none; }
-.lq-ob.lq-olhar .lq-ponto u { font: 400 27px/1.05 'OSC Anton'; }
-.lq-ob.lq-tm .lq-ponto i { font: 400 15px/1 var(--lq-fx); }
-.lq-ob.lq-tm .lq-ponto u { font: 400 27px/1 var(--lq-ft); }
-.lq-ob.lq-colagem .lq-ponto { border-left-style: dashed; border-color: #a99a78; }
-.lq-ob.lq-colagem .lq-ponto i { color: #2b36c9; }
-.lq-ob.lq-colagem .lq-ponto:last-child i { color: #b3122f; }
 .lq-ob .lq-nome { display: block; overflow: hidden; font: 400 36px/1 'OSC Jersey'; white-space: nowrap; }
 .lq-ob.lq-olhar .lq-nome { font: 400 27px/1.25 'OSC Anton'; }
 .lq-ob.lq-tm .lq-nome { font-family: var(--lq-ft); font-size: 28px; }
@@ -48,3 +38,5 @@
 .lq-ob.lq-colagem .lq-ro u s { font-size: 16px; }
 .lq-ob .lq-topo .lq-idt { display: -webkit-box; height: auto; max-height: 38px; font-size: 19px; line-height: 19px; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .lq-ob.lq-tm .lq-topo .lq-idt { font-size: 17px; line-height: 18px; }
+.lq-ob .lq-ro.lq-x { margin-top: 1px; }
+.lq-ob .lq-ro.lq-x u { min-width: 18px; }

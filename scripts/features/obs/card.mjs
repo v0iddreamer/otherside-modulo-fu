@@ -5,11 +5,12 @@
  * o canvas fotografa esse SVG. Só entram as regras que o quadro usa; o resto do CSS ficaria pesado à toa.
  */
 import { MODULE_ID, esc, route } from '../../util.mjs';
-import { bar, percent } from '../leque/hud.mjs';
+import { bar, percent, points } from '../leque/hud.mjs';
 import { THEMED } from '../leque/styles.mjs';
 
-/** Lado do quadro. */
+/** Largura do quadro; a altura cresce com o token inteiro: um corpo em pé precisa dela. */
 export const SIDE = 520;
+const tall = (look) => (look.crop === 'token' ? 800 : 600);
 const SHEETS = ['leque', 'leque-obs'];
 const url = (path) => new URL(route(`modules/${MODULE_ID}/styles/${path}`), location.origin).href;
 
@@ -126,17 +127,15 @@ async function photo(h, crop, w, high) {
   } else {
     // o olhar é uma faixa; o rosto abre a mesma faixa para cima e para baixo
     const o = h.olhar;
-    const tall = Math.max(0.04, o.h) * (crop === 'olhar' ? high / 190 : 2.3);
-    const k = high / (tall * ah);
-    const y = o.y - (tall - o.h) * (crop === 'olhar' ? 0.5 : 0.52);
+    const band = Math.max(0.04, o.h) * (crop === 'olhar' ? high / 190 : 2.3);
+    const k = high / (band * ah);
+    const y = o.y - (band - o.h) * (crop === 'olhar' ? 0.5 : 0.52);
     ctx.drawImage(el, w / 2 - o.x * aw * k, -Math.max(crop === 'olhar' ? -1 : 0, y) * ah * k, aw * k, ah * k);
   }
   return cv.toDataURL('image/webp', 0.95);
 }
 
 /* ------------------------------------------------------------------ quadro */
-/** Pontos soltos (PI e PF): a sigla em cima, o número embaixo, na altura do nome com a Identidade. */
-const point = (label, value) => `<span class="lq-ponto"><i>${label}</i><u>${value}</u></span>`;
 function markup(h, theme, look) {
   const style = look.style || theme.estilo;
   const acting = h.situacao === 'agindo';
@@ -144,19 +143,19 @@ function markup(h, theme, look) {
   const row = (label, kind, [value, max], crisis) => `<div class="lq-ro ${kind}"><span>${label}</span>${bar(percent({ value, max }), `${kind}${crisis ? ' lq-cr' : ''}`)}<u>${value}<s>/${max}</s></u></div>`;
   const [b, p, n] = theme.cores;
   const names = ['lq-ob', `lq-${style}`, THEMED.has(style) && 'lq-tm', `lq-c-${look.crop}`, look.back === 'nada' && 'lq-vazado', acting && 'lq-acao', h.caido && 'lq-caido'].filter(Boolean).join(' ');
-  return `<div class="${names}" data-lq-tx="${esc(theme.textura)}" style="--lq-b:${b};--lq-p:${h.cor ?? p};--lq-nb:${n}">
+  return `<div class="${names}" data-lq-tx="${esc(theme.textura)}" style="--lq-b:${b};--lq-p:${h.cor ?? p};--lq-nb:${n};height:${tall(look)}px">
     <div class="lq-foto"><div class="lq-st">${tags.map(([t, k]) => `<span class="${k}">${esc(t)}</span>`).join('')}</div></div>
-    <div class="lq-dados"><div class="lq-topo"><div><b class="lq-nome">${esc(h.nome)}</b>${look.ident && h.identidade ? `<small class="lq-idt">${esc(h.identidade)}</small>` : ''}</div>${look.extra ? `${h.pi === null ? '' : point('PI', h.pi)}${point('PF', h.pf)}` : ''}</div>
-    ${row('PV', 'lq-v', h.pv, h.crise)}${look.mp ? row('PM', 'lq-m', h.pm) : ''}</div></div>`;
+    <div class="lq-dados"><div class="lq-topo"><div><b class="lq-nome">${esc(h.nome)}</b>${look.ident && h.identidade ? `<small class="lq-idt">${esc(h.identidade)}</small>` : ''}</div></div>
+    ${row('PV', 'lq-v', h.pv, h.crise)}${look.mp ? row('PM', 'lq-m', h.pm) : ''}${look.extra ? points(h.pi && { value: h.pi[0], max: h.pi[1] }, h.pf) : ''}</div></div>`;
 }
 
-async function shoot(card, css) {
+async function shoot(card, css, high) {
   const xml = new XMLSerializer().serializeToString(card);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${SIDE}" height="${SIDE}"><style>${css.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</style><foreignObject width="100%" height="100%">${xml}</foreignObject></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${SIDE}" height="${high}"><style>${css.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</style><foreignObject width="100%" height="100%">${xml}</foreignObject></svg>`;
   const img = new Image();
   img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   await img.decode();
-  const cv = Object.assign(document.createElement('canvas'), { width: SIDE, height: SIDE });
+  const cv = Object.assign(document.createElement('canvas'), { width: SIDE, height: high });
   cv.getContext('2d').drawImage(img, 0, 0);
   return new Promise((done, fail) => cv.toBlob((b) => (b ? done(b) : fail(Error('a imagem saiu vazia'))), 'image/png'));
 }
@@ -164,7 +163,7 @@ async function shoot(card, css) {
 /** Imagem do quadro de um herói. */
 export async function heroImage(h, theme, look) {
   const host = document.createElement('div');
-  host.style.cssText = `position:fixed;left:-9999px;top:0;width:${SIDE}px;height:${SIDE}px;visibility:hidden`;
+  host.style.cssText = `position:fixed;left:-9999px;top:0;width:${SIDE}px;height:${tall(look)}px;visibility:hidden`;
   const shadow = host.attachShadow({ mode: 'open' });
   shadow.innerHTML = markup(h, theme, look);
   const card = shadow.firstElementChild;
@@ -193,5 +192,5 @@ export async function heroImage(h, theme, look) {
   } finally {
     host.remove();
   }
-  return shoot(card, css);
+  return shoot(card, css, tall(look));
 }

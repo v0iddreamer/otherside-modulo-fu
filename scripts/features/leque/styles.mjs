@@ -150,6 +150,35 @@ export const STYLES = {
 /** Estilos que usam a base de temas do CSS (.lq-tm). */
 export const THEMED = new Set(['colagem', 'constelacao']);
 
+/* ------------------------------------------------------------------ símbolos dos comandos do mestre */
+const GLYPHS = {
+  attack: 'M20 2l2 2L10 16l3 3-2 2-3-3-4 4-2-2 4-4-3-3 2-2 3 3z',
+  skills: 'M12 1l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z',
+  spells: 'M14 1 4 14h6l-2 9 11-14h-7z',
+  gmguard: 'M12 1l9 3v7c0 6-4 10-9 12-5-2-9-6-9-12V4z',
+  actions: 'M2 4h13v4H2zM2 10h20v4H2zM2 16h10v4H2z',
+  battlebg: 'M1 21 8 7l4 7 3-5 8 12zM18 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6z',
+  roster: 'M9 2h6v7h7v6h-7v7H9v-7H2V9h7z',
+  gcheck: 'M12 1l10 6v10l-10 6L2 17V7zM12 6l-5 8h10z',
+  tune: 'M10 1h4l1 4 4-2 2 3-3 3 4 1v4l-4 1 3 3-2 3-4-2-1 4h-4l-1-4-4 2-2-3 3-3-4-1v-4l4-1-3-3 2-3 4 2zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+  exploremap: 'M1 4l7-2 8 3 7-3v18l-7 2-8-3-7 3zM8 5v11l1 .4V5.4zM15 7.600v11l1 .4V8z',
+  interlude: 'M12 1c1 5 7 7 7 14a7 7 0 0 1-14 0c0-4 3-5 4-9l3 5c1-3 1-6 0-10z',
+  addheroes: 'M12 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM2 23c0-6 4-9 10-9s10 3 10 9z',
+  roll: 'M3 3h18v18H3zM7 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM17 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
+  period: 'M12 1a11 11 0 1 1 0 22 11 11 0 0 1 0-22zM11 5v8l6 4 1.500-2.500-4.500-3V5z',
+  rest: 'M12 2 1 21h22zM12 10l5 11H7z',
+  editor: 'M16 2l6 6L8 22H2v-6z',
+  lock: 'M5 10V7a7 7 0 0 1 14 0v3h2v13H3V10zM8 10h8V7a4 4 0 0 0-8 0z',
+  asplayer: 'M12 4c6 0 10 5 11 8-1 3-5 8-11 8S2 15 1 12c1-3 5-8 11-8zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
+  move: 'M13 3l10 9-10 9v-6H1V9h12z',
+  end: 'M4 1h16v3H6v16h14v3H4zM14 6l7 6-7 6v-4H9v-4h5z',
+};
+const mark = (x) => GLYPHS[x.end ? 'end' : { ADICIONAR: 'roster', AJUSTES: 'tune', DESLOCAMENTO: 'move', 'ROLAR VIAGEM': 'roll' }[x.label] ?? x.cat ?? x.x ?? x.act] ?? '';
+/** Símbolo pequeno ao lado do comando. */
+export const glyph = (x) => (mark(x) ? `<svg class="lq-gl" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="${mark(x)}"/></svg>` : '');
+/** Símbolo grande no lugar do retrato: as ferramentas da mesa não têm personagem. */
+export const emblem = () => `<div class="lq-emb"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 5l5 5 5-8 5 8 5-5-2 13H4zM4 20h16v3H4z"/></svg></div>`;
+
 /* ------------------------------------------------------------------ símbolos dos elementos */
 const ICONS = {
   bolt: ['#ffd93b', 'M14 1 4 14h6l-2 9 11-14h-7z'],

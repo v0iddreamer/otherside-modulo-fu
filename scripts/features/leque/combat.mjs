@@ -212,11 +212,14 @@ function setOpen(fan, items, at, back, rest = 0) {
 }
 
 /* ------------------------------------------------------------------ a vez de uma criatura */
+/** O mestre vê a criatura da vez no lugar em que o jogador vê o herói dele. */
+const figure = (c) => ({ gm: true, name: nameOf(c), figure: c.token?.texture?.src || c.actor.img });
+
 function foeFan(S, c, info) {
   const { combat } = S;
   const a = c.actor;
   const end = { act: 'end', id: c.id, label: 'ENCERRAR TURNO', end: true };
-  const fan = { key: `criatura:${c.id}`, gm: true };
+  const fan = { key: `criatura:${c.id}`, ...figure(c) };
   if (FU.outOfFight(c) || locked(combat, c) || actionSpent(combat, c) || mustCharge(combat, c)) return { ...fan, items: [end] };
   const tip = suggestion(combat, c, info);
   const loaded = charged(combat, c);
@@ -248,10 +251,10 @@ function foeTurn(S, foe, view) {
   const gm = Leque.gmView();
   const info = FU.turnInfo(S.combat, foe, S.state);
   const act = S.lastAct?.cid === foe.id ? S.lastAct : null;
-  // jogadores e transmissão: S.focus só traz alvos de ataque já confirmado
+  // jogadores: S.focus só traz alvos de ataque já confirmado. A transmissão acompanha a escolha do mestre.
   const aimed = S.party.filter((c) => S.focus.has(actorKey(c.actor)));
   if (act) view.say = actionSay(S, nameOf(foe), act);
-  else if (!gm) view.say = [nameOf(foe), 'AGE', aimed.length ? targetsText(S, S.focus) : ''];
+  else if (!gm) view.say = [nameOf(foe), (streamOn() && S.remote?.live?.label) || 'AGE', aimed.length ? targetsText(S, S.focus) : ''];
   if (!gm) {
     view.scene = aimed.length ? 'golpe' : 'criatura';
     view.hits = aimed.map((c) => {
@@ -263,7 +266,7 @@ function foeTurn(S, foe, view) {
   }
   const pick = chosen(S, foe.actor);
   if (pick) {
-    view.fan = { key: `criatura:${foe.id}`, gm: true, so: true, sel: 0, items: [{ ...pick, off: true }] };
+    view.fan = { key: `criatura:${foe.id}`, ...figure(foe), so: true, sel: 0, items: [{ ...pick, off: true }] };
     view.say = [nameOf(foe), pick.label, S.picking ? targetsText(S, S.picking.ids) || 'QUEM ELA VAI ATINGIR?' : pick.sum || ''];
     view.ok = choice(S);
     return;

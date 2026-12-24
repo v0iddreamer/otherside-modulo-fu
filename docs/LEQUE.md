@@ -15,11 +15,13 @@ Em Personalizar HUD, o mestre escolhe para toda a mesa: Pinceladas (tinta seca, 
 
 ## Sigilo
 
-Nomes de magia, alvos em escolha, anotações da cidade e salas não reveladas nunca entram no HTML de jogador ou transmissão, nem no socket.
+Nomes de magia, alvos em escolha, anotações da cidade e salas não reveladas nunca entram no HTML de jogador, nem no socket. Exceção pedida pelo mestre (0.15.0): com a tela da transmissão conectada, o golpe e os alvos em escolha vão no campo `live` da mensagem `focus` e só ela os desenha.
 
 ## Retratos para o OBS
 
-O Foundry não deixa páginas de módulo rodarem (.html vira texto; .svg também não abriu no teste real). Por isso o computador do mestre desenha cada quadro (`scripts/features/obs/card.mjs`: HTML com o CSS do Leque, virado PNG de 520 por 520) e `portraits.mjs` grava `obs-<código>-<herói>.png` na pasta persistente, só quem mudou e no máximo uma rodada por segundo. `obs-<código>.png` é um sinal: a largura dele muda a cada gravação. O OBS abre um .html baixado (`localPage`), que olha o sinal uma vez por segundo e troca as imagens. As imagens levam apenas heróis; Trocar código invalida os arquivos antigos.
+O computador do mestre desenha cada quadro (`scripts/features/obs/card.mjs`: HTML com o CSS do Leque, virado PNG de 520 por 600, ou 520 por 800 com o token inteiro) e `portraits.mjs` grava `retrato-<nome>.png` na pasta persistente do módulo, só quem mudou. O OBS usa uma fonte **Imagem** apontada para esse arquivo: ela olha a data uma vez por segundo e recarrega. A data é lida em segundos inteiros, por isso o mesmo arquivo nunca é gravado duas vezes em menos de 1,1 s. As imagens levam apenas heróis.
+
+Não voltar à fonte Navegador: o Foundry não deixa páginas de módulo rodarem (.html vira texto; .svg também não abriu no teste real) e o OBS 33 abre arquivo local como `http://absolute/`, de onde o Chromium bloqueia pedidos a localhost. Com o OBS em outro computador, use Abrir em janela e capture a janela.
 
 ## Conferência
 

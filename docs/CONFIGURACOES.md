@@ -43,11 +43,11 @@ Gerado com `node tools/settings-inventory.mjs`. A leitura direta mostra onde com
 | `debug` | Local | Diagnóstico · Modo depuração | `core/log.mjs` |
 | `exploreOn` | Mesa | Exploração · Mapa de região | `explore.mjs` |
 | `npcPortraits` | Mesa | Exploração · Retratos de NPCs | `features/npcs/npc-gen.mjs` |
-| `streamUser` | Mesa | Transmissão · Usuário do OBS | `broadcast.mjs`, `features/travel-events/journey.mjs`, `util.mjs` |
+| `streamUser` | Mesa | Transmissão · Usuário do OBS | `broadcast.mjs`, `features/travel-events/journey.mjs`, `stage.mjs`, `util.mjs` |
 | `streamView` | Mesa | Transmissão · Câmera | `broadcast.mjs` |
 | `streamVolume` | Mesa | Transmissão · Volume | `sfx.mjs` |
 
-## 21 registros internos
+## 20 registros internos
 
 | Chave | Escopo | Função | Leituras em scripts/ |
 |---|---|---|---|
@@ -70,7 +70,6 @@ Gerado com `node tools/settings-inventory.mjs`. A leitura direta mostra onde com
 | `sessionPoints` | Mesa | Interno | `features/interlude/interlude.mjs`, `features/interlude/operations.mjs` |
 | `visualLibrary` | Mesa | Interno | `features/forge/collections.mjs` |
 | `obsOn` | Mesa | Interno | `features/obs/portraits.mjs` |
-| `obsKey` | Mesa | Interno | `features/obs/portraits.mjs` |
 | `obsLook` | Mesa | Interno | `features/obs/portraits.mjs` |
 
 ## Menus adicionais do Foundry

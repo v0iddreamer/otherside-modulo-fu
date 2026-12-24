@@ -246,7 +246,13 @@ export class Stage {
       this.#aimed = key;
       this.#refreshWorld();
     });
-    Hooks.on('targetToken', () => this.#refreshWorld());
+    Hooks.on('targetToken', (user, token, on) => {
+      if (user?.isGM && token?.actor && streamOn()) {
+        this.#gmAims[on ? 'add' : 'delete'](actorKey(token.actor));
+        this.refresh();
+      }
+      this.#refreshWorld();
+    });
     Hooks.on('canvasPan', () => this.#refreshWorld());
     Hooks.on('refreshToken', () => this.#refreshWorld());
     Hooks.on('updateToken', () => this.#refreshWorld());
@@ -496,6 +502,7 @@ export class Stage {
     if (turn !== this.#focusCid) {
       this.#focusCid = turn;
       this.lastTargets = new Set();
+      this.#gmAims.clear();
       this.defResult = null;
       Hooks.callAll(`${MODULE_ID}.golpe`);
     }
@@ -505,8 +512,10 @@ export class Stage {
       const hov = this.openCat && CATS[this.openCat]?.head ? this.#entries(hero.actor, this.openCat).find((x) => x.key === this.hoverKey) : null;
       Sync.send({ cid: hero.id, cat: this.openCat, item: hov?.name ?? null, picking: !!this.picking, label: this.picking?.label ?? null, targets: this.picking ? [...this.picking.ids] : [] });
     } else if (active && !activeHero && game.user.isGM) {
-      // no Leque o alvo da criatura é segredo do mestre até o ataque ser confirmado: nem sai deste computador
-      Sync.send({ cid: active.id, cat: null, item: null, picking: !!this.picking, label: null, targets: [...(lequeOn() ? this.lastTargets : this.focusTargets())] });
+      // no Leque o alvo da criatura fica escondido dos jogadores até o ataque ser confirmado
+      Sync.send({ cid: active.id, cat: null, item: null, picking: !!this.picking, label: null, targets: [...(lequeOn() ? this.lastTargets : this.focusTargets())],
+        // só a tela da transmissão desenha a escolha em andamento; os jogadores esperam o ataque
+        ...(lequeOn() && this.picking && game.users.get?.(setting('streamUser'))?.active && { live: { label: this.picking.label, targets: [...this.picking.ids] } }) });
     }
     if (lequeOn()) return this.#renderLeque(combat, party, state, commanding);
     this.#lequeView = null;
@@ -915,12 +924,18 @@ export class Stage {
     return !game.users.some((u) => u.active && !u.isGM && actor.testUserPermission?.(u, 'OWNER'));
   }
 
+  /** Alvos que o mestre marcou pelo próprio Foundry durante este turno. */
+  static #gmAims = new Set();
+
   /** Alvos que contam para o destaque: escolha em andamento (minha ou do comandante) + o último ataque. */
   static focusTargets() {
     const active = lequeOn() && FU.activeCombatant(FU.activeCombat());
     // no Leque, o golpe do herói já aparece no resultado: a mira some junto com a escolha
     const out = new Set(active && FU.isHero(active) ? [] : this.lastTargets);
-    if (active && !FU.isHero(active) && (!game.user.isGM || streamOn())) return out;
+    if (active && !FU.isHero(active) && (!game.user.isGM || streamOn())) {
+      if (streamOn()) for (const k of [...(this.remote?.live?.targets ?? []), ...(this.picking?.ids ?? []), ...this.#gmAims]) out.add(k);
+      return out;
+    }
     for (const k of this.picking?.ids ?? this.remote?.targets ?? []) out.add(k);
     return out;
   }
