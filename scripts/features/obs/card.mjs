@@ -182,7 +182,7 @@ function markup(h, theme, look) {
   const style = look.style || theme.estilo;
   const acting = h.situacao === 'agindo';
   const tags = [h.caido ? ['CAÍDO', 'lq-kk'] : acting ? ['AGINDO', 'lq-ac'] : h.situacao === 'mira' ? ['NA MIRA', 'lq-ac'] : null, h.crise && ['CRISE', 'lq-cs']].filter(Boolean);
-  const states = `<div class="lq-st">${tags.map(([t, k]) => `<span class="${k}">${esc(t)}</span>`).join('')}${conditions(h.condicoes, 2)}</div>`;
+  const states = `<div class="lq-st">${tags.map(([t, k]) => `<span class="${k}">${esc(t)}</span>`).join('')}${conditions(h.condicoes, 2, theme.anel)}</div>`;
   const row = (label, kind, [value, max], crisis) => `<div class="lq-ro ${kind}"><span>${label}</span>${bar(percent({ value, max }), `${kind}${crisis ? ' lq-cr' : ''}`)}<u>${value}<s>/${max}</s></u></div>`;
   const [b, p, n] = theme.cores;
   const [w, high] = size(look);

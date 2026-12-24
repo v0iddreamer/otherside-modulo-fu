@@ -21,7 +21,7 @@ import { res, inCrisis, statusIcons, artOf } from '../../fu.mjs';
 import { fitAll, frameAttr, FLAG_FRAME_LEQUE } from '../../art-fit.mjs';
 import { colorOf } from '../../hero-color.mjs';
 import { STYLES, THEMED, letters, element, glyph, emblem } from './styles.mjs';
-import { currentStyle, readable, outlineFor } from './layout.mjs';
+import { currentStyle, statusRing, readable, outlineFor } from './layout.mjs';
 import { eyes, eyesOf, fitEyes } from './eyes.mjs';
 
 /** Medidas do desenho: o palco tem 1920 de largura e escala por igual. */
@@ -89,10 +89,11 @@ const point = (kind, value) => `<svg class="lq-${kind}" viewBox="0 0 24 24" fill
 export const points = (ip, fp) => `<div class="lq-ro lq-x">${ip === null ? '' : point('pi', ip)}${point('pf', fp)}</div>`;
 
 /** Condições de um herói: até `named` com o nome por extenso; mais que isso, só os ícones, para caberem todas. */
-export const conditions = (list, named = 1) => list.map(({ label, img }) => {
+const GOOD = /^(guard|cover|flying|aura|barrier|regen|reflect|focus|haste|swiftness)$|-up$/;
+export const conditions = (list, named = 1, ring = statusRing()) => list.map(({ id, label, img }) => {
   const short = label.slice(0, 3);
   const long = list.length <= named;
-  return `<span class="lq-cn" title="${esc(label)}">${img ? `<img src="${esc(img)}" alt="${long ? '' : esc(short)}">` : long ? '' : `<b>${esc(short)}</b>`}${long ? esc(label) : ''}</span>`;
+  return `<span class="${cls('lq-cn', `lq-an-${ring.fx}`, !long && img && 'lq-so')}" style="--lq-an:${GOOD.test(id) ? ring.good : ring.bad}" title="${esc(label)}">${img ? `<img src="${esc(img)}" alt="${long ? '' : esc(short)}">` : long ? '' : `<b>${esc(short)}</b>`}${long ? esc(label) : ''}</span>`;
 }).join('');
 
 /** Cartão de um herói do grupo. */

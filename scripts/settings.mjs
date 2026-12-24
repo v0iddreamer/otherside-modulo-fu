@@ -1,6 +1,6 @@
 
 import {registerLeque} from './features/leque/layout.mjs';
-import { MODULE_ID, setting } from './util.mjs';
+import { MODULE_ID, setting, isStreamUser } from './util.mjs';
 import { HUD2_THEMES } from './features/hud2/presentation.mjs';
 
 export const layouts = Object.freeze({original:'Original · horizontal', horizon:'Horizonte · vertical', leque:'Leque · retrato à direita'});
@@ -123,16 +123,16 @@ export function registerSessionSettings({ refreshMap, refreshCamp, resetPortrait
 
 /** Opções que dependem da lista de usuários: registradas no setup (os usuários já existem). */
 export function registerBroadcastSettings(onChange, markPlayers) {
-  const users = { '': '— ninguém —' };
+  const users = { '': 'Automático (login com nome de câmera)', none: '— ninguém —' };
   for (const u of game.users ?? []) if (!u.isGM) users[u.id] = u.name;
   game.settings.register(MODULE_ID, 'streamUser', {
     name: 'Transmissão · Usuário do OBS',
-    hint: 'O login que vai no OBS. Quando ele entra, a tela dele já abre no modo transmissão, sem janelas, sem cursor e com a câmera seguindo a ação (se ligada). Crie um usuário Jogador sem personagem para isso.',
+    hint: 'O login que vai no OBS. Quando ele entra, a tela dele já abre no modo transmissão, sem janelas, sem cursor e com a câmera seguindo a ação (se ligada). Crie um usuário Jogador sem personagem para isso. No Automático, vale o que se chamar Camera, Transmissão, Stream, OBS ou Live.',
     scope: 'world', config: true, type: String, default: '', choices: users, onChange: (v) => {
       onChange?.(v);
       markPlayers();
       // a tela que virou (ou deixou de ser) a transmissão recarrega para ligar/desligar tudo
-      if (v === game.user.id || document.body.classList.contains('osc-stream-user')) setTimeout(() => window.location.reload(), 400);
+      if (isStreamUser() || document.body.classList.contains('osc-stream-user')) setTimeout(() => window.location.reload(), 400);
     },
   });
   game.settings.register(MODULE_ID, 'streamView', {

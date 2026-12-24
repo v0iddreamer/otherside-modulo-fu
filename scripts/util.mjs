@@ -27,9 +27,20 @@ export function route(path) {
 export const visibleAction = msg => !!msg && msg.visible !== false && msg.isContentVisible !== false &&
   (!msg.blind || (game.user.isGM && !streamOn()));
 
-/** 0.20.0: este login é o "Usuário da transmissão" escolhido pelo mestre? */
-export const isStreamUser = () => {
+const CAMERA = /c[âa]mera|transmiss|stream|\bobs\b|\blive\b/i;
+/**
+ * O login que vai para o OBS. Sem escolha do mestre, vale o jogador sem personagem com nome de câmera
+ * ("Camera Man", "Transmissão", "OBS"): sem isso a tela dele abria como a de um jogador comum. 'none': ninguém.
+ */
+export function streamUserId() {
   const id = setting('streamUser');
+  if (id === 'none') return '';
+  if (id && (!game.users?.get || game.users.get(id))) return id;
+  return game.users?.find?.((u) => !u.isGM && !u.character && CAMERA.test(u.name ?? ''))?.id ?? '';
+}
+/** 0.20.0: este login é o "Usuário da transmissão"? */
+export const isStreamUser = () => {
+  const id = streamUserId();
   return !!id && game.user?.id === id;
 };
 /** Modo transmissão valendo nesta tela: ligado à mão ou por ser o usuário da transmissão. */

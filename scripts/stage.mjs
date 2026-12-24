@@ -12,7 +12,7 @@ import { openRoster } from './features/forge/roster.mjs';
  */
 import { attackRate, reduceFx } from './settings.mjs';
 import { popFoes } from './foe-idle.mjs';
-import { MODULE_ID, esc, num, clamp, setting, visibleAction, warn, streamOn, isStreamUser } from './util.mjs';
+import { MODULE_ID, esc, num, clamp, setting, visibleAction, warn, streamOn, isStreamUser, streamUserId } from './util.mjs';
 import * as FU from './fu.mjs';
 import { pickBattleBg } from './battle-bg.mjs';
 import { pickArt, CutIn } from './cutin.mjs';
@@ -515,7 +515,7 @@ export class Stage {
       // no Leque o alvo da criatura fica escondido dos jogadores até o ataque ser confirmado
       Sync.send({ cid: active.id, cat: null, item: null, picking: !!this.picking, label: null, targets: [...(lequeOn() ? this.lastTargets : this.focusTargets())],
         // só a tela da transmissão desenha a escolha em andamento; os jogadores esperam o ataque
-        ...(lequeOn() && this.picking && game.users.get?.(setting('streamUser'))?.active && { live: { label: this.picking.label, targets: [...this.picking.ids] } }) });
+        ...(lequeOn() && this.picking && game.users.get?.(streamUserId())?.active && { live: { label: this.picking.label, targets: [...this.picking.ids] } }) });
     }
     if (lequeOn()) return this.#renderLeque(combat, party, state, commanding);
     this.#lequeView = null;

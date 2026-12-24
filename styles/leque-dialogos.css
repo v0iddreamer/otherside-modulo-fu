@@ -96,6 +96,7 @@
 .osc-janela .lq-estilos .j-op :checked + span:is([data-op="colagem"], [data-op="constelacao"]) { background: var(--j-forte); color: #0a0716; }
 .osc-pz-leque .lq-cores { display: flex; gap: 1em; }
 .osc-pz-leque .lq-cores label { flex: 1; }
+.osc-pz-leque .lq-anel[hidden] { display: none; }
 .osc-janela input[type="color"] { width: 100%; height: 2.2em; padding: .15em; }
 .osc-pz-leque .lq-layout { display: flex; align-items: center; gap: .8em; margin-top: 1.2em; }
 .osc-pz-leque .lq-layout label { display: flex; align-items: center; gap: .8em; }
@@ -109,6 +110,9 @@
 .lq-obs form { display: grid; gap: .6em; margin: 0; }
 .lq-obs .j-corpo form label:not(.lq-caixa) { grid-template-columns: 4.6em minmax(0, 1fr); align-items: center; }
 .lq-obs .lq-previa { display: grid; place-items: center; min-height: 12em; background: repeating-conic-gradient(#3a3654 0 25%, #2b2740 0 50%) 0 0/28px 28px; }
+.lq-obs .lq-caminho { display: block; }
+.lq-obs .lq-caminho input { width: 100%; }
+.lq-obs .lq-caminho + small { display: block; margin: .3em 0 .8em; }
 .lq-obs .lq-ajustar button { margin-top: .6em; }
 .lq-obs .lq-ajustar { margin: .8em 0 0; padding: .4em .8em .8em; border: 1px solid #8884; }
 .lq-obs[data-formato="quadro"]:not([data-imagem="token"]) .lq-ajustar { display: none; }

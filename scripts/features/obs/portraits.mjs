@@ -9,12 +9,12 @@
  * aparece na live: heróis, nunca criaturas, anotações ou alvos ainda em escolha.
  */
 import { dress, movable } from '../leque/janela.mjs';
-import { MODULE_ID, esc, route, setting, streamOn, warn } from '../../util.mjs';
+import { MODULE_ID, esc, route, setting, streamOn, streamUserId, warn } from '../../util.mjs';
 import { isActiveGM } from '../../core/bus.mjs';
 import * as FU from '../../fu.mjs';
 import { actorKey } from '../../state/combat.mjs';
 import { eyesOf, guessEyes, adjustEyes } from '../leque/eyes.mjs';
-import { currentStyle, currentColors, LEQUE_STYLES } from '../leque/layout.mjs';
+import { currentStyle, currentColors, statusRing, LEQUE_STYLES } from '../leque/layout.mjs';
 import { identityOf, toneOf } from '../leque/hud.mjs';
 import { slug } from '../../explore-travel.mjs';
 import { heroImage, borrowed, size } from './card.mjs';
@@ -97,11 +97,11 @@ export async function snapshot() {
       crise: !down && FU.inCrisis(actor), caido: down,
       situacao: active && combatant?.id === active.id ? 'agindo' : aimed.has(actorKey(actor)) ? 'mira' : '',
       cor: toneOf(actor),
-      condicoes: FU.statusIcons(actor).filter((x) => x.id !== 'crisis' && x.id !== 'ko').map(({ label, img }) => ({ label, img })),
+      condicoes: FU.statusIcons(actor).filter((x) => x.id !== 'crisis' && x.id !== 'ko').map(({ id, label, img }) => ({ id, label, img })),
       ajuste: fitOf(actor),
     };
   }));
-  return { tema: { estilo: style, textura: texture, cores: currentColors() }, herois: list };
+  return { tema: { estilo: style, textura: texture, cores: currentColors(), anel: statusRing() }, herois: list };
 }
 
 /* ------------------------------------------------------------------ gravação */
@@ -112,8 +112,17 @@ export function fileName(id) {
   return `${mine}${all.filter((x) => x.name === mine).length > 1 ? `-${id}` : ''}.png`;
 }
 const DIR = 'otherside-avatares';
-/** Pasta padrão no Windows: o Explorador entende o atalho %localappdata% colado na barra de endereço. */
-const FOLDER = `%localappdata%\\FoundryVTT\\Data\\${DIR}`;
+/**
+ * Pasta dos avatares no computador do mestre. O navegador não conta onde o Foundry guarda os dados: no portátil,
+ * o mestre cola o caminho uma vez. Sem ele vale a instalação comum; o Explorador entende o atalho %localappdata%.
+ */
+export function avatarFolder(path) {
+  const base = String(path ?? '').trim().replace(/^["']+|["']+$/g, '').replace(/[\\/]+$/, '') || '%localappdata%\\FoundryVTT\\Data';
+  const bar = base.includes('/') && !base.includes('\\') ? '/' : '\\';
+  const last = base.split(/[\\/]/).at(-1).toLowerCase();
+  if (last === DIR) return base;
+  return [base, ...(last === 'data' ? [] : ['Data']), DIR].join(bar);
+}
 const address = (name) => new URL(route(`${DIR}/${name}`), location.origin).href;
 
 let folder = null;
@@ -220,6 +229,13 @@ export async function openPortraits() {
   const select = (name, label, options) => `<label><span>${label}</span><select name="${name}">${options.map(([v, l]) => `<option value="${esc(v)}"${v === now[name] ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
   const range = (name, label, min, max) => `<label><span>${label}</span><input type="range" data-fit="${name}" min="${min}" max="${max}" step="1"></label>`;
   const check = (name, label, on = now[name]) => `<label class="lq-caixa"><input type="checkbox" name="${name}"${on ? ' checked' : ''}><span>${label}</span></label>`;
+  /** Qual login é a tela da live. No automático, mostra quem foi reconhecido. */
+  const camera = () => {
+    const chosen = setting('streamUser') ?? '';
+    const found = game.users.find((u) => u.id === streamUserId());
+    const options = [['', chosen ? 'Automático' : `Automático: ${found?.name ?? 'ninguém'}`], ...game.users.filter((u) => !u.isGM).map((u) => [u.id, u.name]), ['none', 'Ninguém']];
+    return `<label><span>Tela da live</span><select name="camera">${options.map(([v, l]) => `<option value="${esc(v)}"${v === chosen ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
+  };
   box.innerHTML = `<header class="j-topo"><h1>Retratos no OBS</h1><button type="button" data-a="fechar" aria-label="Fechar">✕</button></header>
     <div class="j-corpo lq-colunas"><form>
       ${check('on', 'Enviar vida e status para o OBS', setting('obsOn') === true)}
@@ -230,9 +246,11 @@ export async function openPortraits() {
       ${select('back', 'Fundo', [['quadro', 'Liso, igual ao cartão'], ['nada', 'Transparente atrás do retrato']])}</div>
       ${select('style', 'Estilo', [['', 'Igual à mesa'], ...Object.entries(LEQUE_STYLES)])}
       <div class="lq-menos-webcam">${check('ident', 'Mostrar Identidade')}</div>${check('mp', 'Mostrar PM')}${check('extra', 'Mostrar PI e PF')}
+      ${camera()}
     </form><div><div class="lq-previa"></div><output role="status"></output>
       <fieldset class="lq-ajustar"><legend>Ajuste fino deste herói</legend>${range('s', 'Tamanho', 50, 200)}${range('x', 'Lado', -100, 100)}${range('y', 'Altura', -100, 100)}<button type="button" data-a="igualar">Voltar ao automático</button></fieldset></div>
     <section class="lq-passos"><h3>Como colocar no OBS</h3>
+      <label class="lq-caminho"><span>Pasta Data do Foundry</span><input type="text" name="path" spellcheck="false" placeholder="Vazio: instalação comum" value="${esc(setting('obsPath') ?? '')}"></label><small>No Foundry portátil, cole aqui o caminho da pasta Data.</small>
       <ol><li><button type="button" data-a="copiar" class="is-main">Copiar pasta</button></li>
       <li>Abra uma pasta qualquer do Windows, cole na <b>barra de endereço</b> e aperte Enter. Ali há uma imagem por herói.</li>
       <li>Arraste as imagens para dentro da cena no OBS.</li>
@@ -289,6 +307,16 @@ export async function openPortraits() {
   };
   box.addEventListener('change', async (ev) => {
     const { name } = ev.target;
+    if (name === 'path') {
+      await game.settings.set(MODULE_ID, 'obsPath', ev.target.value.trim());
+      out.textContent = `Os avatares ficam em ${avatarFolder(setting('obsPath'))}`;
+      return;
+    }
+    if (name === 'camera') {
+      await game.settings.set(MODULE_ID, 'streamUser', ev.target.value);
+      out.textContent = 'Tela da live trocada. O login escolhido recarrega sozinho.';
+      return;
+    }
     if (ev.target.dataset.fit) {
       const v = Object.fromEntries(knobs.map((el) => [el.dataset.fit, Number(el.value) / 100]));
       await hero().setFlag(MODULE_ID, FLAG_FIT, { ...v, y: -v.y });
@@ -315,9 +343,10 @@ export async function openPortraits() {
     }
     if (a === 'copiar') {
       // quem copia o endereço quer usar: o envio liga junto
-      const copied = await navigator.clipboard?.writeText(FOLDER).then(() => true, () => false);
+      const folderPath = avatarFolder(box.querySelector('[name=path]').value);
+      const copied = await navigator.clipboard?.writeText(folderPath).then(() => true, () => false);
       await turnOn();
-      await refresh(copied ? 'Pasta copiada e envio ligado. Cole na barra de endereço do Windows.' : `Envio ligado. Copie este endereço: ${FOLDER}`);
+      await refresh(copied ? 'Pasta copiada e envio ligado. Cole na barra de endereço do Windows.' : `Envio ligado. Copie este endereço: ${folderPath}`);
     }
     if (a === 'janela' && !openWindow(list.map((x) => x.id))) out.textContent = 'O navegador bloqueou a janela. Libere pop-ups para este endereço.';
     if (a === 'dano') {
@@ -340,6 +369,7 @@ export async function openPortraits() {
 
 export function registerPortraits() {
   game.settings.register(MODULE_ID, 'obsOn', { scope: 'world', config: false, type: Boolean, default: false, onChange: queue });
+  game.settings.register(MODULE_ID, 'obsPath', { scope: 'client', config: false, type: String, default: '' });
   game.settings.register(MODULE_ID, 'obsLook', { scope: 'world', config: false, type: Object, default: {}, onChange: queue });
   class PortraitsMenu extends foundry.applications.api.ApplicationV2 { render() { return openPortraits(); } }
   game.settings.registerMenu(MODULE_ID, 'obsRetratos', {

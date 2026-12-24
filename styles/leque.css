@@ -868,11 +868,20 @@ body.osc-leque-aberto :is(#chat-notifications, .chat-notifications) { translate:
 .lq-colagem .lq-ro.lq-x svg.lq-pf { fill: #c07a00; }
 .lq-cd.lq-off .lq-ro.lq-x svg { filter: grayscale(.9) brightness(.7); }
 .lq-cd .lq-conds { position: absolute; left: 6px; right: 6px; bottom: calc(100% - 16px); z-index: 2; display: flex; flex-wrap: wrap-reverse; gap: 4px; font: 400 24px/1 'OSC Jersey'; text-transform: uppercase; }
-.lq-cd .lq-cn { display: flex; align-items: center; gap: 5px; box-sizing: border-box; height: 28px; padding: 0 7px 0 3px; background: #40385f; box-shadow: 0 0 0 2px var(--lq-k); color: #ffb31a; white-space: nowrap; }
-.lq-cd .lq-cn img { width: 24px; height: 24px; margin: 0; border: 0; object-fit: contain; }
-.lq-cd .lq-cn:has(> img[alt]:not([alt=''])) { padding: 0 2px; }
+.lq-cd .lq-conds { gap: 8px; }
+.lq-cd .lq-cn { display: flex; align-items: center; gap: 6px; box-sizing: border-box; height: 27px; padding: 0 7px 0 0; border-radius: 6px; background: var(--lq-k); color: #fff; white-space: nowrap; }
+.lq-cd .lq-cn img { width: 27px; height: 27px; margin: 0; border: 0; border-radius: 6px; object-fit: contain; }
+.lq-cd .lq-cn.lq-so { padding: 0; }
 .lq-cd .lq-cn b { font: inherit; font-size: 18px; }
 .lq-cd .lq-cn:not(:has(img)) { padding-left: 7px; }
+/* borda dos status: parada, a cor vem de --lq-an (Aparência, Mesa toda). --lq-u: espessura */
+.lq-cn { --lq-u: 1px; }
+.lq-ob .lq-cn { --lq-u: 1.6px; }
+.lq-an-linha { box-shadow: 0 0 0 calc(2 * var(--lq-u)) var(--lq-an), 0 0 0 calc(3.500 * var(--lq-u)) var(--lq-k); }
+.lq-an-brilho { box-shadow: 0 0 0 calc(2 * var(--lq-u)) var(--lq-an), 0 0 calc(9 * var(--lq-u)) calc(3 * var(--lq-u)) var(--lq-an); }
+.lq-an-dupla { box-shadow: 0 0 0 calc(1.500 * var(--lq-u)) var(--lq-an), 0 0 0 calc(3 * var(--lq-u)) var(--lq-k), 0 0 0 calc(4 * var(--lq-u)) var(--lq-an); }
+.lq-an-nada { box-shadow: 0 0 0 calc(2 * var(--lq-u)) var(--lq-k); }
+.lq-pixel .lq-cn, .lq-pixel .lq-cn img { border-radius: 0; }
 .lq-olhar .lq-cd .lq-conds { bottom: calc(100% + 8px); font: 400 18px/1.1 'LQ Anton'; }
 .lq-tm .lq-cd .lq-conds { font-family: var(--lq-ft); font-size: 18px; }
 

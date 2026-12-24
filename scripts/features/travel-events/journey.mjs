@@ -1,4 +1,4 @@
-import { esc, setting, isStreamUser } from '../../util.mjs';
+import { esc, streamUserId, isStreamUser } from '../../util.mjs';
 import { Bus, isActiveGM } from '../../core/bus.mjs';
 import { DICE, THREAT, TERRAINS, travelMods, travelStep, hexPerDay, transport, finalDie } from '../../explore-travel.mjs';
 import { ingredients } from '../interlude/camp.mjs';
@@ -37,7 +37,7 @@ export const journey = {
     this.refresh(true);
   },
   _voters() {
-    const sid = setting('streamUser');
+    const sid = streamUserId();
     return game.users.filter((u) => u.active && !u.isGM && u.id !== sid);
   },
   _tally() {

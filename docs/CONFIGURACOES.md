@@ -43,17 +43,20 @@ Gerado com `node tools/settings-inventory.mjs`. A leitura direta mostra onde com
 | `debug` | Local | Diagnóstico · Modo depuração | `core/log.mjs` |
 | `exploreOn` | Mesa | Exploração · Mapa de região | `explore.mjs` |
 | `npcPortraits` | Mesa | Exploração · Retratos de NPCs | `features/npcs/npc-gen.mjs` |
-| `streamUser` | Mesa | Transmissão · Usuário do OBS | `broadcast.mjs`, `features/travel-events/journey.mjs`, `stage.mjs`, `util.mjs` |
+| `streamUser` | Mesa | Transmissão · Usuário do OBS | `features/obs/portraits.mjs`, `util.mjs` |
 | `streamView` | Mesa | Transmissão · Câmera | `broadcast.mjs` |
 | `streamVolume` | Mesa | Transmissão · Volume | `sfx.mjs` |
 
-## 20 registros internos
+## 24 registros internos
 
 | Chave | Escopo | Função | Leituras em scripts/ |
 |---|---|---|---|
 | `lequeStyle` | Mesa | Estilo | `features/leque/layout.mjs` |
 | `lequeTexture` | Mesa | Textura | `features/leque/layout.mjs` |
 | `lequePalette` | Mesa | Paleta | `features/leque/layout.mjs` |
+| `lequeRing` | Mesa | Borda dos status | `features/leque/layout.mjs` |
+| `lequeRingFx` | Mesa | Efeito da borda | `features/leque/layout.mjs` |
+| `lequeRingColor` | Mesa | Interno | `features/leque/layout.mjs` |
 | `lequeColors` | Mesa | Interno | `features/leque/layout.mjs` |
 | `staging` | Mesa | Interno | `battle-bg.mjs`, `explore.mjs`, `features/encounters/session.mjs`, `features/forge/roster.mjs`, `staging.mjs` |
 | `personal` | Local | Interno | `personal.mjs` |
@@ -70,6 +73,7 @@ Gerado com `node tools/settings-inventory.mjs`. A leitura direta mostra onde com
 | `sessionPoints` | Mesa | Interno | `features/interlude/interlude.mjs`, `features/interlude/operations.mjs` |
 | `visualLibrary` | Mesa | Interno | `features/forge/collections.mjs` |
 | `obsOn` | Mesa | Interno | `features/obs/portraits.mjs` |
+| `obsPath` | Local | Interno | `features/obs/portraits.mjs` |
 | `obsLook` | Mesa | Interno | `features/obs/portraits.mjs` |
 
 ## Menus adicionais do Foundry

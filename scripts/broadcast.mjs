@@ -3,7 +3,7 @@
  * modo transmissão liga sozinho, janelas que abrirem nessa tela fecham, o cursor e os cursores
  * dos outros somem, o volume vem da opção do mestre e (se ligada) a câmera segue a ação.
  */
-import { setting, isStreamUser, visibleAction } from './util.mjs';
+import { setting, isStreamUser, streamUserId, visibleAction } from './util.mjs';
 import * as FU from './fu.mjs';
 import { Bus, isActiveGM } from './core/bus.mjs';
 import { quiet } from './core/log.mjs';
@@ -73,7 +73,7 @@ export function initBroadcast() {
 }
 
 export function markPlayers() {
-  const id = setting('streamUser');
+  const id = streamUserId();
   for (const li of document.querySelectorAll('#players [data-user-id]')) {
     li.querySelector('.osc-live')?.remove();
     if (!id || li.dataset.userId !== id) continue;
@@ -182,7 +182,7 @@ function initGmView() {
     if (timer && !force) return;
     timer = setTimeout(() => {
       timer = 0;
-      const id = setting('streamUser');
+      const id = streamUserId();
       if (!id || !game.users.get(id)?.active || setting('streamView') !== 'gm') return;
       // com dois mestres conectados, só o mestre responsável (activeGM) manda
       if (!isActiveGM()) return;

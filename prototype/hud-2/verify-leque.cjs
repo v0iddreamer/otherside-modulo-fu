@@ -516,6 +516,13 @@ async function main(){
     await p.click('[data-lq=mesa]');await p.waitForTimeout(300);
     assert.ok(await p.locator('#lq-ok > *:visible').count());
   });
+  run('camera man sem escolha do mestre abre a viagem como transmissão',{role:'transmissao'},async p=>{
+    await p.evaluate(()=>{config.streamUser='';game.user.name='Camera Man';if(!game.users.includes(game.user))game.users.push(game.user);document.body.insertAdjacentHTML('beforeend','<div id="hotbar" style="position:fixed;bottom:0;height:80px;width:700px"></div>')});
+    await mesa.explore(p);await p.waitForTimeout(400);
+    assert.equal(await p.locator('#hotbar').isVisible(),false,'barra do Foundry na live');
+    assert.equal(await p.locator('.lq-cmd:visible').count(),0,'leque de voto na live');
+    assert.match(await p.innerText('#osc-root'),/VOTAÇÃO/);
+  });
   run('janela dos retratos: prévia, endereço e janela avulsa',{role:'mestre'},async p=>{
     const srv=await obsTable(p);
     await p.evaluate(async()=>{config.obsOn=false;await (await import('/scripts/features/obs/portraits.mjs')).openPortraits()});
@@ -526,6 +533,11 @@ async function main(){
     await p.waitForFunction(()=>/envio ligado/.test(document.querySelector('.lq-obs output').textContent));
     assert.equal(srv.files.size,4);
     assert.equal(await p.evaluate(()=>copiado),'%localappdata%\\FoundryVTT\\Data\\otherside-avatares');
+    // Foundry portátil: o caminho colado pelo mestre vale na próxima cópia
+    await p.fill('.lq-obs [name=path]','D:\\V14\\Data');
+    await p.click('[data-a=copiar]');
+    await p.waitForFunction(()=>copiado==='D:\\V14\\Data\\otherside-avatares');
+    assert.match(await p.innerText('.lq-obs [name=camera]'),/Automático/);
     const [w]=await Promise.all([p.context().waitForEvent('page'),p.evaluate(()=>{document.querySelector('.lq-passos details').open=true;document.querySelector('[data-a=janela]').click()})]);
     await w.waitForFunction(()=>document.querySelector('img')?.naturalWidth===520);
     await w.close();
