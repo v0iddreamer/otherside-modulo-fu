@@ -2,6 +2,7 @@
 import { esc, route, streamOn } from '../../util.mjs';
 import { Janela, dress, movable } from '../leque/janela.mjs';
 import { FIGURAS } from './figuras.mjs';
+import { asText, saveTexts } from './falas.mjs';
 
 export const MAX_NPCS = 6;
 const VIDEO = /\.(webm|mp4|m4v|ogv|mov)(?:[?#]|$)/i;
@@ -9,8 +10,9 @@ const real = (src) => !!src && !src.includes('*') && !VIDEO.test(src) && !/icons
 /** A imagem do ator que serve para a cena: o token e, sem ele, o retrato. Nada: entra um personagem desenhado. */
 export const npcArt = (actor, token = null) => [token?.texture?.src, actor?.prototypeToken?.texture?.src, actor?.img].find(real) ?? '';
 
+/** falas e aberta só existem enquanto a janela está aberta: não vão para o estado que os jogadores recebem. */
 const fresh = (data) => ({ id: foundry.utils.randomID(), actor: '', name: '', papel: '', img: '', figura: 'guarda', ...data });
-const fromActor = (actor, token = null) => fresh({ actor: actor.id, name: token?.name || actor.name, img: npcArt(actor, token) });
+const fromActor = (actor, token = null) => fresh({ actor: actor.id, name: token?.name || actor.name, img: npcArt(actor, token), falas: asText({ actor: actor.id }) });
 const pick = (current, done) => {
   const FP = foundry.applications?.apps?.FilePicker?.implementation ?? globalThis.FilePicker;
   new FP({ type: 'image', current, callback: done }).render(true);
@@ -20,12 +22,14 @@ const row = (n) => `<div class="cv-linha" data-id="${esc(n.id)}">
   <label><span>Nome</span><input type="text" data-k="name" maxlength="40" value="${esc(n.name)}"></label>
   <label><span>Quem é (opcional)</span><input type="text" data-k="papel" maxlength="50" value="${esc(n.papel)}"></label>
   <label><span>Aparência</span><select data-k="figura">${n.img ? '<option value="">Usar a imagem</option>' : ''}${Object.entries(FIGURAS).map(([id, name]) => `<option value="${id}"${!n.img && n.figura === id ? ' selected' : ''}>Desenho: ${name}</option>`).join('')}</select></label>
-  <button type="button" data-p="sai" aria-label="Tirar ${esc(n.name)}" title="Tirar da cena">✕</button></div>`;
+  <button type="button" data-p="sai" aria-label="Tirar ${esc(n.name)}" title="Tirar da cena">✕</button>
+  <details${n.aberta ? ' open' : ''}><summary>Falas prontas${n.falas ? ` (${n.falas.split('\n').filter((t) => t.trim()).length})` : ''}</summary>
+    <textarea data-k="falas" rows="3" placeholder="Uma fala por linha. Só você vê, até mostrar." aria-label="Falas prontas de ${esc(n.name)}">${esc(n.falas)}</textarea></details></div>`;
 
 /** Devolve { lugar, fundo, npcs } ou nada, se o mestre cancelar. */
 export async function prepare(state) {
   if (!game.user.isGM || streamOn()) return null;
-  const draft = { lugar: state.lugar || canvas?.scene?.navName || canvas?.scene?.name || '', fundo: state.fundo, npcs: structuredClone(state.npcs) };
+  const draft = { lugar: state.lugar || canvas?.scene?.navName || canvas?.scene?.name || '', fundo: state.fundo, npcs: structuredClone(state.npcs).map((n) => ({ ...n, falas: asText(n) })) };
   const actors = game.actors.filter((a) => a.type === 'npc').sort((a, b) => a.name.localeCompare(b.name));
   const content = `<section class="cv-preparo">
     <div class="cv-duas"><label><span>Lugar</span><input type="text" name="lugar" maxlength="60" value="${esc(draft.lugar)}"></label>
@@ -38,11 +42,18 @@ export async function prepare(state) {
     window: { title: state.on ? 'Editar conversa' : 'Preparar conversa' }, position: { width: 660 }, content, rejectClose: false,
     buttons: [{ action: 'ok', label: state.on ? 'Aplicar' : 'Começar', default: true, callback: () => true }, { action: 'cancel', label: 'Cancelar', callback: () => false }],
     render: (event, dialog) => {
-      const root = (dialog ?? event.target).element.querySelector('.cv-preparo');
+      const app = dialog ?? event.target;
+      const root = app.element.querySelector('.cv-preparo');
+      /** A janela cresce quando a lista cresce: sobe o bastante para os botões não saírem da tela. */
+      const inside = () => {
+        const box = app.element.getBoundingClientRect();
+        if (box.bottom > innerHeight - 8) app.setPosition?.({ top: Math.max(8, Math.round(innerHeight - 8 - box.height)) });
+      };
       const q = (sel) => root.querySelector(sel);
       const list = () => {
         q('.cv-lista').innerHTML = draft.npcs.map(row).join('') || '<p>Ninguém ainda. Adicione abaixo.</p>';
         q('[data-fundo]').textContent = draft.fundo ? decodeURIComponent(draft.fundo.split('/').pop()) : 'Fundo da cena aberta';
+        inside();
       };
       const search = () => {
         const text = q('[name=busca]').value.trim().toLocaleLowerCase('pt-BR');
@@ -68,12 +79,18 @@ export async function prepare(state) {
         if (t.name === 'busca') search();
         const n = of(t);
         if (!n || !t.dataset.k) return;
-        if (t.dataset.k !== 'figura') n[t.dataset.k] = t.value.trim();
+        if (t.dataset.k === 'falas') n.falas = t.value;
+        else if (t.dataset.k !== 'figura') n[t.dataset.k] = t.value.trim();
         else if (t.value) {
           Object.assign(n, { figura: t.value, img: '' });
           list();
         }
       });
+      root.addEventListener('toggle', (ev) => {
+        const n = of(ev.target);
+        if (n) n.aberta = ev.target.open;
+        inside();
+      }, true);
       root.addEventListener('click', (ev) => {
         const b = ev.target.closest('[data-p]');
         if (!b) return;
@@ -100,7 +117,8 @@ export async function prepare(state) {
   });
   if (ok !== true) return null;
   for (const n of draft.npcs) n.name ||= 'Desconhecido';
-  return draft;
+  await saveTexts(draft.npcs.map((n) => [n, n.falas ?? '']));
+  return { ...draft, npcs: draft.npcs.map(({ falas: _falas, aberta: _aberta, ...n }) => n) };
 }
 
 /** Tamanho, lado e altura de uma pessoa, com a cena ao vivo atrás. Devolve o ajuste ou nada. */

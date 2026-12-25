@@ -128,6 +128,14 @@ const SOUNDS = {
     [392, 349, 311, 262].forEach((f, i) => tone(f, { at: i * 0.22, dur: 0.3, type: 'triangle', gain: 0.14 }));
     tone(131, { at: 0.9, dur: 1.2, type: 'sawtooth', gain: 0.12, to: 98 });
   },
+  // falas importantes da cena de conversa
+  impacto: () => {
+    noise({ dur: 0.3, from: 2600, to: 120, gain: 0.32, q: 0.7 });
+    tone(98, { dur: 0.6, type: 'sawtooth', gain: 0.2, to: 49 });
+  },
+  revelacao: () => {
+    [220, 330, 494].forEach((f, i) => tone(f, { at: i * 0.16, dur: 1.4, type: 'triangle', gain: 0.09 }));
+  },
   scan: () => {
     tone(1200, { dur: 0.5, type: 'sine', gain: 0.1, to: 2400 });
     [0.1, 0.2, 0.3].forEach((at) => tone(2600, { at, dur: 0.03, gain: 0.08 }));

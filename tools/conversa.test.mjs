@@ -56,3 +56,14 @@ test('o ajuste do mestre sempre muda o tamanho, mesmo em imagem que a trava já 
     assert.ok(Math.abs(lock(b, face, 1, { s: 1.3 }).h / lock(b, face, 1).h - 1.3) < 1e-9);
   }
 });
+
+test('falas prontas: uma por linha, sem repetir, e o efeito escolhido continua', async () => {
+  let n = 0;
+  globalThis.foundry = { utils: { randomID: () => `f${++n}` } };
+  const { fromText } = await import('../scripts/features/conversa/falas.mjs');
+  const npc = { actor: 'a1', name: 'Anselmo' };
+  const list = [{ id: 'x', de: 'a1', texto: 'Volte.', efeito: 'impacto' }, { id: 'y', de: 'a2', texto: 'Oi.', efeito: '' }];
+  const out = fromText(list, npc, ' Volte. \n\nCorra!\nCorra!');
+  assert.deepEqual(out.map((f) => [f.de, f.texto, f.efeito]), [['a2', 'Oi.', ''], ['a1', 'Volte.', 'impacto'], ['a1', 'Corra!', '']]);
+  assert.deepEqual(fromText(out, npc, '').map((f) => f.de), ['a2']);
+});

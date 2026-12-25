@@ -214,6 +214,15 @@ exports.talk = (page, st = null) => page.evaluate(async (st) => {
   // o mundo tem olhares marcados na ficha, como na mesa do Luan
   const eyes = { h0: [0.44, 0.33, 0.08], h1: [0.55, 0.22, 0.14], h2: [0.5, 0.31, 0.12], h3: [0.49, 0.31, 0.12] };
   for (const [id, [x, y, h]] of Object.entries(eyes)) (mesa.flags[id] ??= {}).olhar = { x, y, h };
+  // diário do mestre, onde moram as falas prontas
+  window.CONST = { DOCUMENT_OWNERSHIP_LEVELS: { NONE: 0 } };
+  game.journal = [];
+  window.JournalEntry = { create: async ({ ownership, flags }) => {
+    const own = flags['otherside-modulo-fu'];
+    const doc = { ownership, getFlag: (_, k) => own[k], setFlag: async (_, k, v) => { own[k] = v; } };
+    game.journal.push(doc);
+    return doc;
+  } };
   Conversa.init(document.querySelector('#osc-root'));
   mesa.Conversa = Conversa;
   window.changed = () => Conversa.changed();

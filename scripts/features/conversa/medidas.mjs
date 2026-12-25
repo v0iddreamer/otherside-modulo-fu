@@ -78,7 +78,7 @@ export function crop(box, face, size, adj = {}) {
 }
 
 /** Lado dos quadrados: com muita gente eles diminuem juntos e os dois grupos nunca se encontram. */
-export const square = (width, heroes, npcs) => Math.min(104, (width / 2 - 260) / Math.max(heroes, npcs, 1) - 14);
+export const square = (width, heroes, npcs) => Math.min(120, (width / 2 - 260) / Math.max(heroes, npcs, 1) - 14);
 
 /**
  * As travas. box: medidas da imagem; face: [x, y, altura da cabeça]; adj: ajuste do mestre { s, x, y }; k: escala.
