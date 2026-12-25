@@ -2,7 +2,7 @@
   "id": "otherside-modulo-fu",
   "title": "OtherSide - Módulo FU",
   "description": "Combate, viagem, masmorra, cidade e descanso com a HUD Leque, e retratos dos heróis para o OBS. Não ative junto com o OtherSide Combat V2.",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "authors": [
     {
       "name": "Luan"
@@ -53,11 +53,12 @@
     "styles/leque-banners.css",
     "styles/leque-janelas.css",
     "styles/leque-dialogos.css",
-    "styles/leque-variacoes.css"
+    "styles/leque-variacoes.css",
+    "styles/leque-conversa.css"
   ],
   "persistentStorage": true,
   "socket": true,
   "url": "https://github.com/v0iddreamer/otherside-modulo-fu",
   "manifest": "https://raw.githubusercontent.com/v0iddreamer/otherside-modulo-fu/main/instalar/module.json",
-  "download": "https://raw.githubusercontent.com/v0iddreamer/otherside-modulo-fu/main/instalar/otherside-modulo-fu-0.20.0.zip"
+  "download": "https://raw.githubusercontent.com/v0iddreamer/otherside-modulo-fu/main/instalar/otherside-modulo-fu-0.21.0.zip"
 }

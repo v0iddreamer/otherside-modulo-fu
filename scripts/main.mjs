@@ -26,6 +26,7 @@ import { registerAppearance, shareGmPersonal } from './personal.mjs';
 import { initFoeIdle, updateFoeIdle } from './foe-idle.mjs';
 import { Explore } from './explore.mjs';
 import { Interlude } from './features/interlude/interlude.mjs';
+import { Conversa } from './features/conversa/conversa.mjs';
 import { diagnose, quickCheck } from './core/diagnostics.mjs';
 import { wrap, missing } from './core/patches.mjs';
 import { quiet } from './core/log.mjs';
@@ -59,6 +60,7 @@ Hooks.once('init', () => {
   registerSessionSettings({
     refreshMap: redraw => Explore.refresh(redraw),
     refreshCamp: () => Interlude.refresh(),
+    refreshTalk: () => Conversa.root && Conversa.changed(),
     resetPortraits: () => NpcGen.resetPortraits(),
   });
   // clique direito no ator (barra lateral): escolher a arte do busto e do cut-in
@@ -156,6 +158,7 @@ Hooks.once('ready', () => {
   initFoeIdle();
   Explore.init(Stage.root);
   Interlude.init(Stage.root);
+  Conversa.init(Stage.root);
   bindUiSounds(Stage.root);
   quickCheck();
   game.modules.get(MODULE_ID).api = {

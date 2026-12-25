@@ -95,7 +95,7 @@ export function attackRate(percent = setting('attackSpeed')) {
 
 // Os recursos recebem só os callbacks necessários. Preservar chaves e escopos
 // permite abrir mundos existentes sem regravar preferências ou recibos.
-export function registerSessionSettings({ refreshMap, refreshCamp, resetPortraits }) {
+export function registerSessionSettings({ refreshMap, refreshCamp, refreshTalk, resetPortraits }) {
   game.settings.register(MODULE_ID, 'exploreOn', {
     name: 'Exploração · Mapa de região',
     hint: 'Liga a névoa, o voto do caminho, o marcador de dia e período e o teste de Viagem nas cenas marcadas como mapa de região (clique direito na cena).',
@@ -116,6 +116,7 @@ export function registerSessionSettings({ refreshMap, refreshCamp, resetPortrait
   game.settings.register(MODULE_ID, 'exploreReturn', { scope: 'world', config: false, type: Object, default: {}, onChange: () => refreshMap() });
 
   game.settings.register(MODULE_ID, 'interlude', { scope: 'world', config: false, type: Object, default: {}, onChange: refreshCamp });
+  game.settings.register(MODULE_ID, 'conversa', { scope: 'world', config: false, type: Object, default: {}, onChange: refreshTalk });
   game.settings.register(MODULE_ID, 'restPending', {scope:'world',config:false,type:Object,default:{}});
   game.settings.register(MODULE_ID, 'sessionPoints', { scope: 'world', config: false, type: Object, default: { fabula: 0, ultima: 0 }, onChange: refreshCamp });
 

@@ -2185,6 +2185,8 @@ export class Stage {
           return pickBattleBg(canvas?.scene);
         case 'interlude':
           return Hooks.call(`${MODULE_ID}.interlude`);
+        case 'conversa':
+          return Hooks.callAll(`${MODULE_ID}.conversa`);
         case 'exploremap':
           return Hooks.call(`${MODULE_ID}.toggleMap`, canvas?.scene);
         case 'advanceRound':

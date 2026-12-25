@@ -1,0 +1,132 @@
+/**
+ * Confere a cena de conversa na mesa simulada: mestre, jogador e transmissão.
+ * Uso: NODE_PATH=$(npm root -g) node prototype/hud-2/verify-conversa.cjs [pasta das capturas]
+ */
+const assert = require('node:assert/strict');
+const { mkdirSync } = require('node:fs');
+const mesa = require('./leque-mesa.cjs');
+
+const out = process.argv[2] ?? '/tmp/conversa';
+mkdirSync(out, { recursive: true });
+const NPCS = ['ferreiro', 'sacerdotisa', 'guarda', 'nobre', 'menina'].map((figura, i) => ({ id: `n${i + 1}`, name: ['Anselmo', 'Ilmara', 'Guarda do portão', 'Conde', 'Tessa'][i], papel: '', img: '', figura }));
+const state = (page) => page.evaluate(() => config.conversa);
+
+(async () => {
+  const table = await mesa.open();
+  const shot = (page, name) => page.screenshot({ path: `${out}/${name}.jpg`, type: 'jpeg', quality: 88 });
+
+  // mestre: do menu da mesa ao fim da conversa
+  const gm = await mesa.table(table, { role: 'mestre', sidebar: 0 });
+  await mesa.dialogs(gm);
+  await mesa.talk(gm);
+  await gm.evaluate(() => { let n = 0; foundry.utils.randomID = () => `id${++n}`; });
+  await gm.evaluate(() => Hooks.callAll('otherside-modulo-fu.conversa'));
+  await gm.fill('.cv-preparo [name=lugar]', 'Forja de Raska');
+  await gm.fill('.cv-preparo [name=busca]', 'abom');
+  await gm.click('.cv-preparo [data-p=ator]');
+  await gm.click('.cv-preparo [data-p=novo]');
+  await gm.fill('.cv-linha:nth-child(2) [data-k=name]', '<b>Anselmo</b>');
+  await gm.waitForTimeout(400);
+  await shot(gm, 'preparo');
+  await gm.click('dialog [data-action=ok]');
+  await gm.waitForTimeout(2500);
+  let s = await state(gm);
+  assert.equal(s.on, true);
+  assert.equal(s.lugar, 'Forja de Raska');
+  assert.equal(s.npcs.length, 2);
+  assert.equal(await gm.evaluate(() => mesa.Shell.current()?.id), 'conversa');
+  assert.equal(await gm.locator('#osc-conversa b b').count(), 0, 'nome é texto, não código');
+  assert.equal(await gm.locator('.cv-fig:visible').count(), 6);
+  await gm.click(`.cv-fig[data-id="h1"]`, { force: true });
+  assert.equal((await state(gm)).alvo, '', 'jogador não se destaca');
+  await gm.click('.cv-npc >> nth=1');
+  s = await state(gm);
+  assert.equal(s.alvo, s.npcs[1].id);
+  await gm.click('[data-cv=frase]');
+  await gm.keyboard.type('Metade adiantado.');
+  await gm.keyboard.press('Enter');
+  await gm.waitForTimeout(200);
+  assert.equal((await state(gm)).frase, 'Metade adiantado.');
+  await gm.click('.cv-rod [data-r=veia]');
+  await gm.waitForTimeout(300);
+  assert.equal(await gm.locator('.cv-bal').count(), 1);
+  assert.equal(await gm.evaluate(() => sent.filter((m) => m.t === 'cvreage').length), 1);
+  await gm.click('[data-cv=ajustar]');
+  await gm.click(`.cv-fig[data-id="h2"]`);
+  const size = () => gm.evaluate(() => document.querySelector('.cv-fig[data-id=h2] img').offsetHeight);
+  const before = await size();
+  await gm.fill('.cv-ajuste [name=s]', '130');
+  await gm.waitForTimeout(200);
+  assert.ok((await size()) > before * 1.2, 'o ajuste aparece na hora');
+  await shot(gm, 'ajuste');
+  await gm.click('.cv-ajuste [data-a=salvar]');
+  assert.equal(await gm.evaluate(() => mesa.flags.h2.conversa.s), 1.3);
+  await gm.waitForTimeout(3500);
+  assert.equal(await gm.locator('.cv-bal').count(), 0, 'a reação some sozinha');
+  await gm.click('.cv-npc >> nth=1');
+  s = await state(gm);
+  assert.equal(s.alvo + s.frase, '', 'clicar de novo tira o destaque e a frase');
+  await gm.click('[data-cv=fim]');
+  await gm.waitForTimeout(200);
+  s = await state(gm);
+  assert.equal(s.on, false);
+  assert.equal(s.npcs.length, 2, 'a preparação fica guardada');
+  assert.equal(await gm.locator('#osc-conversa').isVisible(), false);
+  assert.deepEqual(gm.errors, []);
+  await gm.close();
+
+  // jogador: só as reações do próprio herói, e o combate tem prioridade
+  const pl = await mesa.table(table, { role: 'jogador' });
+  await mesa.talk(pl, { npcs: NPCS.slice(0, 3), alvo: 'n2' });
+  await pl.waitForTimeout(1500);
+  assert.equal(await pl.locator('.cv-rod [data-cv]').count(), 0);
+  assert.equal(await pl.locator('.cv-rod [data-r]').count(), 8);
+  await pl.click('.cv-fig[data-id=n1]');
+  assert.equal((await state(pl)).alvo, 'n2');
+  await pl.evaluate(() => ['duvida', 'susto'].forEach((r) => document.querySelector(`.cv-rod [data-r=${r}]`).click()));
+  assert.deepEqual(await pl.evaluate(() => sent.filter((m) => m.t === 'cvreage').map((m) => [m.who, m.kind])), [['h0', 'duvida']], 'cliques seguidos não viram enxurrada');
+  const receive = (who) => pl.evaluate((who) => mesa.Conversa._receive({ id: 'c1', who, kind: 'cor', u: 'jogador' }), who);
+  assert.equal(await receive('h1'), false, 'ninguém reage pelo herói do outro');
+  assert.equal(await receive('n1'), false, 'jogador não reage pelo NPC');
+  await pl.evaluate(() => { game.combat = mesa.combat; mesa.Stage.refresh(); Hooks.callAll('updateCombat'); });
+  await pl.waitForTimeout(300);
+  assert.equal(await pl.locator('#osc-conversa').isVisible(), false, 'o combate tem a tela dele');
+  assert.deepEqual(pl.errors, []);
+  await pl.close();
+
+  // live: espelho limpo
+  const live = await mesa.table(table, { role: 'transmissao' });
+  await mesa.talk(live, { npcs: NPCS, alvo: 'n4' });
+  await live.waitForTimeout(1500);
+  assert.equal(await live.locator('#osc-conversa button:visible:not(.cv-fig)').count(), 0);
+  assert.deepEqual(live.errors, []);
+  await live.close();
+
+  // cinco estilos e três tamanhos: nada sai da tela e nenhum texto passa por cima do outro
+  for (const style of ['pinceladas', 'pixel', 'olhar', 'colagem', 'constelacao']) {
+    for (const [width, height] of [[1920, 1080], [2560, 1600], [1366, 768]]) {
+      const page = await mesa.table(table, { role: 'mestre', heroes: 6, style, width, height });
+      await mesa.talk(page, { npcs: NPCS, alvo: 'n3', frase: 'Uma frase mais comprida, daquelas que o mestre escreve quando a cena pede: ninguém passa sem o selo do conde.' });
+      await page.waitForTimeout(style === 'pinceladas' ? 5000 : 1500);
+      const bad = await page.evaluate(() => {
+        const r = (q) => document.querySelector(`#osc-conversa ${q}`).getBoundingClientRect();
+        const [say, name, rod] = [r('.cv-frase > span'), r('.cv-tit b'), r('.cv-rod')];
+        const list = [];
+        if (say.right > name.left) list.push('frase sobre o nome');
+        if (say.bottom > rod.top + 2) list.push('frase sobre os botões');
+        for (const n of document.querySelectorAll('#osc-conversa .cv-nm b')) if (n.getBoundingClientRect().bottom > say.top + 6 && n.getBoundingClientRect().left < say.right) list.push(`frase sobre ${n.textContent}`);
+        for (const q of document.querySelectorAll('#osc-conversa .cv-rod button, #osc-conversa .cv-nm b, #osc-conversa .cv-tit b')) {
+          const b = q.getBoundingClientRect();
+          if (b.left < 0 || b.right > innerWidth || b.bottom > innerHeight) list.push(`fora da tela: ${q.textContent}`);
+        }
+        return list;
+      });
+      await shot(page, `${style}-${width}`);
+      if (bad.length) { console.log(style, width, bad); process.exitCode = 1; }
+      assert.deepEqual(page.errors, []);
+      await page.close();
+    }
+  }
+  await table.close();
+  console.log(process.exitCode ? 'conversa: há problemas acima' : 'conversa: tudo certo');
+})().catch((err) => { console.error(err); process.exit(1); });

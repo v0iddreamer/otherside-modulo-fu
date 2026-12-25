@@ -61,3 +61,14 @@ O painel de preparação fica abaixo das janelas do Foundry e some enquanto o si
 ## Camadas
 
 Tudo do módulo fica abaixo da interface do Foundry: o palco em `--osc-camada` (duas camadas abaixo de `#interface`, medida por `Shell.sink`) e os painéis próprios uma acima do palco. Eles se centralizam no espaço que os menus deixam livre (`--osc-l`, `--osc-r`, `--osc-t`, `--osc-b`). A única exceção é a cortina que esconde a cena dos jogadores enquanto o mestre prepara o combate.
+
+## Cena de conversa (0.21.0)
+
+`scripts/features/conversa`, com `styles/leque-conversa.css`. Vale em todos os layouts.
+
+- `conversa.mjs`: modo da casca (prioridade 45, some durante o combate), palco de 1920 de largura e reações. O estado fica na configuração de mundo `conversa`, gravada só pelo mestre; encerrar guarda a preparação.
+- `medidas.mjs`: travas de tamanho, só contas (`tools/conversa.test.mjs`). O rosto vem do olhar marcado na ficha; sem ele, é medido na imagem. O ajuste do mestre fica na ficha (flag `conversa`) ou, sem ficha, no próprio NPC da cena.
+- `cenario.mjs`: cada estilo trata a própria imagem de fundo, uma vez, e guarda o resultado parado.
+- `preparo.mjs`: janela de preparo e ajuste de tamanho. `figuras.mjs`: personagens sem token. `reacoes.mjs`: as reações.
+
+O bloco da Constelação, no fim do CSS, é provisório até a revisão do tema. Conferência: `node prototype/hud-2/verify-conversa.cjs [pasta]`.

@@ -272,7 +272,7 @@ export const Leque = {
 
   /** No combate e no descanso a tela é só do jogo: as barras do Foundry esperam na aba da borda. */
   syncBars(mode) {
-    const clean = lequeOn() && !streamOn() && (mode === 'interlude' || (mode === 'combat' && !!game.combat?.started));
+    const clean = lequeOn() && !streamOn() && (mode === 'interlude' || mode === 'conversa' || (mode === 'combat' && !!game.combat?.started));
     document.body.classList.toggle('osc-limpo', clean && !this.barsOpen);
     this.canHide = clean;
   },

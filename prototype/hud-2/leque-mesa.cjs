@@ -204,3 +204,18 @@ exports.dialogs = (page) => page.evaluate(() => {
   Hooks.off = () => {};
   game.users.activeGM = game.user;
 });
+
+/** Cena de conversa: a mesa sem combate e, se vier um estado, a conversa já aberta. */
+exports.talk = (page, st = null) => page.evaluate(async (st) => {
+  const { Conversa } = await import('/scripts/features/conversa/conversa.mjs');
+  game.combat = null;
+  document.querySelector('#cena')?.remove();
+  config.conversa = st ? { on: true, id: 'c1', lugar: 'Arredores de Raska', fundo: '/art/campo.jpg', alvo: '', frase: '', npcs: [], ...st } : {};
+  // o mundo tem olhares marcados na ficha, como na mesa do Luan
+  const eyes = { h0: [0.44, 0.33, 0.08], h1: [0.55, 0.22, 0.14], h2: [0.5, 0.31, 0.12], h3: [0.49, 0.31, 0.12] };
+  for (const [id, [x, y, h]] of Object.entries(eyes)) (mesa.flags[id] ??= {}).olhar = { x, y, h };
+  Conversa.init(document.querySelector('#osc-root'));
+  mesa.Conversa = Conversa;
+  window.changed = () => Conversa.changed();
+  mesa.Stage.refresh();
+}, st);

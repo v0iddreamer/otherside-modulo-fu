@@ -23,7 +23,7 @@ import { applyHud2Theme, combatRibbon, explorationRibbon, travelToolbar } from '
 
 /** @typedef {{ act?: string, x?: string, il?: string, v?: string, id?: string, label: string, main?: boolean, on?: boolean, end?: boolean, toggle?: boolean, title?: string }} ShellItem */
 
-const MODES = { combat: 'COMBATE', explore: 'EXPLORAÇÃO', dungeon: 'MASMORRA', interlude: 'INTERLÚDIO' };
+const MODES = { combat: 'COMBATE', explore: 'EXPLORAÇÃO', dungeon: 'MASMORRA', interlude: 'INTERLÚDIO', conversa: 'CONVERSA' };
 
 export const Shell = {
   root: null,
@@ -240,6 +240,7 @@ export const Shell = {
       { act: 'exploremap', label: map ? 'FECHAR MAPA' : 'ABRIR MAPA' },
       { act: 'addheroes', label: 'PREPARAR COMBATE' },
       ...(mode === 'interlude' ? [] : [{ act: 'interlude', label: 'DESCANSO' }]),
+      { act: 'conversa', label: 'CONVERSA', title: 'Cena de roleplay com NPCs' },
       check, ...forge.map(({ act, label }) => ({ act, label })), tune,
       { act: 'endsession', label: 'FIM DA SESSÃO', end: true },
     ];
@@ -347,6 +348,7 @@ export const Shell = {
         ${inCombat?this.button({act:'roster',label:'Adicionar criaturas'}):''}
         ${this.button({ act: 'addheroes', label: inCombat ? 'Adicionar heróis' : 'Preparar encontro', title: inCombat ? 'Adiciona os heróis ausentes' : 'Escolha os heróis e as criaturas para a arena' })}
         ${inCombat ? '' : this.button({act:'endsession',label:'Fim da sessão',title:'Conferir ou retomar EXP sem acampar'})}
+        ${inCombat ? '' : this.button({ act: 'conversa', label: 'Conversa com NPCs', title: 'Abre a cena de roleplay' })}
         ${this.button({ act: 'gcheck', label: 'Solicitar teste', title: 'Pedir um teste a todos os heróis' })}
         <button type="button" class="osc-sb${this.gearOpen ? ' is-on' : ''}" data-sh="gear">${this.gearOpen ? '⚙ AJUSTES ▾' : '⚙ AJUSTES ▸'}</button>
       </div>${gear}${horizon ? this._battleTabs : ''}${compact ? '</details>' : ''}`}`;
