@@ -94,7 +94,7 @@ async function run() {
    assert.equal(await page.locator('.osc-h2-scene').innerText(),'Mapa - OtherSide');
    assert.equal(await page.locator('.osc-h2-group').count(),2);
    const buttons=page.locator('.osc-z3 .osc-sb');
-   assert.deepEqual(await buttons.evaluateAll(bs=>bs.map(b=>b.dataset.x||b.dataset.act||b.dataset.sh)),['roll','period','rest','editor','lock','asplayer','addheroes','endsession','gcheck','gear']);
+   assert.deepEqual(await buttons.evaluateAll(bs=>bs.map(b=>b.dataset.x||b.dataset.act||b.dataset.sh)),['roll','period','rest','editor','lock','asplayer','addheroes','endsession','conversa','gcheck','gear']);
    for (const b of await buttons.all()) {
     const metrics=await b.evaluate(el=>{
      const on=document.createRange();on.selectNodeContents(el);

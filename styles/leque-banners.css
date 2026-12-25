@@ -137,20 +137,20 @@
 /* ------------------------------------------------------------------ Constelação: carta do céu, dourado e estrelas */
 .lq-bn.lq-constelacao :is(.lq-bn-faixa, .lq-bn-txt) { rotate: none; }
 .lq-bn.lq-constelacao .lq-bn-faixa { height: 400px; margin-top: -200px; }
-.lq-bn.lq-constelacao .lq-b1 { background: var(--lq-gr); border-block: 6px solid var(--lq-or); box-shadow: inset 0 14px 0 -4px var(--lq-nv2), inset 0 17px 0 -4px color-mix(in srgb,var(--lq-or) 53%,#0000), inset 0 -14px 0 -4px var(--lq-nv2), inset 0 -17px 0 -4px color-mix(in srgb,var(--lq-or) 53%,#0000); }
+.lq-bn.lq-constelacao .lq-b1 { background: linear-gradient(90deg, var(--lq-nv2), var(--lq-nv1) 60%, var(--lq-nv)); border-block: 3px solid var(--lq-or); }
 .lq-bn.lq-constelacao .lq-b2 { background: var(--lq-ceu3) 0 50%/760px auto; opacity: .75; }
-.lq-bn.lq-constelacao .lq-bn-faixa .lq-b3 { inset: 50% auto auto 100%; width: 940px; height: 940px; margin: -470px 0 0 -1030px; border: 6px solid var(--lq-or); border-radius: 50%; background: var(--lq-ceu1) 24% 22%/300px auto no-repeat, repeating-conic-gradient(var(--lq-or) 0 .5deg, #0000 .5deg 7.5deg) , radial-gradient(circle, var(--lq-b) 0 58%, var(--lq-nv) 58.4% 100%); box-shadow: inset 0 0 0 12px var(--lq-nv2), inset 0 0 0 15px var(--lq-or); }
+.lq-bn.lq-constelacao .lq-bn-faixa .lq-b3 { inset: 50% auto auto 100%; width: 1500px; height: 1500px; margin: -750px 0 0 -1310px; background: var(--lq-or); clip-path: polygon(50% 0, 51.4% 48.6%, 100% 50%, 51.4% 51.4%, 50% 100%, 48.6% 51.4%, 0 50%, 48.6% 48.6%); }
 .lq-bn.lq-constelacao:not(.lq-bn-grande) .lq-bn-faixa .lq-b3 { display: none; }
 .lq-bn.lq-constelacao.is-play .lq-b3 { animation: lq-bn-gira .9s var(--lq-ease) backwards; }
-@keyframes lq-bn-gira { from { transform: rotate(70deg) scale(.6); opacity: 0; } }
+@keyframes lq-bn-gira { from { transform: rotate(45deg) scale(.4); opacity: 0; } }
 .lq-bn.lq-constelacao .lq-bn-txt b { color: var(--lq-or); -webkit-text-stroke: 14px var(--lq-nv2); font-size: calc(165px * var(--lq-cabe, 1)); }
-.lq-bn.lq-constelacao .lq-bn-txt small { border-radius: 26px; background: var(--lq-p); font-size: 40px; }
+.lq-bn.lq-constelacao .lq-bn-txt small { padding-inline: 34px; clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 16px 100%, 0 50%); background: var(--lq-p); font-size: 40px; }
 .lq-bn.lq-constelacao .lq-bn-txt p { -webkit-text-stroke-color: var(--lq-nv2); font-size: 42px; }
 .lq-bn.lq-constelacao .lq-bn-arte > div { filter: drop-shadow(0 0 20px #a9b8ffaa); }
 .lq-bn.lq-constelacao:is(.lq-bn-short, .lq-bn-skill) .lq-bn-faixa { height: 160px; margin-top: -80px; }
-.lq-bn.lq-constelacao:is(.lq-bn-short, .lq-bn-skill) .lq-b1 { border: 5px solid var(--lq-or); border-radius: 90px; box-shadow: none; }
-.lq-bn.lq-constelacao:is(.lq-bn-short, .lq-bn-skill) .lq-b2 { border-radius: 90px; background-size: 420px auto; }
+.lq-bn.lq-constelacao:is(.lq-bn-short, .lq-bn-skill) .lq-b1 { border-block-width: 3px; }
+.lq-bn.lq-constelacao:is(.lq-bn-short, .lq-bn-skill) .lq-b2 { background-size: 420px auto; }
 .lq-bn.lq-constelacao:is(.lq-bn-short, .lq-bn-skill) .lq-bn-txt b { font-size: calc(88px * var(--lq-cabe, 1)); }
 .lq-bn.lq-constelacao:is(.lq-bn-short, .lq-bn-skill) .lq-bn-txt :is(small, p) { font-size: 30px; }
 .lq-bn.lq-constelacao:is(.lq-bn-encounter, .lq-bn-crit) .lq-bn-txt b { font-size: calc(210px * var(--lq-cabe, 1)); }
-.lq-bn.lq-constelacao .lq-bn-lista li { border: 4px solid var(--lq-or); border-radius: 40px; background: var(--lq-nv); }
+.lq-bn.lq-constelacao .lq-bn-lista li { border: 0; border-radius: 0; background: linear-gradient(90deg, var(--lq-or), var(--lq-or)) 0 100%/100% 2px no-repeat, var(--lq-nv); }

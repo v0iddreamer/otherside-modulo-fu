@@ -4,7 +4,7 @@ Terceira opção em Interface · HUD de combate. Criaturas no alto à esquerda, 
 
 ## Estilos
 
-Em Personalizar HUD, o mestre escolhe para toda a mesa: Pinceladas (tinta seca, nanquim, aquarela, giz ou spray), Pixel, Olhar, Colagem e Constelação (em avaliação), com onze paletas prontas e uma própria. Cada estilo tem variações de material:
+Em Personalizar HUD, o mestre escolhe para toda a mesa: Pinceladas (tinta seca, nanquim, aquarela, giz ou spray), Pixel, Olhar, Colagem e Constelação, com onze paletas prontas e uma própria. Cada estilo tem variações de material:
 
 - Pinceladas, textura: tinta seca, nanquim, aquarela, giz, spray.
 - Pixel: 16 bits, janela de RPG, portátil, terminal.
@@ -71,4 +71,8 @@ Tudo do módulo fica abaixo da interface do Foundry: o palco em `--osc-camada` (
 - `cenario.mjs`: cada estilo trata a própria imagem de fundo, uma vez, e guarda o resultado parado.
 - `preparo.mjs`: janela de preparo e ajuste de tamanho. `figuras.mjs`: personagens sem token. `reacoes.mjs`: as reações.
 
-O bloco da Constelação, no fim do CSS, é provisório até a revisão do tema. Conferência: `node prototype/hud-2/verify-conversa.cjs [pasta]`.
+Conferência: `node prototype/hud-2/verify-conversa.cjs [pasta]`.
+
+## Constelação (0.22.0)
+
+Painéis são faixas de noite que somem nas pontas, com um fio só em `--lq-or`; etiquetas têm ponta em losango (`--lq-losango`) e as juntas levam estrela de quatro pontas (`--lq-estrela`). Nada de moldura dupla, canto redondo ou círculo cortado pela borda da tela. O único círculo é o do céu Eclipse, e ele cabe inteiro.

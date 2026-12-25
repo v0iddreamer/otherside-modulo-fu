@@ -144,8 +144,8 @@
 [data-lq-var="eclipse"] .lq-constelacao .lq-eclipse { display: inline; }
 /* ==== Constelação · Carta antiga: pergaminho e tinta ==== */
 [data-lq-var="carta"] { --v-or: #6b4320; --v-nv0: #fbf0d3; --v-nv1: #f4e4bd; --v-nv: #ead6a8; --v-nv2: #d9bf8a; --v-nv3: #a98650; --v-tx: #2a1a10; --v-tx2: #59402a; --v-est: #8a5a2c; --v-ceu: radial-gradient(ellipse at 0 100%, #7a4a1e33, #0000 46%), radial-gradient(ellipse at 100% 0, #7a4a1e2b, #0000 40%), repeating-linear-gradient(92deg, #6b43200d 0 2px, #0000 2px 11px); --lq-ceu1: url("leque/ceu-1-tinta.svg"); --lq-ceu2: url("leque/ceu-2-tinta.svg"); --lq-ceu3: url("leque/ceu-3-tinta.svg"); --lq-ceu4: url("leque/ceu-4-tinta.svg"); --lq-ceu5: url("leque/ceu-5-tinta.svg"); --lq-ceu6: url("leque/ceu-6-tinta.svg"); --lq-ceu7: url("leque/ceu-7-tinta.svg"); --lq-ceu8: url("leque/ceu-8-tinta.svg"); --lq-ceu9: url("leque/ceu-9-tinta.svg"); --lq-ceu10: url("leque/ceu-10-tinta.svg"); --lq-ceu11: url("leque/ceu-11-tinta.svg"); }
-[data-lq-var="carta"] .lq-constelacao .lq-cmd.lq-on::before { background: var(--lq-or); }
-[data-lq-var="carta"] .lq-constelacao .lq-rib.lq-hot { border-color: var(--lq-or); background: var(--lq-or); color: #fbf0d3; }
+[data-lq-var="carta"] .lq-constelacao .lq-rib.lq-hot { color: #fbf0d3; }
+[data-lq-var="carta"] .lq-constelacao .lq-rib.lq-hot::before { background: linear-gradient(270deg, #0000, var(--lq-or) 48px); }
 [data-lq-var="carta"] .lq-constelacao .lq-rib.lq-hot small { color: #fbf0d3; }
 [data-lq-var="carta"] .lq-constelacao :is(.lq-ro u s, .lq-plV small, .lq-cd p) { color: var(--lq-tx2); }
 [data-lq-var="carta"] .lq-constelacao svg:is(.lq-pf, .lq-pi) { filter: brightness(.62); }

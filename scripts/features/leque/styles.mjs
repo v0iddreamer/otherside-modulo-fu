@@ -42,75 +42,42 @@ const pixelArt = () => svg(`<defs><pattern id="lq-pt" width="16" height="16" pat
   <g clip-path="url(#lq-cx)"><rect width="1100" height="1080" style="fill:var(--lq-b)"/><image href="${MIST}" width="1100" height="1080" preserveAspectRatio="none" opacity=".4"/><rect width="1100" height="1080" fill="url(#lq-pt)" mask="url(#lq-mk)" opacity=".75"/></g>`);
 
 /* ------------------------------------------------------------------ Constelação */
-/** Signos: linhas de estrelas. Cada herói do grupo usa um, pela ordem no grupo. */
-const SIGNS = [
-  [[[0, 0], [10, 52], [44, 92], [78, 96], [112, 86], [136, 40], [128, -14]], [[44, 92], [60, 136], [78, 96]]],
-  [[[0, 30], [24, 78], [70, 102], [116, 78], [140, 30]], [[28, 6], [46, -8], [60, 8]], [[84, 8], [98, -8], [114, 6]]],
-  [[[66, 130], [66, 78], [30, 44], [34, 2]], [[30, 44], [-4, 30]], [[66, 78], [104, 46], [100, 2]], [[104, 46], [140, 28]]],
-  [[[0, 8], [34, -8], [52, 30], [92, 30], [110, -8], [142, 8], [128, 56], [108, 104], [72, 122], [36, 104], [14, 56], [0, 8]]],
-];
-const SKY = [210, 800];
 const GOLD = 'var(--lq-or)';
+/** Cada comando pende de uma estrela; as estrelas formam uma linha só, em ziguezague leve. */
+const LINE = [596, 648, 616, 672, 634, 684, 650];
+const starX = (i, s) => LINE[i] + (i === s ? 10 : 0);
 const starY = (i, s) => 396 + i * 96 + (i < s ? -8 : i > s ? 8 : 0);
-const arc = (y, r) => SKY[0] + Math.sqrt(Math.max(0, r * r - (y - SKY[1]) ** 2));
 const noise = (k) => {
   const x = Math.sin(k * 127.1 + 3.7) * 43758.5453;
   return x - Math.floor(x);
 };
-const star = (x, y, r, k = 0.24) => `M${x} ${y - r}L${x + r * k} ${y - r * k} ${x + r} ${y} ${x + r * k} ${y + r * k} ${x} ${y + r} ${x - r * k} ${y + r * k} ${x - r} ${y} ${x - r * k} ${y - r * k}Z`;
-const onSky = (r, deg) => polar(SKY, r, deg).slice(0, 2);
+const star = (x, y, r, k = 0.16) => `M${x} ${y - r}L${x + r * k} ${y - r * k} ${x + r} ${y} ${x + r * k} ${y + r * k} ${x} ${y + r} ${x - r * k} ${y + r * k} ${x - r} ${y} ${x - r * k} ${y - r * k}Z`;
 const f1 = (x) => x.toFixed(1);
 
-function constellation(lines, dx, dy, k, color, opacity, r = 14) {
-  const pts = lines.map((l) => l.map(([x, y]) => [dx + x * k, dy + y * k]));
-  return `<g opacity="${opacity}"><path d="${pts.map((q) => `M${q.join('L')}`).join('')}" fill="none" stroke="${color}" stroke-width="3" stroke-dasharray="9 5"/>${pts.flat().map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${r * 0.75}" fill="var(--lq-nv2)"/><path d="${star(x, y, i % 3 ? r : r * 1.6)}" fill="${i % 3 ? color : 'var(--lq-est)'}"/>`).join('')}</g>`;
+/** O pedaço de noite atrás do retrato: some aos poucos na cena, sem borda. Não muda com a escolha, é desenhado uma vez só. */
+let night = null;
+function nightSky() {
+  night ??= range(300).map((i) => {
+    const a = noise(i) * Math.PI * 2;
+    const d = Math.sqrt(noise(i + 300));
+    const [x, y] = [300 + Math.cos(a) * d * 640, 760 + Math.sin(a) * d * 640];
+    if (x < 0 || y > 1080) return '';
+    const o = (0.35 + noise(i + 50) * 0.65) * (1 - d * d * 0.8);
+    return i % 23 ? `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(0.9 + noise(i + 90) * 1.7)}" fill="var(--lq-est)" opacity="${f1(o)}"/>` : `<path d="${star(x, y, 13)}" fill="${i % 2 ? GOLD : 'var(--lq-est)'}" opacity="${f1(o)}"/>`;
+  }).join('');
+  return `<rect x="-60" y="0" width="1200" height="1200" fill="url(#lq-noite)"/><rect x="-60" y="0" width="1200" height="1200" fill="url(#lq-nevoa)"/>${night}`;
 }
 
-/** O disco do céu não muda com a escolha: é desenhado uma vez só. */
-let disc = null;
-function skyDisc() {
-  if (disc) return disc;
-  const ring = (r, fill) => `<circle cx="210" cy="800" r="${r}" fill="${fill}"/>`;
-  const dust = range(260).map((i) => {
-    const milky = i < 130;
-    const t = noise(i + 900) * 760 - 380;
-    const o = (noise(i + 500) + noise(i + 700) - 1) * 95;
-    const [x, y] = milky ? [210 + t * 0.62 - o * 0.78, 800 + t * -0.78 - o * 0.62] : onSky(Math.sqrt(noise(i + 300)) * 362, noise(i) * 360);
-    if ((x - 210) ** 2 + (y - 800) ** 2 > 362 * 362) return '';
-    return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(milky ? 0.8 + noise(i + 90) * 1.5 : 1 + noise(i + 90) * 2.4)}" fill="${i % 7 ? 'var(--lq-est)' : i % 2 ? GOLD : '#a9b8ff'}" opacity="${f1(0.45 + noise(i + 50) * 0.55)}"/>`;
-  }).join('');
-  const rays = range(12).map((i) => `M${onSky(90, i * 30).map(f1).join(' ')}L${onSky(362, i * 30).map(f1).join(' ')}`).join('');
-  const moons = range(24).map((i) => {
-    const [x, y] = onSky(385, -172 + i * 15);
-    const k = i % 8;
-    const w = [11, 6, 0, -6, -11, -6, 0, 6][k];
-    const early = k < 4;
-    if (k === 0) return `<circle cx="${f1(x)}" cy="${f1(y)}" r="11" fill="none" stroke="${GOLD}" stroke-width="2.5"/>`;
-    if (k === 4) return `<circle cx="${f1(x)}" cy="${f1(y)}" r="11" fill="${GOLD}"/>`;
-    return `<path transform="translate(${f1(x)} ${f1(y)})" fill="${GOLD}" d="M0 -11A11 11 0 0 ${early ? 1 : 0} 0 11A${Math.abs(w) || 0.1} 11 0 0 ${(w > 0) === early ? 0 : 1} 0 -11Z"/>`;
-  }).join('');
-  const dots = range(24).map((i) => {
-    const [x, y] = onSky(385, -164.5 + i * 15);
-    return `<circle cx="${f1(x)}" cy="${f1(y)}" r="2.6" fill="${GOLD}"/>`;
-  }).join('');
-  disc = {
-    under: `<circle cx="222" cy="812" r="458" fill="var(--lq-nv3)" opacity=".55"/>${ring(456, GOLD)}${ring(451, 'var(--lq-nv2)')}${ring(408, GOLD)}${ring(404, 'var(--lq-nv)')}${ring(367, GOLD)}${ring(364, 'url(#lq-ceu)')}`,
-    inside: `<g filter="url(#lq-nev)"><path d="M-40 1110L440 500" stroke="#8e7bff" stroke-width="120" opacity=".5"/><path d="M-20 1090L450 490" stroke="#ff9ee0" stroke-width="40" opacity=".34"/></g><g fill="none" stroke="${GOLD}" stroke-width="2" opacity=".42"><circle cx="210" cy="800" r="90"/><circle cx="210" cy="800" r="180"/><circle cx="210" cy="800" r="272"/><path d="${rays}"/><ellipse cx="210" cy="800" rx="364" ry="150" transform="rotate(-24 210 800)" stroke-dasharray="14 8"/></g>${dust}
-      ${constellation([[[0, 60], [42, 34], [90, 40], [126, 70], [122, 122], [182, 140], [190, 88], [126, 70]]], 236, 452, 0.72, GOLD, 0.8)}${constellation([[[0, 0], [46, 40], [92, 8], [140, 50], [190, 22]]], -40, 470, 0.8, GOLD, 0.9)}${constellation([[[0, 0], [30, 52], [4, 104], [46, 150]], [[30, 52], [88, 60]]], 478, 850, 0.72, GOLD, 0.9)}`,
-    over: moons + dots,
-    ticks: `<path d="${range(180).map((i) => `M${onSky(i % 15 ? (i % 5 ? 444 : 438) : 428, i * 2).map(f1).join(' ')}L${onSky(450, i * 2).map(f1).join(' ')}`).join('')}" stroke="${GOLD}" stroke-width="2.5"/><circle cx="210" cy="800" r="454" fill="none" stroke="${GOLD}" stroke-width="5"/><circle cx="210" cy="800" r="406" fill="none" stroke="${GOLD}" stroke-width="3"/>`,
-  };
-  return disc;
-}
-
-function skyArt({ s, lo, n, order }) {
-  const d = skyDisc();
-  const nodes = range(7).filter((i) => i >= lo && i < lo + n).map((i) => [arc(starY(i, s), 430), starY(i, s), i]);
-  return svg(`<defs><radialGradient id="lq-ceu" cx=".5" cy=".4"><stop offset="0" stop-color="var(--lq-nv0)"/><stop offset=".6" stop-color="var(--lq-nv1)"/><stop offset="1" stop-color="var(--lq-nv2)"/></radialGradient><radialGradient id="lq-coroa"><stop offset=".6" stop-color="#fff"/><stop offset=".68" stop-color="var(--lq-or)" stop-opacity=".8"/><stop offset="1" stop-color="var(--lq-or)" stop-opacity="0"/></radialGradient><filter id="lq-nev"><feGaussianBlur stdDeviation="26"/></filter><clipPath id="lq-disco"><circle cx="210" cy="800" r="364"/></clipPath></defs>
-    <g class="lq-bk">${d.under}<g clip-path="url(#lq-disco)">${d.inside}${constellation(SIGNS[(order ?? 0) % SIGNS.length], 458, 668, 0.72, 'var(--lq-est)', 1, 8.5)}</g><g class="lq-eclipse"><circle cx="210" cy="800" r="364" fill="#030205"/><circle cx="210" cy="800" r="364" fill="url(#lq-coroa)"/><circle cx="210" cy="800" r="228" fill="#030205" stroke="#fff" stroke-width="3"/></g>${d.over}</g>${d.ticks}
+function skyArt({ s, lo, n }) {
+  const nodes = range(7).filter((i) => i >= lo && i < lo + n).map((i) => [starX(i, s), starY(i, s), i]);
+  const [first, last] = [nodes[0], nodes.at(-1)];
+  const stops = [[0, 0.98], [0.42, 0.94], [0.62, 0.7], [0.8, 0.32], [0.92, 0.08], [1, 0]].map(([o, a]) => `<stop offset="${o}" stop-color="var(--lq-nv${o < 0.4 ? 1 : 2})" stop-opacity="${a}"/>`).join('');
+  return svg(`<defs><radialGradient id="lq-noite" gradientUnits="userSpaceOnUse" cx="290" cy="830" r="800">${stops}</radialGradient><radialGradient id="lq-nevoa" gradientUnits="userSpaceOnUse" cx="330" cy="560" r="330"><stop offset="0" stop-color="var(--lq-b)" stop-opacity=".55"/><stop offset="1" stop-color="var(--lq-b)" stop-opacity="0"/></radialGradient><radialGradient id="lq-coroa"><stop offset=".66" stop-color="#fff"/><stop offset=".71" stop-color="var(--lq-or)" stop-opacity=".75"/><stop offset="1" stop-color="var(--lq-or)" stop-opacity="0"/></radialGradient></defs>
+    <g class="lq-bk">${nightSky()}<g class="lq-eclipse"><circle cx="345" cy="480" r="430" fill="url(#lq-coroa)"/><circle cx="345" cy="480" r="290" fill="var(--lq-nv3)"/></g></g>
+    <path d="M${first[0] - 30} ${first[1] - 84}L${nodes.map(([x, y]) => `${x} ${y}`).join('L')}L${last[0] + 26} ${last[1] + 84}" fill="none" stroke="${GOLD}" stroke-width="3"/><path d="${star(first[0] - 30, first[1] - 84, 15)}${star(last[0] + 26, last[1] + 84, 15)}" fill="${GOLD}"/>
     ${nodes.map(([x, y, i]) => (i === s
-      ? `<path d="${star(x, y, 74)}" fill="var(--lq-nv3)"/><path d="${star(x, y, 62)}" fill="#fff"/><path d="${star(x, y, 38, 0.32)}" style="fill:var(--lq-p)"/>`
-      : `<circle cx="${x}" cy="${y}" r="19" fill="var(--lq-nv2)"/><path d="${star(x, y, 29, 0.34)}" fill="${GOLD}" stroke="var(--lq-nv3)" stroke-width="5" paint-order="stroke"/>`)).join('')}`);
+      ? `<path d="${star(x, y, 58)}" fill="#fff"/><path d="${star(x, y, 30, 0.3)}" style="fill:var(--lq-p)"/>`
+      : `<path d="${star(x, y, 30)}" fill="var(--lq-est)" stroke="var(--lq-nv3)" stroke-width="4" paint-order="stroke"/>`)).join('')}`);
 }
 
 /* ------------------------------------------------------------------ estilos */
@@ -142,8 +109,8 @@ export const STYLES = {
   },
   constelacao: {
     wide: 11, dx: 0, gap: 34, shift: 0, ds: 130, dsGm: 0, dsFight: 35,
-    pc: (i, s) => [arc(starY(i, s), 456) + (i === s ? 46 : 22), starY(i, s), 0, i === s ? 1.2 : 1],
-    pr: (i, h) => [985 + [0, 8, 8, -14, -26, -40][i % 6], 430 + i * 86, 0, i === h ? 1.1 : 1],
+    pc: (i, s) => [starX(i, s) + (i === s ? 40 : 26), starY(i, s), 0, i === s ? 1.2 : 1],
+    pr: (i, h) => [1110 + [0, 26, 8, 34, 14, 30][i % 6], 430 + i * 86, 0, i === h ? 1.1 : 1],
     art: skyArt,
   },
 };

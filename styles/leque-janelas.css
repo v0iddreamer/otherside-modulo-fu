@@ -17,7 +17,7 @@
 /* Colagem: folha rasgada */
 :is(#osc-root[data-layout="leque"][data-leque-style="colagem"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-leque-style="colagem"]:not(.waiting)) { padding: 44px 46px 48px; border: 0; border-radius: 0; background: var(--lq-trama), linear-gradient(90deg, var(--lq-rasgo) 0 12px, #0000 12px calc(100% - 12px), var(--lq-rasgo) calc(100% - 12px)), linear-gradient(var(--lq-rasgo) 0 14px, var(--lq-sup) 14px calc(100% - 14px), var(--lq-rasgo) calc(100% - 14px)); -webkit-mask: var(--lq-r-folha-fora) 0 0/100% 100%; mask: var(--lq-r-folha-fora) 0 0/100% 100%; }
 /* Constelação: carta do céu, filete dourado duplo */
-:is(#osc-root[data-layout="leque"][data-leque-style="constelacao"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-leque-style="constelacao"]:not(.waiting)) { border: 4px solid var(--lq-or); border-radius: 12px 40px 40px 12px; background: var(--lq-ceu3) 0 0/420px auto, var(--lq-gr); box-shadow: inset 0 0 0 5px var(--lq-nv2), inset 0 0 0 6.5px color-mix(in srgb,var(--lq-or) 47%,#0000); }
+:is(#osc-root[data-layout="leque"][data-leque-style="constelacao"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-leque-style="constelacao"]:not(.waiting)) { border: 2px solid var(--lq-or); border-radius: 0; background: var(--lq-ceu3) 50% 0/520px auto, linear-gradient(180deg, var(--lq-nv1), var(--lq-nv) 55%, var(--lq-nv2)); box-shadow: none; }
 
 /* botões das janelas, no mesmo material */
 :is(#osc-root[data-layout="leque"][data-leque-style="pixel"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-leque-style="pixel"]:not(.waiting)) button:not(.osc-ap-link) { clip-path: polygon(0 6px, 6px 6px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 6px, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 6px calc(100% - 6px), 0 calc(100% - 6px)); }
@@ -110,7 +110,7 @@
 #lq-st.lq-colagem .lq-info { color: var(--lq-k); }
 #lq-st.lq-colagem .lq-info :is(h4 small, p.lq-soma) { color: var(--lq-azul); }
 #lq-st.lq-colagem .lq-info p.lq-falta { color: #b3122f; }
-#lq-st.lq-constelacao .lq-plV { display: block; text-align: left; padding: 8px 34px 14px 28px; }
+#lq-st.lq-constelacao .lq-plV { display: block; text-align: left; padding: 8px 90px 14px 34px; background: linear-gradient(90deg, var(--lq-or) 50%, #0000) 0 0/100% 2px no-repeat, linear-gradient(90deg, var(--lq-nv2) 62%, #0000); transform: none; clip-path: none; }
 #lq-st.lq-constelacao .lq-plV i { font-size: 26px; }
 
 /* enquanto o encontro é preparado, só o painel dele: o menu do mestre volta com o combate liberado */

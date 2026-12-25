@@ -15,7 +15,7 @@ const palettes = {
   nanquim:['#3a3a46','#f4f1ea','#b9bccb','#dcdce6']
 };
 const fields = {
-  lequeStyle: ['Estilo',{pinceladas:'Pinceladas',pixel:'Pixel',olhar:'Olhar',colagem:'Colagem',constelacao:'Constelação (em avaliação)'}],
+  lequeStyle: ['Estilo',{pinceladas:'Pinceladas',pixel:'Pixel',olhar:'Olhar',colagem:'Colagem',constelacao:'Constelação'}],
   lequeTexture: ['Textura',{seca:'Seca',nanquim:'Nanquim',aquarela:'Aquarela',giz:'Giz',spray:'Spray'}],
   lequePixel: ['Variação',{bits:'16 bits',janela:'Janela de RPG',portatil:'Portátil',terminal:'Terminal'}],
   lequeOlhar: ['Variação',{lamina:'Lâmina',manga:'Mangá',aco:'Aço',raio:'Raio'}],

@@ -20,7 +20,7 @@
 .lq-ob .lq-st span.lq-kk { background: #5a5570; color: #fff; }
 .lq-ob.lq-olhar .lq-st span { font: 400 27px/1.1 'LQ Anton'; transform: skewX(-12deg); }
 .lq-ob.lq-tm .lq-st span { font-family: var(--lq-ft); font-size: 27px; }
-.lq-ob.lq-constelacao .lq-st span { border-radius: 20px; }
+.lq-ob.lq-constelacao .lq-st span:not(.lq-cn) { padding-inline: 24px; clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0 50%); }
 /* condições: a borda (.lq-an-*) vem de leque.css */
 .lq-ob .lq-st { gap: 13px; }
 .lq-ob .lq-st .lq-cn { display: flex; align-items: center; gap: 10px; box-sizing: border-box; height: 43px; padding: 0 12px 0 0; border-radius: 10px; background: var(--lq-k); color: #fff; }
@@ -29,7 +29,7 @@
 .lq-ob .lq-st .lq-cn:not(:has(img)) { padding-left: 12px; }
 .lq-ob .lq-st .lq-cn b { font: inherit; }
 .lq-ob.lq-pixel .lq-st .lq-cn, .lq-ob.lq-pixel .lq-st .lq-cn img { border-radius: 0; }
-.lq-ob.lq-constelacao .lq-st .lq-cn { border-radius: 10px; }
+.lq-ob.lq-constelacao .lq-st .lq-cn { border-radius: 0; }
 /* os cartões da mesa em dobro: 240 de largura vira 480 */
 .lq-ob .lq-dados { flex: none; box-sizing: border-box; width: 260px; padding: 5px 11px 6px; zoom: 2; background: var(--lq-sup); }
 .lq-ob .lq-topo { display: flex; align-items: stretch; gap: 10px; }
@@ -72,7 +72,7 @@
 .lq-wc.lq-pinceladas .lq-faixa > i { inset: -10px -8px -8px; background: var(--lq-sup); -webkit-mask: var(--lq-m-carta) 0 0/100% 100%; mask: var(--lq-m-carta) 0 0/100% 100%; }
 .lq-wc.lq-pixel .lq-faixa > i { background: var(--lq-sup); box-shadow: inset 0 0 0 6px var(--lq-p); }
 .lq-wc.lq-olhar .lq-faixa > i { background: linear-gradient(94deg, var(--lq-fiocor) 0 10px, var(--lq-p) 10.5px 16px, var(--lq-sup) 16.5px); }
-.lq-wc.lq-constelacao .lq-faixa > i { border-radius: 14px; background: var(--lq-sup); box-shadow: inset 0 0 0 4px var(--lq-or); }
+.lq-wc.lq-constelacao .lq-faixa > i { background: linear-gradient(var(--lq-p), var(--lq-p)) 0 0/100% 4px no-repeat, linear-gradient(180deg, var(--lq-nv1), var(--lq-nv2)); }
 .lq-wc.lq-colagem .lq-faixa > i { background: var(--lq-trama), linear-gradient(var(--lq-p) 0 7px, #fff 7px 13px, var(--lq-sup) 13px); }
 .lq-wc:is(.lq-olhar, .lq-constelacao) .lq-ro .lq-bx { margin-right: 7px; }
 
