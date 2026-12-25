@@ -27,7 +27,10 @@ const LOW = 860;
 const SHOW_MS = 3500;
 const PAUSE_MS = 250;
 /** Escala de quem fala. */
-const NEAR = 2;
+const NEAR = 1.65;
+/** A caixa é desenhada grande e reduzida por igual (o mesmo valor está no CSS). */
+const BOX = 0.72;
+const BOX_WIDE = 1200;
 export const FLAG_FIT = 'conversa';
 
 const el = (cls, tag = 'div') => Object.assign(document.createElement(tag), { className: cls });
@@ -301,7 +304,7 @@ export const Conversa = {
     // Só quem fala aparece grande; todos em cena ficam nos quadrados do alto
     const { heroes, npcs } = this._cast(s, colors);
     const target = npcs.find((n) => n.id === s.alvo);
-    const near = Math.min(NEAR, this._height / 560);
+    const near = Math.min(NEAR, this._height / 610);
     const face = 190 * near;
     root.classList.toggle('cv-dialogo', !!target);
     const size = square(width, heroes.length, npcs.length);
@@ -315,7 +318,7 @@ export const Conversa = {
     this._speaker(target, face, near);
 
     const place = s.lugar || canvas?.scene?.navName || canvas?.scene?.name || '';
-    if (set(els.lugar, place ? `<b>${esc(place)}</b>` : '')) if (place) shrink(els.lugar.firstChild, 440);
+    if (set(els.lugar, place ? `<b>${esc(place)}</b>` : '')) if (place) shrink(els.lugar.firstChild, 400);
 
     const typing = this._writing && this.gm();
     const words = typing ? `<input class="cv-in" maxlength="160" placeholder="Escreva e aperte Enter" value="${esc(s.frase)}">`
@@ -324,11 +327,13 @@ export const Conversa = {
     const mute = !typing && !s.frase;
     els.caixa.hidden = !target && mute;
     els.caixa.className = ['cv-caixa', mute && 'cv-muda', !target && 'cv-narra', !words && 'cv-so'].filter(Boolean).join(' ');
-    els.caixa.style.left = target ? `${(face + 70 * near).toFixed(0)}px` : '';
+    const from = face + 74 * near;
+    const wide = Math.min(BOX_WIDE, width - from - 400);
+    els.caixa.style.left = `${(target ? from : (width - wide) / 2).toFixed(0)}px`;
     els.tit.hidden = !target;
-    if (target && set(els.tit, `<b>${style === 'colagem' ? target.name.split(' ').map((w) => `<span>${letters(w)}</span>`).join(' ') : esc(target.name)}</b>`)) shrink(els.tit.firstChild, width * 0.42);
+    if (target && set(els.tit, `<b>${style === 'colagem' ? target.name.split(' ').map((w) => `<span>${letters(w)}</span>`).join(' ') : esc(target.name)}</b>`)) shrink(els.tit.firstChild, (wide / BOX) * 0.66);
     // a caixa muda se ajusta ao nome
-    els.caixa.style.width = target && mute ? `${Math.max(560, els.tit.firstChild.offsetWidth + 210)}px` : '';
+    els.caixa.style.width = `${(target && mute ? Math.max(470, els.tit.firstChild.offsetWidth + 230) : wide / BOX).toFixed(0)}px`;
     if (this._turn !== (target?.id ?? '')) {
       this._turn = target?.id ?? '';
       root.dataset.vez = root.dataset.vez === 'a' ? 'b' : 'a'; // a entrada de quem fala recomeça
@@ -339,7 +344,7 @@ export const Conversa = {
     if (words && !typing && els.frase._fit !== fit) {
       els.frase._fit = fit;
       els.frase.style.fontSize = '';
-      for (let size = parseFloat(getComputedStyle(els.frase).fontSize); size > 22 && [...els.frase.children].reduce((sum, n) => sum + n.offsetHeight + 4, 0) > 134; size -= 2) els.frase.style.fontSize = `${size - 2}px`;
+      for (let size = parseFloat(getComputedStyle(els.frase).fontSize); size > 22 && [...els.frase.children].reduce((sum, n) => sum + n.offsetHeight + 4, 0) > 150; size -= 2) els.frase.style.fontSize = `${size - 2}px`;
     }
     if (typing) {
       els.frase.style.fontSize = '';
@@ -401,7 +406,7 @@ export const Conversa = {
     if (q._n !== `${c.name}|${size}`) {
       q._n = `${c.name}|${size}`;
       name.textContent = c.name;
-      if (shrink(name, size + 8) < 20) {
+      if (shrink(name, size + 8) < 18) {
         name.textContent = c.name.split(' ')[0]; // nome comprido: só o primeiro, para continuar legível
         shrink(name, size + 8);
       }
@@ -448,7 +453,7 @@ export const Conversa = {
     const b = (what, label, cls = 'cv-sec') => `<button type="button" class="${cls}" data-cv="${what}">${label}</button>`;
     const list = live || !this.me() ? '' : REACTIONS.map((r) => `<button type="button" data-r="${r.id}" title="${r.name}" aria-label="${r.name}">${reaction(r.id)}</button>`).join('');
     const html = this._fitting ? `<span>Clique no quadrado de quem você quer ajustar</span>${b('ajustar', 'CANCELAR')}`
-      : this.gm() ? b('editar', 'EDITAR CENA') + b('frase', 'FRASE') + b('ajustar', 'AJUSTAR') + b('fim', 'ENCERRAR', 'cv-pri') : list;
+      : this.gm() ? b('frase', 'FRASE') + b('ajustar', 'AJUSTAR') + b('editar', 'EDITAR CENA') + b('fim', 'ENCERRAR', 'cv-pri') : list;
     set(this.els.rod, html);
   },
 };
