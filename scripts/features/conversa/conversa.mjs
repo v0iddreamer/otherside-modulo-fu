@@ -1,5 +1,6 @@
 /**
- * Cena de conversa: a tela das cenas de roleplay com NPCs. Heróis à esquerda, NPCs à direita, todos sempre em cena.
+ * Cena de conversa: a tela das cenas de roleplay com NPCs.
+ * Todos em cena ficam em quadrados no alto, NPCs à esquerda e jogadores à direita. Só quem fala aparece grande.
  *
  * O mestre destaca o NPC que está falando; ninguém controla os jogadores, que só têm as reações.
  * Estado: configuração de mundo 'conversa' (só o mestre grava), igual para todos os computadores e para a live.
@@ -16,7 +17,7 @@ import { currentStyle, currentColors, tones } from '../leque/layout.mjs';
 import { letters } from '../leque/styles.mjs';
 import { eyesOf } from '../leque/eyes.mjs';
 import { figura, ROSTO_FIGURA } from './figuras.mjs';
-import { measure, faceOf, places, lock, reach } from './medidas.mjs';
+import { measure, faceOf, crop, square, lock } from './medidas.mjs';
 import { treat, mix } from './cenario.mjs';
 import { REACTIONS, reaction } from './reacoes.mjs';
 import { prepare, adjust, npcArt } from './preparo.mjs';
@@ -25,8 +26,8 @@ const WIDE = 1920;
 const LOW = 860;
 const SHOW_MS = 3500;
 const PAUSE_MS = 250;
-/** Quanto quem fala é maior que uma pessoa de tamanho cheio. */
-const NEAR = 1.8;
+/** Escala de quem fala. */
+const NEAR = 2;
 export const FLAG_FIT = 'conversa';
 
 const el = (cls, tag = 'div') => Object.assign(document.createElement(tag), { className: cls });
@@ -59,14 +60,14 @@ export const Conversa = {
     root.id = 'osc-conversa';
     root.hidden = true;
     root.innerHTML = `<div class="cv-fundo"></div><div class="cv-palco"><div class="cv-cor"></div>
-      <div class="cv-arte"><div class="cv-la cv-e">${'<i></i>'.repeat(5)}</div><div class="cv-la cv-d">${'<i></i>'.repeat(5)}</div></div>
-      <div class="cv-po">${Array.from({ length: 12 }, (_, i) => `<i style="left:${((i * 137 + 60) % 1900) / 19.2}%;top:${((i * 211 + 90) % 720) / 10.8}%;--t:${7 + ((i * 1.3) % 6)}s;--g:${(i * 47) % 180}deg;--s:${(0.35 + ((i * 0.26) % 0.7)).toFixed(2)};animation-delay:-${(i * 1.7).toFixed(1)}s"></i>`).join('')}</div>
-      <div class="cv-gente"><div class="cv-pe"></div></div><div class="cv-nomes"></div>
-      <div class="cv-caixa"><i></i><i></i><i></i><i></i><div class="cv-frase"></div><div class="cv-tit"></div></div>
-      <div class="cv-lugar"></div><div class="cv-rod"></div></div>`;
+      <div class="cv-arte"><div class="cv-la">${'<i></i>'.repeat(5)}</div></div>
+      <div class="cv-po">${Array.from({ length: 6 }, (_, i) => `<i style="left:${((i * 337 + 160) % 1900) / 19.2}%;top:${((i * 211 + 190) % 720) / 10.8}%;--t:${8 + i}s;--g:${(i * 47) % 180}deg;--s:${(0.35 + ((i * 0.26) % 0.7)).toFixed(2)};animation-delay:-${(i * 1.7).toFixed(1)}s"></i>`).join('')}</div>
+      <div class="cv-gente"></div><div class="cv-pe"></div>
+      <div class="cv-caixa"><div class="cv-forma"><i></i><i></i><i></i><i></i></div><div class="cv-frase"></div><div class="cv-tit"></div></div>
+      <div class="cv-lado cv-npcs"></div><div class="cv-lugar"></div><div class="cv-lado cv-herois"></div><div class="cv-rod"></div></div>`;
     host.appendChild(root);
     this.root = root;
-    for (const k of ['fundo', 'palco', 'gente', 'nomes', 'caixa', 'frase', 'tit', 'lugar', 'rod']) this.els[k] = root.querySelector(`.cv-${k}`);
+    for (const k of ['fundo', 'palco', 'gente', 'caixa', 'frase', 'tit', 'npcs', 'lugar', 'herois', 'rod']) this.els[k] = root.querySelector(`.cv-${k}`);
     root.addEventListener('click', (ev) => {
       ev.stopPropagation();
       this._click(ev).catch((err) => fail('conversa', err));
@@ -93,7 +94,8 @@ export const Conversa = {
     for (const h of ['updateActor', 'createActor', 'deleteActor', 'updateCombat', 'deleteCombat', `${MODULE_ID}.redraw`]) Hooks.on(h, () => this.refresh());
     window.addEventListener('resize', () => this.refresh());
     document.fonts?.addEventListener?.('loadingdone', () => {
-      for (const k of ['nomes', 'tit', 'lugar']) this.els[k]._h = null;
+      for (const k of ['tit', 'lugar']) this.els[k]._h = null;
+      for (const q of this._figs.values()) q._n = null;
       this.els.frase._fit = null;
       this.refresh();
     });
@@ -115,10 +117,9 @@ export const Conversa = {
   },
   gm: () => game.user.isGM && !streamOn(),
   heroes: () => game.actors.filter((a) => a.type === 'character' && a.hasPlayerOwner),
-  /** O herói que reage por esta pessoa. O mestre reage pelo NPC em destaque. */
+  /** O herói que reage por esta pessoa. As reações são só dos jogadores. */
   me() {
-    if (streamOn()) return null;
-    if (game.user.isGM) return this.st().alvo || null;
+    if (streamOn() || game.user.isGM) return null;
     const list = this.heroes();
     return (list.find((a) => a.id === game.user.character?.id) ?? list.find((a) => a.isOwner))?.id ?? null;
   },
@@ -198,22 +199,18 @@ export const Conversa = {
   /* ------------------------------------------------------------------ reações */
   _react(kind) {
     const who = this.me();
-    if (!who) {
-      ui.notifications.info(game.user.isGM ? 'Clique num NPC para destacar e depois escolha a reação dele.' : 'Seu usuário não tem herói nesta conversa.');
-      return;
-    }
+    if (!who) return;
     const msg = { id: this.st().id, who, kind, u: game.user.id };
     if (this._receive(msg)) Bus.emit('cvreage', msg);
   },
 
-  /** Mostra uma reação. Só vale a do próprio herói, ou a de um NPC vinda do mestre. */
+  /** Mostra uma reação. Só vale a de um jogador pelo próprio herói. */
   _receive({ id, who, kind, u }) {
     const s = this.st();
     if (!this.visible() || id !== s.id || !REACTIONS.some((r) => r.id === kind)) return false;
     const user = game.users.get(u);
     const hero = this.heroes().find((a) => a.id === who);
-    const allowed = hero ? hero.testUserPermission?.(user, 'OWNER') : user?.isGM && s.npcs.some((n) => n.id === who);
-    if (!user || !allowed || Date.now() - (this._last.get(who) ?? 0) < PAUSE_MS) return false;
+    if (!user || user.isGM || !hero?.testUserPermission?.(user, 'OWNER') || Date.now() - (this._last.get(who) ?? 0) < PAUSE_MS) return false;
     this._last.set(who, Date.now());
     clearTimeout(this._reacting.get(who)?.timer);
     this._reacting.set(who, { kind, at: Date.now(), timer: setTimeout(() => {
@@ -301,53 +298,37 @@ export const Conversa = {
     const width = this._stage();
     this._background(s, style, { k, b, gold: vars['--lq-moldc'] ?? '#ffe0a0' });
 
-    // Duas escalas: quem fala vem para a frente, grande; o resto da mesa continua na cena, atrás da caixa
+    // Só quem fala aparece grande; todos em cena ficam nos quadrados do alto
     const { heroes, npcs } = this._cast(s, colors);
     const target = npcs.find((n) => n.id === s.alvo);
-    const others = npcs.filter((n) => n !== target);
-    const near = Math.min(NEAR, this._height / 590);
-    const spot = places(width, heroes.length, others.length, target ? 285 * near : 0);
+    const near = Math.min(NEAR, this._height / 560);
+    const face = 190 * near;
     root.classList.toggle('cv-dialogo', !!target);
-    const seen = new Set();
-    heroes.forEach((h, i) => seen.add(this._figure(h, spot.h[i], spot, i, heroes.length, 1 + i)));
-    others.forEach((n, i) => seen.add(this._figure(n, spot.n[i], spot, i, others.length, others.length - i)));
-    if (target) seen.add(this._figure(target, width - 168 * near, { step: 1e4, k: near, middle: 1e4 }, 0, 1, 12, true));
-    for (const [id, fig] of this._figs) {
+    const size = square(width, heroes.length, npcs.length);
+    els.palco.style.setProperty('--q', `${size.toFixed(1)}px`);
+    const seen = new Set([...npcs, ...heroes].map((c) => this._square(c, size, c === target)));
+    for (const [id, q] of this._figs) {
       if (seen.has(id)) continue;
-      fig.remove();
-      fig._bal?.remove();
+      q.remove();
       this._figs.delete(id);
     }
+    this._speaker(target, face, near);
 
-    // os nomes de todos só aparecem quando ninguém está em destaque: na fala, a tela tem um dono
-    const name = (c, x) => `<span class="cv-nm" style="left:${(x - spot.step / 2).toFixed(1)}px;width:${spot.step.toFixed(1)}px${c.tone ? `;--cv-tom:${c.tone}` : ''}"><b>${esc(c.name)}</b></span>`;
-    if (set(els.nomes, target ? '' : heroes.map((h, i) => name(h, spot.h[i])).join('') + others.map((n, i) => name(n, spot.n[i])).join(''))) {
-      for (const t of els.nomes.querySelectorAll('b')) {
-        if (shrink(t, spot.step * 0.92) >= 23) continue;
-        t.textContent = t.textContent.split(' ')[0]; // cena cheia: só o primeiro nome, para continuar legível
-        shrink(t, spot.step * 0.92);
-      }
-    }
     const place = s.lugar || canvas?.scene?.navName || canvas?.scene?.name || '';
-    if (set(els.lugar, place ? `<b>${esc(place)}</b>` : '')) if (place) shrink(els.lugar.firstChild, width * 0.42);
+    if (set(els.lugar, place ? `<b>${esc(place)}</b>` : '')) if (place) shrink(els.lugar.firstChild, 440);
 
     const typing = this._writing && this.gm();
     const words = typing ? `<input class="cv-in" maxlength="160" placeholder="Escreva e aperte Enter" value="${esc(s.frase)}">`
       : [s.frase && `<span>${esc(s.frase)}</span>`, target?.papel && `<small>${esc(target.papel)}</small>`].filter(Boolean).join('');
     // conversa falada não tem texto: a caixa encolhe até virar a placa de quem fala
     const mute = !typing && !s.frase;
-    root.classList.toggle('cv-falada', mute);
-    // cena cheia fica menor: o grupo sobe para o nome de quem fala não cobrir os rostos
-    if (target && !mute) els.palco.style.setProperty('--cv-topo', `${(232 + Math.max(0, 0.92 - spot.k) * 210).toFixed(0)}px`);
-    else els.palco.style.removeProperty('--cv-topo');
     els.caixa.hidden = !target && mute;
     els.caixa.className = ['cv-caixa', mute && 'cv-muda', !target && 'cv-narra', !words && 'cv-so'].filter(Boolean).join(' ');
-    const face = width - 168 * near;
-    els.caixa.style.right = target ? `${(width - face + 40 * near).toFixed(0)}px` : '';
+    els.caixa.style.left = target ? `${(face + 70 * near).toFixed(0)}px` : '';
     els.tit.hidden = !target;
     if (target && set(els.tit, `<b>${style === 'colagem' ? target.name.split(' ').map((w) => `<span>${letters(w)}</span>`).join(' ') : esc(target.name)}</b>`)) shrink(els.tit.firstChild, width * 0.42);
     // a caixa muda se ajusta ao nome
-    els.caixa.style.left = target && mute ? `${Math.max(110, face - 40 * near - Math.max(560, els.tit.firstChild.offsetWidth + 190)).toFixed(0)}px` : '';
+    els.caixa.style.width = target && mute ? `${Math.max(560, els.tit.firstChild.offsetWidth + 210)}px` : '';
     if (this._turn !== (target?.id ?? '')) {
       this._turn = target?.id ?? '';
       root.dataset.vez = root.dataset.vez === 'a' ? 'b' : 'a'; // a entrada de quem fala recomeça
@@ -399,53 +380,85 @@ export const Conversa = {
     }).catch((err) => quiet('conversa: cenário', err));
   },
 
-  _figure(c, x, spot, i, n, z, on = false) {
-    let fig = this._figs.get(c.id);
-    if (!fig) {
-      fig = el('', 'button');
-      fig.type = 'button';
-      fig.dataset.id = c.id;
-      fig.innerHTML = '<span class="cv-mas"><span class="cv-luz"><img alt="" draggable="false"></span></span>';
-      this._figs.set(c.id, fig);
-      this.els.gente.append(fig);
+  /** O quadrado de uma pessoa. O nó é o mesmo enquanto ela estiver em cena. */
+  _square(c, size, on) {
+    let q = this._figs.get(c.id);
+    if (!q) {
+      q = el('', 'button');
+      q.type = 'button';
+      q.dataset.id = c.id;
+      q.innerHTML = '<span class="cv-sq"><span class="cv-rosto"><img alt="" draggable="false"></span></span><b></b>';
+      this._figs.set(c.id, q);
     }
+    const side = c.npc ? this.els.npcs : this.els.herois;
+    if (q.parentNode !== side) side.append(q);
     const react = this._reacting.get(c.id);
-    fig.className = ['cv-fig', c.npc ? 'cv-npc' : 'cv-heroi', on && 'cv-fala', react && 'cv-reagiu'].filter(Boolean).join(' ');
-    fig.setAttribute('aria-label', c.name);
-    fig.tabIndex = this.gm() && (c.npc || this._fitting) ? 0 : -1;
-    fig.hidden = !c.box; // ainda medindo
-    if (!c.box) return c.id;
-    const f = lock(c.box, c.face, spot.k, this.trial?.id === c.id ? this.trial : c.fit ?? {});
-    const [le, ld] = reach(spot, i, n, c.npc);
-    fig.style.cssText = `left:${x.toFixed(1)}px;z-index:${z};${c.tone ? `--cv-tom:${c.tone};` : ''}--le:${le.toFixed(0)}px;--ld:${ld.toFixed(0)}px;--teto:${f.roof.toFixed(0)}px;--rosto:${f.face.toFixed(0)}px`;
-    const [mask, img] = [fig.firstChild, fig.querySelector('img')];
-    mask.classList.toggle('cv-quadrado', !!c.box.solid);
-    if (img.getAttribute('src') !== c.src) img.setAttribute('src', c.src);
-    img.classList.toggle('cv-px', !!c.box.pixel);
-    img.style.cssText = `width:${f.w.toFixed(1)}px;height:${f.h.toFixed(1)}px;left:${(1000 - f.x).toFixed(1)}px;bottom:${f.b.toFixed(1)}px`;
-    if (fig._at !== react?.at) {
-      fig._bal?.remove();
-      fig._bal = null;
-      if (react) {
-        fig._bal = el('cv-bal');
-        fig._bal.innerHTML = reaction(react.kind);
-        this.els.gente.append(fig._bal);
+    q.className = ['cv-q', c.npc ? 'cv-npc' : 'cv-heroi', on && 'cv-on', react && 'cv-reagiu'].filter(Boolean).join(' ');
+    q.setAttribute('aria-label', c.name);
+    q.tabIndex = this.gm() && (c.npc || this._fitting) ? 0 : -1;
+    q.style.setProperty('--cv-tom', c.tone ?? 'var(--lq-p)');
+    const name = q.querySelector('b');
+    if (q._n !== `${c.name}|${size}`) {
+      q._n = `${c.name}|${size}`;
+      name.textContent = c.name;
+      if (shrink(name, size + 8) < 20) {
+        name.textContent = c.name.split(' ')[0]; // nome comprido: só o primeiro, para continuar legível
+        shrink(name, size + 8);
       }
-      fig._at = react?.at;
     }
-    if (fig._bal) fig._bal.style.cssText = `left:${(x + 30 * spot.k).toFixed(0)}px;bottom:calc(${on ? '0px' : 'var(--cv-topo)'} + ${(f.face + f.head * 0.6).toFixed(0)}px)`;
+    const img = q.querySelector('img');
+    img.hidden = !c.box; // ainda medindo
+    if (c.box) {
+      const f = crop(c.box, c.face, size, this._adjust(c));
+      paint(img, c, `width:${f.w.toFixed(1)}px;height:${f.h.toFixed(1)}px;left:${f.left.toFixed(1)}px;top:${f.top.toFixed(1)}px`);
+    }
+    if (q._at !== react?.at) {
+      q._bal?.remove();
+      q._bal = null;
+      if (react) {
+        q._bal = el('cv-bal', 'span');
+        q._bal.innerHTML = reaction(react.kind);
+        q.append(q._bal);
+      }
+      q._at = react?.at;
+    }
     return c.id;
+  },
+  _adjust(c) {
+    return this.trial?.id === c.id ? this.trial : c.fit ?? {};
+  },
+
+  /** Quem fala, grande, à esquerda. */
+  _speaker(c, x, k) {
+    const { gente } = this.els;
+    if (!c?.box) {
+      if (!c) gente.replaceChildren();
+      return;
+    }
+    if (!gente.firstChild) gente.innerHTML = '<div class="cv-fala"><div class="cv-luz"><img alt="" draggable="false"></div></div>';
+    const f = lock(c.box, c.face, k, this._adjust(c));
+    const fig = gente.firstChild;
+    fig.classList.toggle('cv-quadrado', !!c.box.solid);
+    fig.style.cssText = `left:${(x - 1000).toFixed(0)}px;--teto:${f.roof.toFixed(0)}px;--rosto:${f.face.toFixed(0)}px`;
+    paint(fig.querySelector('img'), c, `width:${f.w.toFixed(1)}px;height:${f.h.toFixed(1)}px;left:${(1000 - f.x).toFixed(1)}px;bottom:${f.b.toFixed(1)}px`);
   },
 
   _tools() {
     const live = streamOn();
     const b = (what, label, cls = 'cv-sec') => `<button type="button" class="${cls}" data-cv="${what}">${label}</button>`;
-    const list = live || (!game.user.isGM && !this.me()) ? '' : REACTIONS.map((r) => `<button type="button" data-r="${r.id}" title="${r.name}" aria-label="${r.name}">${reaction(r.id)}</button>`).join('');
-    const html = this._fitting ? `<span>Clique em quem você quer ajustar</span>${b('ajustar', 'CANCELAR')}`
-      : this.gm() ? b('editar', 'EDITAR CENA') + b('frase', 'FRASE') + b('ajustar', 'AJUSTAR') + list + b('fim', 'ENCERRAR', 'cv-pri') : list;
+    const list = live || !this.me() ? '' : REACTIONS.map((r) => `<button type="button" data-r="${r.id}" title="${r.name}" aria-label="${r.name}">${reaction(r.id)}</button>`).join('');
+    const html = this._fitting ? `<span>Clique no quadrado de quem você quer ajustar</span>${b('ajustar', 'CANCELAR')}`
+      : this.gm() ? b('editar', 'EDITAR CENA') + b('frase', 'FRASE') + b('ajustar', 'AJUSTAR') + b('fim', 'ENCERRAR', 'cv-pri') : list;
     set(this.els.rod, html);
   },
 };
+
+/** Põe a imagem no lugar, sem recarregar a que já está lá. */
+function paint(img, c, css) {
+  if (img.getAttribute('src') !== c.src) img.setAttribute('src', c.src);
+  img.classList.toggle('cv-px', !!c.box.pixel);
+  img.style.cssText = css;
+}
 
 /** Nome comprido encolhe até caber. Devolve o tamanho da letra. */
 function shrink(node, room) {

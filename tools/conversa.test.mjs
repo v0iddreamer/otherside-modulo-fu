@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readRows, places, lock, reach, faceOf } from '../scripts/features/conversa/medidas.mjs';
+import { readRows, crop, square, lock, faceOf } from '../scripts/features/conversa/medidas.mjs';
 import { figura, FIGURAS } from '../scripts/features/conversa/figuras.mjs';
 
 const box = (o) => ({ w: 1000, h: 1000, x0: 0, x1: 1, y0: 0, y1: 1, top: 0, ...o });
@@ -32,15 +32,15 @@ test('olhar marcado na ficha manda no centro do rosto', () => {
   assert.equal(y, 0.25);
 });
 
-test('grupos nunca se cruzam nem saem da tela, de 1 a 8 pessoas', () => {
-  for (let h = 0; h <= 8; h++) {
-    for (let n = 0; n <= 6; n++) {
-      const s = places(1920, h, n);
-      for (const x of [...s.h, ...s.n]) assert.ok(x - s.step / 2 >= 45.9 && x + s.step / 2 <= 1874.1);
-      if (h && n) assert.ok(s.n[0] - s.h.at(-1) >= s.step);
-      for (let i = 0; i < h; i++) for (const r of reach(s, i, h, false)) assert.ok(r > 0);
-    }
+test('quadrados: cabeças iguais, sem vão embaixo, e os dois grupos nunca se encontram', () => {
+  for (const [w, h] of [[400, 400], [1024, 1536], [4000, 4000]]) {
+    const f = crop(box({ w, h }), [0.5, 0.3, 0.3], 100);
+    assert.ok(Math.abs(f.h * 0.3 - 72) < 0.01);
+    assert.ok(f.top + f.h >= 99.9);
   }
+  const wide = crop(box({ w: 1600, h: 400, solid: true }), [0.02, 0.3, 0.4], 100);
+  assert.ok(wide.left <= 0 && wide.left + wide.w >= 99.9 && wide.top <= 0 && wide.top + wide.h >= 99.9);
+  for (let h = 1; h <= 8; h++) for (let n = 0; n <= 6; n++) assert.ok(square(1920, h, n) > 60 && 40 + Math.max(h, n) * (square(1920, h, n) + 16) <= 960 - 220);
 });
 
 test('todo personagem desenhado existe e recebe as cores da mesa', () => {

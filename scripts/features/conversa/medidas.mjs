@@ -1,5 +1,5 @@
 /**
- * Travas de tamanho da cena de conversa: todo mundo com a cabeça da mesma altura e o rosto na mesma linha,
+ * Travas de tamanho da cena de conversa: cabeças da mesma altura e rostos no mesmo lugar, nos quadrados e em quem fala,
  * qualquer que seja a imagem. Só contas: nada aqui toca a página, exceto measure(), que lê os pixels.
  */
 const middle = (list) => list.sort((p, q) => p - q)[list.length >> 1];
@@ -65,25 +65,24 @@ export function faceOf(box, eyes) {
   return [eyes.x, at, Math.min(tall * 0.5, Math.max(tall * 0.15, (at - box.top) * 2))];
 }
 
-/**
- * Lugar de cada um: heróis à esquerda, NPCs à direita, com o mesmo espaço entre rostos. Com mais gente, todos diminuem juntos.
- * Com alguém falando, taken é a largura que essa pessoa ocupa à direita: o resto da cena se junta no espaço que sobra.
- */
-export function places(width, heroes, npcs, taken = 0) {
-  const edge = 46;
-  const gap = taken ? 60 : 96;
-  const room = width - taken - gap - 2 * edge;
-  const step = taken ? Math.min(206, room / Math.max(heroes + npcs, 1)) : Math.min(248, room / 2 / Math.max(heroes, npcs, 1));
-  const spare = (n) => (taken ? 0 : (room / 2 - step * n) / 2);
-  const row = (n, from) => Array.from({ length: n }, (_, i) => from + step * (i + 0.5));
-  const h = row(heroes, edge + spare(heroes));
-  const n = row(npcs, width - taken - edge - spare(npcs) - step * npcs);
-  return { step, h, n, k: step / 224, middle: h.length && n.length ? (n[0] - h.at(-1)) / 1.07 : 400 };
+/** O rosto dentro de um quadrado: todo mundo com a cabeça da mesma altura, no mesmo lugar, sem sobrar vão. */
+export function crop(box, face, size, adj = {}) {
+  const [x, y, tall] = [face[0] + (adj.x ?? 0), face[1] + (adj.y ?? 0), face[2]];
+  let s = ((size * 0.72) / (tall * box.h)) * (adj.s ?? 1);
+  if (box.solid) s = Math.max(s, size / box.w, size / box.h); // imagem quadrada cobre o quadro inteiro
+  const [w, h] = [box.w * s, box.h * s];
+  let left = size / 2 - x * w;
+  let top = size * 0.47 - y * h;
+  if (box.solid) [left, top] = [Math.min(0, Math.max(size - w, left)), Math.min(0, top)];
+  return { w, h, left, top: Math.max(top, size - box.y1 * h) };
 }
 
+/** Lado dos quadrados: com muita gente eles diminuem juntos e os dois grupos nunca se encontram. */
+export const square = (width, heroes, npcs) => Math.min(132, (width / 2 - 260) / Math.max(heroes, npcs, 1) - 16);
+
 /**
- * As travas. box: medidas da imagem; face: [x, y, altura da cabeça]; adj: ajuste do mestre { s, x, y }; k: escala do grupo.
- * Imagem curta cresce até o corpo chegar à barra; alta demais encolhe um pouco e o resto some no teto.
+ * As travas. box: medidas da imagem; face: [x, y, altura da cabeça]; adj: ajuste do mestre { s, x, y }; k: escala.
+ * Para quem fala, grande na frente da cena. Imagem curta cresce até o corpo chegar à base; alta demais encolhe um pouco e o resto some no teto.
  */
 export function lock(box, face, k, adj = {}) {
   const head = (box.pixel ? 150 : 172) * k;
@@ -96,14 +95,6 @@ export function lock(box, face, k, adj = {}) {
   const over = (y - box.y0) * box.h;
   if (over * s > roof) s = Math.max(roof / over, s * 0.78);
   s *= adj.s ?? 1; // depois das travas: o ajuste do mestre sempre vale
-  const height = Math.min(line, body * s); // o corpo nunca fica flutuando acima da barra
+  const height = Math.min(line, body * s); // o corpo nunca fica flutuando
   return { w: box.w * s, h: box.h * s, x: x * box.w * s, b: height - (1 - y) * box.h * s, face: height, roof: height + roof, head };
-}
-
-/** Até onde o corpo pode ir para cada lado: some antes do rosto do vizinho, sobra para o lado livre. */
-export function reach(spot, i, n, npc) {
-  const near = spot.step - 62 * spot.k;
-  const free = 330 * spot.k;
-  const inner = Math.min(free, spot.middle - 84 * spot.k);
-  return [i ? near : npc ? inner : free, i < n - 1 ? near : npc ? free : inner];
 }
