@@ -55,9 +55,9 @@ export const Falas = {
     dress(box);
     box.innerHTML = `<header class="j-topo"><h1>Falas prontas</h1><button type="button" data-f="fechar" aria-label="Fechar">✕</button></header>
       <div class="j-corpo"><div class="cv-roteiro"></div>
-        <div class="cv-nova"><textarea rows="2" maxlength="${MAX_FALA}" placeholder="Escreva uma fala" aria-label="Fala"></textarea>
+        <details class="cv-escrever"><summary>Escrever fala</summary><div class="cv-nova"><textarea rows="2" maxlength="${MAX_FALA}" placeholder="Escreva uma fala" aria-label="Fala"></textarea>
           <select name="de" aria-label="Quem fala"></select><select name="efeito" aria-label="Efeito">${options('')}</select>
-          <button type="button" data-f="mostrar">Mostrar</button><button type="button" data-f="guardar" class="is-main">Guardar</button></div></div>`;
+          <button type="button" data-f="mostrar">Mostrar</button><button type="button" data-f="guardar" class="is-main">Guardar</button></div></details></div>`;
     document.body.append(box);
     movable(box, box.querySelector('.j-topo'));
     const q = (sel) => box.querySelector(sel);
@@ -77,6 +77,7 @@ export const Falas = {
         q('[name=de]').value = line.de;
         q('[name=efeito]').value = line.efeito;
         box.dataset.muda = line.id;
+        q('details').open = true;
         return q('textarea').focus();
       }
       if (what === 'guardar' && written().texto) {
@@ -89,6 +90,7 @@ export const Falas = {
       this.refresh();
     };
     box.addEventListener('click', (ev) => act(ev).catch((err) => fail('conversa: falas', err)));
+    q('details').open = !all().length;
     this.refresh();
   },
   refresh() {

@@ -222,13 +222,16 @@
 .lq-ajuste.cv-falas { left: auto; right: calc(var(--osc-r, 0px) + 24px); top: calc(var(--osc-t, 0px) + 18vh); translate: none; }
 .cv-falas .j-topo { display: flex; justify-content: space-between; align-items: center; }
 .cv-falas button { width: auto; height: auto; min-height: 2em; margin: 0; }
-.cv-roteiro { max-height: 30vh; padding: 3px; overflow: hidden auto; scrollbar-width: thin; }
+.cv-escrever { margin-top: .6em; }
+.cv-escrever summary { cursor: pointer; }
+.cv-roteiro:has(+ [open]) { max-height: 20vh; }
+.cv-roteiro { max-height: 34vh; padding: 3px; overflow: hidden auto; scrollbar-width: thin; }
 .cv-roteiro h3 { margin: .5em 0 .3em; border: 0; }
 .cv-linha-fala { display: grid; grid-template-columns: 1fr auto auto; gap: .3em; margin: 0 0 .35em; }
 .cv-falas .cv-linha-fala [data-f="dizer"] { display: flex; justify-content: space-between; align-items: center; gap: .8em; padding: .45em .7em; text-align: left; white-space: normal; line-height: 1.2; }
 .cv-linha-fala em { flex: none; font-size: .8em; opacity: .8; }
 .cv-falas .is-on [data-f="dizer"] { background: var(--j-forte); color: #0a0716; }
-.cv-nova { display: grid; grid-template-columns: 1fr 1fr; gap: .4em; margin-top: .8em; }
+.cv-nova { display: grid; grid-template-columns: 1fr 1fr; gap: .4em; margin-top: .4em; }
 .cv-nova textarea { grid-column: 1/-1; box-sizing: border-box; width: 100%; resize: vertical; }
 .cv-nova select { min-width: 0; width: 100%; }
 /* a cena é a prévia: a janela do ajuste espera no canto */
