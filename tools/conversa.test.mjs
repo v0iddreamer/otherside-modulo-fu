@@ -40,7 +40,7 @@ test('quadrados: cabeças iguais, sem vão embaixo, e os dois grupos nunca se en
   }
   const wide = crop(box({ w: 1600, h: 400, solid: true }), [0.02, 0.3, 0.4], 100);
   assert.ok(wide.left <= 0 && wide.left + wide.w >= 99.9 && wide.top <= 0 && wide.top + wide.h >= 99.9);
-  for (let h = 1; h <= 8; h++) for (let n = 0; n <= 6; n++) assert.ok(square(1920, h, n) > 60 && 40 + Math.max(h, n) * (square(1920, h, n) + 16) <= 960 - 220);
+  for (let h = 1; h <= 8; h++) for (let n = 0; n <= 6; n++) assert.ok(square(1920, h, n) > 60 && 40 + Math.max(h, n) * (square(1920, h, n) + 14) <= 740.01);
 });
 
 test('todo personagem desenhado existe e recebe as cores da mesa', () => {

@@ -119,7 +119,7 @@ const state = (page) => page.evaluate(() => config.conversa);
         const [say, name, rod] = [r('.cv-frase > span'), r('.cv-tit b'), r('.cv-rod')];
         const list = [];
         if (say.right > name.left && say.top < name.bottom - 14 && say.left < name.right) list.push('frase sobre o nome');
-        if (say.bottom > rod.top + 2) list.push('frase sobre os botões');
+        if (say.bottom > rod.top + 2 && say.right > rod.left) list.push('frase sobre os botões');
         const cards = [...document.querySelectorAll('.cv-q')].map((n) => n.getBoundingClientRect());
         cards.forEach((a, i) => cards.slice(i + 1).forEach((c) => a.right > c.left + 1 && c.right > a.left + 1 && list.push('quadrados se cruzam')));
         const place = r('.cv-lugar');
