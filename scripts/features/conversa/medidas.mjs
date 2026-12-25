@@ -65,15 +65,19 @@ export function faceOf(box, eyes) {
   return [eyes.x, at, Math.min(tall * 0.5, Math.max(tall * 0.15, (at - box.top) * 2))];
 }
 
-/** Lugar de cada um: cada grupo de um lado, com o mesmo espaço entre rostos. Com mais gente, todos diminuem juntos. */
-export function places(width, heroes, npcs) {
+/**
+ * Lugar de cada um: heróis à esquerda, NPCs à direita, com o mesmo espaço entre rostos. Com mais gente, todos diminuem juntos.
+ * Com alguém falando, taken é a largura que essa pessoa ocupa à direita: o resto da cena se junta no espaço que sobra.
+ */
+export function places(width, heroes, npcs, taken = 0) {
   const edge = 46;
-  const gap = 96;
-  const side = (width - gap - 2 * edge) / 2;
-  const step = Math.min(228, side / Math.max(heroes, npcs, 1));
-  const row = (n, from) => Array.from({ length: n }, (_, i) => from + (side - step * n) / 2 + step * (i + 0.5));
-  const h = row(heroes, edge);
-  const n = row(npcs, edge + side + gap);
+  const gap = taken ? 60 : 96;
+  const room = width - taken - gap - 2 * edge;
+  const step = taken ? Math.min(206, room / Math.max(heroes + npcs, 1)) : Math.min(248, room / 2 / Math.max(heroes, npcs, 1));
+  const spare = (n) => (taken ? 0 : (room / 2 - step * n) / 2);
+  const row = (n, from) => Array.from({ length: n }, (_, i) => from + step * (i + 0.5));
+  const h = row(heroes, edge + spare(heroes));
+  const n = row(npcs, width - taken - edge - spare(npcs) - step * npcs);
   return { step, h, n, k: step / 224, middle: h.length && n.length ? (n[0] - h.at(-1)) / 1.07 : 400 };
 }
 

@@ -13,7 +13,7 @@ const state = (page) => page.evaluate(() => config.conversa);
 
 (async () => {
   const table = await mesa.open();
-  const shot = (page, name) => page.screenshot({ path: `${out}/${name}.jpg`, type: 'jpeg', quality: 88 });
+  const shot = (page, name) => page.screenshot({ path: `${out}/${name}.jpg`, type: 'jpeg', quality: 88, timeout: 20000 });
 
   // mestre: do menu da mesa ao fim da conversa
   const gm = await mesa.table(table, { role: 'mestre', sidebar: 0 });
@@ -39,9 +39,13 @@ const state = (page) => page.evaluate(() => config.conversa);
   assert.equal(await gm.locator('.cv-fig:visible').count(), 6);
   await gm.click(`.cv-fig[data-id="h1"]`, { force: true });
   assert.equal((await state(gm)).alvo, '', 'jogador não se destaca');
+  const tall = () => gm.evaluate(() => document.querySelectorAll('.cv-npc img')[1].offsetHeight);
+  const small = await tall();
   await gm.click('.cv-npc >> nth=1');
+  await gm.waitForTimeout(600);
   s = await state(gm);
   assert.equal(s.alvo, s.npcs[1].id);
+  assert.ok((await tall()) > small * 1.5, 'quem fala vem para a frente');
   await gm.click('[data-cv=frase]');
   await gm.keyboard.type('Metade adiantado.');
   await gm.keyboard.press('Enter');
@@ -103,8 +107,10 @@ const state = (page) => page.evaluate(() => config.conversa);
   await live.close();
 
   // cinco estilos e três tamanhos: nada sai da tela e nenhum texto passa por cima do outro
-  for (const style of ['pinceladas', 'pixel', 'olhar', 'colagem', 'constelacao']) {
-    for (const [width, height] of [[1920, 1080], [2560, 1600], [1366, 768]]) {
+  const jobs = ['pinceladas', 'pixel', 'olhar', 'colagem', 'constelacao'].flatMap((style) => [[1920, 1080], [2560, 1600], [1366, 768]].map((size) => [style, ...size]));
+  await Promise.all([0, 1].map(async () => {
+    while (jobs.length) {
+      const [style, width, height] = jobs.shift();
       const page = await mesa.table(table, { role: 'mestre', heroes: 6, style, width, height });
       await mesa.talk(page, { npcs: NPCS, alvo: 'n3', frase: 'Uma frase mais comprida, daquelas que o mestre escreve quando a cena pede: ninguém passa sem o selo do conde.' });
       await page.waitForTimeout(style === 'pinceladas' ? 5000 : 1500);
@@ -112,7 +118,7 @@ const state = (page) => page.evaluate(() => config.conversa);
         const r = (q) => document.querySelector(`#osc-conversa ${q}`).getBoundingClientRect();
         const [say, name, rod] = [r('.cv-frase > span'), r('.cv-tit b'), r('.cv-rod')];
         const list = [];
-        if (say.right > name.left) list.push('frase sobre o nome');
+        if (say.right > name.left && say.top < name.bottom - 14 && say.left < name.right) list.push('frase sobre o nome');
         if (say.bottom > rod.top + 2) list.push('frase sobre os botões');
         for (const n of document.querySelectorAll('#osc-conversa .cv-nm b')) if (n.getBoundingClientRect().bottom > say.top + 6 && n.getBoundingClientRect().left < say.right) list.push(`frase sobre ${n.textContent}`);
         for (const q of document.querySelectorAll('#osc-conversa .cv-rod button, #osc-conversa .cv-nm b, #osc-conversa .cv-tit b')) {
@@ -126,7 +132,7 @@ const state = (page) => page.evaluate(() => config.conversa);
       assert.deepEqual(page.errors, []);
       await page.close();
     }
-  }
+  }));
   await table.close();
   console.log(process.exitCode ? 'conversa: há problemas acima' : 'conversa: tudo certo');
 })().catch((err) => { console.error(err); process.exit(1); });
