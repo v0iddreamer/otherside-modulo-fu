@@ -62,7 +62,7 @@ O painel de preparação fica abaixo das janelas do Foundry e some enquanto o si
 
 Tudo do módulo fica abaixo da interface do Foundry: o palco em `--osc-camada` (duas camadas abaixo de `#interface`, medida por `Shell.sink`) e os painéis próprios uma acima do palco. Eles se centralizam no espaço que os menus deixam livre (`--osc-l`, `--osc-r`, `--osc-t`, `--osc-b`). A única exceção é a cortina que esconde a cena dos jogadores enquanto o mestre prepara o combate.
 
-## Cena de conversa (0.21.0)
+## Cena de conversa (0.21.0, redesenhada na 0.23.0)
 
 `scripts/features/conversa`, com `styles/leque-conversa.css`. Vale em todos os layouts.
 
