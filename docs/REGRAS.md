@@ -1,6 +1,6 @@
-# Regras e limites · OtherSide V2
+# Regras e limites
 
-Veja também a [auditoria de integração](AUDITORIA-0.9.3.md) e a conferência das opções do mundo.
+Veja também o que ainda [depende de teste ou da mesa](PENDENCIAS-REGRAS.md).
 
 Esta revisão cobre decisões de jogo tomadas pelo módulo. As páginas são as impressas na edição em português. A mesa pode conferir cada comportamento usando a referência indicada. A revisão não certifica o código de terceiros, compêndios, macros, fichas modificadas ou todas as combinações de habilidades.
 

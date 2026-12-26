@@ -91,7 +91,7 @@ async function run(){
     }),true);
     await page.evaluate(async()=>{
       const {initStaging}=await import('/scripts/staging.mjs');
-      const hooks={},settings={prepareBattle:true,tableLayout:'original'};
+      const hooks={},settings={prepareBattle:true};
       window.Hooks={on:(k,fn)=>hooks[k]=fn,callAll:k=>hooks[k]?.()};
       game.settings={get:(_,k)=>settings[k],set:async(_,k,v)=>{
         settings[k]=v;

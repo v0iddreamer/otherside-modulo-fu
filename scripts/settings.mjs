@@ -16,7 +16,7 @@ export function registerSettings(onChange) {
   game.settings.register(MODULE_ID,'forjaPalavras',{scope:'world',config:false,type:Object,default:{}});
   game.settings.register(MODULE_ID,'staging',{scope:'world',config:false,type:Object,default:{},onChange:()=>Hooks.callAll(MODULE_ID+'.staging')});
   world('enabled', 'Interface · Ativar HUD', 'Desligue para voltar ao Foundry puro sem desinstalar.', Boolean, true);
-  client('uiScale', 'Interface · Tamanho da interface', 'Ajuste fino do tamanho, em %.', Number, 100, { range: { min: 70, max: 140, step: 5 } });
+  client('uiScale', 'Interface · Tamanho da interface', 'Ajuste fino do tamanho, em %.', Number, 100, { range: { min: 70, max: 115, step: 5 } });
   client('chatCombat', 'Interface · Recolher o chat no combate', 'Quando o combate começa, a barra lateral (chat) recolhe; quando ele acaba, abre de novo. O resultado de cada ação aparece na tela com o botão APLICAR.', Boolean, true);
   world('resultPanel', 'Combate · Painel de resultados', 'Permite ao mestre e a quem agiu aplicar dano, cura ou efeitos por alvo sem abrir o chat.', Boolean, true);
   world('scanCard', 'Combate · Ficha do inimigo ao Estudar', 'Depois de um Estudar, todos veem um cartão com o que o resultado revelou (PV, afinidades, traços, ataques).', Boolean, true);

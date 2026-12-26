@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'instalar'
-PARTS = ['module.json', 'README.md', 'scripts', 'styles', 'fonts', 'storage']
+PARTS = ['module.json', 'README.md', 'scripts', 'styles', 'fonts']
 
 mod = json.loads((ROOT / 'module.json').read_text(encoding='utf-8'))
 OUT.mkdir(exist_ok=True)

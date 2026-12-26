@@ -1,0 +1,15 @@
+# Conferências de tela
+
+Um Foundry mínimo e fictício, aberto no Chromium pelo Playwright. Nada aqui vai para o zip nem substitui um teste no Foundry de verdade.
+
+```
+NODE_PATH=$(npm root -g) node prototype/telas/verify-leque.cjs [trecho do nome]
+```
+
+- `leque-mesa.cjs`: a mesa simulada (heróis, criaturas, viagem, descanso, masmorra, conversa e Forja) que as outras usam.
+- `verify-leque.cjs`: encaixe das peças nas cinco artes, papéis, sigilo, resultado, Aparência, cut-ins e retratos do OBS.
+- `verify-menus.cjs`: menus que não se cobrem e que o mestre move.
+- `verify-conversa.cjs`: cena de conversa com NPCs.
+- `verify-floor.cjs`: pisos e cenários de batalha.
+
+`ART=pasta` usa artes de exemplo de fora do módulo.

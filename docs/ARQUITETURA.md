@@ -2,22 +2,39 @@
 
 ## Caminho de uma ação
 
-1. `scripts/main.mjs` conecta os eventos do Foundry. `scripts/settings.mjs` registra as configurações de interface, sessão e transmissão com os escopos existentes. A transmissão aguarda o cadastro dos usuários em `setup`.
-2. `scripts/stage.mjs` desenha as duas HUDs. Para cada desenho, `scripts/state/combat.mjs` deriva o lado, os turnos restantes e os combatentes disponíveis a partir do ProjectFU. Os cartões usam a mesma leitura. No clique, o estado é consultado novamente.
-3. `scripts/features/combat/turns.mjs` valida controle, turno atual, Guarda e avanço. `targets.mjs` organiza candidatos, sorteio e confirmação. A chave do turno reúne combate, rodada, número de turnos consumidos e combatente. A chave de um ator sintético usa seu UUID completo.
-4. `scripts/bridges/projectfu-actions.mjs` liga o ator e o item à seleção, inclusive sem token. `scripts/fu.mjs` mantém a interface de importação anterior e os demais adaptadores de ficha. `scripts/sync.mjs` espelha a seleção apenas no turno correspondente.
-5. O ProjectFU executa o teste e conserva a autoridade sobre ficha e rolagem. Os efeitos da Forja ficam em `features/forge/automation.mjs` e `features/forge/powers.mjs`. O placar em `battle-stats.mjs` usa o mesmo desfecho derivado do combate.
+1. `scripts/main.mjs` conecta os eventos do Foundry. `scripts/settings.mjs` registra as configurações.
+2. `scripts/stage.mjs` cuida do combate: lê a partida, guarda a escolha em andamento e trata os cliques. `scripts/state/combat.mjs` deriva o lado, os turnos restantes e quem ainda age a partir do ProjectFU. No clique, o estado é consultado de novo.
+3. `features/combat/turns.mjs` valida controle, turno, Guarda e avanço. `targets.mjs` organiza candidatos, sorteio e confirmação. A chave do turno reúne combate, rodada, turnos consumidos e combatente. A de um ator sintético usa o UUID completo.
+4. `bridges/projectfu-actions.mjs` liga ator e item à seleção, inclusive sem token. `fu.mjs` reúne os adaptadores de ficha. `sync.mjs` espelha a seleção só no turno correspondente.
+5. O ProjectFU executa o teste e manda na ficha e na rolagem. Os efeitos da Forja ficam em `features/forge/automation.mjs` e `powers.mjs`. O placar em `battle-stats.mjs` usa o mesmo desfecho do combate.
+
+## A tela
+
+Só existe uma HUD, o [Leque](LEQUE.md). `features/shell/shell.mjs` é a casca: sabe qual modo vale (combate, viagem, masmorra, descanso, conversa), mede onde estão os menus do Foundry e guarda a fila da janela central.
+
+- **Modo novo:** `Shell.register(id, { priority, active, leque, onClick })`. `leque()` descreve a cena; quem desenha é `features/leque/hud.mjs`.
+- **Janela central:** classe `.osc-z4` e `Shell.center(chave, el, aberta)`. Uma por vez; as outras esperam na fila.
+- **Nada cobre os menus do Foundry.** As bordas livres ficam em `--sh-l`, `--sh-r`, `--sh-t` e `--sh-b`.
+- **Cada papel vê o seu.** Jogador e transmissão nunca recebem no HTML o que é só do mestre (`features/leque/check.mjs` confere).
+- **Resultado com APLICAR:** o botão aperta o mesmo botão do FU no chat. A regra continua no sistema.
+- **Cor nunca sozinha:** sempre com texto ou forma. Nada pisca parado; movimento reduzido desliga as transições.
+
+Estilos: `styles/otherside.css` tem a base comum (medidas, fontes, palco, janelas de jogo). Os arquivos `leque*.css` carregam depois, com o desenho e as paletas.
 
 ## Viagem, arena e retomada
 
-- `scripts/rules/table.mjs` concentra cálculos sem gravação ou dependência do mundo aberto. Crise, nível do grupo, ameaça, dano de perigo e EXP são compartilhados pelos pontos que os consomem.
-- `scripts/explore.mjs` conserva a interface e o estado do mapa. `features/travel-events/journey.mjs` reúne voto, movimento, teste e chegada na mesma instância. `explore-travel.mjs` fornece dados de terreno, transporte e modificadores.
-- `features/encounters/encounter.mjs` compõe o encontro. `session.mjs` reserva o evento, prepara a arena, confirma ou cancela a tentativa e limpa as cópias no retorno. O conteúdo reservado permanece no diário do mestre.
-- `features/interlude/operations.mjs` registra cobranças, descanso e EXP. Uma retomada compara os saldos gravados com a situação atual antes de repetir uma escrita. A interface oferece a revisão dos participantes.
-- `scripts/core/bus.mjs` concentra a recepção dos eventos do módulo. Operações compartilhadas como a liberação de encontro e a distribuição de EXP verificam o mestre ativo. Mensagens de seleção só têm efeito visual.
+- `rules/table.mjs` concentra as contas, sem gravar nada: Crise, nível do grupo, ameaça, dano de perigo e EXP.
+- `explore.mjs` guarda o estado do mapa. `features/travel-events/journey.mjs` reúne voto, movimento, teste e chegada. `explore-travel.mjs` traz terreno, transporte e modificadores.
+- `features/encounters/encounter.mjs` compõe o encontro. `session.mjs` reserva o evento, prepara a arena, confirma ou cancela e limpa as cópias no retorno. O que está reservado fica no diário do mestre.
+- `features/interlude/operations.mjs` registra cobranças, descanso e EXP. Uma retomada compara os saldos gravados com a situação atual antes de repetir uma escrita.
+- `core/bus.mjs` recebe os eventos do módulo. Operações compartilhadas conferem o mestre ativo.
 
 ## Manutenção
 
-Registre integrações em `scripts/core/diagnostics.mjs`. Use os auxiliares de `scripts/core/patches.mjs` para verificar compatibilidade com APIs externas. A ponte legada em `azure-bridge.mjs` ainda intercepta `Hooks.callAll` para compatibilidade com Azure e Sequencer. Preserve o caminho original para os demais eventos e execute o teste de impacto ao mexer nessa integração. O ritmo das sequências fica em `scripts/azure-timing.mjs`: mude vídeos, esperas e tokens juntos, nunca só um deles.
+Registre integrações em `core/diagnostics.mjs` (o mestre abre em **Ajustes → Diagnóstico**) e em [INTEGRATION_MAP](INTEGRATION_MAP.md). Use `core/patches.mjs` para mexer em APIs externas. Exceção: `azure-bridge.mjs` intercepta `Hooks.callAll` por causa do Azure com o Sequencer; preserve o caminho original dos demais eventos. O ritmo das sequências fica em `azure-timing.mjs`: mude vídeos, esperas e tokens juntos.
 
-O comando `npm run check` valida o módulo. Para mudanças nas HUDs, execute também os [ensaios visuais](AUDITORIA-0.9.3.md#evidência-reproduzível). A publicação automática depende de uma mudança de versão no manifesto da branch `main`. Até a versão 1.0, o projeto publica as atualizações 0.x concluídas no canal estável. Após a publicação, confira a versão no manifesto público e a integridade do pacote de instalação.
+- `npm run check`: manifesto, importações, regras e estilo do código.
+- [Conferências de tela](../prototype/telas/README.md): à parte, com o Foundry simulado. Rode ao mexer na HUD.
+- `node tools/settings-inventory.mjs > docs/CONFIGURACOES.md`: refaz o inventário das configurações.
+
+**Publicar.** A `main` é o que as mesas instalam: o manifesto e o zip ficam em `instalar/`. Mude a versão no `module.json`, anote no README, rode `npm run check` e `python3 tools/empacotar.py`. Não há publicação automática.

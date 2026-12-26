@@ -52,7 +52,6 @@
     "styles/leque-variacoes.css",
     "styles/leque-conversa.css"
   ],
-  "persistentStorage": true,
   "socket": true,
   "url": "https://github.com/v0iddreamer/otherside-modulo-fu",
   "manifest": "https://raw.githubusercontent.com/v0iddreamer/otherside-modulo-fu/main/instalar/module.json",

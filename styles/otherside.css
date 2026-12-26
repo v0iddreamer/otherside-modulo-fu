@@ -447,11 +447,7 @@ body.osc-stream-user .osc-stream-exit { display: none !important; }
 }
 .osc-exp-form.osc-theme p { margin: 0 0 6px; line-height: 1.4; }
 
-/*
- * Otherside · casca da tela (18/12/2026). Carrega depois de otherside.css.
- * Zonas: 1 faixa de modo · 2 contexto · 3 barra do mestre · 4 janela central · 5 aviso.
- * Valores só por tokens (styles/tokens.css). Regras em docs/LAYOUT_SPEC.md.
- */
+/* ---- casca da tela: painel de contexto (.osc-z2) e janela central (.osc-z4). Regras em docs/ARQUITETURA.md ---- */
 #osc-root {
   --sh-l: 0px;
   --sh-r: 0px;

@@ -1,12 +1,10 @@
-# Pendências após a auditoria de integração
+# Pendências
 
-Os resultados e as fontes já conferidas estão na [auditoria do ciclo 0.9.3](AUDITORIA-0.9.3.md).
-
-## Validações em mesa da versão 0.9.3
+## Validações em mesa
 
 | Prioridade | Cenário | Critério de aprovação |
 |---|---|---|
-| Alta | Foundry 14 com ProjectFU 5.0.1, mestre e jogador em clientes distintos | A espera oculta a preparação, a escolha de HUD acompanha o mestre e uma reconexão recupera a cena correta. Nenhum foco de alvo atravessa o turno. |
+| Alta | Foundry 14 com ProjectFU 5.0.1, mestre e jogador em clientes distintos | A espera oculta a preparação e uma reconexão recupera a cena correta. Nenhum foco de alvo atravessa o turno. |
 | Alta | Dois tokens independentes da mesma criatura, um espelhado, com Azure e Sequencer | Cada ataque atinge a cópia selecionada. A orientação permanece correta durante o impacto anterior ao dano. Somente a aplicação do dano modifica os PV. |
 | Alta | Dois mestres, um participante desconectado e retomada de operações | Só o mestre ativo confirma o encontro, o avanço e os recibos. A retomada preserva os tokens do mestre e não duplica descanso, cobrança ou EXP. |
 | Alta | Guarda, cobertura e dois turnos da mesma elite | Confirmar a remoção do efeito nativo no turno correto. Verificar cobertura após a queda do protetor e a ação da elite no turno seguinte. |

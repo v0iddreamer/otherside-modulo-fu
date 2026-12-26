@@ -4,6 +4,7 @@ import { canAct, guardOnce } from './features/combat/turns.mjs';
 import { candidates, drawPool, drawTargets, resolveSelection } from './features/combat/targets.mjs';
 import { choosePower, permitted } from './features/forge/powers.mjs';
 import { openMigration } from './core/migration.mjs';
+import { diagnose } from './core/diagnostics.mjs';
 import { openForge } from './features/forge/ui.mjs';
 import { openRoster } from './features/forge/roster.mjs';
 /**
@@ -1047,6 +1048,7 @@ export class Stage {
           return Interlude.openSession();
         }
         case 'migration': return openMigration();
+        case 'diagnose': return diagnose();
         case 'retratos': return openPortraits();
         case 'endcombat':
           return game.user.isGM ? combat?.endCombat() : null;

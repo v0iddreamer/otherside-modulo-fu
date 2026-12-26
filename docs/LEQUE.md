@@ -1,10 +1,10 @@
 # HUD Leque
 
-Terceira opção em Interface · HUD de combate. Criaturas no alto à esquerda, grupo embaixo à esquerda, retrato de quem age à direita com os comandos ao lado. Original e Horizonte não mudam.
+A HUD do módulo. Criaturas no alto à esquerda, grupo embaixo à esquerda, retrato de quem age à direita com os comandos ao lado.
 
 ## Estilos
 
-Em Personalizar HUD, o mestre escolhe para toda a mesa: Pinceladas (tinta seca, nanquim, aquarela, giz ou spray), Pixel, Olhar, Colagem e Constelação, com onze paletas prontas e uma própria. Cada estilo tem variações de material:
+Em Aparência, o mestre escolhe para toda a mesa: Pinceladas (tinta seca, nanquim, aquarela, giz ou spray), Pixel, Olhar, Colagem e Constelação, com onze paletas prontas e uma própria. Cada estilo tem variações de material:
 
 - Pinceladas, textura: tinta seca, nanquim, aquarela, giz, spray.
 - Pixel: 16 bits, janela de RPG, portátil, terminal.
@@ -35,7 +35,7 @@ Não voltar à fonte Navegador: o Foundry não deixa páginas de módulo rodarem
 
 ## Conferência
 
-`node prototype/hud-2/verify-leque.cjs` confere encaixe em três tamanhos de tela, sigilo por papel, descanso, prévia e retratos, com o Foundry simulado. Uma palavra depois do comando filtra os testes. Artes de exemplo ficam fora do repositório (`ART=<pasta>`).
+`node prototype/telas/verify-leque.cjs` confere encaixe em três tamanhos de tela, sigilo por papel, descanso, prévia e retratos, com o Foundry simulado. Uma palavra depois do comando filtra os testes. Artes de exemplo ficam fora do repositório (`ART=<pasta>`).
 
 ## Banners, janelas e foco (0.11.0)
 
@@ -50,11 +50,11 @@ Nenhum filtro do PIXI deve ficar ligado a cada quadro só para enfeite. O contor
 
 ## Ficha, retrato e OBS (0.12.0)
 
-A ficha (`Leque._inform`) mostra resumo e texto da opção em foco ou da escolhida, sempre acima do leque; embaixo da lista ficam só os botões. O retrato usa o recorte do olhar (`faceFrame` em `scripts/art-fit.mjs`) para todo rosto ter tamanho e altura parecidos; o ajuste manual do Leque fica na flag `quadroLeque`, separada da `frame` do Original. A página do OBS é `.svg` porque o Foundry entrega `.html` como texto puro desde a 14.361; `Abrir em janela` é o plano B, com fundo verde.
+A ficha (`Leque._inform`) mostra resumo e texto da opção em foco ou da escolhida, sempre acima do leque; embaixo da lista ficam só os botões. O retrato usa o recorte do olhar (`faceFrame` em `scripts/art-fit.mjs`) para todo rosto ter tamanho e altura parecidos; o ajuste manual do Leque fica na flag `quadroLeque`, separada da `frame` do cut-in. A página do OBS é `.svg` porque o Foundry entrega `.html` como texto puro desde a 14.361; `Abrir em janela` é o plano B, com fundo verde.
 
 ## Janelas fora do palco
 
-Todo diálogo do módulo abre por `Janela` (`scripts/features/leque/janela.mjs`) e todo painel próprio passa por `dress()`. As duas portas aplicam a classe `osc-janela`, o estilo, a textura e as cores da mesa; a aparência fica em `styles/leque-dialogos.css`. Janela nova não precisa de CSS de tema. Em Original e Horizonte vale a aparência do Foundry.
+Todo diálogo do módulo abre por `Janela` (`scripts/features/leque/janela.mjs`) e todo painel próprio passa por `dress()`. As duas portas aplicam a classe `osc-janela`, o estilo, a textura e as cores da mesa; a aparência fica em `styles/leque-dialogos.css`. Janela nova não precisa de CSS de tema.
 
 O painel de preparação fica abaixo das janelas do Foundry e some enquanto o sistema inicia o combate, porque o sistema pode fazer uma pergunta nessa hora.
 
@@ -69,11 +69,11 @@ Tudo do módulo fica abaixo da interface do Foundry: o palco em `--osc-camada` (
 - `settle` impede que uma peça movida cubra outra: ela recua em direção ao lugar de origem enquanto as duas estão à vista.
 - Painéis próprios usam `movable(el, chave)`, em `janela.mjs`. Os diálogos do Foundry já arrastam pelo cabeçalho.
 - A Transmissão lê as posições do mestre em `gmPersonal._moves`. Os jogadores ficam com a tela padrão.
-- `prototype/hud-2/verify-menus.cjs [filtro]` abre cada situação como mestre, nos cinco estilos e em duas telas, e mede peça contra peça. O filtro é uma expressão: `^mover`, `^cobre pixel`, `^movido . olhar`.
+- `prototype/telas/verify-menus.cjs [filtro]` abre cada situação como mestre, nos cinco estilos e em duas telas, e mede peça contra peça. O filtro é uma expressão: `^mover`, `^cobre pixel`, `^movido . olhar`.
 
 ## Cena de conversa (0.21.0, redesenhada na 0.23.0)
 
-`scripts/features/conversa`, com `styles/leque-conversa.css`. Vale em todos os layouts.
+`scripts/features/conversa`, com `styles/leque-conversa.css`.
 
 - `conversa.mjs`: modo da casca (prioridade 45, some durante o combate), palco de 1920 de largura e reações. Todos em cena ficam em quadrados no alto (NPCs à esquerda, jogadores à direita); só o NPC destacado aparece grande, com a caixa saindo dele. Reações são só dos jogadores. O estado fica na configuração de mundo `conversa`, gravada só pelo mestre; encerrar guarda a preparação.
 - `medidas.mjs`: travas de tamanho, só contas (`tools/conversa.test.mjs`). O rosto vem do olhar marcado na ficha; sem ele, é medido na imagem. O ajuste do mestre fica na ficha (flag `conversa`) ou, sem ficha, no próprio NPC da cena.
@@ -82,7 +82,7 @@ Tudo do módulo fica abaixo da interface do Foundry: o palco em `--osc-camada` (
 - `movimento.mjs`: entrada e saída do NPC (um gesto por estilo), da barra e dos quadrados, e o gesto de cada efeito. Só deslocamento e opacidade; com movimento reduzido, tudo é imediato.
 - `preparo.mjs`: janela de preparo e ajuste de tamanho. `figuras.mjs`: personagens sem token. `reacoes.mjs`: as reações.
 
-Conferência: `node prototype/hud-2/verify-conversa.cjs [pasta]`.
+Conferência: `node prototype/telas/verify-conversa.cjs [pasta]`.
 
 ## Constelação (0.22.0)
 

@@ -238,3 +238,4 @@
 .lq-obs form > div { display: grid; gap: inherit; }
 /* cabem no espaço que os menus do Foundry deixam livre, porque eles ficam por cima */
 :is(.lq-ajuste, .lq-obs, .osc-medidor, .osc-pz-leque).osc-janela:is([data-layout], *) { max-width: calc(100vw - var(--osc-l, 0px) - var(--osc-r, 0px) - 16px); max-height: calc(100vh - var(--osc-t, 0px) - var(--osc-b, 0px) - 16px); }
+.osc-diag ul { list-style: none; margin: .3em 0 .7em; padding: 0; }

@@ -1,6 +1,6 @@
 /**
  * Confere a cena de conversa na mesa simulada: mestre, jogador e transmissão.
- * Uso: NODE_PATH=$(npm root -g) node prototype/hud-2/verify-conversa.cjs [pasta das capturas]
+ * Uso: NODE_PATH=$(npm root -g) node prototype/telas/verify-conversa.cjs [pasta das capturas]
  */
 const assert = require('node:assert/strict');
 const { mkdirSync } = require('node:fs');

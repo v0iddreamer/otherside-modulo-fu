@@ -2,7 +2,7 @@
  * Diagnóstico: confere, na instalação real, tudo que o Otherside usa do Foundry, do Fabula Ultima
  * e dos módulos opcionais (Azure, Sequencer). Não muda nada: só lê e mostra.
  *
- * Uso: game.modules.get('otherside-modulo-fu').api.diagnose()
+ * Uso: AJUSTES, DIAGNÓSTICO (ou game.modules.get('otherside-modulo-fu').api.diagnose())
  * Resultado: tabela no console + janela com a lista (vermelho = algo que o módulo espera e não achou).
  *
  * Regra (revisão de arquitetura, 17/12): todo recurso alheio novo que o módulo passar a usar
@@ -88,6 +88,7 @@ function checks() {
     ['Azure', 'ponte instalada no Hooks.callAll', () => !(azureOn && seqOn) || !!H.callAll?.__osc, opt(azureOn && seqOn)],
     ...[...patched].map(([id, r]) => ['Remendos', `aplicado: ${id}`, () => (r.ok ? true : false), WARN]),
     ['Outros', 'otherside-combat (V1) desligado', () => !game.modules.get('otherside-combat')?.active, ERR],
+    ['Outros', 'otherside-combat-v2 (V2) desligado', () => !game.modules.get('otherside-combat-v2')?.active, ERR],
     ['Outros', 'fu-jrpg-combat (antigo) desligado', () => !game.modules.get('fu-jrpg-combat')?.active, ERR],
   ];
 }
@@ -122,16 +123,14 @@ export async function diagnose({ dialog = true } = {}) {
   console.groupEnd();
 
   if (dialog && foundry.applications?.api?.DialogV2) {
-    const line = (r) => {
-      const mark = r.ok ? '<b style="color:#3c3">✔</b>' : r.level === ERR ? '<b style="color:#e44">✖</b>' : '<b style="color:#e90">⚠</b>';
-      return `<tr><td>${mark}</td><td>${esc(r.area)}</td><td>${esc(r.item)}</td><td>${esc(r.detail)}</td></tr>`;
-    };
-    const head = `<p>Otherside v${esc(mod?.version ?? '?')} · Foundry v${esc(game.version)} · ${esc(game.system?.id)} v${esc(game.system?.version)}</p>`;
-    const sum = bad.length ? `<p><b>${errors} erro(s)</b> e ${bad.length - errors} aviso(s). Mande um print desta janela no projeto.</p>` : '<p><b>Tudo certo.</b></p>';
-    const errs = recent.slice(-10).reverse().map((e) => `<li><code>${esc(e.at)}</code> ${esc(e.part)}: ${esc(e.msg)}</li>`).join('');
-    const tail = errs ? `<p>Últimos erros tolerados (${recent.length}):</p><ul style="font-size:11px">${errs}</ul>` : '';
-    const table = `<table style="font-size:12px"><tbody>${[...bad, ...rows.filter((r) => r.ok)].map(line).join('')}</tbody></table>`;
-    await Janela.prompt({ window: { title: 'Otherside: diagnóstico' }, position: { width: 620 }, content: head + sum + table + tail, ok: { label: 'Fechar' } }).catch(() => null);
+    const line = (r) => `<li>${r.ok ? '✔' : r.level === ERR ? '✖' : '⚠'} ${esc(r.area)} · ${esc(r.item)}${r.detail ? ` (${esc(r.detail)})` : ''}</li>`;
+    const list = (title, items, open = true) => (items.length ? `<details${open ? ' open' : ''}><summary>${title} (${items.length})</summary><ul>${items.map(line).join('')}</ul></details>` : '');
+    const head = `<p>OtherSide v${esc(mod?.version ?? '?')} · Foundry v${esc(game.version)} · ${esc(game.system?.id)} v${esc(game.system?.version)}</p>`;
+    const sum = errors ? '<p><b>Algo que o módulo usa não foi encontrado.</b> Mande um print desta janela no projeto.</p>' : bad.length ? '<p><b>O essencial está certo.</b> Os avisos só desligam partes opcionais.</p>' : '<p><b>Tudo certo.</b></p>';
+    const errs = recent.slice(-10).reverse().map((e) => `<li>${esc(e.at)} · ${esc(e.part)}: ${esc(e.msg)}</li>`).join('');
+    const tail = errs ? `<details><summary>Últimos erros tolerados (${recent.length})</summary><ul>${errs}</ul></details>` : '';
+    const table = list('Faltando', bad.filter((r) => r.level === ERR)) + list('Avisos', bad.filter((r) => r.level !== ERR)) + list('Conferidos', rows.filter((r) => r.ok), false);
+    await Janela.prompt({ window: { title: 'Diagnóstico' }, position: { width: 620 }, classes: ['osc-diag'], content: head + sum + table + tail, ok: { label: 'Fechar' } }).catch(() => null);
   }
   return rows;
 }

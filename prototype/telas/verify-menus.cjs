@@ -1,4 +1,4 @@
-// Menus que não se cobrem e que o mestre move. Uso: node prototype/hud-2/verify-menus.cjs [filtro]
+// Menus que não se cobrem e que o mestre move. Uso: node prototype/telas/verify-menus.cjs [filtro]
 // Abre cada situação da mesa como mestre, em cada estilo e tamanho de tela, e mede peça contra peça.
 const assert = require('node:assert/strict');
 const mesa = require('./leque-mesa.cjs');
@@ -66,7 +66,9 @@ const SCENES = {
 /** Pares de peças que se cobrem, e peças que saem da tela. Compara corpo com corpo, não o contorno do conjunto. */
 const clashes = (p) => p.evaluate(() => {
   const pick = ['#lq-cri > *', '#lq-fx', '#lq-ac > *', '#lq-sl > *', '#lq-feitos', '#lq-gr > *', '#lq-ok > *', '#lq-aba > *', '#lq-gav > *', '#lq-ds > *', '#lq-ctr', '#lq-df .lq-ey', '#lq-fan .lq-rib', '#lq-fan .lq-cmd', '#lq-pl > *', '#lq-info', '#lq-zn', '.osc-z2', '.osc-z4', '.osc-ap', '.osc-ctx', '.cv-npcs', '.cv-herois', '.cv-lugar', '.cv-rod', '.cv-tit', '.cv-frase'];
-  const all = pick.map((sel) => ({ sel, rects: [...document.querySelectorAll(sel)].filter((e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true })).map((e) => e.getBoundingClientRect()).filter((b) => b.width && b.height) }));
+  // título e frase da conversa têm caixa mais larga que o texto: vale o texto
+  const body = (e) => { if (!e.matches('.cv-tit, .cv-frase')) return e.getBoundingClientRect(); const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
+  const all = pick.map((sel) => ({ sel, rects: [...document.querySelectorAll(sel)].filter((e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true })).map(body).filter((b) => b.width && b.height) }));
   const fan = (s) => s.startsWith('#lq-fan');
   const out = [];
   all.forEach((a, i) => {

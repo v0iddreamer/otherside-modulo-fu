@@ -184,6 +184,7 @@ export const Shell = {
       { lq: 'mover', label: 'MOVER MENUS', text: 'Arraste cada peça da sua tela para onde quiser. A live acompanha.', button: 'ABRIR' },
       { act: 'retratos', label: 'RETRATOS NO OBS', text: 'Vida e status dos heróis para a live.', button: 'ABRIR' },
       { act: 'migration', label: 'TRAZER DADOS DA V2', text: 'Copia mapas, criaturas e ajustes feitos com o OtherSide Combat V2 neste mundo.', button: 'ABRIR' },
+      { act: 'diagnose', label: 'DIAGNÓSTICO', text: 'Confere se o Foundry, o Fabula Ultima e os outros módulos estão como o OtherSide precisa. Só lê, não muda nada.', button: 'ABRIR' },
       { act: 'settings', label: 'CONFIGURAÇÕES', text: 'Todas as opções do módulo.', button: 'ABRIR' }] };
     if (fight) return [{ act: 'battlebg', label: 'CENÁRIO' }, { label: 'ADICIONAR', subs: [{ act: 'roster', label: 'CRIATURAS', text: 'Traz criaturas para esta cena.', button: 'ABRIR' }, add, ...forge] }, check, tune, { act: 'endcombat', label: 'ENCERRAR COMBATE', end: true }];
     return [

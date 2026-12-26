@@ -1,51 +1,9 @@
-// Conferência do layout Leque: encaixe das peças, sigilo, papéis e retratos para o OBS.
-// Com HUD_CAPTURE (via verify-combat.cjs) grava as telas do Original e do Horizonte, para comparar antes e depois.
+// Conferência da HUD: encaixe das peças, sigilo, papéis e retratos para o OBS.
+// Uso: node prototype/telas/verify-leque.cjs [trecho do nome da conferência]
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const path=require('node:path');
 const mesa=require('./leque-mesa.cjs');
-
-async function capture(page,dir){
-  await fs.mkdir(dir,{recursive:true});
-  await page.addStyleTag({content:`
-    * , *::before, *::after{animation:none!important;transition:none!important}
-    body{background:linear-gradient(135deg,#35394f,#746775)!important}
-    #sidebar{background:#141529}#scene-controls{background:#192046}
-  `});
-  await page.evaluate(()=>{
-    window.members=[...game.combat.combatants];
-    window.members[1].name=window.members[1].actor.name='Guardião das Estrelas do Norte';
-    window.members[2].actor.img='';
-    config.bigText=true;
-  });
-  for(const [width,height] of [[1920,1080],[2560,1600]]){
-    await page.setViewportSize({width,height});
-    for(const layout of ['original','horizon'])for(const side of [0,320])
-    for(const role of ['mestre','jogador','espera','obs'])for(const size of [3,4,6]){
-      await page.evaluate(({layout,side,role,size})=>{
-        config.tableLayout=layout;config.streamMode=role==='obs';
-        game.user.isGM=role==='mestre';
-        game.user.character=role==='jogador'?members[0].actor:role==='espera'?members[1].actor:null;
-        document.querySelector('#sidebar').style.width=side+'px';
-        const group=members.slice(0,Math.min(size,4));
-        for(let i=4;i<size;i++){
-          const id='p'+i;
-          group.push({...members[3],id,name:id,actor:{...members[3].actor,id,uuid:'Actor.'+id,name:'Herói '+(i+1)}});
-        }
-        for(const c of group)c.actor.isOwner=game.user.isGM||game.user.character===c.actor;
-        game.combat.combatants.splice(0,99,...group,...members.slice(4));
-        test.Shell.render();test.Stage.refresh();
-      },{layout,side,role,size});
-      await page.evaluate(async()=>{await document.fonts.ready;for(let i=0;i<5;i++)await new Promise(requestAnimationFrame)});
-      await page.mouse.move(5,5);
-      await page.screenshot({path:path.join(dir,[layout,width,side,role,size].join('-')+'.png'),animations:'disabled'});
-    }
-  }
-  console.log('96 capturas em '+dir);
-}
-exports.verify=async page=>{
-  if(process.env.HUD_CAPTURE)await capture(page,process.env.HUD_CAPTURE);
-};
 
 const STYLES=['pinceladas','pixel','olhar','colagem','constelacao'];
 const turn=(p,id)=>p.evaluate(id=>{
@@ -487,14 +445,103 @@ async function main(){
     await p.waitForTimeout(300);
     assert.deepEqual(await seen(),[false,false,false,false]);
   });
-  run('trocar de layout limpa o Leque',{},async p=>{
+  run('desligar o módulo limpa a tela',{},async p=>{
     await turn(p,'ch0');
     await p.waitForTimeout(200);
-    await p.evaluate(()=>{config.tableLayout='original';mesa.Stage.refresh();mesa.Shell.refresh()});
+    await p.evaluate(()=>{config.enabled=false;mesa.Stage.refresh();mesa.Shell.refresh()});
     await p.waitForTimeout(300);
     assert.equal(await p.locator('#lq-st').isVisible(),false);
-    assert.ok(await p.locator('.osc-cards .osc-card').first().isVisible());
-    assert.equal(await p.locator('.osc-fan:visible').count(),1);
+    assert.equal(await p.evaluate(()=>document.querySelector('#osc-root').dataset.layout),undefined);
+    assert.deepEqual(await p.evaluate(()=>['osc-combat','osc-hide-foundry','osc-hide-tah','osc-leque'].filter(c=>document.body.classList.contains(c))),[]);
+  });
+  // o resultado com APLICAR cabe em qualquer tela, rola por dentro, fecha e nunca vai para a live
+  for(const [width,height,sidebar] of [[1920,1080,0],[1366,768,340],[2560,1600,340],[1024,768,0]])run(`resultado com muitos alvos ${width}`,{width,height,sidebar,foes:'grupo'},async p=>{
+    await turn(p,'ch0');
+    await p.evaluate(()=>{
+      const {Results}=mesa;
+      ui.sidebar.expand=()=>{window.chatOpened=true};
+      Results.cur={title:'Um nome de habilidade bem comprido para testar mais de uma linha no resultado da ação',total:13,rows:Array.from({length:32},(_,i)=>({name:'Nome de alvo longo para testar a quebra '+i,result:i%2?'hit':'miss',label:'APLICAR',tip:'',action:'applyDamage'}))};
+      Results.render();
+    });
+    await p.waitForTimeout(200);
+    assert.deepEqual(await p.evaluate(()=>{
+      const el=document.querySelector('.osc-ap'),free=innerWidth-(parseFloat(document.querySelector('#osc-root').style.getPropertyValue('--sh-r'))||0);
+      el.scrollTop=1e6;
+      const b=el.getBoundingClientRect(),foot=document.querySelector('.osc-ap-foot').getBoundingClientRect();
+      return {dentro:b.left>=-1&&b.top>=-1&&b.right<=free+1&&b.bottom<=innerHeight+1,botoes:foot.bottom<=b.bottom+1,rola:el.scrollTop>0};
+    }),{dentro:true,botoes:true,rola:true});
+    await p.click('[data-res=chat]');
+    assert.equal(await p.evaluate(()=>window.chatOpened),true);
+    await p.evaluate(()=>{config.streamMode=true;mesa.Stage.refresh();mesa.Results.render()});
+    assert.equal(await p.locator('.osc-ap').isVisible(),false,'a live mostrou o painel');
+    await p.evaluate(()=>{config.streamMode=false;mesa.Stage.refresh()});
+  });
+  run('fechar o resultado',{},async p=>{
+    await p.evaluate(()=>{mesa.Results.cur={title:'Golpe',total:9,rows:[{name:'Diabrete',result:'hit',label:'APLICAR',action:'applyDamage'}]};mesa.Results.render()});
+    await p.click('[data-res=close]');
+    assert.equal(await p.locator('.osc-ap').isVisible(),false);
+  });
+  run('Aparência grava, volta ao padrão e a live acompanha',{role:'mestre'},async p=>{
+    const open=()=>p.evaluate(async()=>{(await import('/scripts/personal.mjs')).openPersonalize(()=>mesa.Stage.refresh())});
+    const set=(sel,v)=>p.evaluate(([sel,v])=>{const e=document.querySelector('.osc-pz '+sel);if(typeof v==='boolean')e.checked=v;else e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))},[sel,v]);
+    await p.evaluate(()=>{game.users.activeGM=game.user;Object.assign(config,{uiScale:100,sfxVolume:50,showCutIns:true,reduceFx:false,streamFollowsGm:true})});
+    await open();
+    await set('[data-hide=strip]',true);await set('[data-s=uiScale]',75);await set('[data-fx=sfxVolume]',25);await set('[data-fx=reduceFx]',true);await set('[data-fx=showCutIns]',false);
+    await p.waitForTimeout(200);
+    assert.equal(await p.locator('#lq-fx').isVisible(),false,'a prévia não valeu na hora');
+    await p.click('.osc-pz [data-a=save]');
+    await p.waitForFunction(()=>config.sfxVolume===25);
+    assert.deepEqual(await p.evaluate(()=>[config.personal.hide.strip,config.uiScale,config.reduceFx,config.showCutIns,config.gmPersonal._uiScale,config.gmPersonal.hide.strip]),[true,75,true,false,75,true]);
+    await open();
+    await p.click('.osc-pz [data-a=reset]');
+    await p.waitForTimeout(150);
+    assert.equal(await p.locator('#lq-fx').isVisible(),true);
+    await p.click('.osc-pz [data-a=cancel]');
+    await p.waitForTimeout(150);
+    assert.equal(await p.locator('#lq-fx').isVisible(),false,'cancelar não devolveu');
+    assert.deepEqual(await p.evaluate(async()=>{
+      const {pset,getPersonal}=await import('/scripts/personal.mjs');
+      config.uiScale=90;config.personal={hide:{}};config.streamUser=game.user.id;game.user.isGM=false;
+      const live=[pset('uiScale'),getPersonal().hide.strip];
+      config.streamFollowsGm=false;
+      return [...live,pset('uiScale'),getPersonal().hide.strip];
+    }),[75,true,90,undefined]);
+  });
+  run('chat recolhe no combate e volta depois',{},async p=>{
+    assert.deepEqual(await p.evaluate(()=>{
+      const events=[];
+      ui.sidebar={expanded:true,collapse(){events.push('fecha')},expand(){events.push('abre')}};
+      config.chatCombat=true;mesa.Shell.render();
+      config.chatCombat=false;mesa.Shell.render();
+      return events;
+    }),['fecha','abre']);
+  });
+  run('fim de combate: o mestre decide, o jogador só espera e não vê quem está escondido',{role:'mestre',foes:'grupo'},async p=>{
+    await p.evaluate(async()=>{
+      const foes=mesa.cs.filter(c=>c.faction==='hostile');
+      foes.forEach(c=>{c.defeated=true;c.actor.system.resources.hp.value=0});
+      foes[0].hidden=true;
+      game.users.activeGM=game.user;
+      mesa.combat.getFlag=(_,k)=>k==='battleResolution'?{pending:true,outcome:'win'}:null;
+      window.review=(await import('/scripts/battle-stats.mjs')).renderReview;
+      review();
+    });
+    assert.equal(await p.locator('#osc-resolution button').count(),2);
+    await p.evaluate(()=>{game.users.activeGM={id:'outro'};review()});
+    assert.equal(await p.locator('#osc-resolution button').count(),0);
+    assert.doesNotMatch(await p.locator('#osc-resolution').textContent(),/Guardião de Latão/);
+    await p.evaluate(()=>{mesa.cs.forEach(c=>{c.defeated=false;if(c.faction==='hostile')c.actor.system.resources.hp.value=30});review()});
+    assert.equal(await p.locator('#osc-resolution').count(),0);
+  });
+  run('texto da habilidade sem código do Foundry',{role:'mestre',foes:'grupo'},async p=>{
+    await p.evaluate(()=>{mesa.cs.get('cf0').actor.itemTypes.basic[0].system.description='Apply @UUID[Compendium.example.Item.42]{Agarrado} to the target.'});
+    await turn(p,'cf0');
+    await p.waitForTimeout(300);
+    await p.click('.lq-cmd:has-text("ATACAR")');
+    await p.waitForTimeout(400);
+    const text=await p.locator('#lq-st').innerText();
+    assert.match(text,/agarrado/i);
+    assert.doesNotMatch(text,/@UUID/i);
   });
 
   /** Pasta de avatares de mentira: um servidor à parte guarda as imagens. */
