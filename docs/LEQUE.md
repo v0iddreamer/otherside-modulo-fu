@@ -31,6 +31,8 @@ O computador do mestre desenha cada imagem (`scripts/features/obs/card.mjs`: HTM
 
 Formatos: **Moldura da webcam** (640 por 560, transparente; a faixa de 560 cobre a borda de baixo da moldura e o avatar passa até 80 para o lado), **Cartão do jogador** (980 por 480, com um furo de 600 por 338 para a câmera, que fica atrás dele no OBS) e **Quadro solto** (520 por 600, ou 520 por 800 com o token inteiro).
 
+A chapa do Cartão do jogador (`.lq-chapa`, em `styles/leque-obs.css`) usa o material do estilo e da variação da mesa. O furo da câmera tem posição e tamanho fixos em todos eles: quem já montou a cena no OBS não precisa ajustar nada. Variação nova precisa de chapa, contorno do furo e fundo da foto.
+
 Não voltar à fonte Navegador: o Foundry não deixa páginas de módulo rodarem (.html vira texto; .svg também não abriu no teste real) e o OBS 33 abre arquivo local como `http://absolute/`, de onde o Chromium bloqueia pedidos a localhost. Com o OBS em outro computador, use Abrir em janela e capture a janela.
 
 ## Conferência

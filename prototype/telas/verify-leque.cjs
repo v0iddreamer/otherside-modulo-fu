@@ -611,7 +611,7 @@ async function main(){
     const from=srv.log.length;
     await p.evaluate(()=>{config.obsLook={format:'cartao'};Hooks.callAll('updateActor',mesa.cs[0].actor)});
     for(let i=0;i<60&&!srv.log.slice(from).some(x=>x.name==='cain.png');i++)await p.waitForTimeout(200);
-    const hole=await p.evaluate(async b=>{const i=await createImageBitmap(new Blob([new Uint8Array(b)]));const c=new OffscreenCanvas(i.width,i.height).getContext('2d',{willReadFrequently:true});c.drawImage(i,0,0);const at=(x,y,w,h)=>{const d=c.getImageData(x,y,w,h).data;let n=0;for(let k=3;k<d.length;k+=4)n+=d[k]>0;return n/(w*h)};return [i.width,i.height,at(20,66,540,240),at(0,410,980,70)]},[...srv.files.get('/cain.png')]);
+    const hole=await p.evaluate(async b=>{const i=await createImageBitmap(new Blob([new Uint8Array(b)]));const c=new OffscreenCanvas(i.width,i.height).getContext('2d',{willReadFrequently:true});c.drawImage(i,0,0);const at=(x,y,w,h)=>{const d=c.getImageData(x,y,w,h).data;let n=0;for(let k=3;k<d.length;k+=4)n+=d[k]>0;return n/(w*h)};return [i.width,i.height,at(22,68,540,240),at(20,412,940,56)]},[...srv.files.get('/cain.png')]);
     assert.deepEqual(hole,[980,480,0,1]);
     // chifre fino e braço aberto não mudam o tamanho nem o centro do corpo
     const same=await p.evaluate(async()=>{
@@ -730,6 +730,45 @@ async function main(){
     assert.equal(await p.locator('#hotbar').isVisible(),false,'barra do Foundry na live');
     assert.equal(await p.locator('.lq-cmd:visible').count(),0,'leque de voto na live');
     assert.match(await p.innerText('#osc-root'),/VOTAÇÃO/);
+  });
+  run('OBS: imagem que nunca responde não prende a janela',{role:'mestre'},async p=>{
+    const srv=await obsTable(p);
+    await p.route('**/presa.png',()=>{});
+    await p.evaluate(async()=>{
+      config.obsOn=false;mesa.cs[0].actor.prototypeToken={texture:{src:'/presa.png'}};
+      (await import('/scripts/features/obs/portraits.mjs')).openPortraits();
+    });
+    await p.waitForFunction(()=>/Desligado/.test(document.querySelector('.lq-obs output')?.textContent),null,{timeout:15000});
+    assert.ok(await p.locator('.lq-obs .lq-previa img').count(),'sem prévia');
+    p.errors=p.errors.filter(e=>!/token do OBS/.test(e));
+    srv.close();
+  });
+  for(const [style,variants] of Object.entries({pinceladas:['seca','nanquim','aquarela','giz','spray'],pixel:['bits','janela','portatil','terminal','estacao'],olhar:['lamina','manga','aco','raio','veu'],colagem:['creme','papelpreto'],constelacao:['noite','carta','vila']}))run(`OBS: números inteiros e furo livre ${style}`,{style,role:'mestre'},async p=>{
+    await obsTable(p).then(srv=>srv.close());
+    for(const variant of variants)for(const side of ['direita','esquerda']){
+      const r=await p.evaluate(async({variant,side})=>{
+        for(const k of ['lequeTexture','lequePixel','lequeOlhar','lequeColagem','lequeConstelacao'])config[k]=variant;
+        const {snapshot}=await import('/scripts/features/obs/portraits.mjs'),{heroImage}=await import('/scripts/features/obs/card.mjs');
+        const {tema,herois:[h]}=await snapshot();
+        Object.assign(h,{pv:[128,140],pm:[100,110],pi:12,situacao:'',condicoes:[]});
+        // o quadro montado para medir: o fim da tinta da barra contra o começo do número
+        let gap=99;
+        const add=document.body.append;
+        document.body.append=function(...n){add.apply(this,n);const root=n[0].shadowRoot;if(!root)return;
+          for(const row of root.querySelectorAll('.lq-ro:not(.lq-x)')){const bar=row.querySelector('.lq-bx'),num=row.querySelector('u');
+            const z=num.currentCSSZoom??1,over=Math.max(0,...['::before','::after'].map(x=>-parseFloat(getComputedStyle(bar,x).right)||0));
+            gap=Math.min(gap,(num.getBoundingClientRect().left-bar.getBoundingClientRect().right)/z-over);
+            if(getComputedStyle(num).zIndex!=='2')gap=-99}};
+        const blob=await heroImage(h,tema,{format:'cartao',side,mp:true,extra:true,ident:true,style:''});
+        delete document.body.append;
+        const i=await createImageBitmap(blob),c=new OffscreenCanvas(980,480).getContext('2d');c.drawImage(i,0,0);
+        const d=c.getImageData(side==='direita'?24:372,70,584,322).data;let n=0;for(let k=3;k<d.length;k+=4)n+=d[k]>0;
+        return {gap,hole:n/(d.length/4)};
+      },{variant,side});
+      assert.ok(r.gap>=0,`${variant}: barra em cima do número (${r.gap})`);
+      // o avatar passa um pouco para dentro da câmera, de propósito; a moldura não
+      assert.ok(r.hole<.03,`${variant} ${side}: moldura dentro da câmera (${r.hole})`);
+    }
   });
   run('janela dos retratos: prévia, endereço e janela avulsa',{role:'mestre'},async p=>{
     const srv=await obsTable(p);
