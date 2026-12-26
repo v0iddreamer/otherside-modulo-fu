@@ -76,6 +76,7 @@ export function registerSettings(onChange) {
   client('debug', 'Diagnóstico · Modo depuração', 'Mostra no console (F12) os erros pequenos que o módulo tolera sem parar. Ligue só quando for mandar um print para correção.', Boolean, false);
   game.settings.register(MODULE_ID, 'personal', { scope: 'client', config: false, type: Object, default: {}, onChange });
   game.settings.register(MODULE_ID, 'gmPersonal', { scope: 'world', config: false, type: Object, default: {}, onChange });
+  game.settings.register(MODULE_ID, 'lequeMoves', { scope: 'client', config: false, type: Object, default: {}, onChange });
   game.settings.register(MODULE_ID, 'layout', { scope: 'client', config: false, type: Object, default: {}, onChange });
   game.settings.register(MODULE_ID, 'combatLayout', {scope:'client',config:false,type:String,default:'original'});
   game.settings.register(MODULE_ID, 'layoutMigrated', {scope:'world',config:false,type:Boolean,default:false});

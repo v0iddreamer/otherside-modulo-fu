@@ -10,6 +10,7 @@ import { esc, setting, streamOn, visibleAction } from '../../util.mjs';
 import * as FU from '../../fu.mjs';
 import { fail } from '../../core/log.mjs';
 import { Leque, lequeOn } from '../leque/hud.mjs';
+import { Mover } from '../leque/mover.mjs';
 
 const TTL = 40000;
 
@@ -113,8 +114,10 @@ export const Results = {
     clearTimeout(this._timer);
     const c = streamOn()?null:this.cur;
     if (!c) {
+      const shown = !el.hidden;
       el.hidden = true;
       el.innerHTML = '';
+      if (shown && lequeOn()) Leque._draw(); // a descrição da opção volta ao lugar
       return;
     }
     this._timer = setTimeout(() => this.close(), TTL);
@@ -140,6 +143,8 @@ export const Results = {
       el.innerHTML = `<div class="osc-ap-head"><b class="osc-ap-title">${esc(name)}</b><b class="osc-ap-total">${c.total ?? ''}</b></div>${c.crit ? '<p class="osc-ap-crit">Crítico</p>' : ''}
         <div class="osc-ap-rows">${rows}</div>
         <div class="osc-ap-foot">${costs.join('')}<button type="button" class="osc-ap-link" data-res="chat">Ver no chat</button><button type="button" class="osc-ap-link" data-res="close">Fechar</button></div>`;
+      Mover.apply();
+      Leque._draw();
       return;
     }
     el.innerHTML = `<div class="osc-ap-head"><span class="osc-ap-title" title="${esc(c.title)}">${esc(c.title)}</span><span class="osc-ap-tag${c.crit ? ' is-crit' : c.fumble ? ' is-fumble' : ''}">${esc(head)}</span></div>

@@ -17,6 +17,7 @@ import { MODULE_ID, esc, setting, streamOn, isStreamUser, forgeOn } from '../../
 import { pset } from '../../personal.mjs';
 import { quiet, fail } from '../../core/log.mjs';
 import { Leque, lequeOn } from '../leque/hud.mjs';
+import { Mover } from '../leque/mover.mjs';
 import { applyLeque } from '../leque/layout.mjs';
 import { checkView } from '../leque/check.mjs';
 import { applyHud2Theme, combatRibbon, explorationRibbon, travelToolbar } from '../hud2/presentation.mjs';
@@ -232,6 +233,7 @@ export const Shell = {
     const check = { act: 'gcheck', label: 'PEDIR TESTE' };
     const tune = { label: 'AJUSTES', subs: [
       { act: 'personal', label: 'APARÊNCIA', text: 'Estilo, textura, cores, tamanho e sons.', button: 'ABRIR' },
+      { lq: 'mover', label: 'MOVER MENUS', text: 'Arraste cada peça da sua tela para onde quiser. A live acompanha.', button: 'ABRIR' },
       { act: 'retratos', label: 'RETRATOS NO OBS', text: 'Vida e status dos heróis para a live.', button: 'ABRIR' },
       { act: 'migration', label: 'TRAZER DADOS DA V2', text: 'Copia mapas, criaturas e ajustes feitos com o OtherSide Combat V2 neste mundo.', button: 'ABRIR' },
       { act: 'settings', label: 'CONFIGURAÇÕES', text: 'Todas as opções do módulo.', button: 'ABRIR' }] };
@@ -424,6 +426,7 @@ export const Shell = {
       if (key === first || !this.queue.includes(key)) el.removeAttribute('data-queued');
       else el.dataset.queued = '1';
     }
+    Mover.apply();
     const n = this.queue.length - 1;
     const b = this.els.badge;
     if (!b) return;

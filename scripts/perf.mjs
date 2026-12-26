@@ -2,7 +2,7 @@
  * Medir desempenho: roda na máquina de quem abriu, com a cena do jeito que está, e compara os quadros por
  * segundo com cada parte do módulo ligada e desligada. Nada é gravado nem enviado; no fim tudo volta como estava.
  */
-import { dress } from './features/leque/janela.mjs';
+import { dress, movable } from './features/leque/janela.mjs';
 import { MODULE_ID, esc, warn } from './util.mjs';
 import { pauseFoeIdle } from './foe-idle.mjs';
 import { grayCount, pauseGray } from './foe-focus.mjs';
@@ -103,6 +103,7 @@ export async function openMeter() {
   const box = document.createElement('div');
   box.className = 'osc-medidor';
   dress(box);
+  movable(box, 'medidor');
   box.innerHTML = '<header class="j-topo"><h1>Medindo</h1></header><div class="j-corpo"><output role="status"></output></div>';
   try {
     for (const app of foundry.applications?.instances?.values?.() ?? []) if (app.id === 'settings-config') await app.close();

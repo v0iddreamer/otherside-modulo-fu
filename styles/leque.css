@@ -256,7 +256,7 @@
 .lq-olhar .lq-ro u s { font-size:16px; }
 .lq-olhar .lq-ro .lq-bx { height:17px; }
 .lq-olhar .lq-ro.lq-m .lq-bx { height:12px; }
-#lq-ctr { position:absolute; left:660px; top:160px; width:800px; padding:26px 44px 30px; isolation:isolate; z-index:2; }
+#lq-ctr { position:absolute; left:660px; top:160px; transform-origin:0 0; width:800px; padding:26px 44px 30px; isolation:isolate; z-index:2; }
 #lq-ctr:before { content:''; position:absolute; inset:0; background:var(--lq-pn); z-index:-1; }
 #lq-ctr h2 { font:400 84px/.9 'OSC Jersey'; margin:0 0 12px; }
 #lq-ctr h3 { font:400 36px/1 'OSC Jersey'; color:var(--lq-nb); margin:0 0 6px; }
@@ -669,7 +669,7 @@
 #lq-st #lq-aba { bottom: auto; top: 44px; padding: 0; background: none; clip-path: none; z-index: 7; }
 #lq-aba > div { padding: 9px 20px 11px 32px; background: var(--lq-p); color: var(--lq-k); font: 36px/1 'OSC Jersey'; clip-path: polygon(0 0, 100% 0, 100% 100%, 14px 100%); }
 .lq-tm #lq-aba > div { font-family: var(--lq-ft); font-size: 32px; }
-#lq-gav { position: absolute; right: 0; top: 50%; z-index: 7; }
+#lq-gav { position: absolute; right: 0; top: 40%; z-index: 7; }
 #lq-gav > div { padding: 22px 7px 26px 10px; background: var(--lq-k); color: #fff; font: 40px/.7 'OSC Chakra'; opacity: .55; }
 #lq-gav > div:hover, #lq-gav > div:focus-visible { opacity: 1; }
 

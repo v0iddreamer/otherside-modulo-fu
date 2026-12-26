@@ -12,6 +12,7 @@ import { fail, quiet } from '../../core/log.mjs';
 import { activeCombat, artOf } from '../../fu.mjs';
 import { loadStill } from '../../battle-floor.mjs';
 import { Shell } from '../shell/shell.mjs';
+import { Mover } from '../leque/mover.mjs';
 import { toneOf } from '../leque/hud.mjs';
 import { currentStyle, currentColors, tones } from '../leque/layout.mjs';
 import { letters } from '../leque/styles.mjs';
@@ -157,6 +158,7 @@ export const Conversa = {
 
   async _do(what) {
     if (!this.gm()) return;
+    if (what === 'mover') return Mover.toggle();
     if (what === 'editar') return this.open();
     if (what === 'frase') return this._write(!this._writing);
     if (what === 'falas') return Falas.toggle(() => this.st(), (npc, line) => this.say(npc, line));
@@ -560,7 +562,7 @@ export const Conversa = {
     const b = (what, label, cls = 'cv-sec') => `<button type="button" class="${cls}" data-cv="${what}">${label}</button>`;
     const list = live || !this.me() ? '' : REACTIONS.map((r) => `<button type="button" data-r="${r.id}" title="${r.name}" aria-label="${r.name}">${reaction(r.id)}</button>`).join('');
     const html = this._fitting ? `<span>Clique no quadrado de quem você quer ajustar</span>${b('ajustar', 'CANCELAR')}`
-      : this.gm() ? b('falas', 'FALAS PRONTAS') + b('frase', 'FRASE') + b('ajustar', 'AJUSTAR') + b('editar', 'EDITAR CENA') + b('fim', 'ENCERRAR', 'cv-pri') : list;
+      : this.gm() ? b('falas', 'FALAS PRONTAS') + b('frase', 'FRASE') + b('ajustar', 'AJUSTAR') + b('mover', 'MOVER') + b('editar', 'EDITAR CENA') + b('fim', 'ENCERRAR', 'cv-pri') : list;
     set(this.els.rod, html);
   },
 };

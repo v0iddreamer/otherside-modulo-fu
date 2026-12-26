@@ -1,3 +1,4 @@
+import { Mover } from './features/leque/mover.mjs';
 import { MODULE_ID, setting, esc, streamOn } from './util.mjs';
 import { res, activeCombat, activeCombatant } from './fu.mjs';
 import { isActiveGM } from './core/bus.mjs';
@@ -57,6 +58,7 @@ export function renderReview(){
   if(el._view===html)return;
   el._view=html;
   el.innerHTML=html;
+  Mover.apply();
   el.onclick=async ev=>{
     const decision=ev.target.closest('[data-decision]')?.dataset.decision;
     if(!decision||!gm||streamOn())return;

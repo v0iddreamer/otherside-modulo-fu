@@ -62,7 +62,7 @@ export async function shareGmPersonal(p = null) {
   if (!game.user.isGM || !isActiveGM()) return;
   let mine = p;
   try {
-    mine = { ...(mine ?? game.settings.get(MODULE_ID, 'personal') ?? {}), _hud2Theme: setting('hud2Theme') ?? 'arcade', _uiScale: Number(setting('uiScale')) || 100, _bigText: setting('bigText') !== false, _layout: foundry.utils.deepClone(setting('layout') ?? {}) };
+    mine = { ...(mine ?? game.settings.get(MODULE_ID, 'personal') ?? {}), _hud2Theme: setting('hud2Theme') ?? 'arcade', _uiScale: Number(setting('uiScale')) || 100, _bigText: setting('bigText') !== false, _layout: foundry.utils.deepClone(setting('layout') ?? {}), _moves: foundry.utils.deepClone(setting('lequeMoves') ?? {}) };
     const cur = game.settings.get(MODULE_ID, 'gmPersonal') ?? {};
     if (JSON.stringify(cur) === JSON.stringify(mine)) return;
     await game.settings.set(MODULE_ID, 'gmPersonal', foundry.utils.deepClone(mine));
@@ -257,7 +257,7 @@ export function openPersonalize(refresh) {
     el.innerHTML = leque ? lequeHtml() : classicHtml();
     dress(el);
     saveLeque = leque ? lequePick(el, show) : null;
-    if (leque) movable(el, el.querySelector('.j-topo'));
+    if (leque) movable(el, 'aparencia');
     if (!table) return;
     const chooser = document.createElement('label');
     chooser.innerHTML = '<span>Layout da mesa</span><select name="lq-table"><option value="original">Original · horizontal</option><option value="horizon">Horizonte · vertical</option><option value="leque">Leque · retrato à direita</option></select>';

@@ -3,7 +3,7 @@
  * Arrastar move a arte, a roda do mouse (ou − / +) dá zoom. O ajuste fica salvo no ator e vale para
  * o retrato da vez, os retratos na mira e o cut-in. Automático apaga o ajuste manual.
  */
-import { dress } from './features/leque/janela.mjs';
+import { dress, movable } from './features/leque/janela.mjs';
 import { MODULE_ID, esc, clamp } from './util.mjs';
 import * as FU from './fu.mjs';
 import { FLAG_FRAME, frameOf, autoFrame, faceFrame, measureArt, applyFrame } from './art-fit.mjs';
@@ -41,6 +41,7 @@ export async function openFrameEditor(actor, box = null) {
       </div>
     </div>`;
   dress(el.querySelector('.osc-fe-box'));
+  movable(el.querySelector('.osc-fe-box'), 'quadro', '.osc-fe-head');
   document.body.appendChild(el);
   const img = el.querySelector('.osc-fe-img');
   const frame = el.querySelector('.osc-fe-frame');

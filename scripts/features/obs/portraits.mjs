@@ -260,7 +260,7 @@ export async function openPortraits() {
       <details><summary>Não achou a pasta, ou outras opções</summary><p>Na tela inicial do Foundry, em Configuração, veja o <b>Caminho de dados do usuário</b>. Dentro dele, abra Data e depois ${DIR}.</p><div class="j-fichas"><button type="button" data-a="dano">Testar dano</button><button type="button" data-a="olhar">Ajustar olhar</button><button type="button" data-a="janela">Abrir em janela</button></div>
       <small>Com o OBS em outro computador, use Abrir em janela e capture essa janela.</small></details></section></div>`;
   document.body.append(box);
-  movable(box, box.querySelector('.j-topo'));
+  movable(box, 'retratos');
   const f = box.querySelector('form').elements;
   const out = box.querySelector('output');
   const view = box.querySelector('.lq-previa');

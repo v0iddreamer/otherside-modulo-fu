@@ -131,7 +131,7 @@ export function adjust(name, now, show) {
     ${slider('s', 'Tamanho', 50, 200)}${slider('x', 'Lado', -40, 40)}${slider('y', 'Altura', -40, 40)}</div>
     <footer class="j-pe"><button type="button" data-a="auto">Automático</button><span></span><button type="button" data-a="fechar">Cancelar</button><button type="button" data-a="salvar" class="is-main">Salvar</button></footer>`;
   document.body.append(box);
-  movable(box, box.querySelector('.j-topo'));
+  movable(box, 'conversa');
   const input = Object.fromEntries([...box.querySelectorAll('input')].map((node) => [node.name, node]));
   // para a direita e para cima, como a pessoa espera ver a figura andar
   const fill = (v) => { input.s.value = v.s * 100; input.x.value = -v.x * 100; input.y.value = v.y * 100; };

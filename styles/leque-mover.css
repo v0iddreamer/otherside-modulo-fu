@@ -1,0 +1,54 @@
+/*
+ * Mover menus (scripts/features/leque/mover.mjs). O deslocamento chega em variáveis da página, na medida de cada peça.
+ */
+#lq-cri { translate: var(--mv-cri, none); }
+#lq-fx { translate: var(--mv-fx, none); }
+#lq-ac { translate: var(--mv-ac, none); }
+#lq-sl { translate: var(--mv-sl, none); }
+#lq-feitos { translate: var(--mv-feitos, none); }
+#lq-ctr { translate: var(--mv-ctr, none); }
+#lq-zn { translate: var(--mv-zn, none); }
+#lq-gr { translate: var(--mv-gr, none); }
+#lq-df { translate: var(--mv-df, none); }
+#lq-ok { translate: var(--mv-ok, none); }
+#lq-info { translate: var(--mv-info, none); }
+#lq-hz { translate: var(--mv-hz, none); }
+#lq-aba { translate: var(--mv-aba, none); }
+#lq-gav { translate: var(--mv-gav, none); }
+.cv-npcs { translate: var(--mv-cv-npcs, none); }
+.cv-herois { translate: var(--mv-cv-herois, none); }
+.cv-lugar { translate: var(--mv-cv-lugar, none); }
+.cv-caixa { translate: var(--mv-cv-caixa, none); }
+.cv-rod { translate: var(--mv-cv-rod, none); }
+#osc-root[data-layout="leque"] .osc-z2 { translate: var(--mv-z2, none); }
+#osc-root[data-layout="leque"] .osc-z4 { translate: calc(-50% + var(--mv-z4-x, 0px)) calc(-50% + var(--mv-z4-y, 0px)) !important; }
+#osc-root[data-layout="leque"] .osc-ap { translate: var(--mv-ap, none); }
+#osc-root[data-layout="leque"] #osc-stage #osc-resolution { translate: calc(-50% + var(--mv-fim-x, 0px)) var(--mv-fim-y, 0px); }
+#osc-prep[data-layout="leque"]:not(.waiting) { translate: calc(-50% + var(--mv-prep-x, 0px)) var(--mv-prep-y, 0px); }
+
+/* janelas que se arrastam segurando o fundo */
+#osc-root[data-layout="leque"] :is(.osc-z2, .osc-z4, .osc-ap, #osc-resolution), #osc-prep[data-layout="leque"]:not(.waiting) { cursor: move; }
+#osc-root[data-layout="leque"] :is(.osc-z2, .osc-z4, .osc-ap, #osc-resolution) :is(input, textarea), #osc-prep[data-layout="leque"] :is(input, textarea) { cursor: auto; }
+body.osc-arrasta { user-select: none; cursor: move; }
+.osc-fe .osc-janela .osc-fe-head { cursor: move; user-select: none; touch-action: none; }
+
+/* a segunda aba do mestre */
+#lq-st #lq-aba { display: flex; gap: 6px; align-items: stretch; }
+#lq-st #lq-aba[hidden] { display: none; }
+#lq-aba > .lq-mover { order: -1; background: var(--lq-k); color: #fff; font-size: 30px; }
+.lq-tm #lq-aba > .lq-mover { font-size: 27px; }
+
+/* molduras e a barra do modo */
+#osc-mover { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
+#osc-mover .mv-m { position: fixed; box-sizing: border-box; display: block; min-height: 0; margin: 0; padding: 0; border: 3px dashed #fff; border-radius: 0; background: #0a071633; box-shadow: 0 0 0 2px #0a0716, inset 0 0 0 2px #0a0716; cursor: move; pointer-events: auto; touch-action: none; }
+#osc-mover .mv-m span { position: absolute; left: 0; top: 0; max-width: 100%; box-sizing: border-box; padding: 3px 9px 4px; overflow: hidden; background: #0a0716; color: #fff; font: 16px/1.1 'OSC Chakra', sans-serif; text-overflow: ellipsis; white-space: nowrap; }
+#osc-mover .mv-m:is(:hover, :focus-visible) { border-style: solid; outline: 0; background: #0a071655; }
+#osc-mover .mv-movida span { background: #fff; color: #0a0716; }
+#osc-mover .mv-m.mv-presa { border-color: #ff9d2e; }
+#osc-mover .mv-molduras { isolation: isolate; }
+#osc-mover .mv-barra { position: fixed; z-index: 2; display: grid; gap: .5em; box-sizing: border-box; width: max-content; max-width: 32em; padding: 1.1em 1.4em 1.2em; background: var(--j-fundo); color: var(--j-letra); box-shadow: 0 0 0 3px var(--j-forte), 0 0 0 6px #0a0716; font: 20px/1.25 var(--lq-fx, sans-serif); cursor: move; pointer-events: auto; touch-action: none; }
+#osc-mover .mv-barra h1 { margin: 0; border: 0; color: inherit; font: 400 1.7em/1 var(--lq-ft); }
+#osc-mover .mv-barra p { margin: 0; color: var(--j-letra2); }
+#osc-mover .mv-barra div { display: flex; justify-content: space-between; gap: .6em; }
+#osc-mover .mv-barra button { width: auto; height: auto; min-height: 0; margin: 0; padding: .35em 1em .45em; border: 0; border-radius: 0; background: var(--j-campo); color: var(--j-letra); font: inherit; cursor: pointer; }
+#osc-mover .mv-barra button.is-main { background: var(--j-forte); color: var(--lq-sobre, #0a0716); }

@@ -24,6 +24,7 @@ import { colorOf } from '../../hero-color.mjs';
 import { STYLES, THEMED, letters, element, glyph, emblem } from './styles.mjs';
 import { currentStyle, statusRing, readable, outlineFor, inkOn } from './layout.mjs';
 import { eyes, eyesOf, fitEyes } from './eyes.mjs';
+import { Mover } from './mover.mjs';
 
 /** Medidas do desenho: o palco tem 1920 de largura e escala por igual. */
 const DESIGN_W = 1920;
@@ -41,6 +42,10 @@ const GROUP_W = 960;
 /** Botões da opção em foco: largura comum e altura contada da última opção. */
 const DESC_W = 440;
 const DESC_H = 140;
+/** Painel do editor do mapa (.osc-z2), borda que passa da janela do meio e o menor tamanho dela. */
+const EDITOR_W = 562;
+const CTR_EDGE = 40;
+const CTR_MIN = 0.68;
 /** Ficha da opção: menor e maior altura que ela pode ocupar acima do leque. */
 const INFO_MIN = 190;
 const INFO_MAX = 430;
@@ -176,6 +181,7 @@ export const Leque = {
       <div id="lq-hero"></div><div id="lq-pl"></div><div id="lq-mais"></div></div>`;
     parent.appendChild(root);
     this.root = root;
+    Mover.init(lequeOn, () => modes.redraw());
     for (const k of [...PARTS, 'hz', 'art', 'fan', 'ds', 'hero', 'pl', 'mais']) this.els[k] = root.querySelector(`#lq-${k}`);
     root.addEventListener('click', (ev) => this._onClick(ev));
     root.addEventListener('keydown', (ev) => {
@@ -246,6 +252,7 @@ export const Leque = {
   },
 
   _own(what) {
+    if (what === 'mover') return Mover.toggle();
     if (what === 'mesa') this.toolsOpen = !this.toolsOpen;
     else if (what === 'full') this.full = !this.full;
     else if (what === 'denovo') this.again = this.lastAct;
@@ -311,6 +318,7 @@ export const Leque = {
       document.body.classList.remove('osc-limpo');
       for (const k of PARTS) this._set(k, '');
       this._setFan(null);
+      Mover.apply();
       return;
     }
     const { bounds, mode, view, gm } = this._modes.read();
@@ -330,7 +338,8 @@ export const Leque = {
       else this.root.style.removeProperty(k);
     }
 
-    const list = v.list ?? [];
+    // com o editor do mapa aberto, as notas da cena esperam: os dois ocupam o mesmo canto
+    const list = this.host.querySelector('.osc-z2') ? [] : v.list ?? [];
     if (this._set('cri', list.join(''))) this._fitNames(this.els.cri);
     this.els.cri.className = cls(list.length > 8 && 'lq-muitas', list.length > 12 && 'lq-rola');
     this._set('fx', v.top ? `<b>${esc(upper(v.top[0]))}</b>${v.top[1] ? `<span>${esc(upper(v.top[1]))}</span>` : ''}${v.clock ? '<i></i>' : ''}${v.top[2] ? `<small>${esc(v.top[2])}</small>` : ''}` : '');
@@ -360,7 +369,7 @@ export const Leque = {
     }).join(''));
     this.els.ok.className = fan?.so || !fan ? '' : 'lq-alto';
     this._okBesideGroup();
-    const tab = gm && v.tools !== false ? `<div data-lq="mesa" role="button" tabindex="0" title="${this.toolsOpen ? 'Guardar as' : 'Abrir as'} ferramentas da mesa">${this.toolsOpen ? 'MESTRE ✕' : 'MESTRE'}</div>` : '';
+    const tab = gm && v.tools !== false ? `<div data-lq="mesa" role="button" tabindex="0" title="${this.toolsOpen ? 'Guardar as' : 'Abrir as'} ferramentas da mesa">${this.toolsOpen ? 'MESTRE ✕' : 'MESTRE'}</div>${this.toolsOpen && !Mover.on ? '<div class="lq-mover" data-lq="mover" role="button" tabindex="0" title="Arrastar as peças da sua tela">MOVER MENUS</div>' : ''}` : '';
     this._set('aba', tab);
     this._set('gav', this.canHide ? `<div data-lq="bars" role="button" tabindex="0" title="${this.barsOpen ? 'Guardar' : 'Mostrar'} as barras e o chat do Foundry" aria-label="Barras do Foundry">${this.barsOpen ? '›' : '‹'}</div>` : '');
     this.host.dataset.lqClassico = v.classic ? '1' : '0';
@@ -368,6 +377,7 @@ export const Leque = {
     this._setFan(fan);
     // frase comprida encolhe para caber até a borda, ou até a ficha da opção
     this._center();
+    Mover.apply();
   },
 
   /**
@@ -377,18 +387,37 @@ export const Leque = {
   _center() {
     const { cri, info, aba, fx, ac, sl, feitos, ctr } = this.els;
     const w = this.root.offsetWidth;
-    const lo = cri.hidden ? 40 : cri.offsetLeft + cri.offsetWidth + 26;
+    // o editor do mapa abre no lugar da lista
+    const left = this.host.querySelector('.osc-z2') ? EDITOR_W : cri.hidden ? 14 : cri.offsetLeft + cri.offsetWidth;
+    const lo = left + 26;
     const right = info.hidden ? w - 40 : info.offsetLeft - 30;
     const tab = aba.hidden ? right : Math.min(right, aba.offsetLeft - 30);
     const fan = this._fan ? Math.min(right, w - 610) : right;
-    for (const [el, hi] of [[fx, tab], [ac, right], [sl, right], [feitos, fan], [ctr, Infinity]]) {
+    for (const [el, hi] of [[fx, tab], [ac, right], [sl, right], [feitos, fan]]) {
       if (el.hidden) continue;
-      // a janela do meio não encolhe: o texto dela quebra em linhas
       const k = Math.min(1, (hi - lo) / el.offsetWidth);
       const wide = el.offsetWidth * k;
       el.style.left = `${Math.max(lo, Math.min(hi - wide, (w - wide) / 2)).toFixed(0)}px`;
-      if (el !== ctr) el.style.transform = k < 1 ? `scale(${k.toFixed(3)})` : 'none';
+      el.style.transform = k < 1 ? `scale(${k.toFixed(3)})` : 'none';
     }
+    if (ctr.hidden) return;
+    // a borda de tinta passa da janela do meio; a do lado esquerdo não pode cair na lista
+    const at = Math.max(left > 14 ? lo + CTR_EDGE : lo, (w - ctr.offsetWidth) / 2);
+    ctr.style.left = `${at.toFixed(0)}px`;
+    ctr.style.transform = this._besideFan(at);
+  },
+
+  /** Texto comprido na janela do meio chegaria ao leque: ela encolhe até terminar acima dele ou antes dele. */
+  _besideFan(left) {
+    const { ctr, fan } = this.els;
+    if (!this._fan || this._fan.so) return 'none';
+    const { top: y0, left: x0 } = this.root.getBoundingClientRect();
+    const boxes = [...fan.querySelectorAll('.lq-cmd')].map((el) => el.getBoundingClientRect()).filter((b) => b.width);
+    if (!boxes.length) return 'none';
+    const top = (Math.min(...boxes.map((b) => b.top)) - y0) / this.scale - CTR_EDGE / 2;
+    const side = (Math.min(...boxes.map((b) => b.left)) - x0) / this.scale - CTR_EDGE;
+    const k = Math.max((top - ctr.offsetTop) / ctr.offsetHeight, (side - left) / ctr.offsetWidth);
+    return k < 1 ? `scale(${Math.max(CTR_MIN, k).toFixed(3)})` : 'none';
   },
 
   /** O que cada um já fez no descanso, no mesmo formato da frase do alto. Uma linha por herói; a nova entra deslizando. */
@@ -495,6 +524,7 @@ export const Leque = {
     this._shown = s.open ? `${fan.key}|${s.i}` : '';
     this._drawArt();
     this._place();
+    Mover.soon();
   },
 
   _drawArt() {
@@ -623,6 +653,8 @@ export const Leque = {
 
   /** Ficha da opção em foco, solta acima do leque. top: até onde ela pode descer, na medida do leque; ribs: a lista ao lado. */
   _inform(x, top, ribs) {
+    // o dano a aplicar usa o mesmo lugar e vem primeiro
+    if (!Mover.moved('ap') && this.host.querySelector('.osc-ap:not([hidden])')) x = null;
     const said = [x?.no && x.why ? `<p class="lq-falta">${esc(x.why)}</p>` : '', x?.sum && x.sum !== x.text ? `<p class="lq-soma">${esc(x.sum)}</p>` : '', x?.text ? `<p>${esc(x.text)}</p>` : ''].join('');
     const fresh = this._set('info', said ? `<div class="lq-info"><h4>${esc(x.label)}${x.cost || x.small ? `<small>${esc(x.cost || x.small)}</small>` : ''}</h4><div>${said}</div></div>` : '');
     if (!said) return;

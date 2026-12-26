@@ -1,4 +1,5 @@
 import { applyLeque } from './features/leque/layout.mjs';
+import { Mover } from './features/leque/mover.mjs';
 import { layouts } from './settings.mjs';
 import { recoverPreparation, confirmEncounter, cancelEncounter, requireHost, changingEncounter } from './features/encounters/session.mjs';
 import { openRoster } from './features/forge/roster.mjs';
@@ -122,6 +123,7 @@ export function renderPreparation(){
     };
   }
   document.body.append(panel);
+  Mover.apply();
 }
 
 export function initStaging(){

@@ -4,6 +4,7 @@
  * Nos layouts Original e Horizonte a janela continua com a cara do Foundry.
  */
 import { applyLeque } from './layout.mjs';
+import { Mover } from './mover.mjs';
 
 const CLASS = 'osc-janela';
 const dialogs = () => foundry.applications.api.DialogV2;
@@ -53,23 +54,23 @@ export const Janela = {
   prompt: (options) => dialogs().prompt(themed(options)),
 };
 
-/** Painel próprio: arrasta pela faixa do título, sem sair da tela. */
-export function movable(el, handle) {
-  handle.addEventListener('pointerdown', (ev) => {
-    if (ev.button || ev.target.closest('button, input, select')) return;
-    const box = el.getBoundingClientRect();
-    const dx = ev.clientX - box.left;
-    const dy = ev.clientY - box.top;
-    Object.assign(el.style, { right: 'auto', bottom: 'auto', translate: 'none' });
-    const move = (e) => {
-      el.style.left = `${Math.max(80 - box.width, Math.min(innerWidth - 80, e.clientX - dx))}px`;
-      el.style.top = `${Math.max(0, Math.min(innerHeight - 60, e.clientY - dy))}px`;
-    };
-    move(ev);
-    handle.setPointerCapture(ev.pointerId);
-    handle.addEventListener('pointermove', move);
-    const stop = () => handle.removeEventListener('pointermove', move);
-    handle.addEventListener('pointerup', stop, { once: true });
-    handle.addEventListener('pointercancel', stop, { once: true });
+/**
+ * Painel próprio: arrasta pela faixa do título, sem sair da tela, e abre de novo onde ficou.
+ * key: nome do painel no que é guardado; grip: a faixa que se segura.
+ */
+export function movable(el, key, grip = '.j-topo') {
+  const put = (left, top) => Object.assign(el.style, {
+    position: 'fixed', right: 'auto', bottom: 'auto', translate: 'none',
+    left: `${Math.max(80 - el.offsetWidth, Math.min(innerWidth - 80, left))}px`,
+    top: `${Math.max(0, Math.min(innerHeight - 60, top))}px`,
+  });
+  const old = Mover.panel(key);
+  if (old) put(old.x * innerWidth, old.y * innerHeight);
+  el.addEventListener('pointerdown', (ev) => {
+    if (ev.button || !ev.target.closest(grip) || ev.target.closest('button, input, select')) return;
+    const { left, top } = el.getBoundingClientRect();
+    Mover.follow(ev, (dx, dy) => put(left + dx, top + dy), (moved) => {
+      if (moved) Mover.keepPanel(key, parseFloat(el.style.left), parseFloat(el.style.top));
+    });
   });
 }

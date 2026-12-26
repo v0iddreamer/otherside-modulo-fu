@@ -62,6 +62,15 @@ O painel de preparação fica abaixo das janelas do Foundry e some enquanto o si
 
 Tudo do módulo fica abaixo da interface do Foundry: o palco em `--osc-camada` (duas camadas abaixo de `#interface`, medida por `Shell.sink`) e os painéis próprios uma acima do palco. Eles se centralizam no espaço que os menus deixam livre (`--osc-l`, `--osc-r`, `--osc-t`, `--osc-b`). A única exceção é a cortina que esconde a cena dos jogadores enquanto o mestre prepara o combate.
 
+## Mover menus (0.25.0)
+`mover.mjs` guarda o deslocamento de cada peça em `lequeMoves` (navegador de cada pessoa), na medida do desenho, e o entrega ao CSS como `--mv-<peça>`. Quem redesenha uma peça não precisa saber que ela foi movida.
+
+- Peça nova no palco entra na lista `PIECES` e ganha a linha dela em `leque-mover.css`. `free` marca as janelas, que podem passar por cima do resto.
+- `settle` impede que uma peça movida cubra outra: ela recua em direção ao lugar de origem enquanto as duas estão à vista.
+- Painéis próprios usam `movable(el, chave)`, em `janela.mjs`. Os diálogos do Foundry já arrastam pelo cabeçalho.
+- A Transmissão lê as posições do mestre em `gmPersonal._moves`. Os jogadores ficam com a tela padrão.
+- `prototype/hud-2/verify-menus.cjs [filtro]` abre cada situação como mestre, nos cinco estilos e em duas telas, e mede peça contra peça. O filtro é uma expressão: `^mover`, `^cobre pixel`, `^movido . olhar`.
+
 ## Cena de conversa (0.21.0, redesenhada na 0.23.0)
 
 `scripts/features/conversa`, com `styles/leque-conversa.css`. Vale em todos os layouts.

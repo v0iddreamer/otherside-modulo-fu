@@ -36,6 +36,8 @@
 #osc-root[data-lq-classico="1"] #lq-gr { display: none !important; }
 #osc-root[data-layout="leque"] .osc-z4 .osc-xev-title { font-size: 58px !important; }
 
+#osc-root[data-layout="leque"][data-leque-style="colagem"] .osc-z4 { width: 770px; }
+
 /* ---- menu do herói ---- */
 #osc-root[data-layout="leque"] .osc-ctx { zoom: var(--lq-s, 1); width: 420px; max-width: none; height: auto; z-index: 60; }
 #osc-root[data-layout="leque"] .osc-ctx button { box-sizing: border-box; width: 100%; margin: 8px 0 0; font-size: 28px; white-space: nowrap; }

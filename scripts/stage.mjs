@@ -2288,11 +2288,11 @@ export class Stage {
     if (card) actor = game.actors.get(card.dataset.actor);
     else actor = FU.activeCombat()?.combatants.get(this.els.bust.dataset.id)?.actor ?? null;
     if (!actor?.isOwner) return;
-    this.#openCtx(ev.clientX, ev.clientY, actor);
+    this.#openCtx(ev.clientX, ev.clientY, actor, lequeOn() ? card : null);
   }
 
   /** Menu de clique direito do herói: cor e arte. */
-  static #openCtx(x, y, actor) {
+  static #openCtx(x, y, actor, card = null) {
     this.root.querySelector('.osc-ctx')?.remove();
     const m = document.createElement('div');
     m.className = 'osc-ctx osc-neon';
@@ -2308,6 +2308,9 @@ export class Stage {
     const at = (v, size, max) => Math.max(8, Math.min(v, max - size - 8));
     const zoom = Number(getComputedStyle(m).zoom) || 1;
     const box = m.getBoundingClientRect();
+    // no Leque o menu abre em cima do cartão clicado, sem cobrir o grupo nem os comandos
+    const from = card?.getBoundingClientRect();
+    if (from) [x, y] = [from.left, from.top > box.height + 20 ? from.top - box.height - 12 : from.bottom + 12];
     m.style.left = `${at(x, box.width, window.innerWidth) / zoom}px`;
     m.style.top = `${at(y, box.height, window.innerHeight) / zoom}px`;
     const close = () => {

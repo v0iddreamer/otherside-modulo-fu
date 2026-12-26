@@ -68,7 +68,7 @@ export async function adjustEyes(actor) {
     ${slider('x', 'Lado', 0, 100)}${slider('y', 'Altura', 0, 100)}${slider('h', 'Distância', 4, 70)}
     </div><footer class="j-pe"><button type="button" data-a="auto">Automático</button><span></span><button type="button" data-a="fechar">Cancelar</button><button type="button" data-a="salvar" class="is-main">Salvar</button></footer>`;
   document.body.append(box);
-  movable(box, box.querySelector('.j-topo'));
+  movable(box, 'olhar');
   const img = box.querySelector('img');
   const inputs = Object.fromEntries([...box.querySelectorAll('input')].map((el) => [el.name, el]));
   let auto = !eyesOf(actor);

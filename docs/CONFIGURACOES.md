@@ -39,7 +39,7 @@ Gerado com `node tools/settings-inventory.mjs`. A leitura direta mostra onde com
 | `reduceFx` | Local | Preferências · Reduzir efeitos | `features/leque/hud.mjs`, `personal.mjs`, `settings.mjs`, `stage.mjs` |
 | `showCutIns` | Local | Preferências · Mostrar cut-ins | `cutin.mjs`, `personal.mjs` |
 | `streamMode` | Local | Transmissão · Modo transmissão | `util.mjs` |
-| `streamFollowsGm` | Mesa | Transmissão · Usar estilo do mestre | `personal.mjs`, `stage.mjs` |
+| `streamFollowsGm` | Mesa | Transmissão · Usar estilo do mestre | `features/leque/mover.mjs`, `personal.mjs`, `stage.mjs` |
 | `debug` | Local | Diagnóstico · Modo depuração | `core/log.mjs` |
 | `exploreOn` | Mesa | Exploração · Mapa de região | `explore.mjs` |
 | `npcPortraits` | Mesa | Exploração · Retratos de NPCs | `features/npcs/npc-gen.mjs` |
@@ -47,7 +47,7 @@ Gerado com `node tools/settings-inventory.mjs`. A leitura direta mostra onde com
 | `streamView` | Mesa | Transmissão · Câmera | `broadcast.mjs` |
 | `streamVolume` | Mesa | Transmissão · Volume | `sfx.mjs` |
 
-## 30 registros internos
+## 31 registros internos
 
 | Chave | Escopo | Função | Leituras em scripts/ |
 |---|---|---|---|
@@ -65,7 +65,8 @@ Gerado com `node tools/settings-inventory.mjs`. A leitura direta mostra onde com
 | `forjaPalavras` | Mesa | Interno | `features/forge/ui.mjs` |
 | `staging` | Mesa | Interno | `battle-bg.mjs`, `explore.mjs`, `features/encounters/session.mjs`, `features/forge/roster.mjs`, `staging.mjs` |
 | `personal` | Local | Interno | `personal.mjs` |
-| `gmPersonal` | Mesa | Interno | `personal.mjs`, `stage.mjs` |
+| `gmPersonal` | Mesa | Interno | `features/leque/mover.mjs`, `personal.mjs`, `stage.mjs` |
+| `lequeMoves` | Local | Interno | `personal.mjs` |
 | `layout` | Local | Interno | `personal.mjs`, `stage.mjs` |
 | `combatLayout` | Local | Interno | `main.mjs` |
 | `layoutMigrated` | Mesa | Interno | `main.mjs` |

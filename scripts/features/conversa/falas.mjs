@@ -59,7 +59,7 @@ export const Falas = {
           <select name="de" aria-label="Quem fala"></select><select name="efeito" aria-label="Efeito">${options('')}</select>
           <button type="button" data-f="mostrar">Mostrar</button><button type="button" data-f="guardar" class="is-main">Guardar</button></div></details></div>`;
     document.body.append(box);
-    movable(box, box.querySelector('.j-topo'));
+    movable(box, 'falas');
     const q = (sel) => box.querySelector(sel);
     const npcOf = (de) => scene().npcs.find((n) => ownerOf(n) === de) ?? null;
     const written = () => ({ texto: q('textarea').value.trim().slice(0, MAX_FALA), de: q('[name=de]').value, efeito: q('[name=efeito]').value });
