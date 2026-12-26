@@ -1,7 +1,6 @@
-# Interlúdio (0.27.0)
+# Interlúdio
 
-Abre pelo botão ☾ INTERLÚDIO do mapa, pelo botão INTERLÚDIO das ferramentas do mestre, ou sozinho depois de
-descansar num assentamento ou no "descansar aqui" de uma descoberta.
+No mapa, o mestre abre em **ACAMPAR**. Também abre sozinho depois de descansar em um assentamento, em uma masmorra ou no **Descansar aqui** de uma descoberta.
 
 ## Descanso
 O Livro Básico (pp. 90–91) prevê quatro a seis horas de inatividade em geral. No mapa, o módulo avança para a manhã seguinte ao aplicar o descanso (seis horas, se o grupo ainda está de manhã). PV e PM voltam ao máximo e as condições são removidas. Os PI não são repostos pelo descanso.

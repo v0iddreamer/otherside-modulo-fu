@@ -361,7 +361,7 @@ export const Interlude = {
       const emo = q('emo');
       const pair = Object.keys(BOND_PAIRS).find((p) => BOND_PAIRS[p].some(([k]) => k === emo));
       if (!name || !pair) return ui.notifications.warn('Otherside: dê um nome ao Laço e escolha uma emoção.');
-      if (bonds.length >= BOND_MAX) return ui.notifications.warn(`Otherside: o máximo é ${BOND_MAX} Laços (LB p.56).`);
+      if (bonds.length >= BOND_MAX) return ui.notifications.warn(`Otherside: o máximo é ${BOND_MAX} Laços (LB p.57). Apague um na ficha para criar outro.`);
       bonds.push({ name, admInf: '', loyMis: '', affHat: '', bonus: null, [pair]: emo });
       text = `novo Laço com ${name} (${emotionPt(emo)})`;
     } else {
@@ -397,11 +397,16 @@ export const Interlude = {
   async newSession(){
     if(!isActiveGM() || this.awarding || !setting('sessionPoints')?.receipt)return;
     if(!await Janela.confirm({
-      window:{title:'Nova sessão'},content:'<p>A distribuição anterior já foi concluída. Iniciar outra sessão mantendo os gastos novos?</p>',defaultYes:false
+      window:{title:'Nova sessão'},content:'<p>A distribuição anterior já foi concluída. Iniciar outra sessão mantendo os gastos novos?</p><p>Quem estiver sem Pontos de Fabula começa com 1 (LB p. 96).</p>',defaultYes:false
     }))return;
     const reset=async()=>{
       const current=setting('sessionPoints');
-      if(isActiveGM() && current.receipt)await game.settings.set(MODULE_ID,'sessionPoints',{fabula:current.fabula,ultima:current.ultima});
+      if(!isActiveGM() || !current.receipt)return;
+      await game.settings.set(MODULE_ID,'sessionPoints',{fabula:current.fabula,ultima:current.ultima});
+      // LB p.96: herói sem Pontos de Fabula no começo da sessão recebe 1.
+      const empty=this.heroes(true).filter(h=>h.system?.resources?.fp?.value===0);
+      for(const h of empty)await h.update({'system.resources.fp.value':1});
+      if(empty.length)await ChatMessage.create({speaker:{alias:'Nova sessão'},content:`<p>+1 Ponto de Fabula: ${esc(empty.map(h=>h.name).join(', '))}</p>`});
     };
     this.pointWrites=(this.pointWrites??Promise.resolve()).then(reset,reset);
     return this.pointWrites;

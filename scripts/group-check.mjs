@@ -9,8 +9,8 @@ import { MODULE_ID, esc, num, route } from './util.mjs';
 import { Bus } from './core/bus.mjs';
 
 const ATTR = { dex: 'DES', ins: 'AST', mig: 'VIG', wlp: 'VON' };
-/** Níveis de dificuldade do Livro Básico. */
-const DIFS = [[7, 'Fácil'], [10, 'Normal'], [13, 'Difícil'], [16, 'Muito difícil']];
+/** Níveis de dificuldade do Livro Básico, p. 43. Teste aberto (p. 49) não tem ND: quem julga é o mestre. */
+const DIFS = [[0, 'Aberto'], [7, 'Fácil'], [10, 'Normal'], [13, 'Difícil'], [16, 'Muito difícil']];
 let onChange = null;
 
 export const GroupCheck = {
@@ -50,7 +50,7 @@ export const GroupCheck = {
       <div class="osc-gc-row"><label>Atributo 1<select name="primary">${opts('dex')}</select></label>
       <label>Atributo 2<select name="secondary">${opts('ins')}</select></label>
       <label>Dificuldade<input type="number" name="difficulty" value="10" min="0" step="1"></label></div>
-      <div class="osc-gc-difs">${DIFS.map(([n, l]) => `<button type="button" data-dif="${n}">${l} ${n}</button>`).join('')}</div>
+      <div class="osc-gc-difs">${DIFS.map(([n, l]) => `<button type="button" data-dif="${n}">${n ? `${l} ${n}` : l}</button>`).join('')}</div>
       <h3>Quem rola</h3><div class="j-fichas">${boxes || '<p>Nenhum herói na cena.</p>'}</div></div>`;
     const res = await Janela.prompt({
       window: { title: 'Pedir teste' },

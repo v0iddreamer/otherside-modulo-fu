@@ -101,7 +101,7 @@ function heroView(S, h, view) {
   const items = [
     doing('ATIVIDADE', pick.act, have.length ? have.map((a) => ({ il: 'lq-act', v: a.id, label: a.name, small: FOR[a.target], text: a.desc, button: 'ESCOLHER' })) : nothing('Escolha duas atividades no Repertório.')),
     doing('LAÇO', pick.bond, [
-      bond('new', 'CRIAR', full ? `O máximo é ${BOND_MAX} Laços.` : 'Um novo Laço, com uma emoção.', full),
+      bond('new', 'CRIAR', full ? `O máximo é ${BOND_MAX} Laços. Apague um na ficha para criar outro.` : 'Um novo Laço, com uma emoção.', full),
       bond('add', 'SOMAR EMOÇÃO', bonds.length ? 'Mais uma emoção em um Laço que já existe.' : 'Ainda não há Laços.', !bonds.length),
       bond('swap', 'TROCAR EMOÇÃO', bonds.length ? 'Troca uma emoção por outra.' : 'Ainda não há Laços.', !bonds.length),
       { il: 'bondskip', actor: h.id, label: 'PULAR', text: 'Fica sem ajustar Laço nesta cena.', button: 'PULAR' }], `${bonds.length} de ${BOND_MAX}`),

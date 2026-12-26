@@ -45,6 +45,7 @@ export function renderReview(){
   const html=`<small>RESOLUÇÃO PENDENTE</small><strong>${title}</strong>
     ${names?`<div class="osc-fallen">${names}</div>`:''}
     <p>Resolva os efeitos de 0 PV, rendição ou sacrifício. Confira fuga, Ultima, objetivos e novas fases.</p>
+    ${gm?'<p>Herói que se rende recebe 2 Pontos de Fabula e volta em Crise na próxima cena. Vilão foge por 1 Ponto de Ultima; sem pontos, escalona ou se rende. (Livro Básico, pp. 87, 89 e 102)</p>':''}
     ${gm?'<div class="osc-resolution-actions"><button type="button" data-decision="keep">Continuar na cena</button><button type="button" data-decision="end">Concluir combate</button></div>':'<small>AGUARDANDO O MESTRE</small>'}`;
   let el=stage.querySelector('#osc-resolution');
   if(el?.dataset.combat!==combat.id){

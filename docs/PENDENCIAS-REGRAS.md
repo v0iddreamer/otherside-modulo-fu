@@ -14,6 +14,7 @@
 
 - **Estudo e Impedimento** — controlar a tentativa por PJ e ficha, distinguir uma fase nova de uma cópia da mesma ficha e conferir a oposição no Impedimento.
 - **Conclusão de conflitos** — resolver consequências de 0 PV, sacrifício, rendição, fuga, objetivos, Ultima e troca de fase antes de encerrar.
+- **Vilões** — dar 1 Ponto de Fabula ao grupo quando um vilão entra em cena, e oferecer fuga, recuperação e escalonamento (Livro Básico, pp. 101–103). Hoje é manual.
 - **Viagem e encontros** — conferir lotação, desgaste, aliados com turno próprio e restrições narrativas. Revisar tabelas autorais separadamente das tabelas publicadas.
 - **Interlúdio** — conferir atividades opcionais, expiração, efeitos de companheiros e a origem dos gastos registrados na sessão.
 

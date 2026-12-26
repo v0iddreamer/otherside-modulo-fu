@@ -1,4 +1,4 @@
-# Masmorras por cenas (0.26.0)
+# Masmorras por cenas
 
 Regras: Livro Básico p.110 (três estilos), p.111 (relógios de perigo), p.258–263 (funções, preparo, arquivo de masmorras), p.264 (recompensas).
 

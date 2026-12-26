@@ -68,3 +68,20 @@ test('LB 226 · conta o primeiro Ultima de um vilão que entrou depois, uma vez 
   assert.deepEqual(data.sessionPoints, { fabula: 0, ultima: 1 });
   assert.equal(actors.length, 3);
 });
+
+test('LB 96 · na nova sessão, quem está sem Pontos de Fabula começa com 1, e só uma vez', async () => {
+  const { data, heroes } = world();
+  const { Janela } = await import('../scripts/features/leque/janela.mjs');
+  const ask = Janela.confirm;
+  Janela.confirm = async () => true;
+  heroes[0].system.resources.fp = { value: 0 };
+  heroes[1].system.resources.fp = { value: 2 };
+  data.sessionPoints = { fabula: 1, ultima: 0, receipt: { each: 8, count: 2 } };
+  try {
+    const ctx = Object.assign(Object.create(Interlude), { pointWrites: null, awarding: false });
+    await ctx.newSession();
+    await ctx.newSession();
+  } finally { Janela.confirm = ask; }
+  assert.deepEqual(data.sessionPoints, { fabula: 1, ultima: 0 });
+  assert.deepEqual(heroes.map((h) => h.system.resources.fp.value), [1, 2]);
+});
