@@ -9,7 +9,7 @@ Gerado com `node tools/settings-inventory.mjs`. A leitura direta mostra onde com
 | `cardDouble` | Local | Interface · Duplo clique no cartão | `features/leque/combat.mjs`, `stage.mjs` |
 | `prepareBattle` | Mesa | Combate · Preparar antes de iniciar | `features/encounters/session.mjs`, `staging.mjs` |
 | `forja` | Mesa | Criaturas · Forja de Criaturas | `util.mjs` |
-| `enabled` | Mesa | Interface · Ativar HUD | `azure-bridge.mjs`, `battle-stats.mjs`, `features/conversa/conversa.mjs`, `features/encounters/session.mjs`, `features/forge/automation.mjs`, `features/forge/powers.mjs`, `features/interlude/interlude.mjs`, `features/leque/hud.mjs`, `features/shell/results.mjs`, `features/shell/shell.mjs`, `main.mjs`, `scan.mjs`, `stage.mjs`, `staging.mjs` |
+| `enabled` | Mesa | Interface · Ativar HUD | `azure-bridge.mjs`, `battle-stats.mjs`, `features/combat/durations.mjs`, `features/conversa/conversa.mjs`, `features/encounters/session.mjs`, `features/forge/automation.mjs`, `features/forge/powers.mjs`, `features/interlude/interlude.mjs`, `features/leque/hud.mjs`, `features/shell/results.mjs`, `features/shell/shell.mjs`, `main.mjs`, `scan.mjs`, `stage.mjs`, `staging.mjs` |
 | `uiScale` | Local | Interface · Tamanho da interface | `features/leque/hud.mjs`, `personal.mjs`, `stage.mjs` |
 | `chatCombat` | Local | Interface · Recolher o chat no combate | `features/shell/shell.mjs` |
 | `resultPanel` | Mesa | Combate · Painel de resultados | `features/shell/results.mjs`, `stage.mjs` |

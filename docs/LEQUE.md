@@ -7,10 +7,10 @@ A HUD do módulo. Criaturas no alto à esquerda, grupo embaixo à esquerda, retr
 Em Aparência, o mestre escolhe para toda a mesa: Pinceladas (tinta seca, nanquim, aquarela, giz ou spray), Pixel, Olhar, Colagem e Constelação, com onze paletas prontas e uma própria. Cada estilo tem variações de material:
 
 - Pinceladas, textura: tinta seca, nanquim, aquarela, giz, spray.
-- Pixel: 16 bits, janela de RPG, portátil, terminal.
-- Olhar: lâmina, mangá, aço, raio.
+- Pixel: 16 bits, janela de RPG, portátil, terminal, painel de estação.
+- Olhar: lâmina, mangá, aço, raio, véu branco.
 - Colagem, papel: creme, caderno, jornal, kraft, papel preto.
-- Constelação, céu: noite, aurora, eclipse, carta antiga.
+- Constelação, céu: noite, aurora, eclipse, carta antiga, vila na névoa.
 
 A variação vai em `data-lq-var` e mora em `styles/leque-variacoes.css`; os tons de cada paleta saem de `tones()` em `layout.mjs`. As combinações prontas são a lista `SETS` do mesmo arquivo. Variação nova: opção em `layout.mjs`, bloco no CSS e conferência em `verify-leque.cjs`. PV rosa, PM azul e Crise laranja são iguais em todas as paletas; as ferramentas do mestre seguem a paleta da mesa.
 
@@ -19,7 +19,7 @@ A variação vai em `data-lq-var` e mora em `styles/leque-variacoes.css`; os ton
 - `scripts/features/leque/hud.mjs`: monta as peças na tela a partir de uma descrição da cena; `styles.mjs`: forma do leque em cada estilo; `layout.mjs`: opções da mesa; `eyes.mjs`: recorte do olhar.
 - `combat.mjs`, `check.mjs`, `exploration.mjs`, `rest.mjs`: descrevem combate, testes, viagem, masmorra, cidade e descanso. Regras e gravações continuam nos módulos de sempre.
 - `styles/leque.css`; máscaras e molduras em `styles/leque/`.
-- Fontes acrescentadas, todas com licença OFL: Alfa Slab One, Barlow Condensed e Philosopher.
+- Fontes acrescentadas, todas com licença OFL: Alfa Slab One, Barlow Condensed, Philosopher, Grenze Gotisch e IM Fell English SC.
 
 ## Sigilo
 
