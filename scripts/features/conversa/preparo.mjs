@@ -46,8 +46,8 @@ export async function prepare(state) {
       const root = app.element.querySelector('.cv-preparo');
       /** A janela cresce quando a lista cresce: sobe o bastante para os botões não saírem da tela. */
       const inside = () => {
-        const box = app.element.getBoundingClientRect();
-        if (box.bottom > innerHeight - 8) app.setPosition?.({ top: Math.max(8, Math.round(innerHeight - 8 - box.height)) });
+        const box = app.element?.getBoundingClientRect(); // o aviso do navegador pode chegar com a janela já fechada
+        if (box?.bottom > innerHeight - 8) app.setPosition?.({ top: Math.max(8, Math.round(innerHeight - 8 - box.height)) });
       };
       const q = (sel) => root.querySelector(sel);
       const list = () => {

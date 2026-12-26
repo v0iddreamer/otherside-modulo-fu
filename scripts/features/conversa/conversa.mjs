@@ -60,6 +60,7 @@ export const Conversa = {
   _fitting: false,
   _writing: false,
   _raf: 0,
+  _preparing: false,
   /** Quem está à frente agora: { id, node }. */
   _front: null,
 
@@ -134,9 +135,10 @@ export const Conversa = {
 
   /** Prepara uma conversa nova, ou edita a que está aberta. */
   async open() {
-    if (!this.gm()) return;
+    if (!this.gm() || this._preparing) return; // uma janela de preparo por vez
     const s = this.st();
-    const next = await prepare(s);
+    this._preparing = true;
+    const next = await prepare(s).finally(() => { this._preparing = false; });
     if (!next) return;
     const keep = s.on && next.npcs.some((n) => n.id === s.alvo);
     await this.save({ ...next, on: true, id: s.on ? s.id : foundry.utils.randomID(), alvo: keep ? s.alvo : '', frase: keep ? s.frase : '', efeito: keep ? s.efeito : '' });
