@@ -13,7 +13,7 @@ import { browseLibrary, applyChoice } from './visual-ui.mjs';
 import { suggestions } from './art.mjs';
 import { fold, profileOf } from './catalog.mjs';
 import { NIVEIS, FUNCAO, ESPECIE, PATENTE, VILAO } from './tabelas.mjs';
-import { PECAS, FEITICOS, CHEFES, GRUPOS_CHEFE, DESVANTAGENS, CONDICOES, TIPOS } from './pecas.mjs';
+import { PECAS, FEITICOS, CHEFES, GRUPOS_CHEFE, DESVANTAGENS, CONDICOES, TIPOS, automatico } from './pecas.mjs';
 import { ler } from './leitura.mjs';
 import { propostas, feiticosDe, chefeCabe } from './montagem.mjs';
 import { FAZ, NOME_FAZ, ARMAS, vazio, daFrase, criatura, cabeJunto, naFicha, semGrupo, desvantagemCabe, muda } from './pedido.mjs';
@@ -44,6 +44,7 @@ export const pistaDaArte = (e, g, tema = '') => ({
 
 /* ------------------------------------------------------------------ a ficha */
 const item = (nome, meta, texto) => `<div class="fj-it"><b>${esc(nome)}</b>${meta ? ` <small>${esc(meta)}</small>` : ''}${texto ? `<p>${esc(texto)}</p>` : ''}</div>`;
+const quemAplica = (id) => (automatico(id) ? 'automático' : 'o mestre aplica');
 const secao = (titulo, itens) => (itens.length ? `<h4>${titulo}</h4>${itens.join('')}` : '');
 const numeros = (lista, colunas = lista.length) => `<div class="fj-nums" style="--n:${colunas}">${lista.map(([k, v]) => `<div><b>${esc(v)}</b><span>${k}</span></div>`).join('')}</div>`;
 /** O que diferencia uma versão da outra: primeiro o que só ela faz, os golpes por último. */
@@ -65,13 +66,13 @@ export function fichaHtml(g, e) {
     ${naoCoube(e, g)}
     ${numeros([['PV', g.pv], ['Crise', Math.floor(g.pv / 2)], ['PM', g.pm], ['Iniciativa', g.ini], ['Defesa', g.atributos.DES + g.def[0]], ['Def. mágica', g.atributos.AST + g.def[1]],
       ...pares(g.atributos).map(([k, v]) => [k, `d${v}`])], 5)}
-    ${secao('Ataques', g.ataques.map((a) => item(a.nome, `${a.longe ? 'à distância' : 'corpo a corpo'}, ${a.hit}${g.prec ? ` + ${g.prec}` : ''}${a.def === 'DEF M.' ? ', contra Defesa Mágica' : ''}`,
-      `RA + ${a.dano} de dano ${a.el === 'physical' ? 'físico' : `de ${TIPOS[a.el]}`}${a.multi > 1 ? ', até 2 alvos' : ''}.${a.efeito.length ? ` ${cap(a.efeito.join('; '))}.` : ''}`)))}
+    ${secao('Ataques', g.ataques.map((a) => item(a.nome, `${a.multi > 1 ? `Multi (${a.multi}), ` : ''}${a.longe ? 'à distância' : 'corpo a corpo'}, ${a.hit}${g.prec ? ` + ${g.prec}` : ''}${a.def === 'DEF M.' ? ', contra Defesa Mágica' : ''}`,
+      `RA + ${a.dano} de dano ${a.el === 'physical' ? 'físico' : `de ${TIPOS[a.el]}`}${a.multi > 1 ? `, em até ${a.multi} alvos` : ''}.${a.efeito.length ? ` ${cap(a.efeito.join('; '))}.` : ''}`)))}
     ${secao('Feitiços', g.magias.map((m) => item(m.nome, [m.regra !== m.nome && m.regra, m.ofensivo && g.magiaTeste + (g.mag ? ` + ${g.mag}` : ''), `${m.mp} PM`, m.alvo].filter(Boolean).join(', '), `${cap(m.ef).replace('de físico', 'de dano físico')}.`)))}
     ${secao('Ações especiais', g.acoes.map((a) => item(a.nome, a.mp ? `${a.mp} PM` : 'sem custo', a.ef)))}
-    ${g.chefe ? secao('Habilidade de chefe', [item(g.chefe.nome, '', g.chefe.ef)]) : ''}
-    ${g.desvantagem ? secao('Desvantagem', [item(g.desvantagem.nome, '', g.desvantagem.ef)]) : ''}
-    ${secao('Regras especiais', g.regras.map((r) => item(r.nome, '', r.ef)))}
+    ${g.chefe ? secao('Habilidade de chefe', [item(g.chefe.nome, quemAplica(g.chefe.id), g.chefe.ef)]) : ''}
+    ${g.desvantagem ? secao('Desvantagem', [item(g.desvantagem.nome, quemAplica(g.desvantagem.id), g.desvantagem.ef)]) : ''}
+    ${secao('Regras especiais', g.regras.map((r) => item(r.nome, quemAplica(r.id), r.ef)))}
     ${secao('Afinidades', afinidades)}
     <h4>Rotina</h4><p>${g.turnos === 1 ? '1 turno' : `${g.turnos} turnos`} por rodada, nesta ordem, e volta ao começo. O combate sugere cada passo.</p>
     <ol>${g.rotina.map((z) => `<li>${esc(z)}</li>`).join('')}</ol>

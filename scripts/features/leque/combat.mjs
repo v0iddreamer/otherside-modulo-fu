@@ -6,7 +6,7 @@
 import { MODULE_ID, esc, num, setting, streamOn } from '../../util.mjs';
 import * as FU from '../../fu.mjs';
 import { actorKey } from '../../state/combat.mjs';
-import { powerControls, permitted, locked, charged, actionSpent, mustCharge, reactions } from '../forge/powers.mjs';
+import { powerControls, permitted, locked, charged, actionSpent, mustCharge, reactions, unseen } from '../forge/powers.mjs';
 import { nextMove } from '../forge/rotina.mjs';
 import { Leque, heroCard, hitBand, line, bar, percent } from './hud.mjs';
 
@@ -53,13 +53,15 @@ function foeLine(S, c, tier, marks) {
   const info = FU.turnInfo(S.combat, c, S.state);
   const big = CHIEFS.has(tier);
   const villain = big && tier !== 'champion';
-  const pick = picking && !picking.draw && S.mine;
+  const veiled = !info.defeated && unseen(S.combat, c, S.combat?.combatants.get(picking?.combatantId));
+  const invisible = !info.defeated && unseen(S.combat, c);
+  const pick = picking && !picking.draw && S.mine && (!veiled || gm);
   const ready = gm && !picking && info.canStart;
   const at = marks.indexOf(key);
-  const note = info.defeated ? 'CAÍDO' : info.active ? 'AGINDO' : ready ? 'AGIR ▶' : gm ? `${hp.value}/${hp.max}` : villain && fp ? `${fp} PU` : RANKS[tier] ?? '';
-  const title = [nameOf(c), RANKS[tier], num(c.totalTurns) > 1 ? `${c.totalTurns} turnos` : '', villain ? `${fp} Pontos de Ultima` : '', gm ? `${hp.value} de ${hp.max} PV` : '', gm && mp.max ? `${mp.value} de ${mp.max} PM` : '', ready ? 'clique para começar o turno' : ''].filter(Boolean).join(' · ');
+  const note = info.defeated ? 'CAÍDO' : info.active ? 'AGINDO' : invisible && !ready ? 'INVISÍVEL' : ready ? 'AGIR ▶' : gm ? `${hp.value}/${hp.max}` : villain && fp ? `${fp} PU` : RANKS[tier] ?? '';
+  const title = [nameOf(c), invisible ? 'invisível: os inimigos não a veem' : '', RANKS[tier], num(c.totalTurns) > 1 ? `${c.totalTurns} turnos` : '', villain ? `${fp} Pontos de Ultima` : '', gm ? `${hp.value} de ${hp.max} PV` : '', gm && mp.max ? `${mp.value} de ${mp.max} PM` : '', ready ? 'clique para começar o turno' : ''].filter(Boolean).join(' · ');
   return line({
-    big, unit: c.id, name: nameOf(c), note, title, ko: info.defeated, pick,
+    veil: invisible, big, unit: c.id, name: nameOf(c), note, title, ko: info.defeated, pick,
     on: info.active || (picking ? picking.ids.has(key) : S.focus.has(key)), mark: at >= 0 ? at + 1 : '',
     ...(pick ? { act: 'toggle', key } : ready ? { act: 'start', id: c.id } : {}),
     html: bar(info.defeated ? 0 : percent(hp), `lq-v${big ? ' lq-g' : ''}`, big ? 16 : 10),

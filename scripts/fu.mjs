@@ -75,7 +75,7 @@ export function res(actor) {
 
 const STATUS_PT = {
   shaken: 'ABALADO', dazed: 'CONFUSO', enraged: 'FURIOSO', poisoned: 'ENVENENADO', slow: 'LENTO', weak: 'FRACO',
-  guard: 'GUARDA', provoked: 'PROVOCADO', sleep: 'DORMINDO', flying: 'VOANDO', ko: 'NOCAUTE',
+  guard: 'GUARDA', provoked: 'PROVOCADO', invisible: 'INVISÍVEL', sleep: 'DORMINDO', flying: 'VOANDO', ko: 'NOCAUTE',
 };
 
 /** Condições com ícone (CONFIG.statusEffects do sistema) e nome em português. */
@@ -180,7 +180,10 @@ export function canAfford(actor, item) {
  */
 export function targetRule(item) {
   if (!item) return { rule: 'single', max: 1 };
-  const multi = item.type === 'basic' ? num(item.flags?.[MODULE_ID]?.multi) : 0;
+  const own = item.type === 'basic' && item.flags?.[MODULE_ID];
+  // Defesas temporárias: depois da Crise, o ataque normal acerta um alvo a mais
+  const wide = own && own.attackSlot === 0 && item.actor?.flags?.[MODULE_ID]?.forge?.receita?.chefe === 'defesas' && inCrisis(item.actor);
+  const multi = own ? num(own.multi) + (wide ? (num(own.multi) ? 1 : 2) : 0) : 0;
   if (multi >= 2) return { rule: 'multiple', max: multi };
   const t = item.system?.targeting;
   if (!t?.rule && (WEAPON_TYPES.includes(item.type) || item.type === 'basic')) return { rule: 'single', max: 1 };

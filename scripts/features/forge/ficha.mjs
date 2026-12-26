@@ -3,7 +3,7 @@
  * salva e confere se o sistema chegou aos mesmos números. Também adapta o nível de NPCs que já existem.
  */
 import { MODULE_ID, esc, setting } from '../../util.mjs';
-import { TIPOS, CONDICOES } from './pecas.mjs';
+import { TIPOS, CONDICOES, automatico } from './pecas.mjs';
 
 const mapValues = (obj, fn) => Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, fn(v)]));
 const val = (value) => ({ value });
@@ -92,14 +92,15 @@ function receitaDe(g) {
   };
 }
 
-export const textoAtaque = (a) => [a.multi > 1 && 'Até 2 alvos', ...a.efeito].filter(Boolean).map(frase).join(' ');
+export const textoAtaque = (a) => [a.multi > 1 && `Multi (${a.multi}): até ${a.multi} alvos`, ...a.efeito].filter(Boolean).map(frase).join(' ');
 
 /** Texto de cada regra que o mestre lê no próprio painel durante o combate. */
 export function lembretes(g) {
+  const linha = (z) => `${z.nome}: ${z.ef}${automatico(z.id) ? '' : ' (Você aplica.)'}`;
   return [
-    ...(g.chefe ? [`${g.chefe.nome}: ${g.chefe.ef}`] : []),
-    ...(g.desvantagem ? [`${g.desvantagem.nome}: ${g.desvantagem.ef}`] : []),
-    ...g.regras.map((r) => `${r.nome}: ${r.ef}`),
+    ...(g.chefe ? [linha(g.chefe)] : []),
+    ...(g.desvantagem ? [linha(g.desvantagem)] : []),
+    ...g.regras.map(linha),
     ...g.ataques.filter((a) => a.efeito.length).map((a) => `${a.nome}: ${a.efeito.join('; ')}.`),
   ];
 }
@@ -138,6 +139,8 @@ export function actorData(g, extra = {}) {
       damageType: val(x.el),
       defense: x.def === 'DEF M.' ? 'mdef' : 'def',
       type: val(x.longe ? 'ranged' : 'melee'),
+      // aparece na linha do ataque, na ficha e no chat do ProjectFU
+      quality: val(x.multi > 1 ? `Multi (${x.multi})` : ''),
       description: p(textoAtaque(x)),
       ...(x.drena && { traits: ['absorb-half'] }),
       // no ataque normal quem aplica a condição é a automação; no forte, o botão do resultado

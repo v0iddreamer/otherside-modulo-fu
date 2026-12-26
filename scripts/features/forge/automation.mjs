@@ -1,4 +1,5 @@
-import {initPowers,serial,resolveBasic,locked,fieldDamage,enhanced} from './powers.mjs';
+import {initPowers,serial,resolveBasic,locked,fieldDamage,enhanced,afflict,strike,finisher,foesOf} from './powers.mjs';
+import { CONDICOES } from './pecas.mjs';
 import { MODULE_ID, setting } from '../../util.mjs';
 import { inCrisis, targetData, HAZARD_STATUS } from '../../fu.mjs';
 import { members as combatants } from '../../state/combat.mjs';
@@ -13,11 +14,19 @@ function exposed(target, against, combat) {
   const c = combatants(combat).find((x) => x.actor === target || x.actor?.uuid === target?.uuid);
   return !!c && !!combat.system?.rounds?.[combat.round]?.includes(c.id);
 }
+const afflicted = (actor) => Object.keys(HAZARD_STATUS).some((k) => actor?.statuses?.has(k));
 const ATTACKS = ['basic', 'weapon', 'customWeapon'];
 export function forgeDamage(ctx) {
   const a = ctx.sourceActor;
   const b = globalThis.game?.combat;
   fieldDamage(ctx, b);
+  if (temPeca(ctx.actor, 'esquivo') && !afflicted(ctx.actor)) {
+    ctx.modifiers?.set('affinity', 0);
+    ctx.affinity = 2;
+    ctx.affinityMessage = 'FU.ChatApplyDamageImmune';
+    return;
+  }
+  if (temPeca(a, 'relampago') && b?.started && !afflicted(a) && !(b.isTurnStarted && b.combatant?.actor?.uuid === a.uuid)) ctx.addBonus('Rápido como raio', 5);
   if (ATTACKS.includes(ctx.item?.type) && temPeca(ctx.actor, 'armadura') && !inCrisis(ctx.actor)) ctx.addBonus('Armadura especial', -5);
   if (golpe(a, ctx.item) !== 0) return;
   const r = receita(a);
@@ -87,6 +96,32 @@ async function reconcile(extra) {
       console.error('OtherSide | Emboscada', err);
     }
 }
+/**
+ * Efeitos que a ficha da Forja aplica sozinha no acerto (ou no uso, quando não há teste). Lidos do próprio item: valem também
+ * nas fichas já salvas e seguem o que o mestre mudar nele. Ficam no botão do chat só os que pedem escolha na hora
+ * (Reforçar, Despertar, Bastião e Mortalha) e a oportunidade de Terra.
+ */
+const SOZINHOS = /^pfu-(aura|barrier|divination|stop|mirror|shell|weaken-\w+|war-cry|enrage-restrict-guard-spell)$/;
+export function autoEffects(item) {
+  const own = item?.flags?.[MODULE_ID];
+  if (!own?.forja || !(own.feitico || golpe(item.actor, item) > 0)) return [];
+  return Array.from(item.system?.effects?.entries ?? []).filter((k) => CONDICOES[k] || SOZINHOS.test(k));
+}
+/** Com a automação de pé, o botão do chat sai: um clique nele tiraria a condição que acabou de entrar. */
+export function dropButtons(check, item) {
+  const effects = check?.additionalData?.effects;
+  const own = autoEffects(item);
+  if (effects?.entries && own.length) check.additionalData.effects = { ...effects, entries: Array.from(effects.entries).filter((k) => !own.includes(k)) };
+}
+/** Quem recebe: os acertados; sem teste, os alvos marcados; sem alvo marcado, ela mesma ou todos os inimigos, conforme o feitiço. */
+function receivers(c, a, item, combat, find) {
+  const marked = c.additionalData?.targets ?? [];
+  if (c.type !== 'display') return marked.filter((t) => t.result === 'hit').map((t) => find(t.uuid)).filter(Boolean);
+  if (marked.length) return marked.map((t) => find(t.uuid)).filter(Boolean);
+  if (item.system.targeting?.rule === 'self') return [a];
+  if (item.flags?.[MODULE_ID]?.feitico !== 'condArea') return [];
+  return foesOf(combat, a);
+}
 const pending = new Map();
 async function blockHealing(target, combat) {
   const old = Array.from(target.effects ?? []).find((e) => e.flags?.[MODULE_ID]?.noHealing);
@@ -106,6 +141,8 @@ async function blockHealing(target, combat) {
   ]);
 }
 
+const isMelee = (item, ad) => item.system.type?.value === 'melee' || !!ad.traits?.includes?.('melee');
+const baits = new Set();
 export async function react(msg, combat, resolve) {
   const f = msg.flags?.projectfu,
     list = members(combat);
@@ -136,12 +173,20 @@ export async function react(msg, combat, resolve) {
       const enemy = find(p.source);
       if (enemy && temPeca(a, 'isca')) await free(a, enemy);
     }
+    // o revide não responde a outro revide
+    const enemy = find(f.Source.actorUuid);
+    if (f.Damage > 0 && a && enemy && enemy !== a && receita(a)?.chefe === 'contra' && !baits.has(f.Source.checkId)) await free(a, enemy);
   }
-  if (c?.type !== 'accuracy' || !c.itemUuid || !Number.isFinite(c.result)) return;
+  if (!['accuracy', 'magic', 'display'].includes(c?.type) || !c.itemUuid || (c.type !== 'display' && !Number.isFinite(c.result))) return;
+  if (c.additionalData?.othersideBait && c.id) baits.add(c.id);
   const a = find(c.actorUuid);
   if (!a || (!msg.author?.isGM && !a.testUserPermission?.(msg.author, 'OWNER'))) return;
   const item = resolve(c.itemUuid);
   if (!item || item.actor?.uuid !== a.uuid) return;
+  const effects = autoEffects(item);
+  if (effects.length) for (const t of receivers(c, a, item, combat, find)) await afflict(t, effects, a, item);
+  if (c.type === 'display') return finisher(combat, a, item);
+  if (c.type !== 'accuracy') return;
   await resolveBasic(combat,a,item,c);
   const r = receita(a),
     slot = golpe(a, item),
@@ -156,15 +201,16 @@ export async function react(msg, combat, resolve) {
     if (!target || target === a) continue;
     if (t.result === 'hit' && slot === 1 && r.pecas.includes('forteSabota') && r.impede === 'cura') await blockHealing(target, combat);
     if (t.result === 'hit' && slot === 0) {
-      if (r.cond && !target.statuses?.has(r.cond)) await target.toggleStatusEffect(r.cond, { active: true });
+      if (r.cond) await afflict(target, [r.cond], a, item);
       for (const [key, amount] of Object.entries(r.tira ?? {})) {
         const had = target.system.resources[key]?.value;
         if (had > 0) await target.update({ [`system.resources.${key}.value`]: Math.max(0, had - amount) });
       }
     }
+    if (t.result === 'hit' && temPeca(target, 'espinhos') && isMelee(item, ad)) await strike(target, [a], 'physical', receita(target).nivel >= 30 ? 10 : 5, 'Espinhos');
     if (!temPeca(target, 'isca') || ad.othersideBait) continue;
 
-    if (c.result % 2 !== 0 || !(item.system.type?.value === 'melee' || ad.traits?.includes?.('melee'))) continue;
+    if (c.result % 2 !== 0 || !isMelee(item, ad)) continue;
     if (t.result === 'miss') await free(target, a);
     else if(t.result==='hit'){
       const queue=(pending.get(target.uuid)??[]).filter(p=>p.combat===combat.id && p.round===combat.round);
@@ -178,6 +224,9 @@ export function initForge() {
   initPowers();
   Hooks.on('projectfu.pipelines.damage.preCalculate', (ctx) => {
     if (setting('enabled') !== false) forgeDamage(ctx);
+  });
+  Hooks.on('projectfu.processCheck', (check, actor, item) => {
+    if (setting('enabled') !== false && game.combat?.started && game.users.activeGM && combatants(game.combat).some((x) => x.actor === actor)) dropButtons(check, item);
   });
   const queue = (extra = []) => {
     if (isActiveGM()) work = work.then(() => reconcile(extra)).catch((e) => console.error('OtherSide | Forja', e));

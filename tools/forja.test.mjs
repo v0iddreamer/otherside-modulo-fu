@@ -121,6 +121,26 @@ test('Frase · vira monstro pronto, com vilão, patente, nível e elemento respe
         }
       }
 });
+test('Condições · cada ataque e feitiço da ficha traz uma diferente, com a pedida na frente', () => {
+  for (const ideia of [[], ['medo'], ['confundir', 'lentidao'], ['invisivel', 'medo'], ['hipnose']])
+    for (const funcao of Object.keys(FUNCAO)) for (const especie of Object.keys(ESPECIE)) for (const patente of ['soldier', 'elite', 'champion']) for (const variacao of [0, 1, 2]) {
+      const g = montar({ ...ler('criatura'), ent: null, ideia, conds: condsDe(ideia), funcao, especie, patente, x: 5, villain: '', sozinha: false, variacao, nivel: 10, elementos: ['air'] });
+      const postas = [...g.ataques.map((a) => a.cond).filter(Boolean), ...g.magias.flatMap((m) => m.conds)];
+      assert.equal(new Set(postas).size, postas.length, `${funcao} ${especie} ${patente} ${ideia}: ${postas}`);
+      for (const a of g.ataques) if (a.cond) assert.ok(a.efeito.includes('deixa ' + CONDICOES[a.cond]), 'o texto do golpe diz a condição gravada');
+      for (const m of g.magias) for (const k of m.conds) assert.match(m.ef, new RegExp(CONDICOES[k]), m.nome);
+      if (ideia.includes('medo') && postas.length) assert.ok(postas.includes('shaken'), `${funcao} ${patente}: medo pedido`);
+    }
+});
+test('Invisível · só conta como atendido quando a ficha fica mesmo invisível; senão, avisa', () => {
+  for (const funcao of Object.keys(FUNCAO)) for (const patente of ['soldier', 'elite', 'champion']) {
+    const g = montar({ ...ler('serpente que fica invisível'), ent: null, funcao, patente, x: 5, sozinha: false, nivel: 10 });
+    const some = g.pecas.includes('camuflagem') || ['camufla', 'pegue'].includes(g.chefe?.id);
+    assert.equal(g.atendido.includes('invisivel'), some, `${funcao} ${patente}`);
+    if (!some) assert.match(g.fora.join(), /invisível/, `${funcao} ${patente}`);
+    if (patente === 'champion') assert.ok(some, funcao);
+  }
+});
 test('Frase · o nome fica sem a patente, e o título fica no nome', () => {
   const nomes = { 'dragão de gelo elite': 'Dragão de gelo', 'orc campeão 4': 'Orc', 'chefe orc': 'Orc', 'chefe dos bandidos': 'Chefe dos bandidos' };
   for (const [frase, nome] of Object.entries(nomes)) assert.equal(ler(frase, {}).nomeDado, nome, frase);

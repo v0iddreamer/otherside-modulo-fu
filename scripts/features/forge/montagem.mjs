@@ -29,6 +29,8 @@ const GOLPE = {
   undead: ['Toque frio', 'Abraço da cova'],
   plant: ['Chicote de cipó', 'Raízes'],
 };
+/** Condições comuns (Lento, Fraco, Confuso, Abalado) que cada feitiço usa. */
+const GASTA = { condArea: 1, soproAm: 1, maldicao: 1, ultra: 2 };
 const MIN = { soldier: 2, elite: 3, champion: 4 };
 const oposto = { ice: 'fire', fire: 'ice', bolt: 'earth', earth: 'air', air: 'bolt', light: 'dark', dark: 'light', poison: 'fire', physical: 'bolt' };
 export function montar(r) {
@@ -89,8 +91,7 @@ export function montar(r) {
       prender: 'slow',
       fraqueza: 'weak',
       provocar: 'enraged',
-    },
-    magCond = {};
+    };
   const patOK = (p) => (!p.min || rank !== 'soldier') && (!p.max || (p.max === 'elite' ? rank !== 'champion' : rank === 'soldier'));
   const has = (s, v) => !!s && s.split(' ').includes(v);
   const vagaFn = () => {
@@ -258,7 +259,7 @@ export function montar(r) {
     contra: ['isca', 'retalia', 'espelho', 'espinhos'],
     crise: ['humor', 'humor2'],
     emboscada: ['emboscada', 'tecnica'],
-    invisivel: ['camuflagem', 'esquivo', 'tecnica'],
+    invisivel: ['camuflagem'],
     esquiva: ['esquivo'],
     fuga: ['camuflagem'],
     comandar: ['estrategia', 'duo', 'inspirar', 'aconselhar', 'brado', 'auraCalma'],
@@ -291,6 +292,9 @@ export function montar(r) {
     energizar: ['bateria'],
     dois: ['troca'],
   };
+  /** Quantas condições comuns a ficha já espalha: são quatro, e a quinta só repetiria. */
+  const espalha = () => (['poisoned', 'enraged', undefined].includes(n1.cond) ? 0 : 1) + (pecas.includes('forteLonge') ? 1 : 0) + magias.reduce((s, id) => s + (GASTA[id] ?? 0), 0);
+  const repete = (id) => (GASTA[id] && espalha() + GASTA[id] > 4) || (id === 'sopro' && magias.includes('soproAm')) || (id === 'soproAm' && magias.includes('sopro'));
   const tenta = (id) => (PECAS[id] ? poe(id) : FEITICOS[id] ? feitico(id) : false);
   const elF = { ice: 'glacies', fire: 'ignis', earth: 'terra', bolt: 'fulgur', air: 'ventus', light: 'lux', dark: 'umbra' };
   const altaF = { ice: 'iceberg', fire: 'flare', bolt: 'thunderbolt', earth: 'boulder', air: 'vortex' };
@@ -307,14 +311,15 @@ export function montar(r) {
   const okC = (k) => chefeCabe(k, { so, villain: r.villain, l }) && !(f === 'support' && CHEFES[k][3] === 'invocacao' && k !== 'coordena' && quer('cura'));
   chefe = null;
   if (rank === 'champion') {
+    // primeiro o que só existe como habilidade de chefe
     const ord = [
       'invocar',
+      'invisivel',
       'destruir',
       'regenerar',
       'imortal',
       'contra',
       'drenar',
-      'invisivel',
       'mudar',
       'emboscada',
       'comandar',
@@ -402,11 +407,10 @@ export function montar(r) {
   const pedidos = [...r.ideia];
   const atende = () => {
     for (const z of pedidos) {
-      if (atendido.has(z) && !['cura', 'comandar', 'proteger', 'maldicao', 'medo'].includes(z)) continue;
+      if (atendido.has(z) && !['cura', 'comandar', 'proteger'].includes(z)) continue;
       if (['invocar', 'magia', 'voar', 'forte_bruto'].includes(z)) continue;
       for (const id of PEDE[z] ?? [])
-        if (!guardaVaga(id) && tenta(id)) {
-          if (CD[z] && !['poisoned', 'enraged'].includes(CD[z]) && ['condArea', 'maldicao', 'ultra', 'soproAm'].includes(id)) magCond[id] = CD[z];
+        if (!guardaVaga(id) && !repete(id) && tenta(id)) {
           atendido.add(z);
           break;
         }
@@ -428,7 +432,7 @@ export function montar(r) {
       ? ['soproAm', 'forteCacador', 'sopro', 'maldicao', 'lamber', 'vida', 'mana', 'ultra', 'brado']
       : ['forteCacador', 'brado', 'lamber', 'concha', 'soproAm', 'sopro'],
     mage: [altaF[el], altaF[el2], 'soproAm', 'omega', 'vida', 'mana', 'drain', 'devasta'],
-    saboteur: ['condArea', 'forteSabota', 'ultra', 'hipnose', 'soproAm', 'maldicao', 'enfraquecer', 'envenenar', 'lamber'],
+    saboteur: ['condArea', 'forteSabota', 'ultra', 'hipnose', 'soproAm', 'maldicao', 'enfraquecer', 'parar', 'drain', 'envenenar', 'lamber', 'sopro'],
     sentinel: ['barricada', 'sopro', 'lamber', 'concha', 'brado', 'soproAm', 'maldicao'],
     support:
       rank === 'champion'
@@ -444,13 +448,13 @@ export function montar(r) {
   // pacotes já pagos primeiro
   for (const k of pacotes)
     for (const id of reforco)
-      if (k.v > 0 && FEITICOS[id] && podeF(id, k.L) && !magias.includes(id) && !(so && SOCIAIS.includes(id)) && !(nAc() >= MIN[rank] && rank === 'soldier')) {
+      if (k.v > 0 && !repete(id) && FEITICOS[id] && podeF(id, k.L) && !magias.includes(id) && !(so && SOCIAIS.includes(id)) && !(nAc() >= MIN[rank] && rank === 'soldier')) {
         k.v--;
         magias.push(id);
       }
   for (const id of reforco) {
     if (nAc() >= MIN[rank]) break;
-    if (tenta(id)) {
+    if (!repete(id) && tenta(id)) {
       if (id === 'forteCacador') forte(15, ['depois de usar, não age até o fim do próximo turno'], { multi: 2 });
       if (id === 'forteSabota') impede('cura');
     }
@@ -474,6 +478,25 @@ export function montar(r) {
     if (nReg() >= teto && !['pv', 'resist', 'imuneEl', 'imuneCond'].includes(id)) continue;
     poe(id);
   }
+  // cada fonte de condição leva uma diferente: primeiro as pedidas, depois as que sobram
+  const comuns = ['slow', 'weak', 'dazed', 'shaken'];
+  const fila = [...new Set([...r.conds.filter((k) => comuns.includes(k)), c4, ...(pecas.includes('hipnose') ? ['dazed'] : []), 'weak', 'slow', 'dazed', 'shaken'])];
+  let vez = 0;
+  const outra = () => fila[vez++ % 4];
+  const condDe = {};
+  if (magias.includes('condArea')) condDe.condArea = [outra()];
+  if (comuns.includes(n1.cond)) {
+    const nova = outra();
+    n1.efeito = n1.efeito.map((t) => (t === 'deixa ' + CONDICOES[n1.cond] ? 'deixa ' + CONDICOES[nova] : t));
+    n1.cond = nova;
+  }
+  if (pecas.includes('golpeCond')) n1.cond = outra();
+  if (pecas.includes('forteLonge') && n2) n2.cond = outra();
+  for (const id of ['soproAm', 'maldicao']) if (magias.includes(id)) condDe[id] = [outra()];
+  if (magias.includes('ultra')) condDe.ultra = [outra(), outra()];
+  const postas = [...new Set([n1.cond, n2?.cond, ...Object.values(condDe).flat()].filter(Boolean))];
+  c.cond = n1.cond ?? postas[0] ?? c.cond;
+  c.hip = postas.find((k) => ['dazed', 'enraged', 'shaken'].includes(k)) ?? (magias.some((id) => ['furia', 'enfurecer'].includes(id)) ? 'enraged' : c.hip);
   // aplica modificadores
   if (pecas.includes('multi')) {
     n1.multi = 2;
@@ -485,14 +508,12 @@ export function montar(r) {
   if (l >= 30 && f === 'hunter') n1.efeito.push('em Crise, ignora Resistências');
   if (l >= 30 && f === 'saboteur') n1.efeito.push('fora de Crise, ignora Resistências');
   if (pecas.includes('golpeCond')) {
-    n1.efeito.push('deixa ' + CONDICOES[c4]);
-    n1.cond = c4;
+    n1.efeito.push('deixa ' + CONDICOES[n1.cond]);
   }
   if (pecas.includes('forteLonge') && n2) {
     n2.longe = true;
     n2.hit = 'DES + VIG';
-    n2.efeito.push('deixa ' + CONDICOES[c4]);
-    n2.cond = c4;
+    n2.efeito.push('deixa ' + CONDICOES[n2.cond]);
   }
   // números
   let hp = N.hp[i] + (pecas.includes('pv') ? 10 : 0),
@@ -588,15 +609,9 @@ export function montar(r) {
   let d = [...N.d];
   if (l >= 30 && f === 'sentinel') d = [d[0] + 2, d[1] + 1];
   if (l >= 30 && f === 'support') d = [d[0] + 1, d[1] + 2];
-  const usC = Object.keys(CD)
-    .filter((z) => quer(z))
-    .map((z) => CD[z])
-    .filter((k) => !['poisoned', 'enraged'].includes(k))
-    .reverse();
   const magF = magias.map((id) => {
     const m = FEITICOS[id],
-      k4 = magCond[id] ?? c4,
-      k5 = usC.find((k) => k !== k4) ?? (k4 === 'weak' ? 'slow' : 'weak'),
+      [k4 = c4, k5 = c.cond5] = condDe[id] ?? [],
       elM = ['sopro', 'soproAm'].includes(id) && f === 'mage' && elF[el] && r.elementos.includes('poison') ? 'poison' : el;
     return {
       id,
@@ -686,7 +701,7 @@ export function montar(r) {
     contra: 'contra-ataque',
     crise: 'efeito em Crise',
     emboscada: 'emboscada',
-    invisivel: 'sumir',
+    invisivel: 'ficar invisível',
     esquiva: 'esquiva',
     fuga: 'fuga',
     comandar: 'comando',

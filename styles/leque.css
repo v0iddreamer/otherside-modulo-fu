@@ -605,6 +605,7 @@
 .lq-ln .lq-nome { padding-right: 108px; }
 .lq-ln.lq-tc .lq-nome { padding-right: 128px; }
 .lq-ln.lq-ko { opacity: .55; }
+.lq-ln.lq-veu > .lq-nome, .lq-ln.lq-veu > .lq-bx { opacity: .6; }
 .lq-ln.lq-ko .lq-bx { visibility: hidden; }
 .lq-ln.lq-clica:hover:before { background: var(--lq-b); }
 .lq-ln.lq-pick .lq-nome { text-decoration: underline 3px; text-underline-offset: 6px; text-decoration-color: var(--lq-p); }

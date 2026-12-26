@@ -24,7 +24,12 @@ As automações leem a receita gravada em cada ficha criada na Forja. Use o mest
 
 | Poder | Comportamento |
 |---|---|
-| Condição ao acertar, Roubar PM, ladrão de PI | Aplicados no acerto do ataque da ficha. |
+| Condição ao acertar, Roubar PM, ladrão de PI | Aplicados no acerto do ataque da ficha. Quem é imune não recebe. |
+| Efeitos dos feitiços | Condições, Aura, Barreira, Concha, Brado de guerra, Enfraquecer, Enfurecer, Parar, Espelhar e Divinação entram sozinhos em quem foi acertado ou escolhido. Condição em área sem alvo marcado vale para todos os inimigos de pé. Durante o combate, o botão desses efeitos sai do chat. Reforçar, Despertar, Bastião e Mortalha pedem uma escolha e continuam no botão. |
+| Invisível: Camuflagem, Camuflagem de emergência e Pegue-me se puder (pp. 36, 66) | A criatura recebe o efeito Invisível nas rodadas pares, da primeira Crise até o próximo turno dela, ou enquanto a Perseguição estiver abaixo da metade. Os jogadores não conseguem escolhê-la como alvo; o mestre consegue. |
+| Esquivo, Rápido como raio, Espinhos, Fúria sem freio | Sem condições, a esquiva zera o dano. +5 fora do próprio turno. Dano em quem acerta corpo a corpo. Em Crise, imune a tudo menos Furioso. |
+| Contra-ataque automático, Aura inquietante | O ataque livre sai quando ela perde PV, com RA zero. A aura não deixa tirar as duas condições dela. |
+| Condição corrosiva, Formação destrutiva | O dano sai quando a habilidade é usada no último turno da rodada. |
 | Emboscada (p. 36) | Sobe o dado de DES na primeira rodada, até d12. O efeito sai quando a rodada muda ou o combate acaba. |
 | Bônus do Caçador (p. 36) | +5 no ataque normal contra quem está em Crise, contra quem tem a condição escolhida ou contra quem já agiu, conforme a ficha. |
 | Isca (p. 37) | Reage a um ataque corpo a corpo com resultado par. No erro reage na hora, no acerto espera o dano. O ataque livre usa RA zero. |
@@ -44,7 +49,7 @@ As automações leem a receita gravada em cada ficha criada na Forja. Use o mest
 | Desgaste (p. 62) | Em **Mesa**, indique a falha do chefe no teste oposto durante o turno inimigo. |
 | Chamar reforços (p. 64) | Confirme um ou dois soldados por 1 PU e uma ação. Entram os tipos de soldados que já acompanham o chefe. |
 
-**Lembrete na HUD.** Os outros poderes de chefe e as desvantagens aparecem com nome e resumo na ficha. Quando o poder tem hora marcada na rodada, a HUD avisa **usar agora**. O mestre aplica o efeito.
+**Lembrete na HUD.** Os outros poderes de chefe e as desvantagens aparecem com nome e resumo na ficha. Eles vêm marcados com **o mestre aplica** na Forja e **Você aplica** no painel do combate. Quando o poder tem hora marcada na rodada, a HUD avisa **usar agora**. O mestre aplica o efeito.
 
 O dano de Colapso e da Carga catastrófica usa a rotina do ProjectFU 5.0.1. Se ela não estiver disponível, o aviso indica cálculo simplificado com afinidade. Edições diretas de PV não identificam o tipo do dano. Em caso de desconexão durante uma ação, confira recursos, condições e relógios antes de repetir.
 

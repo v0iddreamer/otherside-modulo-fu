@@ -4,13 +4,14 @@ import { partyLevel, hazardDamage, inCrisis } from '../../rules/table.mjs';
 import { MODULE_ID as ID, setting, esc } from '../../util.mjs';
 import { HAZARD_STATUS, outOfFight, isHero, applyHazardDamage } from '../../fu.mjs';
 import { isActiveGM } from '../../core/bus.mjs';
-import { CHEFES, CONDICOES, TIPOS } from './pecas.mjs';
+import { CHEFES, CONDICOES, TIPOS, danoChefe } from './pecas.mjs';
 import { receita, temPeca } from './receita.mjs';
 
 import { members as units } from '../../state/combat.mjs';
 const present=b=>units(b).filter(c=>!outOfFight(c));
 const find=(b,a)=>a && units(b).find(c=>c.actor===a || (a.uuid && c.actor.uuid===a.uuid));
 const recipe=c=>receita(c?.actor);
+const inquietas=r=>{const k=CONDICOES[r.cond]?r.cond:'shaken';return [k,k==='slow'?'weak':'slow'];};
 const skilled=(c,k)=>temPeca(c?.actor,k);
 const boss=c=>recipe(c)?.chefe ?? '';
 const same=(c,t)=>c.faction && t.faction ? c.faction===t.faction : isHero(c)===isHero(t);
@@ -46,9 +47,34 @@ export function enhanced(ctx,b){
 }
 /** Condições que a Aura de sofrimento não deixa ninguém tirar. */
 const suffering=b=>b?.started&&!disabled() ? present(b).filter(c=>boss(c)==='sofrimento').map(c=>recipe(c).cond4) : [];
-const stuck=(b,a,id)=>!!find(b,a)&&suffering(b).includes(id);
-async function status(b,c,id){
-  const a=c.actor;
+/** A Aura inquietante também segura condições, mas não mexe em imunidade. */
+const uneasy=b=>b?.started&&!disabled() ? present(b).filter(c=>skilled(c,'inquieta')).flatMap(c=>inquietas(recipe(c))) : [];
+const stuck=(b,a,id)=>!!find(b,a)&&(suffering(b).includes(id)||uneasy(b).includes(id));
+/** Invisível agora? Rodadas pares (Camuflagem), Perseguição abaixo da metade ou a fuga ao entrar em Crise. */
+export function hidden(b,c){
+  if(!b?.started||disabled()||!c?.actor||outOfFight(c))return false;
+  if(boss(c)==='camufla'&&b.round%2===0)return true;
+  if(boss(c)==='pegue'){
+    const p=Array.from(c.actor.items??[]).find(i=>i.flags?.[ID]?.relogio==='pegue')?.system.progress;
+    if(p&&p.current<p.max/2)return true;
+  }
+  const since=state(c,'vanished');
+  return since!=null&&turn(b,c)<=since;
+}
+/** Inimigos de pé de um ator. */
+export const foesOf=(b,a)=>{const c=find(b,a);return c?present(b).filter(t=>!same(c,t)).map(t=>t.actor):[];};
+/** Fora do alcance de quem está escolhendo alvo? Sem `who`, só diz se está invisível. */
+export const unseen=(b,c,who)=>hidden(b,c)&&(!who||!same(c,who));
+async function veil(a,on){
+  const own=Array.from(a.effects??[]).filter(e=>e.flags?.[ID]?.forgeHidden);
+  if(!on&&own.length)await a.deleteEmbeddedDocuments('ActiveEffect',own.map(e=>e.id));
+  if(on&&!own.length)await a.createEmbeddedDocuments('ActiveEffect',[{
+    name:'Invisível',img:'icons/svg/invisible.svg',statuses:['invisible'],flags:{[ID]:{forgeHidden:true}},
+    description:'<p>Os inimigos não a veem e não podem escolhê-la como alvo.</p>',system:{duration:{event:'endOfScene'}}
+  }]);
+}
+const status=(b,c,id)=>affect(c.actor,id);
+async function affect(a,id){
   if(a.statuses?.has(id) || a.system.immunities?.[id]?.base)return;
   await a.toggleStatusEffect(id,{active:true});
 }
@@ -90,13 +116,15 @@ export async function syncFields(b,removed=[]){
       if(kind==='criseEl'&&state(c,'crisisUsed'))changes.push(affinity(r.par[1],2),affinity(r.par[0],-1));
       if(kind==='defesas'&&!state(c,'crisisUsed')&&!inCrisis(c.actor))changes.push({key:'system.derived.def.value',type:'upgrade',value:String(r.defesa),priority:150});
       if(kind==='adapta'&&state(c,'adaptType'))changes.push(affinity(state(c,'adaptType'),r.nivel>=30?3:2));
+      if(skilled(c,'humor2')&&inCrisis(c.actor))for(const id of Object.keys(CONDICOES))if(id!=='enraged')changes.push(changed('system.immunities.'+id+'.base',true));
       if(healing)changes.push({key:'system.bonuses.incomingRecovery.hp',type:'add',value:'10',priority:20});
       const calm=living.filter(s=>skilled(s,'auraCalma')&&s!==c&&same(c,s)&&state(s,'heard')?.includes(c.id)).map(s=>recipe(s).cond4);
       for(const id of new Set([...aura,...calm]))changes.push(changed('system.immunities.'+id+'.base',!aura.includes(id)));
     }
     await overlay(c.actor,changes);
+    await veil(c.actor,living.includes(c)&&hidden(b,c));
   }
-  for(const a of removed)if(!find(b,a))await overlay(a,[]);
+  for(const a of removed)if(!find(b,a)){await overlay(a,[]);await veil(a,false);}
 }
 /** Cura do próprio poder, com os mesmos ajustes que o sistema aplica (Vida e morte, cura bloqueada). */
 async function restore(actor,amount){
@@ -107,6 +135,7 @@ async function restore(actor,amount){
 const ON_CRISIS=['crise','criseEl','folego','defesas'];
 async function crisis(b,c){
   const kind=boss(c);
+  if(skilled(c,'camuflagem')&&state(c,'vanished')==null&&!outOfFight(c)&&inCrisis(c.actor))await mark(c,'vanished',turn(b,c));
   if(!ON_CRISIS.includes(kind)||state(c,'crisisUsed')||outOfFight(c)||!inCrisis(c.actor))return;
   await mark(c,'crisisUsed',true);
   const r=recipe(c),a=c.actor;
@@ -152,6 +181,40 @@ async function damageAPI(){
     ui.notifications.warn('Dano aplicado de forma simplificada. Confira modificadores e reações na ficha.');
     return null;
   }
+}
+/** Dano fixo de um poder, pela rotina do ProjectFU quando ela existe. */
+export async function strike(source,targets,type,amount,label){
+  const apply=await damageAPI();
+  if(apply)return apply(source,targets,type,amount,label);
+  for(const t of targets)await applyHazardDamage(t,amount,type);
+}
+let effectsAPI;
+/** Condições e efeitos do feitiço ou do ataque. Imune não pega, e quem já tem não recebe de novo. */
+export async function afflict(target,ids,source,item){
+  for(const id of ids){
+    if(CONDICOES[id]){await affect(target,id);continue;}
+    try{
+      effectsAPI??=await Promise.all(['pipelines/effects','helpers/inline-helper'].map(p=>import(foundry.utils.getRoute('systems/projectfu/module/'+p+'.mjs'))));
+      const [{Effects},{InlineSourceInfo}]=effectsAPI;
+      const data=await Effects.getEffectData(id);
+      if(!data)throw Error('Efeito '+id+' não encontrado.');
+      if(Array.from(target.effects??[]).some(e=>e.name===data.name&&!e.disabled))continue;
+      await Effects.applyEffect(target,data,InlineSourceInfo.fromInstance(source,item));
+    }catch(err){
+      console.warn('OtherSide | Forja, efeito',id,err);
+      ui.notifications.warn(`${item.name}: aplique o efeito em ${target.name} pela ficha.`);
+    }
+  }
+}
+/** Habilidades de chefe que gastam o último turno e causam dano: valem ao serem usadas. */
+export async function finisher(b,a,item){
+  const c=find(b,a),kind=boss(c);
+  if(!['corrosivo','formacao'].includes(kind)||item.name!==CHEFES[kind][0])return;
+  const r=recipe(c),k=CONDICOES[r.cond]?r.cond:r.cond4;
+  if(kind==='formacao'&&soldiers(b,c).length<2)return ui.notifications.warn(CHEFES[kind][0]+': precisa de dois soldados aliados em cena.');
+  const targets=present(b).filter(t=>kind==='corrosivo'?t!==c&&t.actor.statuses?.has(k):!same(c,t)).map(t=>t.actor);
+  if(targets.length)await strike(a,targets,r.el,danoChefe({l:r.nivel,forte:r.forte,fraco:r.fraco}),item.name);
+  else ui.notifications.info(`${item.name}: ninguém está ${CONDICOES[k]}.`);
 }
 async function burst(b,c,heavy){
   const level = partyLevel(units(b).filter(isHero).map(t => t.actor));
@@ -280,9 +343,9 @@ export function initPowers(){
     if(gm() && c && e.statuses?.has('guard'))serial(()=>recordGuard(b,c));
   });
   Hooks.on('preDeleteActiveEffect',e=>{
-    const id=suffering(game.combat).find(k=>e.statuses?.has(k));
+    const id=[...suffering(game.combat),...uneasy(game.combat)].find(k=>e.statuses?.has(k));
     if(id&&find(game.combat,e.parent)){
-      ui.notifications.warn(`Aura de sofrimento impede remover ${CONDICOES[id]}.`);return false;
+      ui.notifications.warn(`Uma aura em cena impede remover ${CONDICOES[id]}.`);return false;
     }
   });
   Hooks.on('projectfu.events.damage',ev=>{
@@ -300,6 +363,7 @@ export function initPowers(){
     const c=units(b).find(t=>t.actor.uuid===tag.forgeTarget);
     if(c && (m.author?.isGM||c.actor.testUserPermission?.(m.author,'OWNER')))serial(()=>adaptHit(b,c,tag.forgeType));
   });
+  Hooks.on('updateItem',i=>{if(i.flags?.[ID]?.relogio==='pegue')refresh();});
   const hpChanged=a=>{
     const b=game.combat,c=find(b,a);
     if(!gm()||!b?.started||!c)return;
@@ -315,6 +379,7 @@ export function powerNote(b,c){
   if(actionSpent(b,c))return 'Ação de chefe usada';
   if(charged(b,c))return 'Guarda aprimorada · ataque normal +5, ignora resistência';
   const k=boss(c);
+  if(k!=='camufla'&&hidden(b,c))return (k?CHEFES[k][0]+' · i':'I')+'nvisível, os heróis não podem escolhê-la como alvo';
   if(!k)return '';
   const name=CHEFES[k][0],r=recipe(c),odd=b.round%2;
   const say=text=>name+' · '+text;

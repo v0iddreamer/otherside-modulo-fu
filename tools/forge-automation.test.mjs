@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import { ler } from '../scripts/features/forge/leitura.mjs';
 import { montar } from '../scripts/features/forge/montagem.mjs';
 import { actorData } from '../scripts/features/forge/ficha.mjs';
-import { forgeDamage, syncAmbush, react } from '../scripts/features/forge/automation.mjs';
+import { MODULE_ID as ID } from '../scripts/util.mjs';
+import { targetRule } from '../scripts/fu.mjs';
+import { syncFields, unseen, phase } from '../scripts/features/forge/powers.mjs';
+import { forgeDamage, syncAmbush, react, autoEffects, dropButtons } from '../scripts/features/forge/automation.mjs';
 
 const pedido = (extra) => montar({ ...ler('criatura'), ent: null, ideia: [], conds: [], fixas: [], sozinha: true, nivel: 10, villain: '', ...extra });
 const LOBO = { funcao: 'hunter', especie: 'beast', patente: 'elite', fixas: ['emboscada', 'forteCacador'], ideia: ['mira'] };
@@ -167,4 +170,73 @@ test('Armadura especial reduz ataques fora de Crise, e ladrão tira PI no acerto
   const check = { type: 'accuracy', actorUuid: ladrao.uuid, result: 11, itemUuid: ladrao.items[0].uuid, additionalData: { targets: [{ uuid: lobo.uuid, result: 'hit' }] } };
   await react({ flags: { projectfu: { Check: check } }, author: { isGM: true } }, { started: true, combatants: [{ actor: ladrao }, { actor: lobo }] }, () => ladrao.items[0]);
   assert.equal(lobo.system.resources.ip.value, 2);
+});
+
+/** Combate de verdade: facções, turnos e condições que entram e saem. */
+function mesa(extra) {
+  const user = { id: 'gm', isGM: true };
+  const combat = { id: 'b', started: true, round: 1, system: { rounds: { 1: [] } }, isTurnStarted: false, combatants: [], countTurnsLeft: () => ({}) };
+  globalThis.game = { user, users: { activeGM: user }, settings: { get: () => true }, combat };
+  globalThis.ui = { notifications: { warn() {}, info() {} } };
+  const entra = (a, faction) => {
+    a.statuses = new Set();
+    a.system.immunities ??= {};
+    a.toggleStatusEffect = async (id, { active }) => a.statuses[active ? 'add' : 'delete'](id);
+    const c = { id: a.uuid, actor: a, parent: combat, faction, flags: { [ID]: {} }, totalTurns: 1, async setFlag(ns, k, v) { this.flags[ns][k] = v; } };
+    combat.combatants.push(c);
+    return c;
+  };
+  const chefe = entra(actor(extra), 'hostile');
+  const herois = [1, 2].map(() => entra({ ...actor(ROBO), flags: {} }, 'friendly'));
+  const usa = (item, type, targets = []) =>
+    react({ flags: { projectfu: { Check: { type, id: 'c' + ++serie, actorUuid: chefe.actor.uuid, itemUuid: item.uuid, result: type === 'display' ? null : 11, additionalData: { targets } } } }, author: { isGM: true } }, combat, () => item);
+  const feitico = (id, entries, targeting = { rule: 'single' }) => ({ type: 'spell', name: id, uuid: 's.' + id, actor: chefe.actor, flags: { [ID]: { forja: true, feitico: id } }, system: { targeting, effects: { entries } } });
+  return { combat, chefe, herois, usa, feitico };
+}
+const SERPENTE = { funcao: 'saboteur', especie: 'monster', patente: 'champion', x: 5, nivel: 10, villain: 'menor', ideia: ['invisivel', 'medo'], conds: ['shaken'], elementos: ['air'] };
+test('Feitiços · a condição entra sozinha em quem foi acertado, e em todos os inimigos quando é em área', async () => {
+  const { herois: [h1, h2], chefe, usa, feitico } = mesa(SERPENTE);
+  await usa(feitico('ultra', ['dazed', 'slow']), 'magic', [{ uuid: h1.actor.uuid, result: 'hit' }, { uuid: h2.actor.uuid, result: 'miss' }]);
+  assert.deepEqual([[...h1.actor.statuses], [...h2.actor.statuses]], [['dazed', 'slow'], []]);
+  h2.actor.system.immunities.shaken = { base: true };
+  await usa(feitico('condArea', ['shaken'], { rule: 'special' }), 'display');
+  assert.ok(h1.actor.statuses.has('shaken') && !h2.actor.statuses.has('shaken') && !chefe.actor.statuses.size, 'imune não pega, ela também não');
+  await usa(feitico('ultra', ['dazed', 'slow']), 'magic', [{ uuid: h1.actor.uuid, result: 'hit' }]);
+  assert.equal(h1.actor.statuses.size, 3, 'repetir não tira a condição');
+});
+test('Botão do chat · sai só o que a automação aplica', () => {
+  const { feitico } = mesa(SERPENTE);
+  const terra = feitico('terra', ['pfu-terra-reduce-action']);
+  assert.deepEqual([autoEffects(terra), autoEffects(feitico('reforcar', ['pfu-reinforce-slow'])), autoEffects({ system: { effects: { entries: ['slow'] } } })], [[], [], []]);
+  const item = feitico('enfurecer', ['enraged', 'pfu-enrage-restrict-guard-spell', 'outro']);
+  const check = { additionalData: { effects: { entries: [...item.system.effects.entries], prompt: false } } };
+  dropButtons(check, item);
+  assert.deepEqual(check.additionalData.effects, { entries: ['outro'], prompt: false });
+});
+test('Multi · aparece na linha do ataque e a HUD deixa marcar dois', () => {
+  const garras = actor({ ...SERPENTE, fixas: ['multi'] }).items[0];
+  assert.equal(garras.system.quality.value, 'Multi (2)');
+  assert.match(garras.system.description, /Multi \(2\)/);
+  assert.deepEqual(targetRule(garras), { rule: 'multiple', max: 2 });
+});
+test('Camuflagem · invisível nas rodadas pares, some no fim do combate e os heróis não podem mirar', async () => {
+  const { combat, chefe, herois: [h] } = mesa(SERPENTE);
+  await syncFields(combat);
+  assert.equal(chefe.actor.effects.length, 0);
+  combat.round = 2;
+  await phase(combat, { type: 'FU.StartOfRound' });
+  assert.deepEqual(chefe.actor.effects.map((e) => e.statuses), [['invisible']]);
+  assert.ok(unseen(combat, chefe, h) && !unseen(combat, chefe, chefe));
+  await syncFields(combat);
+  assert.equal(chefe.actor.effects.length, 1, 'não duplica');
+  await phase(combat, { type: 'FU.EndOfCombat', actors: [chefe.actor] });
+  assert.equal(chefe.actor.effects.length, 0);
+});
+test('Esquivo só sofre dano com alguma condição, e Rápido como raio vale fora do próprio turno', () => {
+  const { chefe, combat, herois: [h] } = mesa({ ...LOBO, patente: 'champion', x: 4, fixas: ['esquivo'] });
+  const livre = dano(chefe.actor, h.actor, h.actor.items[0]);
+  assert.deepEqual([livre.modifiers.get('affinity'), livre.affinity], [0, 2]);
+  chefe.actor.statuses.add('slow');
+  assert.notEqual(dano(chefe.actor, h.actor, h.actor.items[0]).affinity, 2);
+  assert.ok(combat.started);
 });

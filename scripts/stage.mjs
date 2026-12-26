@@ -2,7 +2,7 @@ import { Janela } from './features/leque/janela.mjs';
 import { actorKey } from './state/combat.mjs';
 import { canAct, guardOnce } from './features/combat/turns.mjs';
 import { candidates, drawPool, drawTargets, resolveSelection } from './features/combat/targets.mjs';
-import { choosePower, permitted } from './features/forge/powers.mjs';
+import { choosePower, permitted, unseen } from './features/forge/powers.mjs';
 import { openMigration } from './core/migration.mjs';
 import { diagnose } from './core/diagnostics.mjs';
 import { openForge } from './features/forge/ui.mjs';
@@ -1265,6 +1265,11 @@ export class Stage {
     if (!target) return;
     if (p.ids.has(key)) p.ids.delete(key);
     else {
+      const combat = FU.activeCombat();
+      if (!game.user.isGM && unseen(combat, target.c, combat.combatants.get(p.combatantId))) {
+        ui.notifications.warn(`${target.a.name} está invisível.`);
+        return;
+      }
       if (p.max === 1) p.ids.clear();
       if (p.max > 1 && p.ids.size >= p.max) {
         ui.notifications.warn(`No máximo ${p.max} alvos.`);

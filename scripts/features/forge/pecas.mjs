@@ -74,7 +74,7 @@ export const PECAS = {
   vingativo: { n: 'Ataque vingativo', k: 'regra', c: 'brute', faz: 'aomorrer', t: () => `Quando cai a 0 PV, faz o ataque forte contra quem a derrubou (RA zero).` },
   armadura: { n: 'Armadura especial', k: 'regra', c: 'brute', faz: 'blindado', t: () => `Fora de Crise, reduz em 5 o dano de ataques.` },
   emboscada: { n: 'Emboscada', k: 'regra', s: 'hunter', faz: 'emboscada', t: () => `Na primeira rodada, trata DES como um dado maior.` },
-  esquivo: { n: 'Esquivo', k: 'regra', s: 'hunter', faz: 'esquiva invisivel', t: () => `Enquanto não tiver nenhuma condição, não sofre dano.` },
+  esquivo: { n: 'Esquivo', k: 'regra', s: 'hunter', faz: 'esquiva', t: () => `Enquanto não tiver nenhuma condição, não sofre dano.` },
   isca: {
     n: 'Isca do caçador',
     k: 'regra',
@@ -120,7 +120,7 @@ export const PECAS = {
     faz: 'aomorrer',
     t: (c) => `Quando cai, quem estiver sob Enfraquecer perde ${c.fraco} PV.`,
   },
-  tecnica: { n: 'Técnica secreta', k: 'regra', s: 'saboteur', faz: 'invisivel emboscada ilusao', t: () => `Só os alvos percebem o ataque escolhido.` },
+  tecnica: { n: 'Técnica secreta', k: 'regra', s: 'saboteur', faz: 'emboscada ilusao', t: () => `Só os alvos percebem o ataque escolhido.` },
   sombra: { n: 'Sombra da dúvida', k: 'regra', s: 'saboteur', faz: 'medo', t: () => `Heróis com duas ou mais condições não podem invocar Traços nem Laços.` },
   inquieta: {
     n: 'Aura inquietante',
@@ -296,7 +296,7 @@ export const GRUPOS_CHEFE = {
   invocacao: 'Invocação',
   sobrevive: 'Sobrevivência',
 };
-const dano = (c) => (c.l >= 30 ? c.forte : c.fraco);
+export const danoChefe = (c) => (c.l >= 30 ? c.forte : c.fraco);
 export const CHEFES = {
   sofrimento: ['Aura de sofrimento', '', (c) => `Ninguém na cena se livra de ${CONDICOES[c.cond4]}, nem pode ser imune a essa condição.`, 'campo', {}],
   vidaMorte: ['Vida e morte', '', () => `Rodadas ímpares, todos causam +5 de dano. Nas pares, toda cura recupera +10 PV.`, 'campo', {}],
@@ -356,14 +356,14 @@ export const CHEFES = {
   corrosivo: [
     'Condição corrosiva',
     'status',
-    (c) => `No último turno da rodada, quem estiver ${CONDICOES[c.cond] || CONDICOES[c.cond4]} sofre ${dano(c)} de dano de ${TIPOS[c.el]}.`,
+    (c) => `No último turno da rodada, quem estiver ${CONDICOES[c.cond] || CONDICOES[c.cond4]} sofre ${danoChefe(c)} de dano de ${TIPOS[c.el]}.`,
     'destruicao',
     { uso: 'fim' },
   ],
   formacao: [
     'Formação destrutiva',
     'destruir matilha',
-    (c) => `No último turno da rodada, com dois ou mais soldados aliados em cena, causa ${dano(c)} de dano de ${TIPOS[c.el]} em todos os inimigos.`,
+    (c) => `No último turno da rodada, com dois ou mais soldados aliados em cena, causa ${danoChefe(c)} de dano de ${TIPOS[c.el]} em todos os inimigos.`,
     'destruicao',
     { g: 1, uso: 'fim' },
   ],
@@ -498,7 +498,7 @@ export const CHEFES = {
     'sobrevive',
     {},
   ],
-  camufla: ['Camuflagem', 'invisivel esquiva emboscada ilusao', () => `Fica invisível nas rodadas pares.`, 'sobrevive', {}],
+  camufla: ['Camuflagem', 'invisivel esquiva emboscada ilusao', () => `Fica invisível nas rodadas pares: os inimigos não podem escolhê-la como alvo.`, 'sobrevive', {}],
   pegue: [
     'Pegue-me se puder',
     'fuga esquiva invisivel',
@@ -541,4 +541,10 @@ export const DESVANTAGENS = {
     {},
   ],
 };
+/** O que o combate faz sozinho (automation.mjs e powers.mjs). O resto é lembrete: o mestre aplica. */
+const SOZINHO = new Set(
+  ('guarda colapso recupera humor humor2 armadura emboscada isca esquivo relampago camuflagem inquieta espinhos auraCalma auraCura ' +
+    'sofrimento vidaMorte contra crise catastrofe corrosivo formacao binario posturaEl desgaste convoca adapta camufla regenera folego').split(' '),
+);
+export const automatico = (id) => SOZINHO.has(id);
 export const CHEFE_PADRAO = { brute: 'defesas', hunter: 'punir', mage: 'vidaMorte', saboteur: 'corrosivo', sentinel: 'reforcos', support: 'reforcos' };

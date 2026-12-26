@@ -178,5 +178,5 @@ test('Janela · ficha e ajustes escapam o texto do mestre, e o nível segue o gr
   assert.ok(!html.includes('<img'));
   assert.doesNotMatch(html, /undefined|NaN|\[object/);
   assert.deepEqual([1, 5, 7, 12, 15, 16, 60].map(nivelPara), [5, 5, 10, 10, 20, 20, 60]);
-  assert.match(textoAtaque({ multi: 2, efeito: ['deixa Lento'] }), /Até 2 alvos\. Deixa Lento\./);
+  assert.match(textoAtaque({ multi: 2, efeito: ['deixa Lento'] }), /Multi \(2\): até 2 alvos\. Deixa Lento\./);
 });

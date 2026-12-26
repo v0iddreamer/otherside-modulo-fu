@@ -13,6 +13,8 @@ O nível sugerido é o primeiro da tabela dentro da faixa do grupo, do nível de
 
 **Palavra desconhecida.** A Forja diz quais palavras não entendeu e pergunta o que significam. A resposta vale para as próximas criaturas do mundo. Escolher "é só enfeite" ignora a palavra.
 
+**Condições.** Cada ataque e feitiço da mesma criatura traz uma condição diferente. A que você pediu vem primeiro.
+
 **O que não cabe.** Cada função e patente tem um número de escolhas. Quando um pedido fica de fora, a ficha mostra qual foi, em **Não coube na ficha**.
 
 ## Ajustar

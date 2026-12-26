@@ -100,7 +100,7 @@ const IDEIAS = [
     'brute:3',
   ],
   ['emboscada', /\b(embosc\w+|sombras|surpresa|espreit\w+|sorrateir\w+|furtiv\w+|escondid\w+|pelas costas|silencios\w+)\b/, 'hunter:3'],
-  ['invisivel', /\b(invisi\w+|some\b|desaparec\w+|camufl\w+|se esconde|intangivel|atravessa paredes)\b/, 'hunter:2 saboteur:1'],
+  ['invisivel', /\b(invisi\w+|som(e|em)\b|sum(ir|indo)\b|desaparec\w+|transparente\w*|camufl\w+|se esconde|intangivel|atravessa paredes)\b/, 'hunter:2 saboteur:1'],
   ['esquiva', /\b(esquiv\w+|agil|ageis|dificil de acertar|escorregadi\w+|desvi\w+)\b/, 'hunter:2'],
   ['fuga', /\b(foge\w*|fugi\w*|fuga|fuj\w+|covard\w+|escap\w+)\b/, 'hunter:1'],
   ['comandar', /\b(comand\w+|inspir\w+|lider\w*|orden\w+|coorden\w+|encoraj\w+|estrateg\w+|tatic\w+|marca alvos|tamborileir\w+|motiv\w+|instru\w+)\b/, 'support:3'],
@@ -369,7 +369,7 @@ function palavrasChave(texto, padrao = {}) {
   if (
     !ideia.includes('voar') &&
     a &&
-    /^(harpia|morcego|drone|sonda|fada|pixie|anjo|serafim|arcanjo|dragao|draco|serpe|wyvern|grifo|hipogrifo|corvo|gralha|aguia|falcao|gaviao|abelha|vespa|mariposa|borboleta|fenix|gargula|orbe|manticora)/.test(
+    /^(harpia|morcego|drone|sonda|fada|pixie|anjo|serafim|arcanjo|dragao|draco|serpe(?!nt)|wyvern|grifo|hipogrifo|corvo|gralha|aguia|falcao|gaviao|abelha|vespa|mariposa|borboleta|fenix|gargula|orbe|manticora)/.test(
       a.c,
     )
   )

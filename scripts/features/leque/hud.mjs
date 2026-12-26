@@ -78,7 +78,7 @@ export function bar(pct, kind = '', blocks = 10) {
 
 /** Linha da lista da esquerda. */
 export function line(o) {
-  const c = cls('lq-ln', o.big && 'lq-tc', o.on && 'lq-al', o.ko && 'lq-ko', o.pick && 'lq-pick', o.act && 'lq-clica');
+  const c = cls('lq-ln', o.big && 'lq-tc', o.on && 'lq-al', o.ko && 'lq-ko', o.veil && 'lq-veu', o.pick && 'lq-pick', o.act && 'lq-clica');
   return `<div class="${c}"${o.unit ? ` data-unit="${esc(o.unit)}"` : ''}${o.act || o.x || o.il ? press(o) : ''}${o.title ? ` title="${esc(o.title)}"` : ''}>
     <b class="lq-nome">${esc(upper(o.name))}</b>${o.mark ? `<q>${esc(o.mark)}</q>` : o.note ? `<small>${esc(o.note)}</small>` : ''}${o.html ?? ''}</div>`;
 }
