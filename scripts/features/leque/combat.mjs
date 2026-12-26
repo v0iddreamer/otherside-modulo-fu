@@ -66,6 +66,18 @@ function foeLine(S, c, tier, marks) {
   });
 }
 
+/** O passo da rotina para este turno e o do turno seguinte da mesma criatura. */
+function routine(S, foe) {
+  const { combat, state } = S;
+  const info = FU.turnInfo(combat, foe, state);
+  const next = info.left > 1 ? { round: combat.round, left: info.left - 1 } : { round: num(combat.round) + 1, left: info.total };
+  const step = ({ round, left }) => nextMove({ round, combatants: combat.combatants }, foe, { total: info.total, left });
+  const say = (move) => (move ? (move.cat === 'guard' ? CMDS.guard : move.name).toLocaleUpperCase('pt-BR') : '');
+  const now = say(step({ round: combat.round, left: info.left }));
+  const then = say(step(next));
+  return now ? `<p class="lq-rotina"><b>${esc(now)}</b>${then ? `<span>DEPOIS: ${esc(then)}</span>` : ''}</p>` : '';
+}
+
 /** Linhas só do mestre: poderes da criatura da vez, reações pendentes e a rotina escrita na Forja. */
 function gmLines(S, foe) {
   const out = reactions(S.combat).map((it) => line({ ...it, name: it.label, note: 'REAÇÃO ▶' }));
@@ -75,6 +87,8 @@ function gmLines(S, foe) {
   const draw = S.picking?.draw;
   const notes = [forged?.draft?.routine, ...(forged?.notes ?? []), forged?.draft?.manual].filter(Boolean);
   const said = [draw && `${draw.note} ${draw.warn ?? ''}`, ...notes].filter(Boolean).map((x) => `<p>${esc(x)}</p>`).join('');
+  const tip = locked(S.combat, foe) || actionSpent(S.combat, foe) ? '' : routine(S, foe);
+  if (tip) out.push(`<div class="lq-ln lq-tc lq-texto"><b>SUGESTÃO DA ROTINA</b>${tip}</div>`);
   if (powers || said) out.push(`<div class="lq-ln lq-tc lq-texto"><b>SÓ PARA VOCÊ</b>${powers}${said}</div>`);
   return out;
 }

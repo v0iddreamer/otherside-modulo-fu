@@ -618,6 +618,8 @@
 #lq-st .lq-texto > b { display: block; padding: 0; font-size: 30px; color: var(--lq-nb); -webkit-text-stroke: 0; }
 #lq-st .lq-texto:before { background: var(--lq-k); }
 #lq-st .lq-texto p { font-size: 27px; color: #fff; }
+#lq-st .lq-rotina b { display: block; padding: 0; font-size: 34px; color: #fff; -webkit-text-stroke: 0; }
+#lq-st .lq-rotina span { display: block; font-size: 25px; color: #d5d0ee; }
 .lq-nota { font: 27px/1.05 'OSC VT'; color: #e4e0fa; }
 #lq-st .lq-botao { display: inline-block; width: auto; height: auto; min-height: 0; margin: 5px 6px 3px 0; padding: 4px 14px 7px; border: 0; border-radius: 0; background: var(--lq-p); color: var(--lq-k); font: 29px/1 'OSC Jersey'; }
 #lq-st .lq-botao:disabled { background: #5b5670; color: #d2cdf0; }

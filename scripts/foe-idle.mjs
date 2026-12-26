@@ -115,7 +115,7 @@ function outline(t, m, on, show) {
   try {
     if (!r) {
       r = { ...bakeRing(tex, ringColor()), tex };
-      t.addChild(r.sprite);
+      t.addChildAt(r.sprite, 0); // atrás dos ícones de efeito e das barras do token
       rings.set(id, r);
     }
     const s = r.sprite;

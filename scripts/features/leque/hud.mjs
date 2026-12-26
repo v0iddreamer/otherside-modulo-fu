@@ -507,9 +507,9 @@ export const Leque = {
     const paper = this.style.paper;
     const ribs = subs.map((x, i) => {
       const el = element(x.el);
-      return `<span class="${cls('lq-rib', x.no && 'lq-no', x.on && 'lq-esc', el && 'lq-el')}" data-i="${i}"${x.off ? '' : press(x)}>${el?.html ?? ''}<b>${esc(upper(x.label))}</b>${x.small ? `<small>${esc(x.small)}</small>` : ''}</span>`;
+      return `<span class="${cls('lq-rib', x.no && 'lq-no', x.on && 'lq-esc', el && 'lq-el')}" data-i="${i}"${x.off ? '' : press(x)}>${el?.html ?? ''}<b>${esc(upper(x.label))}</b>${x.small ? `<small>${esc(upper(x.small))}</small>` : ''}</span>`;
     }).join('');
-    const cmds = fan.items.map((x, i) => `<div class="${cls('lq-cmd', x.end && 'lq-end', x.dim && 'lq-fraco')}" data-i="${i}"${x.subs || x.off ? ' role="button" tabindex="0"' : press(x)}${x.title ? ` title="${esc(x.title)}"` : ''}>${fan.gm && this.style === STYLES.pinceladas ? glyph(x) : ''}<b>${paper ? letters(upper(x.label)) : esc(upper(x.label))}</b>${x.small ? `<small>${esc(x.small)}</small>` : ''}</div>`).join('');
+    const cmds = fan.items.map((x, i) => `<div class="${cls('lq-cmd', x.end && 'lq-end', x.dim && 'lq-fraco')}" data-i="${i}"${x.subs || x.off ? ' role="button" tabindex="0"' : press(x)}${x.title ? ` title="${esc(x.title)}"` : ''}>${fan.gm && this.style === STYLES.pinceladas ? glyph(x) : ''}<b>${paper ? letters(upper(x.label)) : esc(upper(x.label))}</b>${x.small ? `<small>${esc(upper(x.small))}</small>` : ''}</div>`).join('');
     const el = this.els.fan;
     const opened = this._shown !== `${fan.key}|${s.i}` || !this.root.classList.contains('lq-open');
     if (el._h !== ribs + cmds) {
@@ -655,8 +655,8 @@ export const Leque = {
   _inform(x, top, ribs) {
     // o dano a aplicar usa o mesmo lugar e vem primeiro
     if (!Mover.moved('ap') && this.host.querySelector('.osc-ap:not([hidden])')) x = null;
-    const said = [x?.no && x.why ? `<p class="lq-falta">${esc(x.why)}</p>` : '', x?.sum && x.sum !== x.text ? `<p class="lq-soma">${esc(x.sum)}</p>` : '', x?.text ? `<p>${esc(x.text)}</p>` : ''].join('');
-    const fresh = this._set('info', said ? `<div class="lq-info"><h4>${esc(x.label)}${x.cost || x.small ? `<small>${esc(x.cost || x.small)}</small>` : ''}</h4><div>${said}</div></div>` : '');
+    const said = [x?.no && x.why ? `<p class="lq-falta">${esc(x.why)}</p>` : '', x?.sum && x.sum !== x.text ? `<p class="lq-soma">${esc(upper(x.sum))}</p>` : '', x?.text ? `<p>${esc(x.text)}</p>` : ''].join('');
+    const fresh = this._set('info', said ? `<div class="lq-info"><h4>${esc(upper(x.label))}${x.cost || x.small ? `<small>${esc(upper(x.cost || x.small))}</small>` : ''}</h4><div>${said}</div></div>` : '');
     if (!said) return;
     const { info, ctr } = this.els;
     info.classList.toggle('lq-estreita', !ctr.hidden);
