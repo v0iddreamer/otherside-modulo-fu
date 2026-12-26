@@ -874,14 +874,12 @@ body.osc-leque-aberto :is(#chat-notifications, .chat-notifications) { translate:
 
 /* ---- 0.15.0: Pinceladas, o menu do mestre com o mesmo acabamento do menu do herói ---- */
 .lq-pinceladas.lq-m-mestre #lq-hz { transform: scale(.62); }
-.lq-pinceladas.lq-m-mestre.lq-figura #lq-hz { transform: scale(.7); bottom: 0; }
 .lq-pinceladas.lq-m-mestre #lq-hero { display: block; }
 .lq-pinceladas.lq-m-mestre #lq-art .lq-tx { opacity: 1; }
 .lq-pinceladas.lq-m-mestre .lq-kk { background: var(--lq-k); }
 .lq-gl { flex: none; width: 44px; height: 44px; margin-right: 14px; overflow: visible; color: var(--lq-p); stroke: var(--lq-k); stroke-width: 5px; paint-order: stroke fill; }
 .lq-cmd.lq-on .lq-gl { width: 38px; height: 38px; }
 .lq-cmd.lq-fraco .lq-gl { opacity: .5; }
-.lq-fera { position: absolute; left: 40px; bottom: 150px; width: 560px; height: 640px; object-fit: contain; object-position: 50% 100%; }
 .lq-emb { position: absolute; left: 130px; bottom: 210px; width: 440px; height: 440px; display: grid; place-items: center; color: var(--lq-p); }
 .lq-emb svg { width: 290px; height: 290px; transform: rotate(-6deg); }
 .lq-pinceladas.lq-m-mestre .lq-plV b { color: var(--lq-p); text-shadow: none; }

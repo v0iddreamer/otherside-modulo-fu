@@ -330,7 +330,7 @@ export const Leque = {
     const boss = !!fan?.gm;
     this.root.dataset.lqTx = texture;
     this.root.dataset.cena = mode ?? '';
-    const name = cls('lq-cp lq-esp', `lq-${style}`, THEMED.has(style) && 'lq-tm', `lq-t-${v.scene ?? mode ?? 'mesa'}`, boss && 'lq-m-mestre', fan?.figure && 'lq-figura', fan?.so && 'lq-so', gm && 'lq-gm', setting('reduceFx') === true && 'lq-calmo', this.root.classList.contains('lq-open') && 'lq-open');
+    const name = cls('lq-cp lq-esp', `lq-${style}`, THEMED.has(style) && 'lq-tm', `lq-t-${v.scene ?? mode ?? 'mesa'}`, boss && 'lq-m-mestre', fan?.so && 'lq-so', gm && 'lq-gm', setting('reduceFx') === true && 'lq-calmo', this.root.classList.contains('lq-open') && 'lq-open');
     if (this.root.className !== name) this.root.className = name;
     const own = boss ? null : toneOf(fan?.hero);
     for (const [k, v] of [['--lq-p', own], ['--lq-borda', own && outlineFor(own)], ['--lq-sobre', own && inkOn(own)]]) {
@@ -469,11 +469,11 @@ export const Leque = {
     }
     // o retrato e a placa de quem decide
     const a = fan.gm ? null : fan.hero;
-    const own = fan.gm && this.style === STYLES.pinceladas; // as Pinceladas dão figura também ao menu do mestre
+    const own = fan.gm && this.style === STYLES.pinceladas; // as Pinceladas dão símbolo e placa também ao menu do mestre
     const art = a ? fan.art ?? artOf(a) : '';
     const face = a && eyesOf(a);
     const img = a && !this.style.eye ? `<img class="lq-arte" src="${esc(art)}"${frameAttr(a, FLAG_FRAME_LEQUE)}${face ? ` data-rosto="${face.x},${face.y},${face.h}"` : ''} alt="">` : '';
-    const shown = img || (own ? (fan.figure ? `<img class="lq-fera" src="${esc(fan.figure)}" alt="">` : emblem()) : '');
+    const shown = img || (own ? emblem() : '');
     if (hero._h !== shown) {
       hero.innerHTML = shown;
       hero._h = shown;
@@ -481,7 +481,7 @@ export const Leque = {
     }
     const identity = a ? identityOf(a) : '';
     const plate = a ? `<div class="lq-plV" data-id="${esc(fan.id ?? a.id)}" data-actor="${esc(a.id)}"><small>${esc(fan.small ?? 'Vez de')}</small><b class="lq-nome">${esc(upper(a.name))}</b>${identity ? `<i>${esc(identity)}</i>` : ''}</div>`
-      : own ? `<div class="lq-plV"><small>${esc(fan.figure ? 'Vez de' : 'Ferramentas do')}</small><b class="lq-nome">${esc(upper(fan.figure ? fan.name : 'Mestre'))}</b></div>` : '';
+      : own ? `<div class="lq-plV"><small>${esc(fan.name ? 'Vez de' : 'Ferramentas do')}</small><b class="lq-nome">${esc(upper(fan.name ?? 'Mestre'))}</b></div>` : '';
     if (pl._h !== plate) {
       pl.innerHTML = plate;
       pl._h = plate;
@@ -636,7 +636,7 @@ export const Leque = {
 
   /** Escala do leque (a mesma de #lq-hz no CSS). */
   _zoom() {
-    return this._fan.gm && !(this._fan.figure && this.style === STYLES.pinceladas) ? 0.62 : 0.7;
+    return this._fan.gm ? 0.62 : 0.7;
   },
 
   /** Quanto subir as opções (borda esquerda x, última em y) para não caírem em cima dos cartões do grupo. */
