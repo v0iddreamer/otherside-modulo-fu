@@ -8,6 +8,10 @@ O sorteio é uma ferramenta de preparação. Os habitats sugeridos e a composiç
 
 Para perigos e descobertas, consulte o Livro Básico, pp. 106–109 e 264. O mestre escolhe a resposta à situação. O painel não cria combate obrigatório nem calcula uma parcela de recompensa por descoberta.
 
+## Criar na hora
+
+Em **Preparar combate**, digite o que os jogadores inventaram e use **Criar monstro**: a busca vira a frase da [Forja](FORJA.md), e a lista volta com heróis, quantidades e a criatura nova marcada. Na proposta de encontro da viagem, a primeira criatura criada toma o lugar do sorteio e as próximas se juntam a ela.
+
 ## Revisar um bioma
 
 Abra **Criaturas** para conferir as fichas do lugar. A lista separa as criaturas na faixa do grupo das demais. A busca só filtra a exibição. Desmarque as fichas que deseja excluir e salve antes de trocar de terreno. O total disponível para sorteio também considera a dificuldade e o custo de cada ficha em soldados.

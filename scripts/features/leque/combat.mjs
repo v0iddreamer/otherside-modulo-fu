@@ -7,6 +7,7 @@ import { MODULE_ID, esc, num, setting, streamOn } from '../../util.mjs';
 import * as FU from '../../fu.mjs';
 import { actorKey } from '../../state/combat.mjs';
 import { powerControls, permitted, locked, charged, actionSpent, mustCharge, reactions } from '../forge/powers.mjs';
+import { nextMove } from '../forge/rotina.mjs';
 import { Leque, heroCard, hitBand, line, bar, percent } from './hud.mjs';
 
 const CMDS = { attack: 'ATACAR', skills: 'HABILIDADE', spells: 'MAGIA', items: 'ITEM', guard: 'GUARDA', actions: 'AÇÕES' };
@@ -42,19 +43,6 @@ function option(actor, x, { act, tag = '' }) {
 }
 
 const none = (text) => ({ label: 'NADA AQUI', text, off: true, no: true });
-
-/** Sugestão da rotina escrita na Forja: a mesma conta do painel original. */
-function suggestion(combat, c, info) {
-  const draft = c.actor.getFlag?.(MODULE_ID, 'forge')?.draft;
-  if (!draft) return null;
-  const seq = draft.sequence?.toUpperCase().replace(/[ ,→-]/g, '') ?? '';
-  const turn = (Math.max(1, combat.round) - 1) * info.total + Math.min(info.total - 1, Math.max(0, info.total - info.left));
-  const move = (FU.inCrisis(c.actor) && draft.crisisMove) || seq[turn % seq.length];
-  if (move === 'G') return { cat: 'guard' };
-  if (move === 'M') return { cat: 'spells', name: draft.spell };
-  if (move === 'F') return { cat: 'attack', name: draft.strong || 'Ataque forte' };
-  return move === 'N' ? { cat: 'attack', name: draft.attack || 'Ataque normal' } : null;
-}
 
 /* ------------------------------------------------------------------ criaturas e grupo */
 function foeLine(S, c, tier, marks) {
@@ -221,7 +209,7 @@ function foeFan(S, c, info) {
   const end = { act: 'end', id: c.id, label: 'ENCERRAR TURNO', end: true };
   const fan = { key: `criatura:${c.id}`, ...figure(c) };
   if (FU.outOfFight(c) || locked(combat, c) || actionSpent(combat, c) || mustCharge(combat, c)) return { ...fan, items: [end] };
-  const tip = suggestion(combat, c, info);
+  const tip = nextMove(combat, c, info);
   const loaded = charged(combat, c);
   const cats = loaded ? ['attack'] : ['attack', 'skills', 'spells', 'guard', 'actions'];
   const items = [];

@@ -335,6 +335,53 @@ async function main(){
     await p.waitForTimeout(200);
     assert.deepEqual(await broken(p,'.osc-pz'),[]);
   });
+  for(const [i,style] of ['pinceladas','pixel','olhar','colagem','constelacao'].entries())run(`Forja no tema ${style}`,{style,role:'mestre',texture:['giz','seca'][i]??'seca',...(i%2?{width:2560,height:1600}:{})},async p=>{
+    await mesa.dialogs(p);
+    await npcs(p);
+    await mesa.forja(p);
+    const certa=async nome=>{
+      const bad=await broken(p,'.os-forja');
+      const r=await p.evaluate(()=>{const b=document.querySelector('.osc-janela').getBoundingClientRect();return b.top<0||b.bottom>innerHeight+1?`${b.top} a ${b.bottom}`:''});
+      assert.deepEqual([...bad,r],[''],nome);
+    };
+    // do Preparar combate para a Forja, com a busca virando a frase, e de volta com a criatura marcada
+    p.evaluate(()=>{mesa.roster()});
+    await p.waitForSelector('.os-cri');
+    await p.click('.os-cri:has-text("Black Wolf") button');
+    await p.fill('.os-roster [type=search]','sapo que borbulhifica e cospe veneno');
+    await p.click('[data-criar]');
+    await p.waitForSelector('.os-forja .fj-ficha h3');
+    assert.match(await p.innerText('.fj-ficha h3'),/sapo/i);
+    await p.waitForTimeout(150);
+    await certa('ficha pronta');
+    await p.selectOption('[data-palavra]','area');
+    assert.equal(await p.evaluate(()=>config.forjaPalavras.borbulhifica),'area');
+    await p.locator('.fj-ajustes details').evaluateAll(l=>l.forEach(d=>(d.open=true)));
+    await p.waitForTimeout(150);
+    await certa('ajustes abertos');
+    const ms=await p.evaluate(()=>{const b=document.querySelector('.fj-ajustes [data-k=ideia][data-v=voar]'),t=performance.now();b.click();return performance.now()-t});
+    assert.ok(ms<400,`ajuste levou ${Math.round(ms)} ms`);
+    assert.equal(await p.getAttribute('.fj-ajustes [data-k=ideia][data-v=voar]','aria-pressed'),'true');
+    await p.selectOption('[data-s=patente]','elite');
+    await p.fill('[data-nome]','Sapo Rei');
+    await p.fill('[data-copias]','2');
+    await p.click('[data-action=usar]');
+    await p.waitForSelector('.os-cri');
+    assert.deepEqual(await p.evaluate(()=>[fichas.length,fichas[0].name,fichas[0].system.rank.value]),[1,'Sapo Rei','elite']);
+    assert.match(await p.innerText('.os-grupo'),/Black Wolf[^]*Sapo Rei|Sapo Rei[^]*Black Wolf/);
+    await p.click('[data-action=ok]');
+    await p.waitForFunction(()=>window.started);
+    assert.equal(await p.evaluate(()=>started.actors.length),3);
+    // reabrir a ficha mostra o mesmo pedido
+    p.evaluate(()=>{mesa.forja({},fichas[0])});
+    await p.waitForSelector('[data-action=gravar]');
+    assert.equal(await p.innerText('.fj-ficha h3'),'Sapo Rei');
+    await p.click('[data-action=fechar]');
+    // NPC de fora só muda de nível
+    p.evaluate(()=>{mesa.forja({},game.actors.find(a=>a.name==='Acolyte'))});
+    await p.waitForSelector('.os-adapta');
+    assert.deepEqual(await broken(p,'.os-adapta'),[]);
+  });
   const VARIANTS={pixel:['bits','janela','portatil','terminal'],olhar:['lamina','manga','aco','raio'],colagem:['creme','caderno','jornal','kraft','papelpreto'],constelacao:['noite','aurora','eclipse','carta']};
   for(const [style,list] of Object.entries(VARIANTS))for(const [i,variant] of list.entries())run(`variação ${style} ${variant}`,{style,variant,palette:['cerejeira','abismo','osso','nanquim','veneno'][i],role:'jogador',foes:'grupo'},async p=>{
     const bad=[];
@@ -407,7 +454,7 @@ async function main(){
       await c.startCombat();
     });
     await p.waitForSelector('#osc-prep [data-do=release]');
-    assert.equal(await p.locator('#osc-prep [data-do=forge]').count(),0,'Forja desligada');
+    assert.equal(await p.locator('#osc-prep [data-do=forge]').count(),1,'a Forja abre daqui');
     assert.match(await p.evaluate(()=>getComputedStyle(document.querySelector('#osc-prep')).webkitMaskBoxImageSource),/giz-carta/,'a janela veste a textura da mesa');
     assert.equal(await p.locator('#lq-st').isVisible(),false,'menu do mestre atrás do painel');
     await p.click('[data-do=release]');

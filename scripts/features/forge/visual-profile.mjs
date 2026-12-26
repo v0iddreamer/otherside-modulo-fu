@@ -1,5 +1,5 @@
 import { fold, profiles, profileOf } from './catalog.mjs';
-import { species } from './rules.mjs';
+import { ESPECIE as species } from './tabelas.mjs';
 import { suggestions } from './art.mjs';
 
 // Nomes da distribuição dos artistas. Uma pista de arte nunca altera uma ficha salva.
@@ -95,19 +95,4 @@ export function recommend({entries,cfg},result){
   const inArea=ranked.some(({e})=>area&&e.themes.includes(area)&&(!exact||e.element===element));
   return ranked.filter(({e})=>(!exact||e.element===element)&&
     (cfg.mode==='free'||!inArea||e.themes.includes(area))).sort((a,b)=>b.score-a.score).slice(0,6).map(x=>x.e);
-}
-
-// Seleciona um perfil compatível com a coleção antes de recorrer à tabela geral.
-export function byEnvironment(data,theme,previous,lockedSpecies){
-  const area=theme==='bosque'?'floresta':theme;
-  const options=[];
-  for(const e of data.entries){
-    if(!e.profile||!e.themes.includes(area)||(lockedSpecies&&e.profile.species!==lockedSpecies))continue;
-    const index=options.findIndex(x=>x.profile===e.profile);
-    if(index<0)options.push(e);
-    else if(options[index].extra&&!e.extra)options[index]=e;
-  }
-  if(!options.length)return 'Criatura';
-  const last=options.findIndex(e=>e.profile.name===previous);
-  return options[(last+1)%options.length].concept;
 }

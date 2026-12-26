@@ -17,21 +17,35 @@ Esta revisão cobre decisões de jogo tomadas pelo módulo. As páginas são as 
 
 ## Forja de Criaturas em combate
 
-As automações leem a receita de cada ficha criada na Forja. Não interpretam texto livre. Use o mestre ativo e os comandos do módulo. A ficha e as macros externas podem ignorar as restrições da HUD. Os números de página abaixo são do Bestiário I.
+As automações leem a receita gravada em cada ficha criada na Forja. Use o mestre ativo e os comandos do módulo: a ficha e as macros externas podem ignorar as restrições da HUD. As páginas são do Bestiário I.
 
-| Poder | Comportamento e teste sugerido |
+**Acontece sozinho**
+
+| Poder | Comportamento |
 |---|---|
-| Colapso, Guarda aprimorada e Recuperação (pp. 32–33) | O erro em todos os alvos do ataque forte avança uma seção. A sexta dispara dano de gelo uma vez. Após Guarda, o próximo turno prioriza o ataque normal com +5 e ignora Resistência. Ao terminar um turno com três condições ou mais, o combatente se livra delas, respeitando a Aura de sofrimento. |
-| Caçador (pp. 36–37) | Depois do ataque forte com restrição, a HUD e a reação Isca ficam bloqueadas até o fim do próximo turno da própria criatura, mesmo se ela agir várias vezes na rodada. |
-| Aura tranquilizadora (p. 49) | Em **Alcance da aura** ou **Mesa**, marque os aliados que veem ou ouvem a sentinela. Atualize a lista quando a percepção mudar. A ficha recebe imunidade temporária a Lento. |
-| Vida e morte e Aura de sofrimento (p. 55) | +5 ao dano em rodadas ímpares e +10 à recuperação de PV nas pares. A aura impede remover Lento e suspende a imunidade durante o campo. |
-| Crise (p. 56) | Na primeira entrada em Crise, os inimigos presentes sofrem Lento. Recuperar PV e voltar à Crise não repete o disparo. |
-| Catástrofe (p. 58) | No último turno da rodada, confirme a ação. Cada soldado aliado perde até 30 PM. Ao atingir 100 pontos, o contador zera e os inimigos recebem dano forte de gelo. Só quem perde PV sofre Lento. |
-| Fogo e gelo (p. 60) e Adaptação (p. 66) | O primeiro alterna vulnerabilidade e imunidade por rodada. O segundo usa o tipo do último dano identificado no chat do ProjectFU que retirou PV. Até o nível 29 concede imunidade, a partir do 30 concede absorção. |
-| Desgaste (p. 62) | Em **Mesa**, indique a falha do chefe no teste oposto durante o turno inimigo. O sistema aplica Lento ou, se o alvo já estava Lento, Fraco. |
-| Reforços (p. 64) | Confirme um ou dois soldados por 1 PU e uma ação. O módulo reserva a quantidade até o fim da rodada e sorteia entre os tipos de soldados acompanhantes. Mantenha os atores originais no mundo. O limite considera o número de turnos de um encontro difícil. |
+| Condição ao acertar, Roubar PM, ladrão de PI | Aplicados no acerto do ataque da ficha. |
+| Emboscada (p. 36) | Sobe o dado de DES na primeira rodada, até d12. O efeito sai quando a rodada muda ou o combate acaba. |
+| Bônus do Caçador (p. 36) | +5 no ataque normal contra quem está em Crise, contra quem tem a condição escolhida ou contra quem já agiu, conforme a ficha. |
+| Isca (p. 37) | Reage a um ataque corpo a corpo com resultado par. No erro reage na hora, no acerto espera o dano. O ataque livre usa RA zero. |
+| Ataque forte de Caçador e de Sabotador (pp. 37 e 45) | O primeiro bloqueia a criatura na HUD até o fim do próximo turno. O segundo impede o alvo de recuperar PV até o fim do próximo turno dele. |
+| Guarda aprimorada, Recuperação e Colapso (pp. 32–33) | Depois de se guardar, o ataque normal ganha +5 e ignora Resistência. Com três condições ou mais no fim do turno, a criatura se livra delas. O erro em todos os alvos do ataque forte avança o relógio de seis partes, que causa dano ao encher. |
+| Armadura especial e Mau humor | Reduz o dano fora de Crise; aumenta o ataque normal em Crise. |
+| Vida e morte, Aura de sofrimento, Crises, Segundo fôlego, Defesas temporárias, Regeneração | Dano, cura, condições, defesa e afinidades mudam na rodada certa ou na primeira entrada em Crise. |
+| Elementos opostos, Postura elemental, Crise elemental, Afinidades adaptáveis | As afinidades da ficha trocam por um efeito temporário, sem apagar as originais. |
+| Relógio da ruína e Contagem regressiva | Avançam no fim da rodada. Ao encher, o mestre recebe o aviso e aplica o resultado. |
 
-A Forja usa as variantes indicadas na ficha, incluindo gelo e Lento onde o livro oferece escolhas. O dano de Colapso e Catástrofe usa a rotina de dano do ProjectFU 5.0.1. Se o sistema não disponibilizar essa rotina, o aviso indica cálculo simplificado com afinidade. Confira os demais modificadores e reações. Edições diretas de PV não identificam o tipo do dano. Em caso de desconexão durante uma ação, confira recursos, condições e relógios antes de repetir.
+**Pede a confirmação do mestre**
+
+| Poder | Comportamento |
+|---|---|
+| Aura tranquilizadora (p. 49) | Em **Alcance da aura**, marque os aliados que veem ou ouvem a sentinela. |
+| Carga catastrófica (p. 58) | No último turno da rodada, confirme a ação. Cada soldado aliado perde até 30 PM. Ao chegar a 100 pontos, os inimigos recebem o dano. |
+| Desgaste (p. 62) | Em **Mesa**, indique a falha do chefe no teste oposto durante o turno inimigo. |
+| Chamar reforços (p. 64) | Confirme um ou dois soldados por 1 PU e uma ação. Entram os tipos de soldados que já acompanham o chefe. |
+
+**Lembrete na HUD.** Os outros poderes de chefe e as desvantagens aparecem com nome e resumo na ficha. Quando o poder tem hora marcada na rodada, a HUD avisa **usar agora**. O mestre aplica o efeito.
+
+O dano de Colapso e da Carga catastrófica usa a rotina do ProjectFU 5.0.1. Se ela não estiver disponível, o aviso indica cálculo simplificado com afinidade. Edições diretas de PV não identificam o tipo do dano. Em caso de desconexão durante uma ação, confira recursos, condições e relógios antes de repetir.
 
 ## Viagem e locais
 

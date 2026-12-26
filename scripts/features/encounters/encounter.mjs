@@ -173,6 +173,18 @@ export const Encounters = {
     };
   },
 
+  /**
+   * A criatura feita na Forja toma o lugar do sorteio nesta proposta. Uma segunda entra junto da primeira,
+   * e Sortear de novo volta às fichas do lugar.
+   */
+  withForged(enc, actor, copies = 1) {
+    const prof = npcProfile(actor);
+    const mine = enc.entries.filter((e) => e.forja);
+    const one = { uuid: actor.uuid, name: actor.name, img: actor.img, rank: prof.rank, soldiers: prof.soldiers, from: prof.level, to: prof.level, note: '', forja: true };
+    const entries = [...mine, ...Array.from({ length: copies }, () => ({ ...one }))];
+    return { ...enc, diff: enc.diff ?? 'normal', budget: enc.budget ?? enc.nPC, entries, turns: entries.reduce((s, e) => s + e.soldiers, 0), repeated: false, filters: null };
+  },
+
   async _folder() {
     return game.folders.find((f) => f.type === 'Actor' && f.name === FOLDER)
       ?? CONFIG.Folder.documentClass.create({ name: FOLDER, type: 'Actor', color: '#ff2bd6' });
@@ -223,7 +235,7 @@ export const Encounters = {
   html(enc, placeLabel) {
     if (!enc) return '';
     const head = `<div class="osc-xk">ENCONTRO · ${esc(placeLabel)} · ${enc.night ? 'NOITE' : 'DIA'}</div>
-      <div class="osc-xev-btns">${forgeOn()?'<button class="osc-xb sm" data-x="forge">FORJA</button>':''}<button class="osc-xb sm" data-x="enc-settings">${ranges[enc.threat]??ranges.normal} · ${sources[enc.origin]??sources.all} · +${enc.allies??0} aliados</button><button class="osc-xb sm" data-x="enc-theme">TEMA · ${THEMES[enc.theme?.id] ?? 'Seguir o terreno'}${enc.theme?.id && enc.theme.strict?' + terreno':''}</button>
+      <div class="osc-xev-btns">${forgeOn()?'<button class="osc-xb sm" data-x="forge">CRIAR MONSTRO</button>':''}<button class="osc-xb sm" data-x="enc-settings">${ranges[enc.threat]??ranges.normal} · ${sources[enc.origin]??sources.all} · +${enc.allies??0} aliados</button><button class="osc-xb sm" data-x="enc-theme">TEMA · ${THEMES[enc.theme?.id] ?? 'Seguir o terreno'}${enc.theme?.id && enc.theme.strict?' + terreno':''}</button>
       ${enc.theme?.id?'<button class="osc-xb sm" data-x="enc-theme-list">Editar tema</button>':''}</div>`;
     const diffs = Object.entries(DIFFS).map(([k, d]) => `<button class="osc-xb sm ${enc.diff === k ? 'on' : ''}" data-x="enc-diff" data-v="${k}">${d.label}</button>`).join('');
     if(!enc.diff) return `<div class="osc-xenc">${head}<div class="osc-xenc-meta">Escolha a dificuldade · ${enc.nPC} PJ · nível ${enc.group}</div><div class="osc-xev-btns">${diffs}</div></div>`;
@@ -237,7 +249,7 @@ export const Encounters = {
       <div class="osc-xenc-meta">Grupo nv ${enc.group} · ${enc.nPC} PJ${enc.nPC > 1 ? 's' : ''} · ${ranges[enc.threat]??ranges.normal} · ${enc.turns}/${enc.budget} soldados (turnos inimigos)</div>
       <div class="osc-xev-btns">${diffs}</div>
       ${enc.filters?`<details class="osc-xenc-meta"><summary>Como o sorteio filtrou as fichas</summary>${enc.filters.map(([name,n])=>esc(name)+' · '+Number(n)).join('<br>')}</details>`:''}
-      <div class="osc-xenc-meta">${enc.poolSize} de ${enc.total} fichas disponíveis para o sorteio${enc.repeated?' · Única formação possível':''}</div>
+      ${enc.filters?`<div class="osc-xenc-meta">${enc.poolSize} de ${enc.total} fichas disponíveis para o sorteio${enc.repeated?' · Única formação possível':''}</div>`:''}
       <div class="osc-xenc-list">${rows}</div>
       <div class="osc-xev-btns">
         <button class="osc-xb sm" data-x="enc-re">SORTEAR DE NOVO</button>

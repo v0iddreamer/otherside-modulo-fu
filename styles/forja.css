@@ -1,0 +1,84 @@
+/* Forja de Criaturas e biblioteca de arte. As janelas vestem o estilo da mesa em leque-dialogos.css; aqui fica só a organização de dentro. */
+.os-forja { display: flex; flex-direction: column; gap: .7em; min-height: 0; }
+.os-forja :is(p, h3, h4, ol, label) { margin: 0; }
+.os-forja .fj-pedido { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: end; gap: .6em; }
+.os-forja .fj-pedido input { width: 100%; font-size: 1.2em; }
+.os-forja .fj-pedido label { display: flex; align-items: center; gap: .4em; }
+.os-forja .fj-pedido select { width: auto; }
+.os-forja .fj-lido { min-height: 1.2em; color: var(--j-letra2); }
+.os-forja .fj-ensina { display: flex; flex-wrap: wrap; gap: .4em 1em; }
+.os-forja .fj-ensina:empty { display: none; }
+.os-forja .fj-ensina label { display: flex; align-items: center; gap: .4em; }
+.os-forja .fj-ensina select { width: auto; }
+.os-forja .fj-versoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5em; }
+.os-forja .fj-versoes:empty { display: none; }
+.os-forja .fj-versoes button { display: block; min-width: 0; height: auto; padding: .5em .8em .6em; text-align: left; white-space: normal; }
+.os-forja .fj-versoes :is(b, small) { display: block; line-height: 1.2; }
+.os-forja .fj-versoes small { color: inherit; opacity: .8; }
+.os-forja .fj-versoes b { font-size: 1.1em; }
+.os-forja .fj-corpo { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1.4em; height: min(50vh, 27em); }
+.os-forja :is(.fj-ficha, .fj-lado) { min-width: 0; padding: 2px .5em 2px 2px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.os-forja .fj-ficha { display: flex; flex-direction: column; gap: .45em; }
+.os-forja .fj-ficha > * { flex: none; }
+.os-forja .fj-ficha > h3 { font-size: 1.7em; }
+.os-forja .fj-ficha h4 { margin-top: .5em; }
+.os-forja .fj-ficha ol { padding-left: 1.5em; }
+.osc-janela .os-forja p.fj-ult { padding: .4em .7em .5em; background: var(--j-forte); color: #0a0716; }
+.os-forja .fj-falta { padding: .5em .7em .6em; border: 2px dashed var(--j-forte); }
+.os-forja .fj-nums { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: .3em; }
+.os-forja .fj-nums div { padding: .3em .5em .4em; background: var(--j-campo); }
+.os-forja .fj-nums :is(b, span) { display: block; line-height: 1.1; }
+.os-forja .fj-nums b { font-size: 1.35em; }
+.os-forja .fj-nums span { color: var(--j-letra2); font-size: .85em; }
+.os-forja .fj-it { padding-top: .35em; border-top: 1px solid color-mix(in srgb, var(--j-letra2) 35%, transparent); }
+.os-forja .fj-it b { font-size: 1.1em; }
+.os-forja .fj-arte { display: flex; gap: .7em; margin-bottom: .8em; }
+.os-forja .fj-arte > :is(img, i) { flex: none; width: 7em; height: 7em; border: 0; object-fit: contain; background: var(--j-campo); }
+.os-forja .fj-arte > i { display: grid; place-items: center; color: var(--j-letra2); font-style: normal; }
+.os-forja .fj-arte > div { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: .4em; min-width: 0; }
+.os-forja .fj-sug { display: flex; flex-wrap: wrap; gap: .3em; }
+.os-forja .fj-sug button { width: 2.9em; height: 2.9em; min-height: 0; padding: .15em; font-size: 1em; }
+.os-forja .fj-sug img { width: 100%; height: 100%; border: 0; object-fit: contain; }
+.os-forja .fj-ajustes { display: flex; flex-direction: column; gap: .6em; }
+.os-forja .fj-ajustes details { padding: .3em 0; border-top: 1px solid color-mix(in srgb, var(--j-letra2) 35%, transparent); }
+.os-forja .fj-ajustes details[open] > summary { margin-bottom: .4em; }
+.os-forja .fj-ajustes label { display: grid; gap: .15em; margin-bottom: .5em; }
+.os-forja .fj-ajustes :is(input, select) { width: 100%; min-width: 0; }
+.os-forja .fj-campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 0 .7em; }
+.os-forja .fj-ajustes h4 { margin: .6em 0 .3em; }
+.os-forja .j-ops button { height: auto; font-size: .95em; white-space: normal; }
+.os-forja button.fj-nao { outline: 1px dashed var(--j-letra2); outline-offset: -2px; opacity: .75; }
+.os-forja .fj-ajustes .fj-qtd { grid-template-columns: 1fr 5em; align-items: center; margin: 0; padding-top: .5em; border-top: 1px solid color-mix(in srgb, var(--j-letra2) 35%, transparent); }
+.os-forja .fj-dica { display: none; color: var(--j-letra2); }
+.os-forja[data-vazia] :is(.fj-corpo, .fj-lido) { display: none; }
+.os-forja[data-vazia] .fj-dica { display: block; align-self: flex-start; }
+@media (max-width: 760px) {
+  .os-forja .fj-versoes { grid-template-columns: 1fr; }
+  .os-forja .fj-corpo { display: flex; flex-direction: column; height: auto; }
+}
+/* estado marcado também fora do Leque */
+.osc-janela:not([data-layout]) :is(.os-forja, .osv) button { width: auto; height: auto; }
+.osc-janela:not([data-layout]) :is(.os-forja, .osv) button[aria-pressed="true"] { background: var(--j-cor); color: #0a0716; }
+.os-adapta { display: grid; gap: .7em; }
+.os-adapta .fj-nums { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: .3em; margin-bottom: .5em; }
+.os-adapta .fj-nums div { padding: .3em .5em .4em; background: var(--j-campo); }
+.os-adapta .fj-nums :is(b, span) { display: block; }
+.os-adapta .fj-nums b { font-size: 1.35em; }
+.os-adapta label { display: grid; gap: .2em; }
+
+/* biblioteca de arte */
+.osv { display: flex; flex-direction: column; gap: .6em; min-height: 0; }
+.osv label { display: grid; gap: .2em; margin: 0; }
+.osv [role="status"] { white-space: pre-line; }
+.osv .osv-choices { display: grid; grid-template-columns: 1fr 1fr; gap: .4em; }
+.osv .osv-choices label { display: flex; align-items: center; gap: .5em; }
+.osv .osv-row { display: flex; align-items: center; gap: .5em; justify-content: space-between; }
+.osv .osv-row :is(input, select) { flex: 1; min-width: 0; }
+.osv .osv-row button { flex: none; width: auto; }
+.osv .osv-body { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: 1.2em; }
+.osv .osv-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4em; margin-bottom: .6em; }
+.osv .osv-grid button { display: flex; flex-direction: column; align-items: center; gap: .3em; min-width: 0; height: 7.4em; padding: .3em; font-size: 1em; }
+.osv :is(.osv-grid, .osv-detail) img { flex: 1; width: 100%; min-height: 0; border: 0; object-fit: contain; }
+.osv .osv-grid span { flex: none; width: 100%; overflow: hidden; font-size: .85em; line-height: 1.15; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.osv .osv-detail { display: flex; flex-direction: column; gap: .5em; min-width: 0; overflow-wrap: anywhere; }
+.osv .osv-detail img { flex: none; height: min(22vh, 11em); background: var(--j-campo); }

@@ -20,6 +20,9 @@
 .os-roster { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 1.4em; height: min(62vh, 34em); }
 .os-roster :is(section, aside) { display: flex; flex-direction: column; gap: .6em; min-width: 0; min-height: 0; margin: 0; padding: 0; background: none; }
 .os-roster h3 { margin: .2em 0 0; }
+.os-roster .os-busca { display: flex; gap: .5em; }
+.os-roster .os-busca input { flex: 1; min-width: 0; }
+.os-roster .os-busca button { flex: none; width: auto; }
 .os-roster .os-filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(6em, 1fr)); gap: .4em; }
 .os-roster .os-filtros select { width: 100%; min-width: 0; height: auto; }
 .os-roster .os-lista { flex: 1; min-height: 0; padding-right: .3em; overflow: hidden auto; scrollbar-width: thin; }
@@ -162,7 +165,7 @@
 
 .osc-janela[data-layout="leque"] button { width: auto; height: auto; min-height: 0; margin: 0; padding: .4em .85em .5em; border: 0; border-radius: var(--lq-raio); background: var(--lq-sup2); box-shadow: none; color: var(--lq-txt); font: 400 1.1em/1 var(--lq-ft); cursor: pointer; }
 .osc-janela[data-layout="leque"] button:is(:hover, [aria-pressed="true"]) { background: var(--lq-txt); color: var(--lq-sup); }
-.osc-janela[data-layout="leque"] button:hover :is(small, em, b, span) { color: inherit; }
+.osc-janela[data-layout="leque"] button:is(:hover, [aria-pressed="true"]) :is(small, em, b, span) { color: inherit; }
 .osc-janela[data-layout="leque"] :is(button.is-main, .form-footer button:first-child:not(:only-child), .form-footer button[data-action="ok"]) { padding: .45em 1.2em .55em; background: var(--lq-p); color: var(--lq-k); font-size: 1.3em; }
 .osc-janela[data-layout="leque"].j-escolha .form-footer button { background: var(--lq-sup2); color: var(--lq-txt); }
 .osc-janela[data-layout="leque"] :is(button.is-main, .form-footer button):hover { background: var(--lq-txt); color: var(--lq-sup); }

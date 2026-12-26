@@ -17,14 +17,20 @@ Para aproveitar mapas, criaturas e ajustes feitos com a V2, faça backup do mund
 ## O que há de novo
 
 - [HUD Leque](docs/LEQUE.md): cinco estilos, cinco texturas nas Pinceladas e paletas.
+- [Forja de Criaturas](docs/FORJA.md): uma frase vira um monstro pronto para o combate, sem IA.
 - Retratos no OBS: vida e status de cada herói em uma página de fundo transparente.
 
 [Regras e limites](docs/REGRAS.md) · [Arquitetura](docs/ARQUITETURA.md) · [Configurações](docs/CONFIGURACOES.md)
 
 Uma nova versão: mude o número no `module.json`, anote abaixo, rode `npm run check` e `python3 tools/empacotar.py`.
 
+## Créditos
+
+Vocabulário da Forja derivado do [OpenWordnet-PT](https://github.com/own-pt/openWordnet-PT) (CC BY 4.0). Pixel art CC0 do Dungeon Crawl Stone Soup. Detalhes em [Forja](docs/FORJA.md#créditos) e [Biblioteca de arte](docs/ORACULO.md).
+
 ## Versões
 
+- 0.24.0: Forja de Criaturas refeita e ligada de novo: escreva uma frase e escolha entre três versões prontas, com ataques, feitiços, habilidades de chefe, rotina e arte, dentro das regras do Bestiário e do Livro Básico; botões para ajustar e palavras que a mesa ensina; Preparar combate, painel da arena e encontros de viagem criam monstros sem perder o que já estava marcado; a HUD segue a rotina da criatura.
 - 0.16.0: avatar para a moldura da webcam no OBS (transparente, com a faixa de vida na largura da moldura) ou cartão completo do jogador com espaço para a câmera, gravado em uma pasta própria, `Data/otherside-avatares`; PI e PF com símbolo e número, sem barra; letras 10% menores em Colagem, Olhar e Constelação.
 - 0.17.0: avatares do OBS com a mesma altura de corpo e o rosto no mesmo lugar (chifre sobe, braço sobra para os lados), com ajuste fino por herói; todas as condições à vista, no OBS e nos cartões do grupo, por ícones quando são várias.
 - 0.18.0: a tela da live é reconhecida sozinha pelo nome do login (Camera, Transmissão, OBS) e pode ser escolhida em Retratos no OBS; borda dos status com cor e efeito em Aparência, Mesa toda; pasta dos avatares para o Foundry portátil.

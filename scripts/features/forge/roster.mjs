@@ -1,10 +1,11 @@
 import { requireHost, opponents } from '../encounters/session.mjs';
-import { MODULE_ID, esc, route, setting } from '../../util.mjs';
+import { MODULE_ID, esc, route, setting, forgeOn } from '../../util.mjs';
 import { Encounters, THEMES } from '../encounters/encounter.mjs';
 import { AZURE_HABITATS } from '../encounters/habitats.mjs';
 import { HAZARD_STATUS, foesOf, NPC_INDEX_FIELDS, npcProfile } from '../../fu.mjs';
 import { partyLevel, threatBand } from '../../rules/table.mjs';
-import { species } from './rules.mjs';
+import { ESPECIE as species } from './tabelas.mjs';
+import { openForge } from './ui.mjs';
 import { Janela } from '../leque/janela.mjs';
 import { explorationMap, spawnEnemies } from '../../scenes.mjs';
 
@@ -19,6 +20,11 @@ function current() {
   const id = setting('staging')?.combat;
   const combat = (id && game.combats.get(id)) || game.combat;
   return combat?.scene?.id === canvas.scene?.id ? combat : null;
+}
+/** O combate desta cena que já pode receber criaturas: em preparação ou em andamento, fora do mapa de região. */
+export function openArena() {
+  const combat = current();
+  return combat && !explorationMap(combat.scene) ? combat : null;
 }
 export async function addOpponents(combat, actors, summoned=false) {
   if (!game.user.isGM || !combat?.scene || !actors.length || actors.some((a) => a?.type !== 'npc'))
@@ -62,8 +68,8 @@ const sourceOf = (a) => a.getFlag?.(MODULE_ID, 'enc')?.src ?? a._stats?.compendi
 const nameOf = (a) => (a.getFlag?.(MODULE_ID, 'enc') ? a.name.replace(/ · nv \d+$/, '') : a.name);
 const placesOf = (a) => {
   const id = String(a.azure ? a.uuid : sourceOf(a) ?? '').split('.').pop();
-  const made = forged(a) ? a.getFlag(MODULE_ID, 'forge')?.draft : null;
-  return [...(AZURE_HABITATS[id]?.[0].split(',') ?? []), made?.theme, made?.place].filter(Boolean);
+  const made = forged(a) ? a.getFlag(MODULE_ID, 'forge') : null;
+  return [...(AZURE_HABITATS[id]?.[0].split(',') ?? []), made?.lugar?.replace(/^tema-/, ''), made?.draft?.theme, made?.draft?.place].filter(Boolean);
 };
 
 /**
@@ -115,14 +121,14 @@ export function rosterHtml(heroes, creatures, selected, counts, adding) {
   const azure = creatures.some((a) => a.azure);
   return `<div class="os-roster"${adding ? ` data-grupo="${group}"` : ''}>
     <section>
-      <input type="search" placeholder="Buscar pelo nome" aria-label="Buscar criaturas">
+      <div class="os-busca"><input type="search" placeholder="Buscar pelo nome" aria-label="Buscar criaturas">${forgeOn() ? '<button type="button" data-criar title="Abre a Forja com o que você escreveu na busca">Criar monstro</button>' : ''}</div>
       <div class="os-filtros">
         <select name="band" aria-label="Nível">${option('', 'Níveis')}${option('normal', 'Do nível do grupo')}${option('weak', 'Abaixo do grupo')}${option('above', 'Acima do grupo')}</select>
         <select name="rank" aria-label="Patente">${option('', 'Patentes')}${Object.entries(RANKS).slice(0, 3).map(([k, v]) => option(k, v)).join('')}</select>
         <select name="place" aria-label="Ambiente">${option('', 'Ambientes')}${Object.entries(PLACES).map(([k, v]) => option(k, v)).join('')}</select>
         ${azure ? `<select name="source" aria-label="Origem">${option('', 'Origens')}${option('Mundo', 'Só do mundo')}${option('Azure', 'Só da Azure')}</select>` : ''}
       </div>
-      <div class="os-lista">${rows || '<p>Nenhuma criatura neste mundo. Crie um NPC na barra de atores ou ative o compêndio da Azure.</p>'}<p class="os-nada" hidden>Nenhuma criatura com esses filtros.</p></div>
+      <div class="os-lista">${rows || `<p>Nenhuma criatura neste mundo. ${forgeOn() ? 'Use Criar monstro ou' : 'Crie um NPC na barra de atores ou'} ative o compêndio da Azure.</p>`}<p class="os-nada" hidden>Nenhuma criatura com esses filtros.${forgeOn() ? ' Criar monstro faz uma com o que você escreveu.' : ''}</p></div>
     </section>
     <aside>
       ${adding ? '' : `<h3>Heróis</h3><div class="j-fichas">${chips || '<p>Nenhum herói neste mundo.</p>'}</div>`}
@@ -211,6 +217,10 @@ function filters(ev, dlg) {
   sift();
   group();
 }
+const marked = (form) => ({
+  heroes: [...form.querySelectorAll('[name=hero]:checked')].map((i) => i.value),
+  copies: [...form.querySelectorAll('[name=copies]')].map((i) => [i.dataset.id, i.valueAsNumber]),
+});
 async function catalogue(keep) {
   const creatures = game.actors.filter((a) => a.type === 'npc');
   const pack = game.modules?.get && Encounters.azurePack();
@@ -228,7 +238,7 @@ async function catalogue(keep) {
   }
   return tidy(creatures, keep);
 }
-export async function openRoster(preselect = null, source = null) {
+export async function openRoster(preselect = null, source = null, copies = 1) {
   if (!game.user.isGM || busy) return;
   const scene = canvas?.scene;
   if (!scene) return ui.notifications.warn('Abra uma cena antes.');
@@ -250,30 +260,45 @@ export async function openRoster(preselect = null, source = null) {
         const id = c.actor.id;
         counts.set(id, (counts.get(id) || 0) + 1);
       }
-    if (preselect) counts.set(preselect.id, Math.max(1, counts.get(preselect.id) || 0));
-    const creatures=await catalogue(new Set(counts.keys()));
-    const options=new Map(creatures.map(a=>[a.id,a]));
-    if (canvas.scene?.id!==scene.id)throw Error('A cena mudou. Reabra a seleção.');
-    const choice = await Janela.wait({
-      window: { title: adding ? 'Adicionar criaturas' : 'Preparar combate' },
-      position: { width: 780 },
-      classes: ['j-larga'],
-      render: filters,
-      rejectClose: false,
-      content: rosterHtml(heroes, creatures, selected, counts, adding),
-      buttons: [
-        {
-          action: 'ok',
-          label: adding ? 'Adicionar ao combate' : 'Abrir arena',
-          default: true,
-          callback: (_, b) => ({
-            heroes: [...b.form.querySelectorAll('[name=hero]:checked')].map((i) => i.value),
-            copies: [...b.form.querySelectorAll('[name=copies]')].map((i) => [i.dataset.id, i.valueAsNumber]),
-          }),
+    if (preselect) counts.set(preselect.id, Math.max(copies, counts.get(preselect.id) || 0));
+    let options;
+    let choice;
+    let making;
+    do {
+      making = null;
+      const creatures = await catalogue(new Set(counts.keys()));
+      options = new Map(creatures.map((a) => [a.id, a]));
+      if (canvas.scene?.id !== scene.id) throw Error('A cena mudou. Reabra a seleção.');
+      choice = await Janela.wait({
+        window: { title: adding ? 'Adicionar criaturas' : 'Preparar combate' },
+        position: { width: 780 },
+        classes: ['j-larga'],
+        render: (ev, dlg) => {
+          filters(ev, dlg);
+          const app = dlg ?? ev?.target;
+          app?.element?.querySelector('[data-criar]')?.addEventListener('click', (e) => {
+            making = { ...marked(e.target.form), frase: e.target.form.querySelector('input[type=search]').value };
+            app.close();
+          });
         },
-        { action: 'cancel', label: 'Cancelar' },
-      ],
-    });
+        rejectClose: false,
+        content: rosterHtml(heroes, creatures, selected, counts, adding),
+        buttons: [
+          { action: 'ok', label: adding ? 'Adicionar ao combate' : 'Abrir arena', default: true, callback: (_, b) => marked(b.form) },
+          { action: 'cancel', label: 'Cancelar' },
+        ],
+      });
+      if (!making) break;
+      // a Forja abre no lugar desta janela; depois tudo volta como estava, com a criatura nova já marcada
+      counts.clear();
+      for (const [id, n] of making.copies) if (n > 0) counts.set(id, n);
+      if (!adding) {
+        selected.clear();
+        for (const id of making.heroes) selected.add(id);
+      }
+      const made = await openForge({ frase: making.frase, escolher: true, herois: heroes.filter((a) => selected.has(a.id)) });
+      if (made?.usar) counts.set(made.actor.id, made.copies);
+    } while (making);
     if (!choice?.copies) return;
     if (canvas.scene?.id !== scene.id || (!source && current()?.id !== combat?.id))
       throw Error('O encontro mudou. Abra a seleção novamente.');

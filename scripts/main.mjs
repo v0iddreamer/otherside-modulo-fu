@@ -75,7 +75,7 @@ Hooks.once('init', () => {
       options.push(
         { label:'Adicionar ao combate · OtherSide',icon:'<i class="fa-solid fa-plus"></i>',
           visible:li=>game.user.isGM&&actorOf(li)?.type==='npc',callback:li=>openRoster(actorOf(li)) },
-        { label:'Forja de Criaturas · adaptar',icon:'<i class="fa-solid fa-hammer"></i>',
+        { label:'Ajustar na Forja · OtherSide',icon:'<i class="fa-solid fa-hammer"></i>',
           visible:li=>forgeOn()&&game.user.isGM&&actorOf(li)?.type==='npc',callback:li=>openForge({},actorOf(li)) },
         {
           label: 'Arte do busto e cut-in (Otherside)',

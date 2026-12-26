@@ -228,7 +228,7 @@ export const Shell = {
     const fight = mode === 'combat';
     const map = mode === 'explore' || mode === 'dungeon';
     const add = { act: 'addheroes', label: 'HERÓIS', text: 'Adiciona os heróis ausentes.', button: 'ABRIR' };
-    const forge = forgeOn() ? [{ act: 'openforge', label: 'FORJA', text: 'Cria criaturas para a mesa.', button: 'ABRIR' }] : [];
+    const forge = forgeOn() ? [{ act: 'openforge', label: 'FORJA', text: 'Escreva um monstro e receba a ficha pronta.', button: 'ABRIR' }] : [];
     const check = { act: 'gcheck', label: 'PEDIR TESTE' };
     const tune = { label: 'AJUSTES', subs: [
       { act: 'personal', label: 'APARÊNCIA', text: 'Estilo, textura, cores, tamanho e sons.', button: 'ABRIR' },

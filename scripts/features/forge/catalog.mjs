@@ -191,25 +191,3 @@ export function profileOf(text) {
   }
   return fallback;
 }
-
-// Sugestões de ambientação do módulo. A escolha só entra em pedidos genéricos.
-export const habitats = {
-  esquecido:['Espectro','Yeti','Cavaleiro morto-vivo','Urso','Gigante','Dragão'],
-  gelo:['Urso','Dragão','Yeti','Gigante','Gosma','Espectro'],
-  mar:['Sereia','Kraken','Tubarão','Enguia','Tritão','Serpente'],
-  floresta:['Ent','Lobo','Javali','Dríade','Cogumelo','Espinheiro','Urso'],
-  pantano:['Crocodilo','Sapo','Sanguessuga','Serpente','Gosma'],
-  deserto:['Escorpião','Múmia','Esfinge','Serpente','Chacal'],
-  montanha:['Grifo','Gárgula','Gigante','Iaque','Troll'],
-  campo:['Centauro','Abelha','Javali','Lobo','Gnoll'],
-  rio:['Enguia','Crocodilo','Sapo','Tartaruga','Serpente'],
-  ruina:['Esqueleto','Gárgula','Fantasma','Golem','Múmia'],
-  assentamento:['Soldado','Alquimista','Guerreiro','Arqueiro','Mago'],
-  masmorra:['Rato','Aranha','Esqueleto','Morcego','Kobold'],
-};
-export function themedProfile(theme,seed) {
-  const names=habitats[theme==='bosque'?'floresta':theme];
-  if (!Array.isArray(names)) return;
-  const last=names.findIndex(name=>seed.name?.startsWith(name+' ') || seed.name===name);
-  return profiles.find(p=>p.name===names[(last+1)%names.length]);
-}

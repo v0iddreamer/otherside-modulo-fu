@@ -24,6 +24,12 @@ export function dress(el) {
 /** Quando o mestre troca o tema, as janelas abertas acompanham. */
 export const dressAll = () => document.querySelectorAll(`.${CLASS}`).forEach(dress);
 
+/** Põe a janela no meio da tela. Serve também quando o conteúdo cresce depois de aberta. */
+export function centre(app) {
+  const { offsetWidth, offsetHeight } = app.element;
+  app.setPosition?.({ left: Math.max(8, Math.round((innerWidth - offsetWidth) / 2)), top: Math.max(8, Math.round((innerHeight - offsetHeight) / 2)) });
+}
+
 /** As mesmas opções do DialogV2, com a roupa da mesa. A largura cresce junto com a letra. */
 export function themed(options) {
   const { width = 420 } = options.position ?? {};
@@ -36,9 +42,8 @@ export function themed(options) {
       const on = el?.classList && dress(el);
       options.render?.(event, dialog);
       if (!on || !app.setPosition) return;
-      const wide = Math.min(innerWidth - 24, Math.round(width * 1.5 * scale()));
-      app.setPosition({ width: wide, height: 'auto' });
-      app.setPosition({ left: Math.round((innerWidth - wide) / 2), top: Math.max(8, Math.round((innerHeight - el.offsetHeight) / 2)) });
+      app.setPosition({ width: Math.min(innerWidth - 24, Math.round(width * 1.5 * scale())), height: 'auto' });
+      centre(app);
     },
   };
 }

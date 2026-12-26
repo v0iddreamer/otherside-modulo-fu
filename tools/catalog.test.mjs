@@ -1,99 +1,44 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { profiles, habitats } from '../scripts/features/forge/catalog.mjs';
+import { profiles } from '../scripts/features/forge/catalog.mjs';
 import { gallery, searchGallery, suggestions } from '../scripts/features/forge/art.mjs';
-import { interpret } from '../scripts/features/forge/oracle.mjs';
-import { initial } from '../scripts/features/forge/ui.mjs';
-import { levels, roles, species, forge } from '../scripts/features/forge/rules.mjs';
-import { actorData } from '../scripts/features/forge/actor.mjs';
+import { ler } from '../scripts/features/forge/leitura.mjs';
+import { propostas } from '../scripts/features/forge/montagem.mjs';
+import { daFrase, criatura } from '../scripts/features/forge/pedido.mjs';
+import { pistaDaArte } from '../scripts/features/forge/ui.mjs';
+import { ESPECIE, FUNCAO } from '../scripts/features/forge/tabelas.mjs';
 
-const read=(text,seed=initial(),locks=new Set())=>interpret(text,seed,initial(),{},locks);
-const images=r=>suggestions(r).map(x=>x.id);
+const pedir = (frase) => {
+  const q = ler(frase, { nivel: 10, herois: 4 });
+  const e = daFrase(frase, q, propostas(q)[0].f);
+  return { q, e, g: criatura(e) };
+};
+const imagens = (frase, tema) => {
+  const { e, g } = pedir(frase);
+  return suggestions(pistaDaArte(e, g, tema)).map((x) => x.id);
+};
 
-test('Catálogo · cada nome leva ao perfil e à espécie corretos em todas as patentes e níveis',()=>{
-  assert.equal(new Set(profiles.map(p=>p.name)).size,profiles.length);
-  assert.deepEqual(new Set(profiles.map(p=>p.species)),new Set(Object.keys(species)));
-  for(const profile of profiles){
-    assert.ok(profile.roles.every(role=>Object.hasOwn(roles,role)));
-    for (const word of profile.aliases) {
-      const result=read(word);
-      assert.equal(result.profile,profile,word);
-      assert.equal(result.draft.species,profile.species,word);
-    }
-    for(const level of levels) for (const [rank,label] of [['soldier','soldado'],['elite','elite'],['champion','campeão 3']]){
-      const text=profile.name+' '+label+' nível '+level;
-      const {draft:d,profile:p}=read(text);
-      assert.equal(p,profile,text);
-      assert.deepEqual([d.level,d.rank,d.species],[level,rank,profile.species],text);
-      assert.equal(d.traits.split(',').length,4,text);
-      assert.deepEqual(forge(d).errors,[],text);
-      const npc=actorData(d);
-      assert.equal(npc.system.species.value,d.species);
-      assert.ok(npc.items.some(x=>x.type==='basic' && x.name===d.attack),text);
-    }
+test('Catálogo · todo nome e apelido chega à espécie certa', () => {
+  assert.equal(new Set(profiles.map((p) => p.name)).size, profiles.length);
+  assert.deepEqual(new Set(profiles.map((p) => p.species)), new Set(Object.keys(ESPECIE)));
+  const erradas = [];
+  for (const p of profiles) {
+    assert.ok(p.roles.every((f) => f in FUNCAO), p.name);
+    for (const nome of [p.name, ...p.aliases]) if (pedir(nome).g.especie !== p.species) erradas.push(`${nome}: ${pedir(nome).g.especie} em vez de ${p.species}`);
   }
+  assert.deepEqual(erradas, []);
+  assert.equal(pedir('cavaleiro mecânico').g.especie, 'construct');
 });
-
-test('Oráculo · ambiente genérico percorre sugestões locais sem mudar as listas do mestre',()=>{
-  for (const [theme,names] of Object.entries(habitats)) {
-    let seed=initial({theme:{id:theme}});
-    const namesSeen=new Set();
-    for (const name of names) {
-      const result=read('criatura',seed);
-      assert.equal(result.profile.name,name,theme);
-      assert.ok(images(result).length,name);
-      assert.equal(result.draft.theme,theme);
-      assert.equal(result.draft.publish,false);
-      namesSeen.add(result.profile.name);
-      seed=result.draft;
-    }
-    assert.equal(namesSeen.size,names.length);
-  }
-  const seed=initial({theme:{id:'esquecido'}});
-  assert.deepEqual(images(read('golem',seed)),['crystal_golem']);
-  assert.deepEqual(images(read('golem de madeira')),['wood_golem']);
-  assert.deepEqual(images(read('criatura de gelo')),['polar_bear']);
-  assert.deepEqual(images(read('serpente do mar')),['sea_snake']);
-  assert.equal(read('lobo da floresta').draft.role,'hunter');
-});
-
-test('Oráculo · distingue fraqueza, aparência, ataque e imunidade obrigatória',()=>{
-  const ice=read('Dragão de gelo vulnerável a fogo');
-  assert.equal(ice.draft.damage,'ice');
-  assert.equal(forge(ice.draft).aff.fire,-1);
-  assert.deepEqual(images(ice),['ice_dragon']);
-  const dual=read('Dragão de gelo, ataque de fogo');
-  assert.deepEqual(forge(dual.draft).attacks.map(a=>a.type),['fire','ice']);
-  assert.deepEqual(images(dual),['ice_dragon']);
-  const fixed=read('Golem de ferro vulnerável a veneno');
-  assert.equal(forge(fixed.draft).aff.poison,2);
-  assert.equal(fixed.draft.damage,'physical');
-  assert.ok(fixed.notices.some(n=>n.includes('Afinidade não aplicada')));
-  assert.deepEqual(images(fixed),['iron_golem']);
-});
-
-test('Oráculo · profissão e comportamento modificam a ficha. Um alvo citado não substitui o atacante',()=>{
-  for (const [concept,role,status] of [
-    ['aranha gigante venenosa','saboteur','poisoned'],['sereia que confunde','saboteur','dazed'],
-    ['troll que enfraquece','saboteur','weak'],['harpia que assusta','saboteur','shaken'],
-    ['golem sentinela que congela','sentinel','slow'],
-  ]) {
-    const {draft}=read(concept);
-    assert.deepEqual([draft.role,draft.onHit],[role,status],concept);
-  }
-  const mage=read('mago orc que lança raios');
-  assert.deepEqual(images(mage),['orc_wizard']);
-  assert.equal(mage.draft.ranged,true);
-  assert.deepEqual(forge(mage.draft).magic,['Fulgur']);
-  const priest=read('xamã orc que conjura barreira');
-  assert.deepEqual(images(priest),['orc_priest']);
-  assert.deepEqual(forge(priest.draft).magic,['Barreira']);
-  assert.equal(read('necromante que invoca esqueletos').profile.name,'Necromante');
-  assert.equal(read('vampiro que caça lobos').profile.name,'Vampiro');
-  const first=read('dragão de gelo').draft, second=read('dragão de gelo',first).draft;
-  assert.notEqual(first.role,second.role);
-  assert.notEqual(first.name,second.name);
+test('Arte simples · segue a criatura, o elemento e o lugar, e não inventa quando não há', () => {
+  assert.deepEqual(imagens('golem'), ['stone_golem']);
+  assert.deepEqual(imagens('urso', 'gelo'), ['polar_bear']);
+  assert.deepEqual(imagens('golem de madeira'), ['wood_golem']);
+  assert.deepEqual(imagens('serpente do mar'), ['sea_snake']);
+  assert.deepEqual(imagens('dragão de gelo vulnerável a fogo'), ['ice_dragon']);
+  assert.deepEqual(imagens('rato de veneno'), ['green_rat']);
+  assert.deepEqual(imagens('lobo comum'), ['wolf']);
+  assert.deepEqual(imagens('taverneiro zangado'), []);
 });
 
 test('A galeria inclui cada PNG CC0 uma vez e só sugere caminhos locais conhecidos',()=>{
@@ -112,21 +57,4 @@ test('A galeria inclui cada PNG CC0 uma vez e só sugere caminhos locais conheci
   assert.equal(searchGallery('dragao de gelo')[0].id,'ice_dragon');
   assert.equal(searchGallery('rato de veneno')[0].id,'green_rat');
   assert.deepEqual(searchGallery('<script>'),[]);
-});
-
-test('Arte opcional · respeita nome, retrato, travas, token e ausência de correspondência',()=>{
-  const seed={...initial(),img:'worlds/campanha/arte.png'};
-  const r=read('"Cinza", rato de veneno',seed);
-  assert.equal(r.draft.img,seed.img);
-  assert.equal(r.draft.name,'Cinza');
-  assert.deepEqual(images(r),['green_rat']);
-  const path=suggestions(r)[0].path;
-  const npc=actorData({...r.draft,img:path});
-  assert.equal(npc.img,path);
-  assert.equal(npc.prototypeToken.texture.src,path);
-  assert.equal(seed.img,'worlds/campanha/arte.png');
-  assert.deepEqual(images(read('lobo de gelo',seed,new Set(['species']))),[]);
-  assert.deepEqual(images(read('pirata de gelo')),[]);
-  assert.deepEqual(images(read('lobo alfa')),['warg']);
-  assert.deepEqual(images(read('lobo comum')),['wolf']);
 });

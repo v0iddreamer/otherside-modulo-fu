@@ -332,9 +332,10 @@ test('Após reconectar, reconhece liberação confirmada pelo rastreador somente
 
 import { Explore } from '../scripts/explore.mjs';
 import { travelMods } from '../scripts/explore-travel.mjs';
-import { interpret } from '../scripts/features/forge/oracle.mjs';
-import { initial } from '../scripts/features/forge/ui.mjs';
-import { actorData } from '../scripts/features/forge/actor.mjs';
+import { ler } from '../scripts/features/forge/leitura.mjs';
+import { montar } from '../scripts/features/forge/montagem.mjs';
+import { actorData } from '../scripts/features/forge/ficha.mjs';
+import { Encounters } from '../scripts/features/encounters/encounter.mjs';
 import { resolveSelection } from '../scripts/features/combat/targets.mjs';
 import { actorKey, outcomeOf } from '../scripts/state/combat.mjs';
 import { applyHazardDamage } from '../scripts/fu.mjs';
@@ -357,10 +358,11 @@ test('Viagem com perigo → Forja → espera → arena → retorno → descanso 
   assert.match(message.flavor,/\+1 PI/);
   await ctx.travelRoll(8,mods,[hero],true);
   assert.doesNotMatch(message.flavor,/Prático/);
-  const { draft } = interpret('Rato de veneno, nível 10',initial(),initial());
-  Object.assign(npc,actorData(draft));
+  const rato = montar(ler('Rato de veneno, nível 10',{nivel:5}));
+  Object.assign(npc,actorData(rato));
+  npc.system.resources.hp.max = rato.pv;
   assert.match(npc.name,/rato/i);
-  assert.equal(draft.damage,'poison');
+  assert.equal(rato.dados.el,'poison');
   const original = npc.system.resources.hp.value;
   const ct = fields.content['1,0'];
   ct.name = npc.name;
@@ -401,4 +403,47 @@ test('Cinco cópias da mesma criatura geram cinco oponentes e cinco tokens disti
   const c=await startEncounter(explore,{heroes:[hero],actors:Array(5).fill(npc.uuid)},arena,'1,0');
   assert.equal(arena.tokens.length,5);
   assert.equal(new Set(c.combatants.filter(x=>x.tokenId).map(x=>x.tokenId)).size,5);
+});
+
+test('Criatura da Forja toma o lugar do sorteio na proposta, e a segunda se junta à primeira',()=>{
+  const npc=(id,rank,n)=>({uuid:id,name:id,img:'',system:{level:{value:10},rank:{value:rank,replacedSoldiers:n}}});
+  const enc={diff:null,entries:[{uuid:'sorteada',soldiers:2}],nPC:4,group:7};
+  const um=Encounters.withForged(enc,npc('chefe','champion',4));
+  assert.deepEqual([um.turns,um.budget,um.diff,um.entries.length],[4,4,'normal',1]);
+  const dois=Encounters.withForged(um,npc('capanga','soldier'),3);
+  assert.deepEqual([dois.turns,dois.entries.length],[7,4]);
+  assert.match(Encounters.html({...dois,theme:{},night:false},'Campo'),/capanga ×3/);
+});
+test('Criar monstro abre a Forja e, ao voltar, o Preparar combate mantém heróis e quantidades', async () => {
+  const { settings } = setup();
+  settings.forja = true;
+  const janelas = [];
+  foundry.applications.api.DialogV2.wait = async (o) => {
+    janelas.push(o);
+    if (janelas.length > 1) return null; // Forja fechada sem criar; depois, Preparar combate cancelado
+    const form = {
+      querySelector: () => ({ value: 'sapo de fogo' }),
+      querySelectorAll: (k) => (k.includes('hero') ? [{ value: 'hero' }] : [{ dataset: { id: 'wolf' }, valueAsNumber: 2 }]),
+    };
+    let clicar;
+    const element = { querySelector: (k) => (k === '[data-criar]' ? { addEventListener: (_, f) => (clicar = f) } : null) };
+    o.render(null, { element, close() {} });
+    clicar({ target: { form } });
+    return null;
+  };
+  await openRoster();
+  assert.deepEqual(janelas.map((o) => o.window.title), ['Preparar combate', 'Forja de Criaturas', 'Preparar combate']);
+  assert.match(janelas[1].content, /value="sapo de fogo"/, 'a busca vira a frase');
+  assert.match(janelas[2].content, /data-id="wolf"[^>]*value="2"|value="2"[^>]*data-id="wolf"/);
+});
+test('Básico pp. 293–294 · ameaça e aliados com turno', async () => {
+  const gen = Object.assign(Object.create(Encounters), {
+    azurePack: () => null,
+    candidates: async () => [5, 10, 16, 17].map((level) => ({ uuid: String(level), prof: { level, soldiers: 1 } })),
+  });
+  for (const [threat, n] of Object.entries({ weak: 5, normal: 10, high: 16, extreme: 17 })) {
+    const enc = await gen.build({ heroes: [{ system: { level: { value: 6 } } }], diff: 'normal', threat, allies: 1 });
+    assert.equal(enc.turns, 2);
+    assert.equal(enc.entries[0].to, n);
+  }
 });

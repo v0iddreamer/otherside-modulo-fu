@@ -5,6 +5,7 @@ import { candidates, drawPool, drawTargets, resolveSelection } from './features/
 import {mustCharge,powerControls,choosePower,permitted,locked,charged,actionSpent} from './features/forge/powers.mjs';
 import { openMigration } from './core/migration.mjs';
 import { openForge } from './features/forge/ui.mjs';
+import { nextMove } from './features/forge/rotina.mjs';
 import { openRoster } from './features/forge/roster.mjs';
 /**
  * O palco: toda a interface de combate, desenhada numa tela de 1280 px de largura (como o mockup)
@@ -1397,15 +1398,11 @@ export class Stage {
     const rows = [];
     const forged=a.getFlag?.(MODULE_ID,'forge');
     if(forged){
-      const draft=forged.draft;
-      const seq=draft?.sequence?.toUpperCase().replace(/[ ,→-]/g,'')??'';
-      const turn=(Math.max(1,combat.round)-1)*t.total+Math.min(t.total-1,Math.max(0,t.total-t.left));
-      const move=(FU.inCrisis(a)&&draft?.crisisMove)||seq[turn%seq.length];
-      if(move==='G')rows.push('<button type="button" class="osc-grow" data-act="gmguard">SUGESTÃO · GUARDA</button>');
-      if(['N','F','M'].includes(move)){
-        const cat=move==='M'?'spells':'attack';
-        const x=this.#entries(a,cat).find(entry=>entry.name===(move==='M'?draft.spell:move==='F'?draft.strong||'Ataque forte':draft.attack||'Ataque normal'));
-        if(x)rows.push(`<button type="button" class="osc-grow" data-act="gmuse" data-cat="${cat}" data-key="${x.key}" ${x.dim?'disabled':''}>SUGESTÃO · ${esc(x.name)} ${esc(x.cost)}</button>`);
+      const move=nextMove(combat,c,t);
+      if(move?.cat==='guard')rows.push('<button type="button" class="osc-grow" data-act="gmguard">SUGESTÃO · GUARDA</button>');
+      else if(move){
+        const x=this.#entries(a,move.cat).find(entry=>entry.name===move.name);
+        if(x)rows.push(`<button type="button" class="osc-grow" data-act="gmuse" data-cat="${move.cat}" data-key="${x.key}" ${x.dim?'disabled':''}>SUGESTÃO · ${esc(x.name)} ${esc(x.cost)}</button>`);
       }
       const tips=[forged.draft?.routine,...(forged.notes??[]),forged.draft?.manual].filter(Boolean);
       if(tips.length)rows.push(`<details><summary>Rotina e efeitos</summary>${tips.map(x=>'<p>'+esc(x)+'</p>').join('')}</details>`);

@@ -1,56 +1,51 @@
-# Forja de Criaturas · OtherSide V2
+# Forja de Criaturas
 
-> Desligada por padrão desde a 0.14.0. Para religar: Configurações, OtherSide, **Usar a Forja de Criaturas**, e recarregue a mesa. As criaturas já criadas e seus poderes continuam funcionando com ela desligada.
+Escreva uma frase e receba um monstro pronto para o combate. Tudo é calculado no próprio Foundry, sem inteligência artificial, sem conta e sem internet.
 
-Use uma cópia do mundo com Foundry 14 e ProjectFU 5.0.1. Entre as variantes do OtherSide, ative apenas a V2 estável. O mestre abre **Forja** no editor do mapa ou na proposta de encontro, **Forja de Criaturas** durante a preparação da cena ou **Forja de Criaturas · adaptar** no menu de um NPC. O acesso por macro é `game.modules.get("otherside-combat-v2").api.openForge()`.
+## Criar
 
-O [Oráculo e a galeria de arte](ORACULO.md) ajudam a montar uma proposta e escolher o retrato. Escolha o conjunto ou defina token, retrato e apresentação separadamente.
+1. No menu do mestre, abra **Mesa → Forja de Criaturas**, ou use **Criar monstro** dentro do Preparar combate, no painel da arena ou na proposta de encontro da viagem.
+2. Escreva o que a criatura é e o que ela faz. Exemplo: *cozinheiro louco que joga panelas quentes*. Se quiser, inclua "elite", "chefe", "vilão menor", o nível, o elemento ou "com aliados".
+3. A Forja mostra três versões prontas, cada uma com um papel diferente na luta. Escolha uma.
+4. Use **Colocar no combate** (há uma arena aberta), **Preparar combate com ela** (não há) ou **Só salvar a ficha**. As fichas ficam na pasta **OtherSide · Forja**.
 
-## Testar uma criatura em combate
+O nível sugerido é o primeiro da tabela dentro da faixa do grupo, do nível dele até cinco acima (Livro Básico, p. 294).
 
-1. No menu do mestre, abra **Mesa → Forja de Criaturas**. Use **Criar e adicionar ao combate** para salvar a ficha e abrir o seletor com uma cópia marcada. Se cancelar o seletor, a ficha continua salva.
-2. Para usar fichas existentes, abra **Mesa → Iniciar combate** ou **Adicionar criaturas salvas ao combate** na Forja. Escolha os heróis, indique a quantidade de cada criatura e clique em **Abrir arena**. Não é preciso habilitar o sorteio de encontros. O menu de contexto de um NPC no diretório de atores também oferece **Adicionar ao combate · OtherSide**.
-3. Com a preparação ativada, ajuste o cenário e use **Adicionar criaturas** para incluir mais oponentes antes de **Liberar combate**. Durante o combate, **Mesa → Adicionar criaturas** insere reforços no encontro atual. As cópias têm PV independentes.
-4. Em mapas de exploração o módulo usa a cena de batalha configurada para o terreno e o período, se válida e livre, ou uma arena separada. Quando a preparação de uma versão anterior está sobre o mapa, clique em **Abrir na arena** e confira os participantes. O registro e os tokens antigos ficam preservados. O seletor recria os inimigos a partir das fichas do mundo, sem alterações exclusivas dos tokens antigos.
+**Palavra desconhecida.** A Forja diz quais palavras não entendeu e pergunta o que significam. A resposta vale para as próximas criaturas do mundo. Escolher "é só enfeite" ignora a palavra.
 
-## Criar para uma viagem
+**O que não cabe.** Cada função e patente tem um número de escolhas. Quando um pedido fica de fora, a ficha mostra qual foi, em **Não coube na ficha**.
 
-1. Em **Preparar combate**, escolha o tema e abra **Forja**. Confira a função, espécie, patente e nível. O nível sugerido é o primeiro patamar de criação rápida igual ou superior ao do grupo. Ele pode ficar fora da ameaça apropriada.
-2. Defina nome e quatro traços separados por vírgula. Use uma arte disponível no Foundry. Revise a prévia depois de qualquer sorteio.
-3. Escolha os poderes. O contador mostra as escolhas livres após as decisões fixas. Consulte os [gatilhos e decisões do mestre](REGRAS.md#forja-de-criaturas-em-combate). Antes de criar, confira se o efeito já entrou nos valores da prévia.
-4. Para sugerir ações, escreva por exemplo `N F G` na rotina de uma Sentinela. A sequência considera as rodadas e a posição do turno, sem interpretar o histórico de ações. N usa o ataque normal, F o forte, M a magia e G a guarda. A prioridade em Crise é opcional. O mestre decide se executa a sugestão.
-5. Se desejar, marque a inclusão nas listas de lugar e tema. Salve e confira a ficha na pasta **OtherSide · Forja**. Sorteie novamente no encontro. A inclusão torna a criatura candidata, sem garantir a seleção. O filtro **Listas do mestre** inclui adições manuais. Os ajustes de ameaça e de NPCs aliados valem para a proposta atual.
-6. A biblioteca abre o rascunho da Forja para criar uma variante. Alterações posteriores na ficha precisam ser revistas. Uma ficha externa arrastada para a janela gera uma cópia de nível adaptado. A adaptação não cadastra automaticamente o resultado nas listas.
+## Ajustar
 
-## Ataques e sorteios
+Tudo é opcional, ao lado da ficha:
 
-- **Livro Básico, p. 303** · Use **Adicionar ataque básico** para criar quantos ataques precisar, cada um com nome, dados, alcance e tipo de dano próprios. Os adicionais começam em RA + 5. Neste editor os poderes que modificam um ataque básico se aplicam ao primeiro. Configure outras combinações diretamente na ficha.
-- **Bestiário I, pp. 32, 37, 45 e 48** · Brutamontes e Sentinela já têm ataque forte. Caçador e Sabotador podem escolhê-lo em Poderes. A versão do Caçador usa DES + AST e Multi (2). A do Sabotador impede recuperação de PV até o fim do próximo turno do alvo. Os efeitos condicionais exigem controle manual. A quantidade de ataques disponíveis não aumenta os turnos da criatura.
-- **Encontros** · Ao escolher lugar ou tema, você pode permitir o sorteio da criatura em cada lista indicada. Deixe desmarcado para criar só a ficha. O aviso de revisão lembra de conferir efeitos manuais antes de salvar.
+- **Quem ela é**: nome, espécie, função, patente, vilão, nível, elementos, arma e se luta sozinha ou com aliados.
+- **O que ela faz**: os mesmos pedidos da frase, em botões. Botão tracejado não cabe junto com o resto.
+- **Habilidades à mão**: escolhas de função e de espécie, 42 feitiços, 40 habilidades de chefe e 8 desvantagens.
+- **Sorteio em viagem**: inclui a criatura na lista de um lugar ou de um tema.
+- **Escolher outra arte**: a [biblioteca de arte](ORACULO.md) sugere imagens das coleções instaladas.
 
-## Escopo das regras
+Para mudar depois, clique com o botão direito no NPC e use **Ajustar na Forja · OtherSide**. **Atualizar esta ficha** regrava só o que a Forja criou e mantém os itens que você acrescentou. Em um NPC feito fora da Forja, a mesma opção cria uma cópia em outro nível (Bestiário I, pp. 80–83).
 
-- **Livro Básico, pp. 293–295 e 302–311.** Distribuição inicial, aumentos, estatísticas, orçamento, espécies, bônus de patente e uma seleção de poderes. O mestre pode completar a ficha no ProjectFU. Equipamentos e escolhas adicionais precisam de conferência manual.
-- **Bestiary Vol. I, pp. 24–53 e 70–73.** Seis funções e oito espécies. Esta versão implementa um subconjunto das combinações. Exemplos de escolhas fixas são os PV adicionais do Brutamontes soldado ou elite, Lento no ataque normal da Sentinela e um feitiço com 10 PM adicionais para Mago e Suporte. O método não equipa itens. O ProjectFU pode mostrar espaços para humanoides se o equipamento de NPC estiver habilitado no mundo.
-- **Bestiário, pp. 54–73.** Há exemplos de cada família de chefe e uma desvantagem. Desvantagem concede uma escolha de função. Os oito poderes de chefe disponíveis têm efeitos automatizados. Catástrofe, Desgaste e Reforços exigem confirmação. Mostre relógios relevantes aos jogadores. Multi (2) é reconhecido pela HUD do OtherSide.
-- **Bestiário, pp. 80–83.** A adaptação altera nível, PV, PM e modificadores de testes e dano em cópia com função personalizada. Confira efeitos de dano fixo, progressão de habilidades, equipamentos e partes. Não converte patentes de fichas externas nem redesenha chefes. O limite de seis soldados por campeão vem do esquema do ProjectFU 5.0.1.
-- Temas, ordem de afinidades, preferências de sorteio e sugestões de ação organizam escolhas do mestre. Não concedem bônus. Não há geração de imagens nem inclusão dos PDFs no pacote.
+## No combate
 
-## Conferência em mesa
+A HUD sugere a próxima ação da criatura, seguindo a rotina da ficha: pula o que ela não consegue pagar e reserva o começo ou o fim da rodada quando a habilidade de chefe pede. O mestre decide se segue.
 
-Teste primeiro o exemplo da p. 28 do Bestiário. Crie um Brutamontes Construto Elite de nível 30. Espere 260 PV, Crise 130, 70 PM, iniciativa 10, Precisão +3 e dano adicional +5. Verifique uma rolagem de ataque normal contra dois alvos e uma de ataque forte contra um. Teste o gasto de PM de Glacies com um Mago. Compare a ficha após recarregar o mundo. Se a validação detectar divergência após gravar o ator, ele fica para conferência sem entrar nas listas.
+Parte dos poderes acontece sozinha e parte é lembrete para o mestre. Veja a lista em [Regras](REGRAS.md#forja-de-criaturas-em-combate).
 
-A verificação automática cobre cálculos, dados de ficha e filtros. O Foundry real, as rolagens e o comportamento em vários clientes ainda precisam de validação. Partes independentes, transições de fase, catálogo completo de habilidades e conversões de patente de perfis externos ficam fora desta prévia.
+## De onde vêm as regras
 
-## Automação de combate
+- **Bestiário I, pp. 24–73**: criação rápida, com seis funções, oito espécies, níveis 5 a 60, soldado, elite e campeão, habilidades de chefe e desvantagens.
+- **Livro Básico, pp. 293–311**: orçamento do encontro, espécies, vilões e Pontos de Ultima. A p. 300 pede que todo chefe seja pelo menos Vilão menor; a Forja avisa e oferece a troca.
 
-Use a ficha gerada pela Forja com o módulo ativo, o mestre conectado e a automação de duração de efeitos do ProjectFU ligada. A ficha e a HUD passam pelo mesmo cálculo de dano do sistema. Alterar PV manualmente ignora esse cálculo.
+Os textos da ficha são resumos escritos para o módulo. `tools/forja.test.mjs` sorteia 4.000 criaturas a cada conferência e compara números e limites com as tabelas do livro. `tools/forja-ficha.test.mjs` confere se o ProjectFU chega aos mesmos números a partir da ficha gravada.
 
-- **Emboscada** eleva DES em um passo na primeira rodada, até d12. A Forja remove apenas o efeito que criou ao mudar de rodada ou encerrar o combate. A ficha fora de combate mostra o dado original.
-- **Caçador** soma 5 ao aplicar dano normal a cada alvo em Crise antes das afinidades. O valor genérico no cartão de ataque pode não incluir o bônus. A partir do nível 30, o ataque normal ignora resistência quando o Caçador está em Crise. O Sabotador faz isso fora de Crise. A opção de ignorar resistência da Sentinela também entra nesse cálculo.
-- **Isca** usa o resultado par de Precisão de um ataque corpo a corpo. No erro, dispara a reação. No acerto, aguarda a mensagem de dano correspondente. O ataque livre usa RA zero. Se o dano não gerar mensagem ou a ação passar por outro fluxo, confira a reação manualmente.
-- **Brutamontes** Soldado ou Elite pode trocar os 10 PV de personalização por Mau humor, com 5 de dano adicional no ataque normal em Crise. O Oráculo sugere essa opção para construtos dessa função.
-- **Sabotador e Sentinela** aplicam a condição escolhida em acertos normais. O Sabotador com Envenenado ou Furioso ganha uma vulnerabilidade adicional. O ataque forte do Sabotador aplica um efeito que zera o multiplicador de recuperação de PV até o fim do próximo turno do alvo. Acompanhe a expiração se o controle de duração estiver desligado.
-- **Recuperação de PM** após ataque normal aplica o valor do poder selecionado.
+## Limites
 
-O bloqueio do ataque forte de Caçador vale na HUD e em Isca. O mestre indica quem vê ou ouve a sentinela, confirma ações de chefe e resolve exceções narrativas. Consulte [os gatilhos por poder](REGRAS.md#forja-de-criaturas-em-combate). Confira as reações se editar ou refizer um teste no chat.
+- Uma criatura por frase. A leitura é por palavras e classes de palavras, então ironia e frases muito longas podem precisar de ajuste.
+- O Foundry real, com vários jogadores conectados, continua sendo a prova final de cada versão.
+- Fichas criadas pela Forja antiga continuam funcionando, com os mesmos poderes. Ao abrir uma delas na Forja nova, a opção é mudar o nível em uma cópia.
+
+## Créditos
+
+O vocabulário usa classes de palavras do [OpenWordnet-PT](https://github.com/own-pt/openWordnet-PT), sob licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br), construído a partir do [Princeton WordNet 3.0](https://wordnet.princeton.edu/license-and-commercial-use). O módulo leva só listas de substantivos por classe, em `scripts/features/forge/vocabulario.mjs`, sem as definições.

@@ -205,6 +205,28 @@ exports.dialogs = (page) => page.evaluate(() => {
   game.users.activeGM = game.user;
 });
 
+/** Forja no Foundry simulado: guarda as fichas criadas em window.fichas. */
+exports.forja = (page) => page.evaluate(async () => {
+  config.forja = true;
+  window.fichas = [];
+  window.fromUuid = async () => { throw Error('sem compêndio'); };
+  game.folders = [{ type: 'Actor', name: 'OtherSide · Forja', id: 'pasta' }];
+  CONFIG.Actor = { documentClass: { create: async (dados) => {
+    const s = dados.system, x = s.rank.value === 'soldier' ? 1 : s.rank.replacedSoldiers || 2;
+    const a = { ...structuredClone(dados), id: 'nova' + fichas.length, uuid: 'Actor.nova' + fichas.length, getFlag: (_, k) => dados.flags['otherside-modulo-fu']?.[k] ?? null, testUserPermission: () => true, sheet: { render() {} } };
+    a.system.resources.hp.max = (s.attributes.mig.base * 5 + s.level.value * 2 + s.resources.hp.bonus) * x;
+    a.system.resources.mp.max = (s.attributes.wlp.base * 5 + s.level.value + s.resources.mp.bonus) * (s.rank.value === 'champion' ? 2 : 1);
+    fichas.push(a);
+    game.actors.push(a);
+    return a;
+  } } };
+  const { Explore } = await import('/scripts/explore.mjs');
+  Explore.heroes = () => game.actors.filter((a) => a.type === 'character');
+  Explore._startCombat = async (ct) => { window.started = ct; };
+  mesa.forja = (await import('/scripts/features/forge/ui.mjs')).openForge;
+  mesa.roster = (await import('/scripts/features/forge/roster.mjs')).openRoster;
+});
+
 /** Cena de conversa: a mesa sem combate e, se vier um estado, a conversa já aberta. */
 exports.talk = (page, st = null) => page.evaluate(async (st) => {
   const { Conversa } = await import('/scripts/features/conversa/conversa.mjs');

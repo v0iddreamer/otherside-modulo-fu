@@ -1092,6 +1092,19 @@ export const Explore = {
     this.event = { ...this.event, enc, auto: 0 };
     this.refresh();
   },
+  /** Criar monstro: numa proposta de encontro ele entra nela; fora disso, segue para o Preparar combate. */
+  async _forge() {
+    const holder = this.event?.enc ? this.event : this.dgx?.enc ? this.dgx : null;
+    const enc = holder?.enc;
+    if (!enc) return openForge();
+    const made = await openForge({ ...enc, herois: this.heroes(), escolher: true });
+    if (!made?.usar) return;
+    const novo = Encounters.withForged(enc, made.actor, made.copies);
+    if (this.event?.enc === enc) this.event = { ...this.event, enc: novo };
+    else if (this.dgx?.enc === enc) this.dgx = { ...this.dgx, enc: novo };
+    else return ui.notifications.info(`O encontro mudou. ${made.actor.name} ficou salva na pasta OtherSide · Forja.`);
+    this.refresh();
+  },
   async _fightEnc() {
     if (!this.event && this.state().dg && this.dgx?.enc) return this._dgFight();
     const e = this.event;
@@ -1349,7 +1362,7 @@ export const Explore = {
     }
     if ((a === 'enc-new' || a === 'enc-re') && gm) return this._buildEnc();
     if (a === 'enc-diff' && gm) return this._buildEnc({ diff: b.dataset.v });
-    if(a==='forge'&&gm)return openForge(this.event?.enc??this.dgx?.enc??{});
+    if(a==='forge'&&gm)return this._forge();
     if(a==='enc-settings'&&gm){
       const enc=this.event?.enc??this.dgx?.enc;
       if(!enc)return;

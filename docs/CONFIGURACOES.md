@@ -9,7 +9,7 @@ Gerado com `node tools/settings-inventory.mjs`. A leitura direta mostra onde com
 | `tableLayout` | Mesa | Interface · HUD de combate | `cutin.mjs`, `features/leque/hud.mjs`, `features/leque/layout.mjs`, `main.mjs`, `personal.mjs`, `stage.mjs`, `staging.mjs` |
 | `cardDouble` | Local | Interface · Duplo clique no cartão | `features/leque/combat.mjs`, `stage.mjs` |
 | `prepareBattle` | Mesa | Combate · Preparar antes de iniciar | `features/encounters/session.mjs`, `staging.mjs` |
-| `useForge` | Mesa | Criaturas · Usar a Forja de Criaturas | `util.mjs` |
+| `forja` | Mesa | Criaturas · Forja de Criaturas | `util.mjs` |
 | `enabled` | Mesa | Interface · Ativar HUD | `azure-bridge.mjs`, `battle-stats.mjs`, `features/conversa/conversa.mjs`, `features/encounters/session.mjs`, `features/forge/automation.mjs`, `features/forge/powers.mjs`, `features/interlude/interlude.mjs`, `features/leque/hud.mjs`, `features/shell/results.mjs`, `features/shell/shell.mjs`, `main.mjs`, `scan.mjs`, `stage.mjs`, `staging.mjs` |
 | `theme` | Mesa | Interface · Tema | `main.mjs`, `personal.mjs`, `stage.mjs` |
 | `hud2Theme` | Local | Interface · Estilo da HUD | `features/shell/shell.mjs`, `personal.mjs`, `stage.mjs` |
@@ -47,7 +47,7 @@ Gerado com `node tools/settings-inventory.mjs`. A leitura direta mostra onde com
 | `streamView` | Mesa | Transmissão · Câmera | `broadcast.mjs` |
 | `streamVolume` | Mesa | Transmissão · Volume | `sfx.mjs` |
 
-## 29 registros internos
+## 30 registros internos
 
 | Chave | Escopo | Função | Leituras em scripts/ |
 |---|---|---|---|
@@ -62,6 +62,7 @@ Gerado com `node tools/settings-inventory.mjs`. A leitura direta mostra onde com
 | `lequeRingFx` | Mesa | Efeito da borda | Rever acesso indireto |
 | `lequeRingColor` | Mesa | Interno | `features/leque/layout.mjs` |
 | `lequeColors` | Mesa | Interno | `features/leque/layout.mjs` |
+| `forjaPalavras` | Mesa | Interno | `features/forge/ui.mjs` |
 | `staging` | Mesa | Interno | `battle-bg.mjs`, `explore.mjs`, `features/encounters/session.mjs`, `features/forge/roster.mjs`, `staging.mjs` |
 | `personal` | Local | Interno | `personal.mjs` |
 | `gmPersonal` | Mesa | Interno | `personal.mjs`, `stage.mjs` |
@@ -70,7 +71,7 @@ Gerado com `node tools/settings-inventory.mjs`. A leitura direta mostra onde com
 | `layoutMigrated` | Mesa | Interno | `main.mjs` |
 | `exploreBattle` | Mesa | Interno | `explore.mjs`, `features/encounters/encounter.mjs` |
 | `encounterTheme` | Mesa | Interno | `features/encounters/encounter.mjs` |
-| `encounterPools` | Mesa | Interno | `features/encounters/encounter.mjs`, `features/forge/actor.mjs` |
+| `encounterPools` | Mesa | Interno | `features/encounters/encounter.mjs`, `features/forge/ficha.mjs` |
 | `exploreReturn` | Mesa | Interno | `explore.mjs`, `features/encounters/session.mjs`, `staging.mjs` |
 | `interlude` | Mesa | Interno | `features/interlude/interlude.mjs`, `features/shell/shell.mjs` |
 | `conversa` | Mesa | Interno | `features/conversa/conversa.mjs` |

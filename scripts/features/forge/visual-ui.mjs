@@ -2,6 +2,7 @@ import { MODULE_ID,esc,route } from '../../util.mjs';
 import { configure,library,picker,preferences,sources } from './collections.mjs';
 import { matches } from './visual-profile.mjs';
 import { profiles } from './catalog.mjs';
+import { Janela } from '../leque/janela.mjs';
 
 const options=(items,current='')=>Object.entries(items).map(([k,v])=>`<option value="${esc(k)}" ${k===current?'selected':''}>${esc(v)}</option>`).join('');
 const button=(action,label)=>`<button type="button" data-visual="${action}">${label}</button>`;
@@ -13,7 +14,7 @@ export function registerVisual(){
     render(){return manage();}
   }
   game.settings.registerMenu(MODULE_ID,'collections',{name:'Forja · Biblioteca visual',label:'Gerenciar coleções',
-    hint:'Pastas de arte, créditos e filtros do Oráculo.',icon:'fa-solid fa-images',type:VisualMenu,restricted:true});
+    hint:'Pastas de arte, créditos e como a Forja escolhe a arte de cada criatura.',icon:'fa-solid fa-images',type:VisualMenu,restricted:true});
 }
 
 export function manage(){
@@ -21,15 +22,15 @@ export function manage(){
   const cfg=preferences();
   const path=(key,title)=>`<label>${title}</label><div class="osv-row"><input data-path="${key}" aria-label="${title}" value="${esc(cfg[key])}">${button(key,'Escolher')}</div>`;
   let saved=false;
-  return foundry.applications.api.DialogV2.wait({
-    window:{title:'OtherSide · Coleções da Forja'},position:{width:540},rejectClose:false,
+  return Janela.wait({
+    window:{title:'Coleções de arte da Forja'},position:{width:480},rejectClose:false,
     content:`<div class="osv">
       ${path('root','Pasta dentro de Data')}
       <small>Use a pasta que contém Azure, Aekashics Librarium Static Battlers e Tyler Favorites Pack. O módulo Azure ativo também fornece arte.</small>
       ${path('customPath','Artes particulares · opcional')}
       <div class="osv-choices">${Object.entries(sources).map(([id,name])=>`<label><input type="checkbox" data-source="${id}" ${cfg[id]?'checked':''}>${name}</label>`).join('')}</div>
-      <label>Sugestões do Oráculo<select data-mode>${options(modes,cfg.mode)}</select></label>
-      <small>O filtro usa os nomes dos arquivos e o ambiente do rascunho. A busca manual permite outras escolhas.</small>
+      <label>Arte sugerida na Forja<select data-mode>${options(modes,cfg.mode)}</select></label>
+      <small>O tema vem do lugar do encontro. A busca manual mostra tudo.</small>
       ${button('read','Salvar e conferir pastas')}<div role="status"></div>${credits}</div>`,
     buttons:[{action:'close',label:'Fechar'}],
     render:(ev,dlg)=>{
@@ -65,9 +66,6 @@ export function manage(){
   });
 }
 
-export function artFields(d){
-  return {img:d.img||'',tokenImg:d.tokenImg||'',cutinArt:d.cutinArt||''};
-}
 export function applyChoice(d,{slot,path,entry}){
   if(slot==='all'){
     d.img=entry.face||entry.front||entry.path;
@@ -87,8 +85,8 @@ export function browseLibrary(data,areas,startTheme,initialEntry,choose){
   const filters=Object.fromEntries(Object.entries(sources).filter(([key])=>cfg[key]));
   let selected=initialEntry,variant='path',page=0;
   const pageSize=12;
-  return foundry.applications.api.DialogV2.wait({
-    window:{title:'OtherSide · Biblioteca visual'},position:{width:850},rejectClose:false,
+  return Janela.wait({
+    window:{title:'Biblioteca de arte'},position:{width:760},classes:['j-larga'],rejectClose:false,
     content:`<div class="osv">
       <div class="osv-row"><input type="search" aria-label="Buscar arte" placeholder="Buscar nome, criatura ou elemento" data-q>
         <select data-src aria-label="Coleção">${options({'':'Todas as coleções',...filters})}</select>
@@ -122,9 +120,9 @@ export function browseLibrary(data,areas,startTheme,initialEntry,choose){
           <img alt="Arte selecionada"><select data-variant aria-label="Variante">${options(variants)}</select>
           <label>Aplicar em<select data-slot>${options({all:'Conjunto · token, ficha e apresentação',tokenImg:'Só token',img:'Só retrato da ficha',cutinArt:'Só apresentação'})}</select></label>
           <small data-hint></small>
-          <label>Conceito editável · sugestão pelo nome<input data-concept placeholder="Ex. Lobo de gelo" value="${esc(e.concept)}" list="osv-profiles"></label>
+          <label>O que é, pelo nome do arquivo<input data-concept placeholder="Ex. Lobo de gelo" value="${esc(e.concept)}" list="osv-profiles"></label>
           <datalist id="osv-profiles">${profiles.map(p=>'<option value="'+esc(p.name)+'"></option>').join('')}</datalist>
-          ${button('apply','Aplicar arte')}${button('generate','Gerar proposta com esta arte')}`;
+          ${button('apply','Aplicar arte')}${button('generate','Criar monstro com esta arte')}`;
         function hint(){
           field('hint').textContent=field('slot').value==='all'?'O conjunto usa as variantes disponíveis. Escolha um campo para aplicar a prévia individual.':'Os outros campos são preservados.';
           if(field('slot').value==='all'&&variant!=='path'){
@@ -162,7 +160,7 @@ export function browseLibrary(data,areas,startTheme,initialEntry,choose){
         if(a==='prev'||a==='next'){page+=a==='next'?1:-1;draw();return;}
         if(a!=='generate'&&a!=='apply')return;
         const concept=field('concept').value.trim();
-        if(a==='generate'&&!concept){field('hint').textContent='Informe a criatura antes de gerar.';field('concept').focus();return;}
+        if(a==='generate'&&!concept){field('hint').textContent='Escreva o que ela é antes de criar.';field('concept').focus();return;}
         if(!choose({slot:field('slot').value,path:selected[variant],entry:selected,concept:a==='generate'?concept:null}))return;
         await app.close();
       };

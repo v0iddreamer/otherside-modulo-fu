@@ -1,5 +1,5 @@
-import { MODULE_ID, esc, route } from '../../util.mjs';
-import { roles, species } from './rules.mjs';
+import { MODULE_ID } from '../../util.mjs';
+import { FUNCAO as roles, ESPECIE as species } from './tabelas.mjs';
 import { profiles, fold } from './catalog.mjs';
 
 const tags = {ice:'Gelo',fire:'Fogo',poison:'Veneno',bolt:'Raio',earth:'Terra',air:'Ar',
@@ -27,12 +27,16 @@ export function suggestions(result) {
   const p=profile ?? (d.species==='elemental' ? profiles.find(x=>x.name==='Elemental') : null);
   if (!p || d.species!==p.species) return [];
   const cold=['gelo','esquecido'].includes(theme);
-  const preferred=[result.appearance,d.damage];
+  // o material escrito na frase vale mais que o elemento do golpe
+  const preferred=[];
+  if (/\bmadeira\b/.test(hints)) preferred.push('floresta');
   if (/\b(ferro|metal|aco|bronze)/.test(hints)) preferred.push('metal');
   if (/\bargila|barro\b/.test(hints)) preferred.push('barro');
   if (/\bnegro\b/.test(hints)) preferred.push('negro');
+  if (/\b(mar|oceano|marinh[oa])\b/.test(hints)) preferred.push('mar');
+  preferred.push(result.appearance,d.damage);
   if (cold && d.damage!=='fire') preferred.push('ice');
-  if (/\bmadeira\b/.test(hints) || theme==='bosque') preferred.push('floresta');
+  if (theme==='bosque') preferred.push('floresta');
   if (theme==='rio') preferred.push('mar');
   if (d.rank!=='soldier' || /\b(lider|rainha|alfa)\b/.test(hints)) preferred.push('leader');
   if (theme) preferred.push(theme);
@@ -41,9 +45,4 @@ export function suggestions(result) {
     .sort((a,b)=>preferred.indexOf(a.tag)-preferred.indexOf(b.tag));
   const best=matching[0]?.tag;
   return matching.filter(a=>a.tag===best).map(a=>art.get(a.id));
-}
-
-export function artButtons(entries, img) {
-  return entries.map(a=>'<button type="button" data-forge="art-'+a.id+'" aria-pressed="'+(img===a.path)+'" title="'+esc(a.title)+'">'+
-    '<img loading="lazy" width="64" height="64" alt="" src="'+esc(route(a.path))+'"><span>'+esc(a.title)+'</span></button>').join('');
 }

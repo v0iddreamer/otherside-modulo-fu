@@ -1,55 +1,41 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { initial } from '../scripts/features/forge/ui.mjs';
-import { interpret } from '../scripts/features/forge/oracle.mjs';
-import { actorData } from '../scripts/features/forge/actor.mjs';
-import { forge } from '../scripts/features/forge/rules.mjs';
+import { ler } from '../scripts/features/forge/leitura.mjs';
+import { montar } from '../scripts/features/forge/montagem.mjs';
+import { actorData } from '../scripts/features/forge/ficha.mjs';
 import { forgeDamage, syncAmbush, react } from '../scripts/features/forge/automation.mjs';
-const seed = initial({ group: 10 });
-const parse = (s, prev = seed) => interpret(s, prev, initial()).draft;
-const alchemy =
-  'Alquimista enlouquecido, sacrificou a vila para conseguir a pedra filosofal, vilão menor, usa de poções e formulas alquimicas para atacar';
-function actor(s) {
-  const a = actorData(parse(s));
-  a.uuid = s;
+
+const pedido = (extra) => montar({ ...ler('criatura'), ent: null, ideia: [], conds: [], fixas: [], sozinha: true, nivel: 10, villain: '', ...extra });
+const LOBO = { funcao: 'hunter', especie: 'beast', patente: 'elite', fixas: ['emboscada', 'forteCacador'], ideia: ['mira'] };
+const ISCA = { funcao: 'hunter', especie: 'beast', patente: 'soldier', fixas: ['isca'] };
+const ROBO = { funcao: 'brute', especie: 'construct', patente: 'soldier' };
+const ALQUIMISTA = { funcao: 'saboteur', especie: 'humanoid', patente: 'elite', ideia: ['veneno', 'impedirCura'], conds: ['poisoned'], fixas: ['forteSabota'] };
+let serie = 0;
+function actor(extra) {
+  const g = pedido(extra);
+  for (const id of extra.fixas ?? []) assert.ok(g.pecas.includes(id), id);
+  const a = actorData(g);
+  a.uuid = 'a' + ++serie;
   a.effects = [];
-  a.system.resources = { hp: { max: 70, value: 70 } };
-  a.items.forEach((item, i) => Object.assign(item, { actor: a, id: String(i), uuid: s + i }));
+  a.system.resources = { hp: { max: 70, value: 70 }, mp: { max: 50, value: 20 }, ip: { value: 3 } };
+  a.items.forEach((item, i) => Object.assign(item, { actor: a, id: String(i), uuid: a.uuid + '.' + i }));
   a.createEmbeddedDocuments = (_, rows) => a.effects.push(...rows.map((e, i) => ({ ...e, id: 'fx' + i })));
   a.deleteEmbeddedDocuments = (_, ids) => {
     a.effects = a.effects.filter((e) => !ids.includes(e.id));
   };
+  a.update = async (mudou) => {
+    for (const [k, v] of Object.entries(mudou)) k.split('.').reduce((o, p, i, l) => (i === l.length - 1 ? (o[p] = v) : o[p]), a);
+  };
   return a;
 }
-test('Capturas · contexto, profissão, danos distintos e variação', () => {
-  const d = parse(alchemy);
-  assert.deepEqual([d.species, d.role, d.villain, d.ranged], ['humanoid', 'saboteur', 'minor', true]);
-  assert.deepEqual(
-    forge(d).attacks.map((a) => a.range),
-    ['ranged', 'ranged'],
-  );
-  assert.notEqual(d.damage, 'earth');
-  assert.equal(d.onHit, 'poisoned');
-  const weaknesses = (d) => Object.values(forge(d).aff).filter((v) => v === -1).length;
-  assert.equal(weaknesses(d), weaknesses({ ...d, onHit: 'slow' }) + 1);
-  const knight = parse(
-    'Cavaleiro morto vivo com sede de vingança, ataca quem entra no seu cemitério, vê todos como seu carrasco, magia de sombra e de veneno, campeão',
-  );
-  assert.deepEqual(
-    forge(knight).attacks.map((a) => a.type),
-    ['dark', 'poison'],
-  );
-  const robot = parse('robô'),
-    other = parse('robô', robot);
-  for (const k of ['name', 'attack', 'strong']) assert.notEqual(robot[k], other[k]);
-  assert.equal(forge({ ...robot, temper: false }).maxHP - forge(robot).maxHP, 10);
-  assert.equal(forge(parse('lobo alfa')).attacks.length, 2);
-  const fixed = interpret('lobo alfa', { ...seed, role: 'hunter' }, initial(), {}, new Set(['role'])).draft;
-  assert.equal(fixed.rank, 'elite');
-  assert.equal(forge(fixed).attacks.length, 2);
-});
+const dano = (alvo, fonte, item, extra = {}) => {
+  const bonus = new Map();
+  const ctx = { actor: alvo, sourceActor: fonte, item, bonuses: bonus, modifiers: new Map([['affinity', 0]]), addBonus: (k, v) => bonus.set(k, v), ...extra };
+  forgeDamage(ctx);
+  return ctx;
+};
 test('Emboscada é única e a remoção preserva outros efeitos', async () => {
-  const a = actor('lobo');
+  const a = actor(LOBO);
   a.effects.push({ id: 'outro' });
   await syncAmbush(a, true);
   await syncAmbush(a, true);
@@ -59,8 +45,8 @@ test('Emboscada é única e a remoção preserva outros efeitos', async () => {
   assert.deepEqual(a.effects, [{ id: 'outro' }]);
 });
 test('Crise por alvo antes da afinidade, sem duplicar nem aumentar o ataque forte', () => {
-  const a = actor('lobo caçador alfa'),
-    t = actor('robô');
+  const a = actor(LOBO),
+    t = actor(ROBO);
   const ctx = {
     actor: t,
     sourceActor: a,
@@ -87,8 +73,8 @@ test('Crise por alvo antes da afinidade, sem duplicar nem aumentar o ataque fort
   assert.equal(ctx.modifiers.get('affinity'), 0);
 });
 test('Sabotador aplica Envenenado no acerto e bloqueia cura com ataque forte', async () => {
-  const a = actor(alchemy),
-    t = actor('lobo'),
+  const a = actor(ALQUIMISTA),
+    t = actor(LOBO),
     c = { started: true, combatants: [{ actor: a }, { actor: t }] };
   let slow = 0;
   t.toggleStatusEffect = (id) => {
@@ -115,8 +101,8 @@ test('Sabotador aplica Envenenado no acerto e bloqueia cura com ataque forte', a
   assert.equal(t.effects[0].system.changes[0].value, '0');
 });
 test('Isca · erro par reage imediatamente, acerto espera o dano, RA zero e alvo original', async (t) => {
-  const a = actor('robô'),
-    b = actor('lobo'),
+  const a = actor(ROBO),
+    b = actor(ISCA),
     combat = { started: true, id: 'test', round: 1, combatants: [{ actor: a }, { actor: b }] };
   const old = globalThis.game;
   t.after(() => {
@@ -155,4 +141,30 @@ test('Isca · erro par reage imediatamente, acerto espera o dano, RA zero e alvo
   await run(damage);
   await run(damage);
   assert.equal(rolls.length, 2);
+});
+test('Caçador · o bônus segue o que a ficha promete: Crise, condição ou quem já agiu', () => {
+  const alvo = actor(ROBO);
+  alvo.statuses = new Set(['slow']);
+  const porCondicao = actor({ ...LOBO, ideia: [], conds: ['slow'] });
+  assert.equal(dano(alvo, porCondicao, porCondicao.items[0]).bonuses.size, 1);
+  alvo.statuses.clear();
+  assert.equal(dano(alvo, porCondicao, porCondicao.items[0]).bonuses.size, 0);
+  const deTocaia = actor({ ...LOBO, ideia: ['emboscada'] });
+  const antes = globalThis.game;
+  globalThis.game = { combat: { round: 2, combatants: [{ id: 'alvo', actor: alvo }], system: { rounds: { 2: [] } }, getFlag: () => null }, settings: { get: () => undefined } };
+  assert.equal(dano(alvo, deTocaia, deTocaia.items[0]).bonuses.size, 0);
+  game.combat.system.rounds[2].push('alvo');
+  assert.equal(dano(alvo, deTocaia, deTocaia.items[0]).bonuses.size, 1);
+  globalThis.game = antes;
+});
+test('Armadura especial reduz ataques fora de Crise, e ladrão tira PI no acerto', async () => {
+  const blindado = actor({ ...ROBO, fixas: ['armadura'] });
+  const lobo = actor(LOBO);
+  assert.deepEqual([...dano(blindado, lobo, lobo.items[0]).bonuses], [['Armadura especial', -5]]);
+  blindado.system.resources.hp.value = 20;
+  assert.ok(!dano(blindado, lobo, lobo.items[0]).bonuses.has('Armadura especial'));
+  const ladrao = actor({ ...ALQUIMISTA, ideia: ['roubar'], conds: [], fixas: [] });
+  const check = { type: 'accuracy', actorUuid: ladrao.uuid, result: 11, itemUuid: ladrao.items[0].uuid, additionalData: { targets: [{ uuid: lobo.uuid, result: 'hit' }] } };
+  await react({ flags: { projectfu: { Check: check } }, author: { isGM: true } }, { started: true, combatants: [{ actor: ladrao }, { actor: lobo }] }, () => ladrao.items[0]);
+  assert.equal(lobo.system.resources.ip.value, 2);
 });

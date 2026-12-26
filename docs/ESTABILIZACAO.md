@@ -1,6 +1,6 @@
 # OtherSide Combat V2 · Canal estável
 
-A versão estável inclui o [catálogo do Oráculo e a Biblioteca visual](ORACULO.md) e a [revisão de integração](AUDITORIA-0.9.3.md). As [validações em mesa](PENDENCIAS-REGRAS.md) continuam em aberto.
+A versão estável inclui a [Forja de Criaturas](FORJA.md), a [biblioteca de arte](ORACULO.md) e a [revisão de integração](AUDITORIA-0.9.3.md). As [validações em mesa](PENDENCIAS-REGRAS.md) continuam em aberto.
 
 O canal estável usa o identificador `otherside-combat-v2`. O [manifesto](https://github.com/v0iddreamer/otherside-combat-v2/releases/latest/download/module.json) instala a última versão publicada. A escolha de HUD vale para toda a mesa. Na Original, os blocos mantêm as posições personalizadas. Na Horizonte, a equipe fica à direita e os comandos do mestre abaixo dos inimigos. Em ambas, os poderes aparecem na ação da criatura ou em **Mesa**, e a descrição longa fica recolhida.
 
