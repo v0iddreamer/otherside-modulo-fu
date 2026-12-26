@@ -37,9 +37,18 @@ function brushArt({ s, lo, n }) {
 /* ------------------------------------------------------------------ Pixel */
 const TOWER = 'M0 400h120v-40h120v-40h160v40h60v60h40v80h24v160h16v220h-24v120h-40v80H0z';
 const MIST = new URL('../../../styles/leque/pixel-nevoa.webp', import.meta.url).href;
-const pixelArt = () => svg(`<defs><pattern id="lq-pt" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="8" cy="8" r="4.2" fill="#0a0716"/></pattern><linearGradient id="lq-mg" x1="0" y1="1" x2=".7" y2="0"><stop offset=".1" stop-color="#fff"/><stop offset=".7" stop-color="#000"/></linearGradient><mask id="lq-mk"><rect width="1100" height="1080" fill="url(#lq-mg)"/></mask><clipPath id="lq-cx"><path d="${TOWER}"/></clipPath></defs>
+/** Painel de estação: a parede do saguão atrás do retrato, com o mapa da linha riscado nela. */
+const WALL = 'M0 250H470L640 420V1080H0z';
+const RAILS = 'M-20 900H180L300 780V520L420 400M-20 660H90L210 540V250M300 780L520 1000V1090';
+const STOPS = [[60, 900], [180, 900], [300, 700], [300, 560], [90, 660], [210, 420], [400, 880], [520, 1000]];
+const stationArt = () => svg(`<defs><pattern id="lq-ep" width="96" height="60" patternUnits="userSpaceOnUse"><path d="M0 0H96M0 30H96M24 0V30M72 30V60" stroke="#000" stroke-opacity=".42" stroke-width="3"/></pattern><linearGradient id="lq-eg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--lq-e1)"/><stop offset="1" stop-color="var(--lq-e2)"/></linearGradient></defs>
+  <path d="${WALL}" fill="var(--lq-k)" transform="translate(14 12)"/><path d="${WALL}" fill="url(#lq-eg)"/><path d="${WALL}" fill="url(#lq-ep)"/>
+  <path d="${RAILS}" fill="none" stroke="var(--lq-k)" stroke-width="22"/><path d="${RAILS}" fill="none" stroke="var(--lq-mo)" stroke-width="10"/>
+  ${STOPS.map(([x, y], i) => `<rect x="${x - 13}" y="${y - 13}" width="26" height="26" fill="${i === 3 ? 'var(--lq-p)' : 'var(--lq-k)'}" stroke="var(--lq-mo)" stroke-width="6"/>`).join('')}
+  <path d="M0 250H470L640 420V1080" fill="none" stroke="var(--lq-mo)" stroke-width="8"/>`);
+const pixelArt = ({ variant }) => (variant === 'estacao' ? stationArt() : svg(`<defs><pattern id="lq-pt" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="8" cy="8" r="4.2" fill="#0a0716"/></pattern><linearGradient id="lq-mg" x1="0" y1="1" x2=".7" y2="0"><stop offset=".1" stop-color="#fff"/><stop offset=".7" stop-color="#000"/></linearGradient><mask id="lq-mk"><rect width="1100" height="1080" fill="url(#lq-mg)"/></mask><clipPath id="lq-cx"><path d="${TOWER}"/></clipPath></defs>
   <path d="${TOWER}" fill="#0a0716" transform="translate(16 12)"/><path d="${TOWER}" fill="none" stroke="var(--lq-mo)" stroke-width="20"/><path d="${TOWER}" fill="none" style="stroke:var(--lq-p)" stroke-width="8"/>
-  <g clip-path="url(#lq-cx)"><rect width="1100" height="1080" style="fill:var(--lq-b)"/><image href="${MIST}" width="1100" height="1080" preserveAspectRatio="none" opacity=".4"/><rect width="1100" height="1080" fill="url(#lq-pt)" mask="url(#lq-mk)" opacity=".75"/></g>`);
+  <g clip-path="url(#lq-cx)"><rect width="1100" height="1080" style="fill:var(--lq-b)"/><image href="${MIST}" width="1100" height="1080" preserveAspectRatio="none" opacity=".4"/><rect width="1100" height="1080" fill="url(#lq-pt)" mask="url(#lq-mk)" opacity=".75"/></g>`));
 
 /* ------------------------------------------------------------------ Constelação */
 const GOLD = 'var(--lq-or)';
@@ -68,7 +77,42 @@ function nightSky() {
   return `<rect x="-60" y="0" width="1200" height="1200" fill="url(#lq-noite)"/><rect x="-60" y="0" width="1200" height="1200" fill="url(#lq-nevoa)"/>${night}`;
 }
 
-function skyArt({ s, lo, n }) {
+/** Vila na névoa: três fileiras de telhados com janelas acesas, cada uma mais apagada que a da frente. Desenhada uma vez só. */
+let village = null;
+const STRIP = new URL('../../../styles/leque/nevoa-fita.webp', import.meta.url).href;
+const arch = (x, y, w, h) => `M${f1(x - w)} ${f1(y + h)}V${f1(y - h * 0.3)}Q${f1(x - w)} ${f1(y - h)} ${f1(x)} ${f1(y - h)}Q${f1(x + w)} ${f1(y - h)} ${f1(x + w)} ${f1(y - h * 0.3)}V${f1(y + h)}Z`;
+function roofs(row, base, size, fill, lit) {
+  let x = -40;
+  let walls = '';
+  let panes = '';
+  for (let i = 0; x < 900; i++) {
+    const r = (k) => noise(row * 97 + i * 7 + k);
+    const w = size * (0.8 + r(1) * 0.7);
+    const top = base - size * (0.5 + r(2) * 0.9);
+    const peak = top - w * (0.55 + r(3) * 0.35);
+    const spire = i % 4 === 2;
+    walls += `M${f1(x - 10)} ${f1(top)}L${f1(x + w / 2)} ${f1(spire ? peak - size * 0.9 : peak)}L${f1(x + w + 10)} ${f1(top)}H${f1(x + w)}V1200H${f1(x)}V${f1(top)}Z`;
+    if (!spire) walls += `M${f1(x + w * 0.68)} ${f1(top)}V${f1(peak - 4)}h${f1(size * 0.13)}V${f1(top)}Z`;
+    for (let k = 0; k < 4; k++) if (r(4 + k) > 0.42) panes += arch(x + w * (k % 2 ? 0.7 : 0.3), top + size * (0.28 + (k >> 1) * 0.5), size * 0.07, size * 0.12);
+    x += w + size * (r(9) * 0.5 - 0.12);
+  }
+  return `<path d="${walls}" fill="${fill}"/><path d="${panes}" fill="var(--lq-p)" opacity="${lit}"/>`;
+}
+function villageArt({ s, lo, n }) {
+  const veil = (y, h, o) => `<image href="${STRIP}" x="-120" y="${y}" width="1300" height="${h}" preserveAspectRatio="none" opacity="${o}"/>`;
+  village ??= `<g mask="url(#lq-vm)"><rect x="-60" width="1200" height="1200" fill="url(#lq-vc)"/>${roofs(1, 610, 74, 'var(--lq-v1)', 0.55)}${veil(430, 330, 1)}${roofs(2, 800, 104, 'var(--lq-v2)', 0.85)}${veil(640, 330, 0.95)}${roofs(3, 1010, 140, 'var(--lq-v3)', 1)}${veil(820, 340, 0.9)}</g>`;
+  const nodes = range(7).filter((i) => i >= lo && i < lo + n).map((i) => [starX(i, s), starY(i, s), i]);
+  const [first, last] = [nodes[0], nodes.at(-1)];
+  return svg(`<defs><radialGradient id="lq-vg" gradientUnits="userSpaceOnUse" cx="270" cy="800" r="760"><stop offset="0" stop-color="#fff"/><stop offset=".56" stop-color="#fff" stop-opacity=".94"/><stop offset=".78" stop-color="#fff" stop-opacity=".42"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="lq-vm" maskUnits="userSpaceOnUse" x="-60" y="0" width="1200" height="1200"><rect x="-60" width="1200" height="1200" fill="url(#lq-vg)"/></mask><linearGradient id="lq-vc" x1="0" y1="0" x2="0" y2="1"><stop offset=".1" stop-color="var(--lq-v0)"/><stop offset=".9" stop-color="var(--lq-v2)"/></linearGradient></defs>
+    <g class="lq-bk">${village}</g>
+    <path d="M${first[0]} ${first[1] - 70}${nodes.map(([x, y]) => `L${x} ${y}`).join('')}L${last[0]} ${last[1] + 60}" fill="none" stroke="${GOLD}" stroke-width="2" opacity=".7"/>
+    ${nodes.map(([x, y, i]) => (i === s
+      ? `<path d="${arch(x, y, 19, 32)}" style="fill:var(--lq-p)" stroke="var(--lq-nv3)" stroke-width="5" paint-order="stroke"/><path d="M${x} ${y - 32}V${y + 32}M${x - 19} ${y + 2}h38" stroke="var(--lq-nv3)" stroke-width="4"/>`
+      : `<path d="${arch(x, y, 12, 20)}" fill="var(--lq-nv2)" stroke="${GOLD}" stroke-width="3"/><path d="M${x} ${y - 20}V${y + 20}" stroke="${GOLD}" stroke-width="2"/>`)).join('')}`);
+}
+
+function skyArt({ s, lo, n, variant }) {
+  if (variant === 'vila') return villageArt({ s, lo, n });
   const nodes = range(7).filter((i) => i >= lo && i < lo + n).map((i) => [starX(i, s), starY(i, s), i]);
   const [first, last] = [nodes[0], nodes.at(-1)];
   const stops = [[0, 0.98], [0.42, 0.94], [0.62, 0.7], [0.8, 0.32], [0.92, 0.08], [1, 0]].map(([o, a]) => `<stop offset="${o}" stop-color="var(--lq-nv${o < 0.4 ? 1 : 2})" stop-opacity="${a}"/>`).join('');

@@ -340,7 +340,7 @@ async function main(){
     await p.waitForSelector('.os-adapta');
     assert.deepEqual(await broken(p,'.os-adapta'),[]);
   });
-  const VARIANTS={pixel:['bits','janela','portatil','terminal'],olhar:['lamina','manga','aco','raio'],colagem:['creme','caderno','jornal','kraft','papelpreto'],constelacao:['noite','aurora','eclipse','carta']};
+  const VARIANTS={pixel:['bits','janela','portatil','terminal','estacao'],olhar:['lamina','manga','aco','raio','veu'],colagem:['creme','caderno','jornal','kraft','papelpreto'],constelacao:['noite','aurora','eclipse','carta','vila']};
   for(const [style,list] of Object.entries(VARIANTS))for(const [i,variant] of list.entries())run(`variação ${style} ${variant}`,{style,variant,palette:['cerejeira','abismo','osso','nanquim','veneno'][i],role:'jogador',foes:'grupo'},async p=>{
     const bad=[];
     const look=async name=>{await p.waitForTimeout(450);for(const x of await clashes(p))bad.push(`${name}: ${x}`)};
@@ -361,7 +361,7 @@ async function main(){
     const look=()=>p.evaluate(()=>{const r=document.querySelector('#osc-root');return [r.dataset.lequeStyle,r.dataset.lqVar??'',r.style.getPropertyValue('--lq-p')]});
     const before=await look();
     const all=await p.locator('[data-pronta]').count();
-    assert.ok(all>=15);
+    assert.ok(all>=18);
     const seen=new Set();
     for(let i=0;i<all;i++){await p.locator('[data-pronta]').nth(i).click();await p.waitForTimeout(40);seen.add((await look()).join())}
     assert.ok(seen.size>=all-1,`só ${seen.size} visuais diferentes`);

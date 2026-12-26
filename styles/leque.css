@@ -8,6 +8,8 @@
 @font-face { font-family: 'LQ Slab'; src: url("../fonts/AlfaSlab.woff2"); size-adjust: 90%; }
 @font-face { font-family: 'LQ Barlow'; src: url("../fonts/BarlowCondensed.woff2"); size-adjust: 90%; }
 @font-face { font-family: 'LQ Philo'; src: url("../fonts/Philosopher.woff2"); size-adjust: 90%; }
+@font-face { font-family: 'LQ Grenze'; src: url("../fonts/GrenzeGotisch.woff2"); }
+@font-face { font-family: 'LQ Fell'; src: url("../fonts/IMFellEnglishSC.woff2"); }
 :root { --lq-k: #0a0716; --lq-k2: #1d1838; --lq-bm: #1b1636; --lq-w: #fff; --lq-pn: #0a0a26; --lq-r-tira-fora: url("leque/papel-tira-fora.webp"); --lq-r-tira-dentro: url("leque/papel-tira-dentro.webp"); --lq-r-folha-fora: url("leque/papel-folha-fora.webp"); --lq-r-folha-dentro: url("leque/papel-folha-dentro.webp"); --lq-r-barra-fora: url("leque/papel-barra-fora.webp"); --lq-r-barra-dentro: url("leque/papel-barra-dentro.webp"); }
 :root, [data-lq-tx="seca"] { --lq-m-barra: url("leque/seca-barra.webp"); --lq-m-tracos: url("leque/seca-tracos.webp"); --lq-m-grao: url("leque/seca-grao.webp"); --lq-m-linha: url("leque/seca-linha.webp"); --lq-m-carta: url("leque/seca-carta.webp"); --lq-m-olho: url("leque/seca-olho.webp"); }
 [data-lq-tx="nanquim"] { --lq-m-barra: url("leque/nanquim-barra.webp"); --lq-m-tracos: url("leque/nanquim-tracos.webp"); --lq-m-grao: none; --lq-m-linha: url("leque/nanquim-linha.webp"); --lq-m-carta: url("leque/nanquim-carta.webp"); --lq-m-olho: url("leque/nanquim-olho.webp"); }

@@ -84,6 +84,9 @@ function fogTone({ style, variant, base, support, frame }) {
   }[style];
   if (variant === 'eclipse') Object.assign(shades, { dark: 0x060509, light: 0x1d1822 });
   if (variant === 'carta') Object.assign(shades, { dark: 0x3a2716, light: 0x614428 });
+  if (variant === 'vila') Object.assign(shades, { dark: 0x46606f, light: 0x8fa5b1, plain: true });
+  if (variant === 'estacao') Object.assign(shades, { dark: 0x070d10, light: 0x16282d });
+  if (variant === 'veu') Object.assign(shades, { dark: 0x0a1630, light: 0x2c4470 });
   const line = ['portatil', 'terminal', 'raio', 'aurora'].includes(variant) ? support : null;
   const rim = style === 'pinceladas' ? 0xaeb8ff : RIM[variant] ?? line ?? frame ?? (style === 'pixel' ? 0xff9c86 : 0xffe0a0);
   return { ...shades, rim };
@@ -200,6 +203,7 @@ const PAINT = {
       g.fillStyle = css(mixHex(tone.dark, tone.light, Math.min(1, Math.max(0, (relief(x, y) - 0.32) * 2.4))));
       g.fillRect(x, y, 4, 4);
     }
+    if (tone.plain) return;
     const star = (x, y, r, a) => wrapped(g, x, y, r * 5, (c) => {
       c.globalAlpha = a;
       c.fillStyle = '#fff3d0';

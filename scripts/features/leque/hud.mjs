@@ -531,9 +531,9 @@ export const Leque = {
     const fan = this._fan;
     const n = fan.items.length;
     const lo = firstSlot(n, this.style);
-    const { texture } = currentStyle();
+    const { texture, variant } = currentStyle();
     const s = this._cur();
-    const html = fan.gm && this.style.eye ? '' : this.style.art({ s: s.i + lo, lo, n, texture, eye: this._eye, order: fan.order ?? 0 });
+    const html = fan.gm && this.style.eye ? '' : this.style.art({ s: s.i + lo, lo, n, texture, variant, eye: this._eye, order: fan.order ?? 0 });
     const el = this.els.art;
     if (el._h === html) return;
     el.innerHTML = html;

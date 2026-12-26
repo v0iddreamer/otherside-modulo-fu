@@ -64,6 +64,9 @@
 [data-lq-var="terminal"] .lq-pixel :is(.lq-ln, .lq-cd) .lq-nome { color: var(--lq-nb); font-family: 'OSC VT'; }
 [data-lq-var="terminal"] .lq-pixel :is(#lq-fx span, #lq-res button) { clip-path: none; }
 
+/* a sala atual da masmorra continua na cor de destaque */
+:is([data-lq-var="portatil"], [data-lq-var="terminal"], [data-lq-var="estacao"]) .lq-pixel .lq-sa.lq-cur::before { background: var(--lq-p); }
+
 /* as janelas do Pixel vestem a mesma moldura */
 :is(#osc-root[data-lq-var="janela"][data-leque-style="pixel"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-lq-var="janela"][data-leque-style="pixel"]:not(.waiting), .osc-janela[data-lq-var="janela"][data-leque-style="pixel"][data-layout]) { clip-path: none; border: 5px solid #fff; border-radius: 16px; background: var(--v-pixel); }
 [data-lq-var="janela"][data-leque-style="pixel"] { --lq-sup2: color-mix(in srgb, var(--lq-b) 45%, #05040c); }
@@ -176,3 +179,133 @@
 :is(.lq-ob.lq-constelacao[data-lq-var="carta"], [data-lq-var="carta"] .lq-ob.lq-constelacao) .lq-ro :is(u, span, b) { color: var(--lq-tx); }
 :is(.lq-ob.lq-constelacao[data-lq-var="carta"], [data-lq-var="carta"] .lq-ob.lq-constelacao) :is(.lq-ro s, .lq-ro u s, .lq-idt) { color: var(--lq-tx2); }
 :is(.lq-ob.lq-constelacao[data-lq-var="carta"], [data-lq-var="carta"] .lq-ob.lq-constelacao) svg:is(.lq-pf, .lq-pi) { filter: brightness(.62); }
+
+/* ==== Constelação · Vila na névoa: noite fria, janelas acesas e letra gótica ==== */
+[data-lq-var="vila"] {
+  --v-nv0: color-mix(in srgb, var(--lq-b) 78%, #dfeaf0); --v-nv1: color-mix(in srgb, var(--lq-b) 62%, #0c171d); --v-nv: color-mix(in srgb, var(--lq-b) 36%, #0c171d); --v-nv2: color-mix(in srgb, var(--lq-b) 20%, #0c171d); --v-nv3: #0a1318;
+  --lq-v0: color-mix(in srgb, var(--lq-b) 72%, #c9d8df); --lq-v1: color-mix(in srgb, var(--lq-b) 84%, #15242c); --lq-v2: color-mix(in srgb, var(--lq-b) 46%, #101d24); --lq-v3: color-mix(in srgb, var(--lq-b) 20%, #0c171d);
+  --v-tx2: #d3e0e6; --v-veu: url("leque/nevoa-fita.webp"); --v-ceu: var(--v-veu) 0 100%/900px 130px repeat-x;
+  --v-janela: polygon(18% 100%, 18% 34%, 24% 17%, 36% 5%, 50% 0, 64% 5%, 76% 17%, 82% 34%, 82% 100%);
+  --lq-ceu3: linear-gradient(#0000, #0000);
+}
+[data-lq-var="vila"] .lq-constelacao, .lq-constelacao[data-lq-var="vila"], [data-lq-var="vila"][data-leque-style="constelacao"] { --lq-ft: 'LQ Fell'; --lq-estrela: var(--v-janela); --cv-estrela: var(--v-janela); --lq-est: var(--lq-p); }
+#osc-root[data-lq-var="vila"] .lq-constelacao :is(.lq-cd .lq-nome, .lq-plV b, .lq-dq b), .lq-ob.lq-constelacao[data-lq-var="vila"] .lq-nome, [data-lq-var="vila"] .lq-ob.lq-constelacao .lq-nome, #osc-conversa[data-lq-var="vila"][data-leque-style="constelacao"] :is(.cv-q b, .cv-tit b), .lq-bn.lq-constelacao[data-lq-var="vila"] .lq-bn-txt b, [data-lq-var="vila"] .lq-bn.lq-constelacao .lq-bn-txt b { font-family: 'LQ Grenze' !important; font-weight: 400; }
+[data-lq-var="vila"] .lq-tm.lq-constelacao :is(.lq-ro u, .lq-ro > span, .lq-cd p, .lq-pp, .lq-cmd small, .lq-rib small, .lq-dq u, .lq-num), .lq-ob.lq-constelacao[data-lq-var="vila"] .lq-ro u { font-family: 'LQ Philo' !important; }
+[data-lq-var="vila"] .lq-constelacao .lq-cmd::before { background: linear-gradient(90deg, #0000, var(--lq-or) 40%) 0 100%/100% 2px no-repeat, var(--v-veu) 0 100%/620px 30px repeat-x, linear-gradient(90deg, var(--lq-nv), var(--lq-nv2)); -webkit-mask: linear-gradient(90deg, #0000, #000 90px); mask: linear-gradient(90deg, #0000, #000 90px); }
+[data-lq-var="vila"] .lq-constelacao .lq-cmd.lq-on::before { background: linear-gradient(90deg, color-mix(in srgb, var(--lq-p) 80%, #b4540e), var(--lq-p) 60%); }
+[data-lq-var="vila"] .lq-constelacao .lq-ln::before { -webkit-mask: linear-gradient(90deg, #000 78%, #0000); mask: linear-gradient(90deg, #000 78%, #0000); background: linear-gradient(var(--lq-or), var(--lq-or)) 18px 0/2px 100% no-repeat, var(--v-veu) 40px 100%/700px 60px repeat-x, linear-gradient(90deg, var(--lq-nv2), var(--lq-nv)); }
+[data-lq-var="vila"] .lq-constelacao .lq-ln.lq-tc::before { background: linear-gradient(var(--lq-or), var(--lq-or)) 18px 50px/2px 100% no-repeat, linear-gradient(90deg, var(--lq-or) 60%, #0000) 0 100%/100% 2px no-repeat, var(--v-veu) 0 100%/900px 90px repeat-x, linear-gradient(90deg, var(--lq-nv), var(--lq-nv1)); }
+
+/* ==== Pixel · Painel de estação: placas que viram, letra por letra, e chapa gasta ==== */
+[data-lq-var="estacao"] {
+  --v-mo: color-mix(in srgb, var(--lq-moldp) 80%, #1a2226); --v-mo2: color-mix(in srgb, var(--lq-moldp) 48%, #0b1114); --lq-k: #0a0f12;
+  --lq-e1: color-mix(in srgb, var(--lq-b) 52%, #0b1114); --lq-e2: color-mix(in srgb, var(--lq-b) 16%, #0b1114);
+  --v-placa: linear-gradient(#ffffff17 0 calc(50% - 1px), #0007 calc(50% - 1px) calc(50% + 1px), #0000 calc(50% + 1px));
+  --v-letra: #f1ead2;
+  --v-tela: radial-gradient(ellipse 34% 60% at 100% 100%, #8a4a2438, #0000), radial-gradient(ellipse 26% 70% at 0 0, #8a4a242b, #0000), linear-gradient(180deg, #172227, #0c1316);
+}
+[data-lq-var="estacao"] .lq-pixel :is(#lq-cri, #lq-fx, #lq-ctr, #lq-res, .lq-sa, .lq-dq, .lq-cd):not(.lq-on) { filter: drop-shadow(2px 0 0 var(--lq-mo)) drop-shadow(-2px 0 0 var(--lq-mo)) drop-shadow(0 2px 0 var(--lq-mo)) drop-shadow(0 -2px 0 var(--lq-mo)); }
+[data-lq-var="estacao"] .lq-pixel :is(.lq-ln, .lq-ln.lq-tc, .lq-cd, .lq-sa, #lq-ctr, #lq-res, #lq-fx)::before { clip-path: none; background: var(--v-tela); }
+[data-lq-var="estacao"] .lq-pixel .lq-ln:is(.lq-hv, .lq-al)::before { background: var(--lq-b); }
+[data-lq-var="estacao"] .lq-pixel :is(.lq-cmd, .lq-rib) { height: 76px; padding: 0 18px 0 44px; }
+[data-lq-var="estacao"] .lq-pixel :is(.lq-cmd, .lq-rib)::before { inset: 0; clip-path: none; background: linear-gradient(#ffffff30, #0000) 0 0/100% 4px no-repeat, linear-gradient(#0000, #0009) 0 100%/100% 5px no-repeat, radial-gradient(ellipse 40% 90% at 100% 100%, #8a4a2459, #0000), var(--v-mo2); }
+[data-lq-var="estacao"] .lq-pixel :is(.lq-cmd, .lq-rib)::after { inset: 29px auto auto 14px; z-index: 0; width: 18px; height: 18px; clip-path: none; background: #0a0f12; }
+[data-lq-var="estacao"] .lq-pixel :is(.lq-cmd, .lq-rib) b { --f: calc(1ch + 8px); --v-cor: #0b1013; position: relative; font: 400 48px/58px 'OSC Mono'; letter-spacing: 8px !important; padding-left: 4px; margin-right: -4px; color: var(--v-letra); background: var(--v-placa), repeating-linear-gradient(90deg, var(--v-cor) 0 calc(var(--f) - 3px), #0000 0 var(--f)); }
+[data-lq-var="estacao"] .lq-pixel :is(.lq-cmd, .lq-rib) small { font: 400 32px/1 'OSC Mono'; color: var(--v-letra); }
+[data-lq-var="estacao"] .lq-pixel :is(.lq-cmd.lq-on, .lq-rib.lq-hot) b { --v-cor: var(--lq-p); --v-placa: linear-gradient(#ffffff40 0 50%, #00000024 50%); color: var(--lq-k); }
+[data-lq-var="estacao"] .lq-pixel :is(.lq-cmd.lq-on, .lq-rib.lq-hot)::after { background: var(--lq-p); box-shadow: 0 0 14px var(--lq-p); }
+[data-lq-var="estacao"] .lq-pixel :is(.lq-cmd.lq-on, .lq-rib.lq-hot) small { color: var(--lq-p); }
+[data-lq-var="estacao"] .lq-pixel .lq-cmd.lq-end { height: 60px; }
+[data-lq-var="estacao"] .lq-pixel .lq-cmd.lq-end::after { top: 21px; }
+[data-lq-var="estacao"] .lq-pixel .lq-cmd.lq-end b { font-size: 34px; line-height: 44px; color: var(--lq-nb); }
+[data-lq-var="estacao"] .lq-pixel .lq-cmd.lq-end.lq-on b { color: var(--lq-k); }
+[data-lq-var="estacao"] .lq-pixel :is(.lq-ln, .lq-cd) .lq-nome { font-family: 'OSC Mono'; color: var(--v-letra); }
+[data-lq-var="estacao"] .lq-pixel :is(#lq-fx span, #lq-res button) { clip-path: none; }
+:is(#osc-root[data-lq-var="estacao"][data-leque-style="pixel"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-lq-var="estacao"][data-leque-style="pixel"]:not(.waiting), .osc-janela[data-lq-var="estacao"][data-leque-style="pixel"][data-layout]) { clip-path: none; border-width: 3px; background: var(--v-tela); }
+
+/* ==== Olhar · Véu branco: azul muito escuro com as bordas comidas pela névoa ==== */
+[data-lq-var="veu"] {
+  --v-tira: url("leque/nevoa-tira.webp") 0 0/100% 100%; --v-folhan: url("leque/nevoa-folha.webp") 0 0/100% 100%; --v-fita: url("leque/nevoa-fita.webp");
+  --v-fio: linear-gradient(90deg, #f4f9ff, color-mix(in srgb, var(--lq-nb) 70%, var(--lq-k))); --v-fiocor: var(--lq-nb);
+  --v-fundo: var(--v-fita) 0 100%/760px 74px repeat-x, linear-gradient(180deg, color-mix(in srgb, var(--lq-b) 30%, var(--lq-k)), var(--lq-k));
+}
+[data-lq-var="veu"] .lq-olhar, .lq-olhar[data-lq-var="veu"], [data-lq-var="veu"][data-leque-style="olhar"] { --lq-ft: 'OSC Cinzel'; --lq-fx: 'LQ Philo'; }
+[data-lq-var="veu"] .lq-olhar .lq-band :is(.lq-w, .lq-k) { display: none; }
+[data-lq-var="veu"] .lq-olhar .lq-plV { margin-left: -240px; }
+[data-lq-var="veu"] .lq-olhar .lq-band .lq-c { inset: -14px -40px -14px 0; clip-path: none; -webkit-mask: var(--v-tira); mask: var(--v-tira); }
+[data-lq-var="veu"] .lq-olhar :is(.lq-ln small, .lq-ln p, .lq-plV small, .lq-cd p, .lq-ro > span, #lq-fx small, #lq-ctr p, #lq-ds p) { font-family: 'LQ Philo'; }
+[data-lq-var="veu"] .lq-olhar :is(#lq-ds b, #lq-ds span, #lq-ac span, #lq-aba > div, #lq-ctr .lq-rs) { font-family: 'OSC Cinzel'; font-weight: 700; }
+[data-lq-var="veu"] .lq-olhar :is(.lq-cd em, .lq-cd .lq-conds) { font-family: 'OSC Cinzel'; font-weight: 700; transform: none; }
+[data-lq-var="veu"] .lq-olhar :is(.lq-cmd, .lq-rib) { background: none; clip-path: none; isolation: isolate; }
+[data-lq-var="veu"] .lq-olhar :is(.lq-cmd, .lq-rib)::before { content: ''; position: absolute; inset: -8px -34px; z-index: -1; background: linear-gradient(90deg, var(--lq-k), color-mix(in srgb, var(--lq-b) 40%, var(--lq-k))); -webkit-mask: var(--v-tira); mask: var(--v-tira); }
+[data-lq-var="veu"] .lq-olhar :is(.lq-cmd.lq-on, .lq-rib.lq-hot)::before { background: linear-gradient(90deg, #fff, var(--lq-p)); inset: -12px -44px; }
+[data-lq-var="veu"] .lq-olhar :is(.lq-cmd, .lq-rib) b { font: 700 42px/1 'OSC Cinzel'; transform: none; }
+[data-lq-var="veu"] .lq-olhar .lq-cmd.lq-on b { font-size: 52px; }
+[data-lq-var="veu"] .lq-olhar .lq-cmd.lq-end b { font-size: 34px; }
+[data-lq-var="veu"] .lq-olhar :is(.lq-cmd, .lq-rib) small { font: 700 26px/1 'OSC Cinzel'; }
+[data-lq-var="veu"] .lq-olhar .lq-ln:not(.lq-tc)::before { inset: -4px -30px -4px -30px; clip-path: none; background: linear-gradient(90deg, var(--lq-k), color-mix(in srgb, var(--lq-b) 34%, var(--lq-k))); -webkit-mask: var(--v-tira); mask: var(--v-tira); }
+[data-lq-var="veu"] .lq-olhar .lq-ln:not(.lq-tc):is(.lq-al, .lq-hv)::before { background: var(--lq-b); }
+[data-lq-var="veu"] .lq-olhar .lq-ln.lq-tc::before { display: none; }
+[data-lq-var="veu"] .lq-olhar .lq-ln.lq-tc::after { inset: -8px -36px -8px -40px; clip-path: none; background: var(--v-fita) 0 100%/900px 60% repeat-x, linear-gradient(90deg, var(--lq-k), var(--lq-b)); -webkit-mask: var(--v-tira); mask: var(--v-tira); }
+[data-lq-var="veu"] .lq-olhar .lq-ln b, [data-lq-var="veu"] .lq-olhar .lq-ln.lq-tc b { font-family: 'OSC Cinzel'; font-weight: 700; transform: none; }
+[data-lq-var="veu"] .lq-olhar .lq-ln.lq-tc b { font-size: 42px; -webkit-text-stroke-width: 0; }
+[data-lq-var="veu"] .lq-olhar .lq-ln:not(.lq-tc) b { font-size: 24px; }
+[data-lq-var="veu"] .lq-olhar :is(.lq-ey, .lq-cd::after) { clip-path: none; }
+[data-lq-var="veu"] .lq-olhar .lq-cd::before { inset: -2px -10px -12px -14px; clip-path: none; background: linear-gradient(180deg, color-mix(in srgb, var(--lq-b) 45%, var(--lq-k)), var(--lq-k) 60%); -webkit-mask: var(--v-folhan); mask: var(--v-folhan); }
+[data-lq-var="veu"] .lq-olhar .lq-cd::after { left: -8px; right: 0; top: -8px; height: 108px; background: color-mix(in srgb, var(--lq-nb) 60%, var(--lq-b)); -webkit-mask: var(--v-tira); mask: var(--v-tira); }
+[data-lq-var="veu"] .lq-olhar .lq-cd.lq-on::after { background: #fff; }
+[data-lq-var="veu"] .lq-olhar .lq-ey { -webkit-mask: var(--v-tira); mask: var(--v-tira); }
+[data-lq-var="veu"] .lq-olhar .lq-cd > b { font: 700 28px/1 'OSC Cinzel'; transform: none; }
+[data-lq-var="veu"] .lq-olhar :is(#lq-ctr, #lq-res)::before { display: none; }
+[data-lq-var="veu"] .lq-olhar :is(#lq-ctr, #lq-res)::after { inset: -22px -28px; clip-path: none; background: var(--v-fundo); -webkit-mask: none; mask: none; -webkit-mask-box-image: url("leque/nevoa-folha.webp") 70 fill / 34px stretch; }
+[data-lq-var="veu"] .lq-olhar #lq-fx::before { inset: -6px -40px; clip-path: none; -webkit-mask: var(--v-tira); mask: var(--v-tira); }
+[data-lq-var="veu"] .lq-olhar :is(#lq-fx b, #lq-fx span, #lq-ctr h2, #lq-ctr h3, #lq-res h4, #lq-res div b, #lq-res button, .lq-tt div, .lq-plV b, .lq-dq b) { font-family: 'OSC Cinzel'; font-weight: 700; transform: none; }
+:is(#osc-root[data-lq-var="veu"][data-leque-style="olhar"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-lq-var="veu"][data-leque-style="olhar"]:not(.waiting), .osc-janela[data-lq-var="veu"][data-leque-style="olhar"][data-layout]) { clip-path: none; background: var(--v-fundo); -webkit-mask: none; mask: none; -webkit-mask-box-image: url("leque/nevoa-folha.webp") 70 fill / 34px stretch; }
+[data-lq-var="veu"] .lq-olhar .lq-dq::after { inset: -10px -14px; clip-path: none; background: color-mix(in srgb, var(--lq-b) 60%, var(--lq-k)); -webkit-mask: var(--v-tira); mask: var(--v-tira); }
+[data-lq-var="veu"] .lq-olhar .lq-dq .lq-ey { background: none; }
+[data-lq-var="veu"] .lq-olhar .lq-dq u { font-family: 'OSC Cinzel'; font-weight: 700; transform: none; }
+[data-lq-var="veu"] .lq-olhar .lq-dq.lq-es u { font-size: 38px; }
+[data-lq-var="veu"] .lq-olhar .lq-dq b { font-size: 34px; }
+
+:is(#osc-prep, .osc-janela, #osc-root)[data-lq-var="veu"][data-leque-style="olhar"][data-layout] :is(.lq-prep-lista b, .lq-prontas button) { font-family: 'LQ Philo'; }
+.osc-janela[data-lq-var="veu"][data-leque-style="olhar"][data-layout] .lq-prontas button { padding-inline: .4em; font-size: .86em; }
+.lq-ob.lq-olhar[data-lq-var="veu"] :is(.lq-st span, .lq-nome), [data-lq-var="veu"] .lq-ob.lq-olhar :is(.lq-st span, .lq-nome) { font-family: 'OSC Cinzel'; font-weight: 700; transform: none; }
+
+/* banners dos três: o corte do estilo dá lugar ao material da variação */
+[data-lq-var="vila"] .lq-bn.lq-constelacao .lq-b2 { background: var(--v-veu) 0 100%/1400px 260px repeat-x; opacity: 1; }
+[data-lq-var="vila"] .lq-bn.lq-constelacao .lq-bn-faixa .lq-b3 { display: none; }
+[data-lq-var="estacao"] .lq-bn.lq-pixel .lq-bn-faixa .lq-b3 { background: linear-gradient(#0000 calc(50% - 2px), #000a calc(50% - 2px) calc(50% + 2px), #0000 calc(50% + 2px)), radial-gradient(ellipse 40% 90% at 100% 100%, #8a4a2466, #0000), repeating-linear-gradient(90deg, #0000 0 117px, #05080a 117px 120px), linear-gradient(#22323a, #10191d); }
+[data-lq-var="estacao"] .lq-bn.lq-pixel .lq-bn-txt b { font-family: 'OSC Mono'; color: var(--v-letra); }
+[data-lq-var="veu"] .lq-bn.lq-olhar .lq-bn-faixa i { clip-path: none; }
+[data-lq-var="veu"] .lq-bn.lq-olhar .lq-bn-faixa :is(.lq-b1, .lq-b2) { display: none; }
+[data-lq-var="veu"] .lq-bn.lq-olhar .lq-bn-faixa .lq-b3, [data-lq-var="veu"] .lq-bn.lq-olhar.is-foe .lq-bn-faixa .lq-b3 { inset: 0 -6%; background: var(--v-fita) 0 100%/1700px 60% repeat-x, linear-gradient(90deg, var(--lq-k), color-mix(in srgb, var(--lq-b) 70%, var(--lq-k))); -webkit-mask: var(--v-tira); mask: var(--v-tira); }
+[data-lq-var="veu"] .lq-bn.lq-olhar .lq-bn-olhos { clip-path: none; -webkit-mask: var(--v-tira); mask: var(--v-tira); }
+[data-lq-var="veu"] .lq-bn.lq-olhar .lq-bn-txt :is(b, small) { font-weight: 700; transform: none; }
+#osc-root[data-lq-var="veu"] #lq-st.lq-olhar #lq-ok:not(.lq-alto) { right: 330px; }
+:is(#osc-root, #osc-prep, .osc-janela)[data-lq-var="veu"][data-leque-style="olhar"][data-layout] { --lq-ft: 'OSC Cinzel'; --lq-fx: 'LQ Philo'; }
+.osc-janela[data-lq-var="veu"][data-leque-style="olhar"][data-layout] :is(h3, h4, summary, .window-title, .j-topo h1, button) { font-weight: 700; }
+:is(#osc-root, #osc-prep, .osc-janela)[data-lq-var="vila"][data-leque-style="constelacao"][data-layout] { --lq-ft: 'LQ Fell'; }
+
+/* a cena de conversa dos três */
+#osc-conversa[data-lq-var="vila"][data-leque-style="constelacao"] { --cv-ft: 'LQ Fell'; --cv-estrela: var(--v-janela); }
+[data-lq-var="vila"][data-leque-style="constelacao"] .cv-forma i:nth-child(1) { background: linear-gradient(90deg, #0000, var(--lq-or) 14%, var(--lq-or) 86%, #0000) 0 0/100% 2px no-repeat, var(--v-veu) 0 100%/1200px 60px repeat-x, linear-gradient(var(--lq-nv1), var(--lq-nv) 45%, var(--lq-nv2)); }
+[data-lq-var="estacao"][data-leque-style="pixel"] .cv-forma i:nth-child(-n + 3) { clip-path: none; }
+[data-lq-var="estacao"][data-leque-style="pixel"] .cv-forma i:nth-child(2) { inset: 4px; }
+[data-lq-var="estacao"][data-leque-style="pixel"] .cv-forma i:nth-child(3) { background: var(--v-tela); }
+#osc-conversa[data-lq-var="veu"][data-leque-style="olhar"] { --cv-ft: 'OSC Cinzel'; --cv-fx: 'LQ Philo'; }
+[data-lq-var="veu"][data-leque-style="olhar"] .cv-forma i:nth-child(1) { display: none; }
+[data-lq-var="veu"][data-leque-style="olhar"] .cv-caixa .cv-forma i:nth-child(2) { inset: -44px -90px -30px -70px; clip-path: none; background: var(--v-fita) 0 100%/1300px 70px repeat-x, linear-gradient(180deg, color-mix(in srgb, var(--lq-b) 36%, var(--lq-k)), var(--lq-k)); -webkit-mask-box-image: url("leque/nevoa-folha.webp") 70 fill / 70px stretch; }
+[data-lq-var="veu"][data-leque-style="olhar"] :is(.cv-tit b, .cv-lugar b, .cv-q b) { font-weight: 700; }
+[data-lq-var="veu"][data-leque-style="olhar"] :is(.cv-tit b, .cv-lugar b) { transform: none; clip-path: none; -webkit-mask: var(--v-tira); mask: var(--v-tira); padding-inline: 70px; }
+[data-lq-var="veu"][data-leque-style="olhar"] .cv-q b { transform: translateX(-50%); }
+[data-lq-var="veu"][data-leque-style="olhar"] :is(.cv-sq::before, .cv-rosto) { clip-path: none; }
+
+/* o comando escolhido entra com uma falha curta, uma vez só: a luz pisca, a placa vira, o véu passa */
+@media (prefers-reduced-motion: no-preference) {
+  [data-lq-var="vila"] .lq-constelacao .lq-cmd.lq-on::before { animation: lq-falha-luz .28s steps(1) backwards; }
+  [data-lq-var="estacao"] .lq-pixel :is(.lq-cmd.lq-on, .lq-rib.lq-hot) b { animation: lq-falha-placa .2s steps(3) backwards; }
+  [data-lq-var="veu"] .lq-olhar .lq-cmd.lq-on::before { animation: lq-falha-veu .3s ease-out backwards; }
+}
+@keyframes lq-falha-luz { 0% { opacity: .35; } 30% { opacity: 1; } 50% { opacity: .55; } 70% { opacity: 1; } }
+@keyframes lq-falha-placa { 0% { transform: scaleY(.15); } 60% { transform: scaleY(1.08); } }
+@keyframes lq-falha-veu { 0% { opacity: 0; transform: translateX(46px); } }

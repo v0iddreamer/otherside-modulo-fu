@@ -12,16 +12,19 @@ const palettes = {
   veneno:['#4b1f7d','#b8ff45','#ff9af0','#e3c2ff'],
   coroa:['#1f3f9e','#ffd24a','#ffffff','#ffe08a'],
   osso:['#8a1626','#ffe6c2','#ff9482','#f3d3a8'],
-  nanquim:['#3a3a46','#f4f1ea','#b9bccb','#dcdce6']
+  nanquim:['#3a3a46','#f4f1ea','#b9bccb','#dcdce6'],
+  neblina:['#4c6a7d','#ffb54a','#cfe2ea','#f0c98a'],
+  ferrugem:['#2f6680','#8fe0a4','#8cc9d8','#5b8f97'],
+  geada:['#33507f','#dff1ff','#a9cdf2','#dbe9fa']
 };
 const fields = {
   lequeStyle: ['Estilo',{pinceladas:'Pinceladas',pixel:'Pixel',olhar:'Olhar',colagem:'Colagem',constelacao:'Constelação'}],
   lequeTexture: ['Textura',{seca:'Seca',nanquim:'Nanquim',aquarela:'Aquarela',giz:'Giz',spray:'Spray'}],
-  lequePixel: ['Variação',{bits:'16 bits',janela:'Janela de RPG',portatil:'Portátil',terminal:'Terminal'}],
-  lequeOlhar: ['Variação',{lamina:'Lâmina',manga:'Mangá',aco:'Aço',raio:'Raio'}],
+  lequePixel: ['Variação',{bits:'16 bits',janela:'Janela de RPG',portatil:'Portátil',terminal:'Terminal',estacao:'Painel de estação'}],
+  lequeOlhar: ['Variação',{lamina:'Lâmina',manga:'Mangá',aco:'Aço',raio:'Raio',veu:'Véu branco'}],
   lequeColagem: ['Papel',{creme:'Creme',caderno:'Caderno',jornal:'Jornal',kraft:'Kraft',papelpreto:'Papel preto'}],
-  lequeConstelacao: ['Céu',{noite:'Noite',aurora:'Aurora',eclipse:'Eclipse',carta:'Carta antiga'}],
-  lequePalette: ['Paleta',{tinta:'Tinta de OtherSide',vinho:'Vinho e ouro',mata:'Mata e brasa',noite:'Noite e menta',abismo:'Abismo',cerejeira:'Cerejeira',deserto:'Deserto e turquesa',veneno:'Veneno',coroa:'Coroa',osso:'Sangue e osso',nanquim:'Preto e branco',propria:'Própria'}],
+  lequeConstelacao: ['Céu',{noite:'Noite',aurora:'Aurora',eclipse:'Eclipse',carta:'Carta antiga',vila:'Vila na névoa'}],
+  lequePalette: ['Paleta',{tinta:'Tinta de OtherSide',vinho:'Vinho e ouro',mata:'Mata e brasa',noite:'Noite e menta',abismo:'Abismo',cerejeira:'Cerejeira',deserto:'Deserto e turquesa',veneno:'Veneno',coroa:'Coroa',osso:'Sangue e osso',nanquim:'Preto e branco',neblina:'Névoa e lampião',ferrugem:'Metal e sinal',geada:'Geada',propria:'Própria'}],
   lequeRing: ['Borda dos status',{heroi:'Cor do herói',mesa:'Cor da mesa',tipo:'Ruim ou bom',ouro:'Dourada',branca:'Branca',propria:'Própria'}],
   lequeRingFx: ['Efeito da borda',{brilho:'Brilho',linha:'Linha',dupla:'Linha dupla',nada:'Sem borda'}]
 };
@@ -33,7 +36,8 @@ const SETS=[
   ['Clássico de RPG','pixel','janela','coroa'],['Portátil','pixel','portatil','mata'],['Sistema','pixel','terminal','noite'],
   ['Mangá','olhar','manga','nanquim'],['Cavaleiro','olhar','aco','osso'],['Tempestade','olhar','raio','abismo'],
   ['Diário de viagem','colagem','kraft','deserto'],['Caderno','colagem','caderno','cerejeira'],['Manchete','colagem','jornal','osso'],
-  ['Aurora','constelacao','aurora','noite'],['Eclipse','constelacao','eclipse','vinho'],['Navegante','constelacao','carta','abismo']
+  ['Aurora','constelacao','aurora','noite'],['Eclipse','constelacao','eclipse','vinho'],['Navegante','constelacao','carta','abismo'],
+  ['Arandu na Névoa','constelacao','vila','neblina'],['Estação Proibida','pixel','estacao','ferrugem'],['Noite Branca','olhar','veu','geada']
 ];
 const RING='#ffd93b';
 export const LEQUE_STYLES=fields.lequeStyle[1];

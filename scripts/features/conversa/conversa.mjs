@@ -337,7 +337,7 @@ export const Conversa = {
       for (const [name, v] of Object.entries(vars)) root.style.setProperty(name, v);
     }
     const width = this._stage();
-    this._background(s, style, { k, b, gold: vars['--lq-moldc'] ?? '#ffe0a0' });
+    this._background(s, style, { k, b, gold: vars['--lq-moldc'] ?? '#ffe0a0', neblina: variant === 'vila' });
 
     // Só quem fala aparece grande; todos em cena ficam nos quadrados do alto
     const { heroes, npcs } = this._cast(s, colors);

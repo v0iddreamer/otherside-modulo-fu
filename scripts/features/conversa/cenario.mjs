@@ -214,7 +214,7 @@ async function anime(img, _colors, rest) {
 }
 
 /** Constelação: anoitece na própria cena. As estrelas só nascem onde a imagem parece céu. */
-async function night(img, { k, b, gold }, rest) {
+async function night(img, { k, b, gold, neblina }, rest) {
   const roll = dice(21);
   const [c, ctx, image] = copy(img, WIDE, TALL, 'blur(1px)');
   const px = image.data;
@@ -241,6 +241,7 @@ async function night(img, { k, b, gold }, rest) {
     if (i % (WIDE * 4) === 0) await rest();
   }
   ctx.putImageData(image, 0, 0);
+  if (neblina) return haze(ctx, roll, pale);
   ctx.globalCompositeOperation = 'screen';
   let bright = [];
   for (let n = 0; n < 5200; n++) {
@@ -281,6 +282,26 @@ async function night(img, { k, b, gold }, rest) {
     }
   }
   return c;
+}
+
+/** Vila na névoa: faixas deitadas de névoa no lugar das estrelas, mais fechadas na linha do horizonte. */
+function haze(ctx, roll, pale) {
+  const tint = pale.map(Math.round).join();
+  for (let n = 0; n < 46; n++) {
+    const w = 260 + roll() * 620;
+    const h = 16 + roll() * 46;
+    const y = TALL * (0.16 + 0.62 * (roll() + roll()) * 0.5);
+    ctx.save();
+    ctx.translate(roll() * WIDE, y);
+    ctx.scale(w, h);
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    g.addColorStop(0, `rgba(${tint},.17)`);
+    g.addColorStop(1, `rgba(${tint},0)`);
+    ctx.fillStyle = g;
+    ctx.fillRect(-1, -1, 2, 2);
+    ctx.restore();
+  }
+  return ctx.canvas;
 }
 
 /** Colagem usa a imagem como está: o papel rasgado fica atrás de cada grupo (styles/leque-conversa.css). */
