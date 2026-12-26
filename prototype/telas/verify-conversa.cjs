@@ -20,7 +20,13 @@ const state = (page) => page.evaluate(() => config.conversa);
   await mesa.dialogs(gm);
   await mesa.talk(gm);
   await gm.evaluate(() => { let n = 0; foundry.utils.randomID = () => `id${++n}`; });
+  await gm.click('[data-lq=mesa]');
+  await gm.click('.lq-cmd[data-act=conversa]');
+  await gm.waitForSelector('.cv-preparo');
   await gm.evaluate(() => Hooks.callAll('otherside-modulo-fu.conversa'));
+  await gm.waitForTimeout(100);
+  assert.equal(await gm.locator('.cv-preparo').count(), 1, 'uma janela de preparo por vez');
+  await gm.evaluate(() => document.querySelector('[data-lq=mesa]').click()); // menu aberto de novo durante o preparo
   await gm.fill('.cv-preparo [name=lugar]', 'Forja de Raska');
   await gm.fill('.cv-preparo [name=busca]', 'abom');
   await gm.click('.cv-preparo [data-p=ator]');
@@ -37,6 +43,7 @@ const state = (page) => page.evaluate(() => config.conversa);
   assert.equal(s.lugar, 'Forja de Raska');
   assert.equal(s.npcs.length, 2);
   assert.equal(await gm.evaluate(() => mesa.Shell.current()?.id), 'conversa');
+  assert.equal(await gm.locator('#lq-hz').isVisible(), false, 'o menu do mestre não fica por cima da conversa');
   assert.equal(await gm.locator('#osc-conversa b b').count(), 0, 'nome é texto, não código');
   assert.equal(await gm.locator('.cv-q:visible').count(), 6);
   await gm.click(`.cv-q[data-id="h1"]`, { force: true });
@@ -138,11 +145,12 @@ const state = (page) => page.evaluate(() => config.conversa);
   await live.close();
 
   // cinco estilos e três tamanhos: nada sai da tela e nenhum texto passa por cima do outro
-  const jobs = ['pinceladas', 'pixel', 'olhar', 'colagem', 'constelacao'].flatMap((style) => [[1920, 1080], [2560, 1600], [1366, 768]].map((size) => [style, ...size]));
+  const jobs = ['pinceladas', 'pixel', 'olhar', 'colagem', 'constelacao'].flatMap((style) => [[1920, 1080], [2560, 1600], [1366, 768]].map((size) => [style, '', ...size]));
+  jobs.push(['constelacao', 'vila', 1920, 1080], ['pixel', 'estacao', 1920, 1080], ['olhar', 'veu', 1920, 1080]);
   await Promise.all([0, 1].map(async () => {
     while (jobs.length) {
-      const [style, width, height] = jobs.shift();
-      const page = await mesa.table(table, { role: 'mestre', heroes: 6, style, width, height });
+      const [style, variant, width, height] = jobs.shift();
+      const page = await mesa.table(table, { role: 'mestre', heroes: 6, style, variant, width, height });
       await mesa.talk(page, { npcs: NPCS, alvo: 'n3', frase: 'Uma frase mais comprida, daquelas que o mestre escreve quando a cena pede: ninguém passa sem o selo do conde.' });
       await page.waitForTimeout(style === 'pinceladas' ? 5000 : 1800);
       const bad = await page.evaluate(() => {
@@ -161,8 +169,29 @@ const state = (page) => page.evaluate(() => config.conversa);
         }
         return list;
       });
-      await shot(page, `${style}-${width}`);
-      if (bad.length) { console.log(style, width, bad); process.exitCode = 1; }
+      await shot(page, `${variant || style}-${width}`);
+      // título de quem fala: uma linha, embaixo do nome e dentro da barra, com e sem frase
+      for (const [i, papel, frase, name] of [[0, 'Líder da Aldeia de Arandu', '', 'Tomé'], [1, 'Rei', '', 'Tomé'], [2, 'Guardiã do último portão da antiga capital, mãe de todos os ventos do norte', '', 'Tomé'], [3, 'Líder da Aldeia de Arandu', 'Sejam bem-vindos.', 'Tomé'], [4, 'Líder da Aldeia de Arandu', '', 'Maximiliano da Névoa Eterna']]) {
+        await page.evaluate(([papel, frase, name, vez]) => {
+          const c = config.conversa;
+          config.conversa = { ...c, frase, vez, npcs: c.npcs.map((n) => (n.id === c.alvo ? { ...n, papel, name } : n)) };
+          mesa.Conversa.refresh();
+        }, [papel, frase, name, i + 1]);
+        await page.waitForTimeout(700);
+        bad.push(...await page.evaluate((what) => {
+          const r = (q) => document.querySelector(`#osc-conversa ${q}`).getBoundingClientRect();
+          const small = document.querySelector('#osc-conversa .cv-frase small');
+          const [t, n, box] = [small.getBoundingClientRect(), r('.cv-tit b'), r('.cv-caixa')];
+          const px = box.height / document.querySelector('#osc-conversa .cv-caixa').offsetHeight;
+          const list = [];
+          if (small.offsetHeight > parseFloat(getComputedStyle(small).fontSize) * 1.6) list.push('título em duas linhas');
+          if (t.top < n.bottom - 8 * px && t.left < n.right) list.push(`título sob o nome (${((n.bottom - t.top) / px).toFixed(0)} px)`);
+          if (t.right > box.right - 40 * px || t.bottom > box.bottom) list.push('título fora da barra');
+          return list.map((x) => `${what}: ${x}`);
+        }, `${name}, ${papel.slice(0, 12)}${frase && ', com frase'}`));
+        if (width === 1920) await shot(page, `titulo-${variant || style}-${i}`);
+      }
+      if (bad.length) { console.log(style, variant, width, bad); process.exitCode = 1; }
       assert.deepEqual(page.errors, []);
       await page.close();
     }

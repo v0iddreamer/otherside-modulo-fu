@@ -324,6 +324,8 @@ export const Leque = {
     const { bounds, mode, view, gm } = this._modes.read();
     this._measure(bounds);
     const v = view ?? {};
+    // a cena não tem a aba MESTRE: um menu que ficou aberto cobriria os botões dela, sem jeito de fechar
+    if (v.tools === false) this.toolsOpen = false;
     const { style, texture } = currentStyle();
     this.style = STYLES[style];
     const fan = this._pickFan(v, mode, gm);

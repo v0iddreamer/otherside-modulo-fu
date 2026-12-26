@@ -60,6 +60,7 @@ export const Conversa = {
   _fitting: false,
   _writing: false,
   _raf: 0,
+  _preparing: false,
   /** Quem está à frente agora: { id, node }. */
   _front: null,
 
@@ -134,9 +135,10 @@ export const Conversa = {
 
   /** Prepara uma conversa nova, ou edita a que está aberta. */
   async open() {
-    if (!this.gm()) return;
+    if (!this.gm() || this._preparing) return; // uma janela de preparo por vez
     const s = this.st();
-    const next = await prepare(s);
+    this._preparing = true;
+    const next = await prepare(s).finally(() => { this._preparing = false; });
     if (!next) return;
     const keep = s.on && next.npcs.some((n) => n.id === s.alvo);
     await this.save({ ...next, on: true, id: s.on ? s.id : foundry.utils.randomID(), alvo: keep ? s.alvo : '', frase: keep ? s.frase : '', efeito: keep ? s.efeito : '' });
@@ -400,11 +402,18 @@ export const Conversa = {
     caixa.style.left = `${(target ? from : (width - wide) / 2).toFixed(0)}px`;
     tit.hidden = !target;
     if (target && set(tit, `<b>${style === 'colagem' ? target.name.split(' ').map((w) => `<span>${letters(w)}</span>`).join(' ') : esc(target.name)}</b>`)) shrink(tit.firstChild, wide * 0.7);
-    caixa.style.width = `${(target && mute ? Math.max(470, tit.firstChild.offsetWidth + 230) : wide).toFixed(0)}px`;
     const said = `${s.vez}|${target?.id ?? ''}|${s.frase}`;
     const fresh = !typing && !!s.frase && this._said !== said;
     if (fresh) frase._h = null; // a mesma frase, dita de novo, se escreve de novo
     set(frase, words);
+    // sem frase, a barra tem a largura do nome ou do título de quem fala, o que for maior; o título fica numa linha só
+    let room = wide;
+    if (target && mute) {
+      const title = frase.querySelector('small');
+      if (title) shrink(title, wide - 220);
+      room = Math.max(470, tit.firstChild.offsetWidth + 230, title ? title.offsetWidth + 220 : 0);
+    }
+    caixa.style.width = `${room.toFixed(0)}px`;
     // frase comprida diminui a letra até caber na barra
     const fit = `${words}|${width}|${style}|${s.efeito}|${!!target}`;
     if (typing) {
