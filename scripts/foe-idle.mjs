@@ -9,6 +9,7 @@
 import { MODULE_ID, setting } from './util.mjs';
 import * as FU from './fu.mjs';
 import { attackRate, reduceFx } from './settings.mjs';
+import { dropDeadFilters } from './foe-focus.mjs';
 
 const state = new WeakMap(); // mesh → { bsx, bsy, by, bx, lsx, lsy, ly, lx, phase }
 const shakes = new Map(); // token id → início da tremida
@@ -204,6 +205,7 @@ function tick() {
   for (const t of guarded) {
     const m=t.mesh;
     if(!m||m.destroyed)continue;
+    dropDeadFilters(m);
     let s=state.get(m);
     if(!s)state.set(m,s={phase:Math.random()*Math.PI*2});
     fixFlip(t,m,s);

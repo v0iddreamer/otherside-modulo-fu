@@ -15,6 +15,9 @@ function makeFilter() {
   filter.desaturate();
   filter.brightness(0.72, true);
   filter.__osc = true;
+  // O Azure destrói, no fim do combate, todo filtro que acha nos tokens. Este é um só para o mapa inteiro:
+  // destruído, o próximo desenho falhava e a arena sumia até recarregar a página.
+  filter.destroy = () => {};
   return filter;
 }
 
@@ -63,6 +66,12 @@ export function grayCanvas(on, keep = new Set(), fallen = new Set()) {
   } catch (err) {
     console.warn('otherside-modulo-fu | cinza da vez das criaturas', err);
   }
+}
+
+/** Tira do token os filtros que outro módulo já destruiu: um só deles basta para o PIXI parar de desenhar a cena. */
+export function dropDeadFilters(mesh) {
+  const dead = (f) => f?.uniformGroup === null;
+  if (mesh?.filters?.some(dead)) mesh.filters = mesh.filters.filter((f) => !dead(f));
 }
 
 /** Quantos objetos do mapa estão em cinza agora. */
