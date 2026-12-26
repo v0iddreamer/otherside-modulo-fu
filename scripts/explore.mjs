@@ -239,6 +239,11 @@ export const Explore = {
     const t = st.party ? canvas.tokens?.get(st.party) : null;
     return t ?? canvas.tokens?.placeables?.find((p) => p.actor?.type === 'party') ?? null;
   },
+  /** O ator Grupo, que guarda os zênites de todos. Se quem anda no mapa é a ficha de um herói, cada um paga a sua parte. */
+  purse() {
+    const a = this.partyToken()?.actor;
+    return a?.type === 'party' ? a : null;
+  },
   partyHex() {
     const t = this.partyToken();
     return t ? keyOf(canvas.grid.getOffset(t.center)) : null;
@@ -1008,7 +1013,7 @@ export const Explore = {
     const ct = e?.ct;
     if (!ct) return;
     const heroes = this.heroes();
-    const party = this.partyToken()?.actor;
+    const party = this.purse();
     const npcs = [...(ct.npcs ?? [])];
     const i = npcs.findIndex((n) => n.id === b.dataset.v);
     if(a==='set-type' && ct.type==='assentamento' && levelOf({level:b.dataset.v})) return this._saveCt({...ct,level:Number(b.dataset.v)});
@@ -1064,7 +1069,7 @@ export const Explore = {
     if (a === 'te-dmg') await TravelEvents.damage(te, heroes, Number(b.dataset.v) || 0);
     else if (a === 'te-status') await TravelEvents.status(te, heroes);
     else if (a === 'te-ip') await TravelEvents.ip(te, heroes);
-    else if (a === 'te-zenit') await TravelEvents.zenit(te, this.partyToken()?.actor, heroes);
+    else if (a === 'te-zenit') await TravelEvents.zenit(te, this.purse(), heroes);
     else if (a === 'te-table') await TravelEvents.table(te);
     else if (a === 'te-rest' && this.state().dg) return this._dgAction('dg-rest');
     else if (a === 'te-rest') {
@@ -1506,7 +1511,7 @@ export const Explore = {
           <button class="osc-xb" data-x="close">FECHAR</button></div>` : ''}
         ${gm && this.event.ct?.note ? `<div class="osc-xev-note">${esc(this.event.ct.note)}</div>` : ''}
         ${gm && this.event.ct?.type === 'masmorra' ? `<div class="osc-xev-btns">${this.event.ct.dg && !Dungeons.cleared(this.event.ct.dg) ? '<button class="osc-xb hot" data-x="dg-enter" data-v="cenas">CONTINUAR A MASMORRA</button>' : '<button class="osc-xb hot" data-x="dg-enter" data-v="cenas">ENTRAR · POR CENAS</button><button class="osc-xb" data-x="dg-enter" data-v="interludio">ENTRAR · INTERLÚDIO</button>'}</div>` : ''}
-        ${gm && this.event.ct?.type === 'assentamento' ? Settlements.gmHtml(this.event.ct, this.partyToken()?.actor, this.heroes()) : ''}
+        ${gm && this.event.ct?.type === 'assentamento' ? Settlements.gmHtml(this.event.ct, this.purse(), this.heroes()) : ''}
         ${gm && (this.event.ct?.type === 'assentamento' || this.event.ct?.type === 'npc') ? `<details class="osc-town-npcs"><summary>Moradores</summary>${NpcGen.gmHtml(this.event.ct.npcs)}</details>` : ''}
         ${!gm && e.pub ? `${Settlements.pubHtml(e.pub.set,!streamOn())}${NpcGen.pubHtml(e.pub.npcs)}` : ''}
         ${gm && e.roll?.kind ? `<div class="osc-xev-btns"><button class="osc-xb" data-x="situation">Sortear situação · d20</button><button class="osc-xb" data-x="travel-tools">${e.expanded ? 'RECOLHER' : e.kind === 'perigo' ? 'TESTE E CONSEQUÊNCIAS' : 'RECOMPENSAS'}</button></div>` : ''}
@@ -1638,7 +1643,7 @@ export const Explore = {
       voters: new Set(users.map((u) => u.character?.id)), votedBy: new Set([...this.votes.keys()].map((id) => game.users.get(id)?.character?.id)),
       seconds: this.countdown ? Math.max(0, Math.ceil((this.countdown.at - Date.now()) / 1000)) : null,
       maps: event?.roll?.cartoOk ? this.heroes().filter((h) => buffs(h).some((x) => x.key === 'map')) : [],
-      tables: this._teTables ?? [], money: zenitOf(this.partyToken()?.actor, this.heroes()),
+      tables: this._teTables ?? [], money: zenitOf(this.purse(), this.heroes()),
     });
   },
 

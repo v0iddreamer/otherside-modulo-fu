@@ -21,6 +21,7 @@ import { fail } from '../../core/log.mjs';
 import { Shell } from '../shell/shell.mjs';
 import { Leque, lequeOn } from '../leque/hud.mjs';
 import { draft, resetDraft, watchPicks, restView, bondSheet, newBond, setChip } from '../leque/rest.mjs';
+import { partyHeroes } from '../../explore-travel.mjs';
 import { Settlements, TENT_IP } from '../settlements/settlement.mjs';
 import { artOf, BOND_PAIRS, BOND_MAX, emotionPt, bondsOf, writeBonds, fpOf, isVillain, res } from '../../fu.mjs';
 
@@ -28,6 +29,16 @@ import { activityPanel, preview, buffs, catalog, choices, chooseFlavor, cooking,
 
 const PLACES = { ermos: 'NOS ERMOS', assentamento: 'NO ASSENTAMENTO' };
 const FLAG_CAMP = 'camp';
+
+/** O ator Grupo que paga pelos heróis: o que está no mapa de onde vieram ou, sem ele, o único Grupo do mundo que tem algum deles. */
+export function groupOf(heroes, origin) {
+  const holds = (a) => a?.type === 'party' && partyHeroes(a).some((h) => heroes.includes(h));
+  const tokens = game.scenes?.get?.(origin)?.tokens;
+  const onMap = [...(tokens?.values?.() ?? tokens ?? [])].map((t) => t.actor).find(holds);
+  if (onMap) return onMap;
+  const groups = game.actors.filter((a) => holds(a) && [...(a.system?.characters ?? [])].length);
+  return groups.length === 1 ? groups[0] : null;
+}
 
 // A ficha lê os mesmos marcadores que a HUD, sem criar um efeito mecânico em duplicidade.
 export function campSheet(app,html){
@@ -129,12 +140,24 @@ export const Interlude = {
     Hooks.on('canvasReady', () => this.refresh());
     Hooks.on(`${MODULE_ID}.redraw`, () => lequeOn() && this.refresh());
     Hooks.on(`${MODULE_ID}.interlude`, (place, opts) => this.toggle(place, opts));
-    for (const a of game.actors ?? []) this._fp.set(a.uuid??a.id, fpOf(a));
-    Hooks.on('updateActor', (actor, ch) => {
+    for (const a of game.actors ?? []) this._seeFp(a);
+    const seeTokens = () => canvas?.scene?.tokens?.forEach?.((t) => this._seeFp(t.actor));
+    seeTokens();
+    Hooks.on('canvasReady', seeTokens);
+    Hooks.on('createActor', (a) => this._seeFp(a));
+    Hooks.on('createToken', (t) => this._seeFp(t.actor));
+    Hooks.on('createCombatant', (c) => this._seeFp(c.actor));
+    const spent = (actor, ch) => {
       const fp = ch?.system?.resources?.fp?.value;
-      if (fp !== undefined) this._countFp(actor, Number(fp));
+      if (actor && fp !== undefined) this._countFp(actor, Number(fp));
+    };
+    Hooks.on('updateActor', (actor, ch) => {
+      spent(actor, ch);
       if (ch?.flags?.[MODULE_ID] || (this.st().on && ch?.system)) this.refresh();
     });
+    // criatura da arena é ficha solta: no Foundry a mudança dela chega pelo token, e não pela ficha da barra lateral.
+    // Se os dois avisos vierem, o segundo já encontra o valor novo e não conta de novo.
+    Hooks.on('updateActorDelta', (delta, ch) => spent(delta.parent?.actor, ch));
     this.refresh();
   },
 
@@ -211,6 +234,11 @@ export const Interlude = {
   },
 
   /* ------------------------------------------------------------ pontos gastos na sessão */
+  /** Guarda o saldo de pontos assim que a ficha aparece: sem isso, o primeiro gasto dela não teria com o que comparar. */
+  _seeFp(actor) {
+    const key = actor?.uuid ?? actor?.id;
+    if (key && !this._fp.has(key)) this._fp.set(key, fpOf(actor));
+  },
   async _countFp(actor, now) {
     const before = this._fp.get(actor.uuid??actor.id);
     this._fp.set(actor.uuid??actor.id, now);
@@ -357,7 +385,7 @@ export const Interlude = {
         if(a==='rested' && setting('restPending')?.kind)return ui.notifications.warn('Retome o descanso pendente antes de confirmar.');
         if(a==='rested') return await this._confirmRest();
         const level=this.st().place==='assentamento'?Number(b.dataset.v)||2:0;
-        return await Settlements.action(a,{level,place:this.st().place},null,this.heroes(),async before=>{
+        return await Settlements.action(a,{level,place:this.st().place},groupOf(this.heroes(),this.st().origin),this.heroes(),async before=>{
           await this._confirmRest(before);
           Hooks.callAll(`${MODULE_ID}.interludeRest`, this.st().origin);
         });
