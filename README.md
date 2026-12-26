@@ -30,6 +30,7 @@ Vocabulário da Forja derivado do [OpenWordnet-PT](https://github.com/own-pt/ope
 
 ## Versões
 
+- 0.26.3: a Guarda acaba no início do próximo turno de quem a usou, e a cobertura junto; o mesmo vale para todo efeito contado por turno, que também sai quando o dono cai ou o conflito termina (antes o ProjectFU só avisava no chat). Cobertura posta pelo menu do token não trava mais a contagem das outras durações. Na vez da criatura, a arte dela fica só na arena. Ataques com multi (3) ou mais aceitam todos os alvos na HUD.
 - 0.26.2: a arena não some mais na vez da criatura depois de um combate encerrado (o Azure destruía o filtro de cor do mapa).
 - 0.26.1: na vez da criatura, o mestre vê a sugestão da rotina dela (o golpe deste turno e o do próximo); os ícones de efeito ficam na frente do contorno da criatura selecionada; títulos, subtítulos e etiquetas dos comandos em maiúsculas.
 - 0.26.0: fica só a HUD Leque; Original e Horizonte foram aposentadas. A estalagem do Descanso é paga pelo Grupo e o primeiro Ponto de Ultima gasto por uma criatura nova entra na conta da EXP. Em AJUSTES, o DIAGNÓSTICO confere a instalação. Na nova sessão, herói sem Pontos de Fabula começa com 1; Pedir teste ganhou o teste aberto; a conclusão do combate lembra as opções a 0 PV. A pasta `storage` não vem mais no módulo.

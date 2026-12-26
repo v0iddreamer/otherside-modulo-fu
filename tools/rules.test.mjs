@@ -51,6 +51,9 @@ test('LB 264 · média por sessão não define o valor de uma descoberta',()=>{
 test('sem limite inventado para multi e sem substituir o alvo da arma',()=>{
   assert.deepEqual(targetRule({type:'basic',system:{targeting:{rule:'multiple',max:2}}}),{rule:'multiple',max:2});
   assert.equal(targetRule({system:{targeting:{rule:'multiple'}}}).rule,'special');
+  const basic = multi => targetRule({type:'basic',flags:{'otherside-modulo-fu':{multi}}});
+  assert.deepEqual([1,2,3].map(n => basic(n).max),[1,2,3]);
+  assert.equal(basic(3).rule,'multiple');
 });
 
 test('LB 226 · EXP usa só os participantes e preserva gastos simultâneos',async()=>{

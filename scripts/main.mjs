@@ -6,6 +6,7 @@ import { NpcGen } from './features/npcs/npc-gen.mjs';
 import { registerMigration, openMigration } from './core/migration.mjs';
 import { openRoster } from './features/forge/roster.mjs';
 import { initForge } from './features/forge/automation.mjs';
+import { initDurations } from './features/combat/durations.mjs';
 import { openForge } from './features/forge/ui.mjs';
 import { initStaging,renderPreparation } from './staging.mjs';
 import { initBattleStats, renderReview } from './battle-stats.mjs';
@@ -111,6 +112,7 @@ Hooks.once('ready', () => {
   }
   patchTargets();
   initForge();
+  initDurations();
   quietTokenlessErrors();
   hideTurnMarker();
   hideFoundryTarget();

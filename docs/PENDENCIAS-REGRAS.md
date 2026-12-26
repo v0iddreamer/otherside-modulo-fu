@@ -14,6 +14,9 @@
 
 - **Estudo e Impedimento** — controlar a tentativa por PJ e ficha, distinguir uma fase nova de uma cópia da mesma ficha e conferir a oposição no Impedimento.
 - **Conclusão de conflitos** — resolver consequências de 0 PV, sacrifício, rendição, fuga, objetivos, Ultima e troca de fase antes de encerrar.
+- **Fim da cena** — retirar Aura, Barreira, voo, provocado e bônus de cena quando o conflito acaba (Livro Básico, p. 77). Hoje o ProjectFU só pergunta no chat.
+- **Cobertura** — escolher quem cobrir ao usar Guarda na HUD (p. 71).
+- **Trabalho em equipe** — ajudar em um teste gasta o turno e encerra ou renova os efeitos por turno de quem ajuda (pp. 76–77).
 - **Vilões** — dar 1 Ponto de Fabula ao grupo quando um vilão entra em cena, e oferecer fuga, recuperação e escalonamento (Livro Básico, pp. 101–103). Hoje é manual.
 - **Viagem e encontros** — conferir lotação, desgaste, aliados com turno próprio e restrições narrativas. Revisar tabelas autorais separadamente das tabelas publicadas.
 - **Interlúdio** — conferir atividades opcionais, expiração, efeitos de companheiros e a origem dos gastos registrados na sessão.

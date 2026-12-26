@@ -4,7 +4,7 @@
 
 1. `scripts/main.mjs` conecta os eventos do Foundry. `scripts/settings.mjs` registra as configurações.
 2. `scripts/stage.mjs` cuida do combate: lê a partida, guarda a escolha em andamento e trata os cliques. `scripts/state/combat.mjs` deriva o lado, os turnos restantes e quem ainda age a partir do ProjectFU. No clique, o estado é consultado de novo.
-3. `features/combat/turns.mjs` valida controle, turno, Guarda e avanço. `targets.mjs` organiza candidatos, sorteio e confirmação. A chave do turno reúne combate, rodada, turnos consumidos e combatente. A de um ator sintético usa o UUID completo.
+3. `features/combat/turns.mjs` valida controle, turno, Guarda e avanço. `targets.mjs` organiza candidatos, sorteio e confirmação. A chave do turno reúne combate, rodada, turnos consumidos e combatente. A de um ator sintético usa o UUID completo. `durations.mjs` retira os efeitos por turno que venceram.
 4. `bridges/projectfu-actions.mjs` liga ator e item à seleção, inclusive sem token. `fu.mjs` reúne os adaptadores de ficha. `sync.mjs` espelha a seleção só no turno correspondente.
 5. O ProjectFU executa o teste e manda na ficha e na rolagem. Os efeitos da Forja ficam em `features/forge/automation.mjs` e `powers.mjs`. O placar em `battle-stats.mjs` usa o mesmo desfecho do combate.
 
