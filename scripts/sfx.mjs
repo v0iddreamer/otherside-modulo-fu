@@ -160,7 +160,7 @@ export function sfx(name) {
 
 /** Sons de passar o mouse e clicar nos comandos do palco. */
 export function bindUiSounds(root) {
-  const HOVER = '.osc-cmd, .osc-sub .osc-row, .osc-trow, .osc-tool, .osc-gm-in button, .osc-card.is-ready, .osc-wagir, .osc-ctx button';
+  const HOVER = '.lq-cmd, .lq-rib, .osc-wagir, .osc-ctx button';
   let lastEl = null;
   root.addEventListener('pointerover', (ev) => {
     const el = ev.target.closest?.(HOVER);
@@ -174,7 +174,7 @@ export function bindUiSounds(root) {
   root.addEventListener(
     'click',
     (ev) => {
-      const b = ev.target.closest?.('button, .osc-card.is-ready, [data-act]');
+      const b = ev.target.closest?.('button, [data-act]');
       if (!b) return;
       const act = `${b.dataset.act ?? ''} ${b.dataset.a ?? ''} ${b.className ?? ''}`;
       sfx(/cancel|close|back|voltar|clear|limpar|x-btn|is-close/i.test(act) || /^[×✕]$/.test(b.textContent.trim()) ? 'cancel' : 'confirm');

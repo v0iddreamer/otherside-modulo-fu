@@ -9,7 +9,7 @@
 import { esc, setting, streamOn, visibleAction } from '../../util.mjs';
 import * as FU from '../../fu.mjs';
 import { fail } from '../../core/log.mjs';
-import { Leque, lequeOn } from '../leque/hud.mjs';
+import { Leque } from '../leque/hud.mjs';
 import { Mover } from '../leque/mover.mjs';
 
 const TTL = 40000;
@@ -80,7 +80,7 @@ export const Results = {
     if (!c) return;
     if (b.dataset.res === 'close') return this.close();
     if (b.dataset.res === 'chat') {
-      if (lequeOn()) Leque.showBars(true);
+      Leque.showBars(true);
       ui.sidebar?.expand?.();
       ui.sidebar?.changeTab?.('chat', 'primary');
       return;
@@ -117,11 +117,10 @@ export const Results = {
       const shown = !el.hidden;
       el.hidden = true;
       el.innerHTML = '';
-      if (shown && lequeOn()) Leque._draw(); // a descrição da opção volta ao lugar
+      if (shown) Leque._draw(); // a descrição da opção volta ao lugar
       return;
     }
     this._timer = setTimeout(() => this.close(), TTL);
-    const head = c.crit ? 'CRÍTICO' : c.fumble ? 'FALHA CRÍTICA' : c.total != null ? `RESULTADO ${c.total}` : 'RESULTADO';
     const costs = [];
     const rows = c.rows
       .map((r, i) => {
@@ -137,18 +136,12 @@ export const Results = {
       })
       .join('');
     el.hidden = false;
-    if (lequeOn()) {
-      // quem agiu já está em cena: aqui só o golpe, o total e o que falta aplicar
-      const name = c.action || c.title.split(' → ').pop();
-      el.innerHTML = `<div class="osc-ap-head"><b class="osc-ap-title">${esc(name)}</b><b class="osc-ap-total">${c.total ?? ''}</b></div>${c.crit ? '<p class="osc-ap-crit">Crítico</p>' : ''}
-        <div class="osc-ap-rows">${rows}</div>
-        <div class="osc-ap-foot">${costs.join('')}<button type="button" class="osc-ap-link" data-res="chat">Ver no chat</button><button type="button" class="osc-ap-link" data-res="close">Fechar</button></div>`;
-      Mover.apply();
-      Leque._draw();
-      return;
-    }
-    el.innerHTML = `<div class="osc-ap-head"><span class="osc-ap-title" title="${esc(c.title)}">${esc(c.title)}</span><span class="osc-ap-tag${c.crit ? ' is-crit' : c.fumble ? ' is-fumble' : ''}">${esc(head)}</span></div>
+    // quem agiu já está em cena: aqui só o golpe, o total e o que falta aplicar
+    const name = c.action || c.title.split(' → ').pop();
+    el.innerHTML = `<div class="osc-ap-head"><b class="osc-ap-title">${esc(name)}</b><b class="osc-ap-total">${c.total ?? ''}</b></div>${c.crit ? '<p class="osc-ap-crit">Crítico</p>' : ''}
       <div class="osc-ap-rows">${rows}</div>
-      <div class="osc-ap-foot">${costs.join('')}<button type="button" class="osc-sb" data-res="chat">VER NO CHAT</button><button type="button" class="osc-sb" data-res="close">FECHAR</button></div>`;
+      <div class="osc-ap-foot">${costs.join('')}<button type="button" class="osc-ap-link" data-res="chat">Ver no chat</button><button type="button" class="osc-ap-link" data-res="close">Fechar</button></div>`;
+    Mover.apply();
+    Leque._draw();
   },
 };

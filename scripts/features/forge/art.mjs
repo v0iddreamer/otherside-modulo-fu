@@ -15,11 +15,6 @@ for (const p of profiles) for (const {id,tag} of p.art) {
   art.set(id,entry);
 }
 export const gallery = [...art.values()].sort((a,b)=>a.title.localeCompare(b.title,'pt-BR'));
-export function searchGallery(text) {
-  const terms=fold(text).split(/[^a-z0-9]+/).filter(t=>t && !['de','da','do','das','dos'].includes(t));
-  return gallery.filter(a=>terms.every(t=>a.search.includes(t)));
-}
-
 // Restringir primeiro ao perfil. Uma arte congelada de outra espécie não
 // substitui a criatura pedida. Variantes incompatíveis só aparecem na busca.
 export function suggestions(result) {

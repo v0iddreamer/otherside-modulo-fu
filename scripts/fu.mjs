@@ -8,7 +8,7 @@ import { MODULE_ID, num } from './util.mjs';
 import { wrapGetter, missing } from './core/patches.mjs';
 import { quiet } from './core/log.mjs';
 
-import { FRIENDLY, isHero, outOfFight, actorKey } from './state/combat.mjs';
+import { FRIENDLY, isHero, actorKey } from './state/combat.mjs';
 export { FRIENDLY, HOSTILE, isHero, activeCombatant, turnsLeftMap, roundState, currentSide, turnInfo, outOfFight, combatState, turnKey } from './state/combat.mjs';
 export { advanceRound, finishIfOnlyDefeated, startTurn, endTurn } from './features/combat/turns.mjs';
 
@@ -63,23 +63,6 @@ export function foesOf(combat) {
   return [...(combat?.combatants ?? [])].filter((c) => c.actor && !isHero(c) && (game.user.isGM || !c.hidden));
 }
 
-const VILLAIN_RANK = { supreme: 3, major: 2, minor: 1 };
-
-/** Chefes para o banner: vilões (supremo > maior > menor) e depois campeões. Máximo 2. */
-export function bossesOf(combat) {
-  const list = foesOf(combat).filter((c) => {
-    const s = c.actor.system;
-    return !!s?.villain?.value || s?.rank?.value === 'champion';
-  });
-  list.sort((a, b) => {
-    const va = VILLAIN_RANK[a.actor.system.villain?.value] ?? 0;
-    const vb = VILLAIN_RANK[b.actor.system.villain?.value] ?? 0;
-    if (va !== vb) return vb - va;
-    return num(b.actor.system.rank?.replacedSoldiers) - num(a.actor.system.rank?.replacedSoldiers);
-  });
-  return list.filter((c) => !outOfFight(c)).slice(0, 2);
-}
-
 /* ------------------------------------------------------------------ */
 /* Atores: recursos e condições                                        */
 /* ------------------------------------------------------------------ */
@@ -94,15 +77,6 @@ const STATUS_PT = {
   shaken: 'ABALADO', dazed: 'CONFUSO', enraged: 'FURIOSO', poisoned: 'ENVENENADO', slow: 'LENTO', weak: 'FRACO',
   guard: 'GUARDA', provoked: 'PROVOCADO', sleep: 'DORMINDO', flying: 'VOANDO', ko: 'NOCAUTE',
 };
-
-/** Etiquetas curtas para o card: CRISE · ABALADO ... */
-export function statusTags(actor) {
-  const tags = [];
-  if (res(actor).hp.value <= 0) tags.push('NOCAUTE');
-  else if (inCrisis(actor)) tags.push('CRISE');
-  for (const id of actor?.statuses ?? []) if (STATUS_PT[id] && !tags.includes(STATUS_PT[id])) tags.push(STATUS_PT[id]);
-  return tags;
-}
 
 /** Condições com ícone (CONFIG.statusEffects do sistema) e nome em português. */
 export function statusIcons(actor) {

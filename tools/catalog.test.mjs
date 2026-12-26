@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { profiles } from '../scripts/features/forge/catalog.mjs';
-import { gallery, searchGallery, suggestions } from '../scripts/features/forge/art.mjs';
+import { gallery, suggestions } from '../scripts/features/forge/art.mjs';
 import { ler } from '../scripts/features/forge/leitura.mjs';
 import { propostas } from '../scripts/features/forge/montagem.mjs';
 import { daFrase, criatura } from '../scripts/features/forge/pedido.mjs';
@@ -54,7 +54,4 @@ test('A galeria inclui cada PNG CC0 uma vez e só sugere caminhos locais conheci
     assert.equal(data.toString('hex',0,8),'89504e470d0a1a0a');
     assert.deepEqual([data.readUInt32BE(16),data.readUInt32BE(20)],[32,32]);
   }
-  assert.equal(searchGallery('dragao de gelo')[0].id,'ice_dragon');
-  assert.equal(searchGallery('rato de veneno')[0].id,'green_rat');
-  assert.deepEqual(searchGallery('<script>'),[]);
 });

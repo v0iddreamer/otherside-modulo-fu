@@ -1,5 +1,5 @@
 // Natural Fantasy pp. 130–133. Regras opcionais, sem exigir um compêndio.
-import { MODULE_ID, esc } from '../../util.mjs';
+import { MODULE_ID } from '../../util.mjs';
 import { campActivitiesOf, gainIP } from '../../fu.mjs';
 
 const names = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
@@ -117,35 +117,4 @@ export async function resolveActivity(a,h,t,option,before) {
   const marker={id:foundry.utils.randomID(),key:a.id,from:h.name,name:a.name+detail,desc:a.desc};
   await t.setFlag(MODULE_ID,'camp',[...buffs(t),marker]);
   return (option?option.name+' · ':'')+a.desc;
-}
-
-export function preview(a){
-  return `<small>${({self:'Pessoal',ally:'Um aliado',any:'Você ou um aliado',chef:'Gourmet'})[a.target]}</small><strong>${esc(a.name)}</strong><p>${esc(a.desc)}</p>`;
-}
-
-export function activityPanel(h,heroes,state) {
-  const pick=state.picks[h.id]?.act;
-  if(pick) return '<div class="camp-done">✓ '+esc(pick)+'</div>';
-  const acts=known(h);
-  const options=list=>list.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
-  const limit=Math.max(0,2-acts.length);
-  const available=catalog.filter(a=>!acts.includes(a));
-  const setup=limit ? `<details class="camp-setup" ${acts.length?'':'open'}><summary>Repertório <span data-count>${acts.length} / 2</span></summary>
-    <div class="camp-library" data-base="${acts.length}">
-      <div class="camp-grid">${available.map(a=>`<label><input type="checkbox" value="${a.id}" name="training">${a.name}</label>`).join('')}</div>
-      <aside aria-live="polite"><div class="camp-preview">${preview(available[0])}</div>
-        <div class="camp-chosen">Escolha ${limit===2?'duas atividades':'mais uma atividade'}.</div>
-        <button data-il="train" data-actor="${h.id}" disabled>Confirmar</button>
-      </aside>
-    </div></details>`:'';
-  const cards=acts.map(a=>{
-    const targets=eligible(a,h,heroes);
-    const opts=choices(a,h);
-    return `<details class="camp-choice" data-activity="${esc(a.id)}"><summary>${esc(a.name)} <small>${({self:'Você',ally:'Aliado',any:'Você ou um aliado',chef:'Gourmet'})[a.target]}</small></summary>
-      <p>${esc(a.desc)}</p>
-      ${a.target==='self'?'':`<select name="target" aria-label="Beneficiário">${options(targets)||'<option>Sem alvo válido</option>'}</select>`}
-      ${opts?`<select name="option" aria-label="Escolha da atividade">${options(opts)||'<option>Sem opção na ficha</option>'}</select>`:''}
-      <button data-il="act" data-actor="${h.id}" ${!state.rested||!targets.length||opts?.length===0?'disabled':''}>${state.rested?(['search','gather'].includes(a.id)?'Rolar 1d6':'Realizar atividade'):'Aguarde o descanso'}</button></details>`;
-  }).join('');
-  return `<div class="camp-panel"><strong>Atividades</strong>${cards}${setup}</div>`;
 }

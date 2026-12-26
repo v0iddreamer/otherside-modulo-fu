@@ -20,6 +20,7 @@ function world() {
   globalThis.game = {
     user: { isGM: true, id: 'gm' }, users: Object.assign([], { activeGM: { id: 'gm' } }), actors,
     scenes: new Map([['mapa', { tokens: [{ actor: group }] }], ['vazia', { tokens: [] }]]),
+    socket: { on() {}, emit() {} },
     settings: { get: (_, k) => data[k], set: async (_, k, v) => { data[k] = v; } },
   };
   globalThis.canvas = { scene: { id: 'camp', tokens: [] } };

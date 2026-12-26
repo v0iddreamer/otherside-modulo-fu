@@ -4,16 +4,13 @@ import { colorOf } from './hero-color.mjs';
  * Tocam em TODAS as telas: são disparados por eventos que chegam a todo mundo
  * (atualização do combate e mensagem de chat), sem socket.
  */
-import { MODULE_ID, esc, num, setting, visibleAction } from './util.mjs';
+import { MODULE_ID, num, setting, visibleAction } from './util.mjs';
 import { attackRate, reduceFx } from './settings.mjs';
 import * as FU from './fu.mjs';
-import { fitArt, frameAttr } from './art-fit.mjs';
+import { frameAttr } from './art-fit.mjs';
 import { sfx } from './sfx.mjs';
 import { highlights, forget, outcomeOf } from './battle-stats.mjs';
-import { bannerHtml, placeBanner, clearBanner, dressBanner } from './features/leque/banners.mjs';
-
-const W = 1280;
-const H = 720;
+import { bannerHtml, placeBanner, dressBanner } from './features/leque/banners.mjs';
 
 export class CutIn {
   static layer = null;
@@ -35,25 +32,6 @@ export class CutIn {
   static debugResult(outcome = 'win') {
     const rows = [['MAIOR DANO', { name: 'Sorreio', value: 42 }], ['MAIS CURA', { name: 'Sussubean', value: 18 }], ['LINHA DE FRENTE', { name: 'Cain_13', value: 27 }]];
     this.#enqueue(() => this.#show('result', { outcome, rows, round: 3, minutes: 12 }));
-  }
-
-  static #fit(kind = null) {
-    const f = this.layer.firstElementChild;
-    // 0.21.0: ENCONTRO e FIM ficam inteiros e centrados na área visível do mapa (entre as barras do Foundry)
-    if (kind === 'skill' || kind === 'encounter' || kind === 'result' || this.layer?.closest('[data-hud2-theme=cartografia]')) {
-      const st = document.getElementById('osc-stage');
-      let r = st && !st.hidden ? st.getBoundingClientRect() : null;
-      if (!r || r.width < 200 || r.height < 200) r = { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
-      const s = Math.min(r.width / W, r.height / H);
-      f.style.left = `${r.left + r.width / 2}px`;
-      f.style.top = `${r.top + r.height / 2}px`;
-      f.style.transform = `translate(-50%, -50%) scale(${s})`;
-      return;
-    }
-    f.style.left = '';
-    f.style.top = '';
-    const s = Math.max(window.innerWidth / W, window.innerHeight / H);
-    f.style.transform = `translate(-50%, -50%) scale(${s})`;
   }
 
   /* ---------------- turnos ---------------- */
@@ -256,107 +234,14 @@ export class CutIn {
     this.#queue = this.#queue.then(fn).catch((err) => console.warn(`${MODULE_ID} | cut-in`, err));
   }
 
-  static #html(kind, d) {
-    const scan = '<div class="osc-ci-scan"></div>';
-    if (kind === 'hero') {
-      const title = d.mine ? 'SUA VEZ' : esc(d.name);
-      const plate = d.mine ? [d.name, d.cls].filter(Boolean).join(' · ') : ['VEZ DO HERÓI', d.cls].filter(Boolean).join(' · ');
-      return `<div class="osc-ci osc-ci-hero">
-        <div class="osc-ci-dim"></div>
-        <div class="osc-ci-b1"></div><div class="osc-ci-b2 osc-band"></div><div class="osc-ci-b3"></div>
-        <div class="osc-ci-s1"></div><div class="osc-ci-s2"></div>
-        <div class="osc-ci-art"><img src="${esc(d.art)}" ${d.frame ?? ''} alt=""></div>
-        <div class="osc-ci-text">
-          <div class="osc-ci-title osc-rgb osc-jit${d.mine ? '' : ' is-name'}">${title}</div>
-          <div class="osc-ci-plate">${esc(plate)}</div>
-          ${d.identity ? `<div class="osc-ci-id">“${esc(d.identity)}”</div>` : ''}
-        </div>${scan}</div>`;
-    }
-    if (kind === 'foe') {
-      const ult = d.ultima != null
-        ? `<div class="osc-ci-ult">ULTIMA ${'<i class="on"></i>'.repeat(Math.min(6, d.ultima))}${d.ultima > 6 ? `<b>×${d.ultima}</b>` : ''}${d.ultima === 0 ? '<i></i>' : ''}</div>`
-        : '';
-      return `<div class="osc-ci osc-ci-foe">
-        <div class="osc-ci-dim"></div>
-        <div class="osc-ci-b1"></div><div class="osc-ci-b2 osc-band"></div><div class="osc-ci-b3"></div>
-        <div class="osc-ci-s1"></div><div class="osc-ci-s2"></div>
-        <div class="osc-ci-art"><img src="${esc(d.art)}" alt=""></div>
-        <div class="osc-ci-text">
-          <div class="osc-ci-title osc-rgb osc-jit">VEZ DO INIMIGO</div>
-          <div class="osc-ci-row"><div class="osc-ci-plate">${esc([d.name, d.turn].filter(Boolean).join(' · '))}</div>${ult}</div>
-        </div>${scan}</div>`;
-    }
-    if (kind === 'short') {
-      return `<div class="osc-ci osc-ci-short">
-        <div class="osc-ci-strip"><div class="osc-band"></div><div class="osc-ci-strip-in">
-          <span class="osc-ci-kick">${d.hero ? 'VEZ DO HERÓI' : 'VEZ DO INIMIGO'}</span><span class="osc-ci-sname osc-rgb">${esc(d.name)}</span>${d.turn ? `<span class="osc-ci-kick">${esc(d.turn)}</span>` : ''}
-        </div></div></div>`;
-    }
-    if (kind === 'skill') {
-      return `<div class="osc-ci osc-ci-short osc-ci-skill${d.foe ? ' is-foe' : ''}">
-        <div class="osc-ci-strip"><div class="osc-band"></div><div class="osc-ci-strip-in">
-          ${d.icon ? `<img class="osc-ci-icon" src="${esc(d.icon)}" alt="">` : ''}
-          <span class="osc-ci-who">${esc(d.who)}</span><span class="osc-ci-sname osc-rgb">${esc(d.name)}</span>${d.kind ? `<span class="osc-ci-kick">${esc(d.kind)}</span>` : ''}
-        </div></div></div>`;
-    }
-    if (kind === 'encounter' || kind === 'result') {
-      // 0.21.0: uma tela de batalha só (mesma faixa, fonte e animação); muda o título, a cor e as linhas
-      const enc = kind === 'encounter';
-      const tone = enc ? 'enc' : d.outcome;
-      const kick = enc ? 'COMBATE' : { win: 'O COMBATE ACABOU', lose: 'O GRUPO CAIU', end: 'O COMBATE ACABOU' }[d.outcome];
-      const title = enc ? 'ENCONTRO' : { win: 'VITÓRIA', lose: 'DERROTA', end: 'FIM DO CONFLITO' }[d.outcome];
-      const sub = enc
-        ? (d.foes.length ? d.foes.slice(0, 4).join(' · ') + (d.foes.length > 4 ? ` · +${d.foes.length - 4}` : '') : 'INIMIGOS À FRENTE')
-        : `${d.round} RODADA${d.round === 1 ? '' : 'S'} · ${d.minutes} MIN`;
-      const rows = enc ? '' : d.rows.map(([l, v]) => `<div class="osc-bs-row"><small>${esc(l)}</small><b>${esc(v.name.toUpperCase())}</b><span>${v.value}</span></div>`).join('');
-      return `<div class="osc-ci osc-ci-bs is-${tone}${title.length > 9 ? ' is-long' : ''}">
-        <div class="osc-ci-dim"></div>
-        <div class="osc-bs-bars">${Array.from({ length: 6 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div>
-        <div class="osc-bs-mid">
-          <div class="osc-bs-band"><div class="osc-band"></div>
-            <div class="osc-bs-in"><div class="osc-bs-kick">${esc(kick)}</div><div class="osc-bs-title osc-rgb">${esc(title)}</div><div class="osc-bs-sub">${esc(sub)}</div></div>
-          <div class="osc-band"></div></div>
-          ${rows ? `<div class="osc-bs-list">${rows}</div>` : ''}
-        </div>${scan}</div>`;
-    }
-    if (kind === 'crit') {
-      return `<div class="osc-ci osc-ci-crit">
-        <div class="osc-ci-flash"></div>
-        <svg class="osc-ci-rays" viewBox="0 0 1280 720" preserveAspectRatio="none" aria-hidden="true"><path d="M640 360 L0 60 M640 360 L0 660 M640 360 L1280 40 M640 360 L1280 680 M640 360 L640 0 M640 360 L640 720 M640 360 L0 360 M640 360 L1280 360 M640 360 L300 0 M640 360 L980 720 M640 360 L980 0 M640 360 L300 720"/></svg>
-        <div class="osc-ci-ring"></div><div class="osc-ci-ring r2"></div>
-        <i class="osc-cs s1"></i><i class="osc-cs s2"></i><i class="osc-cs s3"></i>
-        <div class="osc-ci-sparks">${Array.from({ length: 14 }, (_, i) => `<i style="--a:${Math.round((i * 360) / 14 + (i % 3) * 7)}deg;--r:${260 + (i % 4) * 70}px;--t:${(i % 5) * 40}ms"></i>`).join('')}</div>
-        <div class="osc-ci-cband osc-band"></div>
-        <div class="osc-ci-ctext">
-          <div class="osc-ci-cbox osc-rgb osc-jit">CRÍTICO!</div>
-          <div class="osc-ci-cplate">${esc(d.name)} · DADOS IGUAIS ${esc(d.dice)}</div>
-        </div></div>`;
-    }
-    if (kind === 'fumble') {
-      return `<div class="osc-ci osc-ci-fumble">
-        <div class="osc-ci-dark"></div>
-        <i class="osc-fb f1"></i><i class="osc-fb f2"></i><i class="osc-fb f3"></i><i class="osc-fb f4"></i>
-        <div class="osc-ci-ctext">
-          <div class="osc-ci-ftitle osc-rgb osc-jit">FALHA CRÍTICA</div>
-          <div class="osc-ci-fplate">SINAL PERDIDO · ${esc(d.name)} · ${esc(d.dice)}</div>
-        </div></div>`;
-    }
-    return '';
-  }
-
   static #show(kind, d) {
     if (!this.layer) return;
     const calm = reduceFx();
     const dur = { hero: 2125, foe: 2125, short: 1375, skill: calm ? 1560 : Math.min(2800, 1560 / attackRate()), crit: 2300, fumble: 1625, encounter: 2600, result: 5600 }[kind] * (calm ? 0.65 : 1); // 20% mais lentos
     sfx({ hero: 'turn', foe: 'foe', short: 'short', skill: 'skill', crit: 'crit', fumble: 'fumble', encounter: 'encounter', result: d?.outcome === 'lose' ? 'defeat' : d?.outcome === 'win' ? 'victory' : 'short' }[kind]);
-    const leque = setting('tableLayout') === 'leque';
-    if (leque) placeBanner(this.layer);
-    else {
-      clearBanner(this.layer);
-      this.#fit(kind);
-    }
+    placeBanner(this.layer);
     const frame = this.layer.firstElementChild;
-    frame.innerHTML = leque ? bannerHtml(kind, d) : this.#html(kind, d);
+    frame.innerHTML = bannerHtml(kind, d);
     frame.style.setProperty('--scene-tone', d.tone || '#bb98ff');
     this.layer.dataset.calm = calm ? '1' : '0';
     this.layer.style.setProperty('--osc-ci-dur', `${dur}ms`);
@@ -368,11 +253,8 @@ export class CutIn {
     }) : Promise.resolve();
     return ready.then(
       () => {
-        if (leque) {
-          placeBanner(this.layer); // no começo do combate as barras do Foundry somem entre um passo e outro
-          return dressBanner(this.layer, d);
-        }
-        if (img && kind === 'hero') return Promise.race([fitArt(img, { fill: .99, maxW: 2.4 }), new Promise(resolve => setTimeout(resolve, 250))]);
+        placeBanner(this.layer); // no começo do combate as barras do Foundry somem entre um passo e outro
+        return dressBanner(this.layer, d);
       }).then(
       () =>
         new Promise((resolve) => {

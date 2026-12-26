@@ -13,21 +13,18 @@ import { awardSession } from './operations.mjs';
  * Laços o próprio dono grava na ficha dele. Contagem de Pontos de Fabula e Ultima gastos: setting 'sessionPoints'.
  */
 import { MODULE_ID, esc, setting, streamOn } from '../../util.mjs';
-import { fitAll, frameAttr } from '../../art-fit.mjs';
-import { colorOf, pickHeroColor } from '../../hero-color.mjs';
 import { stageScene, enterScene } from '../../scenes.mjs';
 import { Bus, isActiveGM } from '../../core/bus.mjs';
 import { fail } from '../../core/log.mjs';
 import { Shell } from '../shell/shell.mjs';
-import { Leque, lequeOn } from '../leque/hud.mjs';
+import { Leque } from '../leque/hud.mjs';
 import { draft, resetDraft, watchPicks, restView, bondSheet, newBond, setChip } from '../leque/rest.mjs';
 import { partyHeroes } from '../../explore-travel.mjs';
 import { Settlements, TENT_IP } from '../settlements/settlement.mjs';
-import { artOf, BOND_PAIRS, BOND_MAX, emotionPt, bondsOf, writeBonds, fpOf, isVillain, res } from '../../fu.mjs';
+import { BOND_PAIRS, BOND_MAX, emotionPt, bondsOf, writeBonds, fpOf, isVillain } from '../../fu.mjs';
 
-import { activityPanel, preview, buffs, catalog, choices, chooseFlavor, cooking, eligible, ingredients, known, resolveActivity, snapshot, tastes } from './camp.mjs';
+import { buffs, catalog, choices, chooseFlavor, cooking, eligible, ingredients, known, resolveActivity, snapshot, tastes } from './camp.mjs';
 
-const PLACES = { ermos: 'NOS ERMOS', assentamento: 'NO ASSENTAMENTO' };
 const FLAG_CAMP = 'camp';
 
 /** O ator Grupo que paga pelos heróis: o que está no mapa de onde vieram ou, sem ele, o único Grupo do mundo que tem algum deles. */
@@ -61,26 +58,11 @@ export const Interlude = {
   _typing: null,
 
   init(stageRoot) {
-    // 18/12: na casca, o Interlúdio é um modo (faixa + barra do mestre) e o painel é a janela central
+    // na casca, o Interlúdio é um modo; o que precisa de campos abre como janela central
     Shell.register('interlude', {
       priority: 40,
       active: () => this.visible(),
       leque: () => this._lequeView(),
-      strip: () => ({ label: `INTERLÚDIO · ${PLACES[this.st().place] ?? ''}`, right: this.st().rested ? 'DESCANSO FEITO' : '' }),
-      gm: () => {
-        const s = this.st();
-        const items = s.rested ? [] : Object.entries(PLACES).map(([k, l]) => ({ il: 'place', v: k, label: l, on: s.place === k }));
-        if (!s.rested) {
-          items.push(...(s.place === 'assentamento' ? [2,3,4].map(level=>({il:'set-inn',v:String(level),label:Settlements.LEVELS[level].label+' · '+Settlements.LEVELS[level].inn+'z por PJ'})) : [
-            { il: 'set-safe', label:'LOCAL SEGURO' },
-            { il: 'set-tent', label: `BARRACA MÁGICA · ${TENT_IP} PI` }]),
-            { il: 'set-host', label: 'HOSPITALIDADE' },
-            { il: 'rested', label: 'JÁ DESCANSARAM', title: 'Ex.: estalagem no card do assentamento' },
-          );
-        }
-        items.push({ il: 'close', label: 'ENCERRAR INTERLÚDIO', end: true });
-        return { title: 'INTERLÚDIO', items };
-      },
       onClick: (ev) => this._onClick(ev),
     });
     this.root = document.createElement('div');
@@ -92,27 +74,7 @@ export const Interlude = {
     (stageRoot ?? document.body).appendChild(this.tray);
     this.tray.addEventListener('click',ev=>this._onClick(ev).catch(err=>fail('benefício',err)));
     this.root.addEventListener('click', (ev) => this._onClick(ev).catch((err) => fail('interlúdio', err)));
-    const inspect=ev=>{
-      const label=ev.target.closest?.('.camp-library label');
-      if(!label) return;
-      const library=label.closest('.camp-library');
-      const item=catalog.find(a=>a.id===label.querySelector('input').value);
-      library.querySelector('.camp-preview').innerHTML=preview(item);
-      library.querySelector('.is-current')?.classList.remove('is-current');
-      label.classList.add('is-current');
-      const ids=[...library.querySelectorAll('input:checked')].map(el=>el.value);
-      const count=Number(library.dataset.base)+ids.length;
-      library.parentElement.querySelector('[data-count]').textContent=count+' / 2';
-      library.querySelector('button').disabled=count!==2;
-      library.querySelector('.camp-chosen').textContent=count>2?'Escolha apenas duas':ids.map(id=>catalog.find(a=>a.id===id).name).join(' · ') || 'Selecione as atividades';
-    };
-    for(const type of ['mouseover','focusin','change']) this.root.addEventListener(type,inspect);
-    this.root.addEventListener('contextmenu',ev=>{
-      const btn=ev.target.closest('.osc-camp-pick');
-      if(btn){ev.preventDefault(); pickHeroColor(game.actors.get(btn.dataset.actor));}
-    });
     Hooks.on('renderApplicationV2',campSheet);
-    window.addEventListener('resize',()=>fitAll(this.root,'.camp-art img,.camp-mini img'));
     this.root.addEventListener('input',ev=>{
       if(ev.target.dataset.draft==='name' && draft.bond){
         draft.bond.name=ev.target.value;
@@ -124,21 +86,12 @@ export const Interlude = {
       const {each,heroes}=this._shares(box);
       box.querySelector('output').textContent=heroes.length ? each+' EXP cada' : 'Escolha os participantes';
     });
-    this.root.addEventListener('change', ev => {
-      if (!ev.target.matches('select[name="mode"]')) return;
-      const box = ev.target.closest('[data-box]');
-      const create = ev.target.value === 'new';
-      box.querySelector('[name="name"]').hidden = !create;
-      const which = box.querySelector('[name="which"]');
-      if (which) which.hidden = create;
-      box.querySelector('[name="remove"]').hidden=ev.target.value!=='swap';
-    });
     this.root.addEventListener('focusout', () => setTimeout(() => this._pending && this.refresh(), 0));
     Bus.on('ilreq', (msg) => {
       if (isActiveGM()) this._queue(msg).catch((err) => fail('interlúdio: pedido', err));
     });
     Hooks.on('canvasReady', () => this.refresh());
-    Hooks.on(`${MODULE_ID}.redraw`, () => lequeOn() && this.refresh());
+    Hooks.on(`${MODULE_ID}.redraw`, () => this.refresh());
     Hooks.on(`${MODULE_ID}.interlude`, (place, opts) => this.toggle(place, opts));
     for (const a of game.actors ?? []) this._seeFp(a);
     const seeTokens = () => canvas?.scene?.tokens?.forEach?.((t) => this._seeFp(t.actor));
@@ -303,7 +256,7 @@ export const Interlude = {
     await ChatMessage.create({speaker:{alias:actor.name},content:`<b>${esc(title)}</b><p>${esc(result)}</p>`});
   },
 
-  /* ------------------------------------------------------------ layout Leque */
+  /* ------------------------------------------------------------ o que o Leque mostra */
   _lequeView() {
     const s = this.st();
     const heroes = this.heroes();
@@ -348,7 +301,7 @@ export const Interlude = {
   },
 
   /** Só o que precisa de campos vira folha central: Laço, grupo e experiência. O resto é do leque. */
-  _lequeSheet(selected, title, controls) {
+  _sheet(selected, title, controls) {
     if (selected) return draft.bond && !this.st().picks[selected.id]?.bond ? bondSheet(selected) : '';
     if (!controls) return '';
     return `<section class="osc-z4 lq-folha"><header><h2>${esc(title)}</h2><button type="button" data-il="choose" aria-label="Fechar">✕</button></header>${controls}</section>`;
@@ -364,7 +317,6 @@ export const Interlude = {
     const gm = game.user.isGM;
     const box = b.closest('[data-box]');
     if (a.startsWith('lq-')) return this._lequeClick(a.slice(3), b);
-    if (a==='color' && actor?.isOwner) return pickHeroColor(actor);
     if (a === 'choose') {
       this.selection = this.selection === id ? null : id;
       resetDraft(this.selection);
@@ -390,15 +342,6 @@ export const Interlude = {
           Hooks.callAll(`${MODULE_ID}.interludeRest`, this.st().origin);
         });
       } finally {this.resting=false;}
-    }
-    if (a==='train' && actor?.isOwner) {
-      const ids=[...box.querySelectorAll('[name="training"]:checked')].map(x=>x.value);
-      if(ids.length+known(actor).length!==2) return ui.notifications.warn('Escolha duas atividades diferentes no total.');
-      return this._req('train',{actorId:id,ids});
-    }
-    if (a==='act' && actor?.isOwner) {
-      const el=b.closest('[data-activity]');
-      return this._req('act',{actorId:id,itemId:el.dataset.activity,targetId:el.querySelector('[name="target"]')?.value ?? id,option:el.querySelector('[name="option"]')?.value});
     }
     if(a==='taste' && actor?.isOwner) return this._req('taste',{actorId:id,taste:b.parentElement.querySelector('select').value});
     if(a==='used' && actor?.isOwner) return this._req('used',{actorId:id,id:b.dataset.v});
@@ -520,48 +463,6 @@ export const Interlude = {
   },
 
   /* ------------------------------------------------------------ tela */
-  _bar(cur, max, cls) {
-    const p = max ? Math.max(0, Math.min(100, (cur / max) * 100)) : 0;
-    return `<div class="osc-il-bar ${cls}"><i style="--value:${p}%;width:${p}%"></i><span>${({ hp: 'PV', mp: 'PM', ip: 'PI' })[cls]} ${cur}/${max}</span></div>`;
-  },
-
-  _heroCard(h, s, choose = false) {
-    const r = res(h);
-    const pick = s.picks[h.id] ?? {};
-    const camp = h.getFlag(MODULE_ID, FLAG_CAMP) ?? [];
-    const tone = setting('heroColors') !== false && colorOf(h);
-    return `<div class="osc-il-hero ${this.selection===h.id?'is-chosen':''}" style="--camp-tone:${tone || '#bb98ff'}">
-      ${choose ? `<button type="button" class="osc-camp-pick" data-il="choose" data-actor="${h.id}" aria-expanded="${this.selection === h.id}" title="Atividades e laços · Clique direito para mudar a cor">` : ''}
-      <span class="camp-art"><img src="${esc(artOf(h))}"${frameAttr(h)} alt=""></span>
-      <b>${esc(h.name)}</b>
-      ${choose ? '</button>' : ''}
-      ${this._bar(r.hp.value, r.hp.max, 'hp')}${this._bar(r.mp.value, r.mp.max, 'mp')}${r.ip.max ? this._bar(r.ip.value, r.ip.max, 'ip') : ''}
-      <div class="osc-il-tags">${pick.bond ? '<em class="ok">LAÇO ✓</em>' : '<em>LAÇO</em>'}${pick.act ? '<em class="ok">ATIVIDADE ✓</em>' : ''}</div>
-      ${camp.length ? `<small>${camp.length} benefício(s)</small>` : ''}
-    </div>`;
-  },
-
-  _ownForms(h, s, heroes) {
-    const pick = s.picks[h.id] ?? {};
-    const bonds = bondsOf(h);
-    const emoOpts = Object.values(BOND_PAIRS).flat().map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
-    const bondList = bonds.map((b, i) => `<option value="${i}">${esc(b.name)} (${['admInf', 'loyMis', 'affHat'].map((p) => b[p]).filter(Boolean).map(emotionPt).join(', ') || 'sem emoção'})</option>`).join('');
-    const actForm=activityPanel(h,heroes,s);
-    const bondForm = pick.bond
-      ? `<div class="osc-il-done">Laço: ${esc(pick.bond)}</div>`
-      : `<div class="osc-il-row"><span>Laço</span><select name="mode"><option value="new">CRIAR</option>${bonds.length ? '<option value="add">ADICIONAR EMOÇÃO</option><option value="swap">TROCAR EMOÇÃO</option>' : ''}</select>
-        <input name="name" placeholder="Pessoa ou vínculo">
-        ${bonds.length ? `<select hidden name="which">${bondList}</select>` : ''}
-        <select hidden name="remove" aria-label="Retirar emoção"><option value="">Retirar emoção…</option>${Object.entries(BOND_PAIRS).map(([k,pairs])=>`<option value="${k}">${pairs.map(([,label])=>label).join(' / ')}</option>`).join('')}</select>
-        <select name="emo">${emoOpts}</select>
-        <button class="osc-xb sm" data-il="bond" data-actor="${h.id}">CONFIRMAR</button><button class="osc-xb sm" data-il="bondskip" data-actor="${h.id}">PULAR</button></div>
-        <div class="osc-il-hint">Uma escolha por cena de descanso (LB p.91). Máximo ${BOND_MAX} Laços; uma emoção de cada par.</div>`;
-    return `<div class="osc-il-own" data-box="${h.id}">
-      <div class="osc-xk">${esc(h.name).toUpperCase()}</div>
-      ${actForm}<details class="camp-choice"><summary>Laços</summary>${bondForm}</details>
-    </div>`;
-  },
-
   refresh() {
     if (!this.root) return;
     this._benefits();
@@ -601,25 +502,7 @@ export const Interlude = {
     const roster=gm && this.selection==='members' && !s.rested;
     const list=roster ? `<div class="camp-grid">${this.heroes(true).map(h=>`<label><input type="checkbox" name="member" value="${h.id}" ${heroes.includes(h)?'checked':''}>${esc(h.name)}</label>`).join('')}</div><button data-il="members">Confirmar grupo</button>`:'';
     const title = roster ? 'Quem descansa?' : xp ? 'Fim da sessão' : selected?.name;
-    const accent=selected && setting('heroColors')!==false && colorOf(selected);
-    const controls = roster ? list : selected ? this._ownForms(selected, s, heroes) : xp ? restBox : '';
-    if (lequeOn()) {
-      this.root.innerHTML = this._lequeSheet(selected, title, controls);
-      return Shell.center('interlude', this.root.querySelector('.osc-z4'), !!this.root.firstElementChild);
-    }
-    this.root.innerHTML = `<div class="osc-camp" style="${accent?'--camp-accent:'+accent:''}" data-gm="${gm ? 1 : 0}">
-      <section class="osc-camp-rail">
-        <header><strong>${s.rested ? 'Grupo descansado' : s.place === 'assentamento' ? 'Na estalagem' : 'À luz da fogueira'}</strong>
-        ${gm && !s.rested?'<button type="button" data-il="choose" data-actor="members">Grupo</button>':''}
-        ${gm ? `<button type="button" data-il="choose" data-actor="exp"  aria-expanded="${xp}">Experiência</button>` : ''}</header>
-        <div class="osc-il-heroes">${heroes.map(h => this._heroCard(h, s, mine.includes(h))).join('')}</div>
-
-      </section>
-      ${controls ? `<section class="osc-camp-sheet"><header>${selected ? `<span class="camp-mini"><img src="${esc(artOf(selected))}"${frameAttr(selected)} alt=""></span>`:""}<strong>${esc(title)}</strong>
-        ${selected ? `<button type="button" data-il="color" data-actor="${selected.id}">◈ Cor</button>`:''}
-        <button type="button" data-il="choose" aria-label="Fechar ações">⌄</button></header>${controls}</section>` : ''}
-    </div>`;
-    fitAll(this.root,'.camp-art img,.camp-mini img');
-    Shell.center('interlude', null, false);
+    this.root.innerHTML = this._sheet(selected, title, roster ? list : xp ? restBox : '');
+    Shell.center('interlude', this.root.querySelector('.osc-z4'), !!this.root.firstElementChild);
   },
 };

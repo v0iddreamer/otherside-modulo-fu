@@ -52,11 +52,6 @@ export function placeBanner(layer) {
   Object.assign(layer.firstElementChild.style, { left: 0, top: 0, width: `${WIDTH}px`, height: `${box.height / k}px`, transformOrigin: '0 0', transform: `scale(${k})` });
 }
 
-export function clearBanner(layer) {
-  for (const p of ['inset', 'width', 'height']) layer.style[p] = '';
-  for (const p of ['left', 'top', 'width', 'height', 'transformOrigin', 'transform']) layer.firstElementChild.style[p] = '';
-}
-
 /** Depois de entrar na página: cor do herói, arte encaixada e título na largura da faixa. */
 export async function dressBanner(layer, d) {
   const el = layer.querySelector('.lq-bn');

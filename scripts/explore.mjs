@@ -16,11 +16,11 @@ import { buffs } from './features/interlude/camp.mjs';
  * Quem escreve em documentos é sempre o cliente do mestre; os outros só pedem pelo socket.
  */
 import { Shell } from './features/shell/shell.mjs';
-import { Leque, lequeOn } from './features/leque/hud.mjs';
+import { Leque } from './features/leque/hud.mjs';
 import { mapLook, fogSheet, veilTexture, lightTexture, reliefHex, drawTrail } from './features/leque/map.mjs';
 import { explorationView, dungeonView } from './features/leque/exploration.mjs';
 import { MODULE_ID, esc, setting, streamOn } from './util.mjs';
-import { TERRAINS, DEFAULT_TERRAIN, DICE, THREAT, partyHeroes, travelMods, finalDie, transport, travelIdea, hexPerDay, hexesLeft, travelWait } from './explore-travel.mjs';
+import { TERRAINS, DEFAULT_TERRAIN, DICE, partyHeroes, travelMods, finalDie, transport, travelIdea, hexPerDay, hexesLeft, travelWait } from './explore-travel.mjs';
 
 import { enterScene } from './scenes.mjs';
 import { Bus, isActiveGM } from './core/bus.mjs';
@@ -72,8 +72,6 @@ export const Explore = {
     this.root.addEventListener('click', (ev) => this._onClick(ev));
     // 0.24.0: campos do card de perigo/descoberta guardados ao mudar (o card é redesenhado com frequência)
     this.root.addEventListener('change', (ev) => {
-      if(ev.target?.matches('[data-day-hex]') && game.user.isGM && ev.target.validity.valid) this.setPace(ev.target.value);
-      if (ev.target?.matches('[data-transport]') && game.user.isGM) this.save({transport:ev.target.value});
       if (ev.target?.dataset?.te && this._te()) TravelEvents.read(this.root, this._te());
       if (ev.target?.dataset?.dg === 'gm') this._dgNote(ev.target.value);
     });
@@ -140,7 +138,6 @@ export const Explore = {
     });
     Hooks.on('canvasReady', () => {
       clearTimeout(this._voteTimer);
-      this.planning = false;
       this.event = null;
       this.lastTravel=null;
       this._tokenHex=this.isMap()?this.partyHex():null;
@@ -163,7 +160,7 @@ export const Explore = {
       setTimeout(()=>this.refresh(true),60);
       if(options?.oscTravel || this._stepping || !isActiveGM() || this.editor || !from || k===from) return;
       if(this.neighbors(from).includes(k)) this.step(k,from);
-      else if(!this.event && !this.rolling && !this.planning && !this.state().dg) this.arrive(k,true).catch(err=>console.error('OtherSide | chegada',err));
+      else if(!this.event && !this.rolling && !this.state().dg) this.arrive(k,true).catch(err=>console.error('OtherSide | chegada',err));
     });
     Hooks.on('updateWorldTime', () => this.refresh());
     for (const h of ['createCombat', 'deleteCombat', 'updateCombat']) Hooks.on(h, () => this.refresh());
@@ -366,24 +363,6 @@ export const Explore = {
     const c = canvas.grid.getCenterPoint(o);
     return v.flatMap((p) => [c.x + (p.x - c.x) * (1 - shrink), c.y + (p.y - c.y) * (1 - shrink)]);
   },
-  _cloudTexture() {
-    if (this._cloudTex) return this._cloudTex;
-    const cv = document.createElement('canvas');
-    cv.width = cv.height = 512;
-    const g = cv.getContext('2d');
-    for (let n = 0; n < 140; n++) {
-      const x = Math.random() * 512, y = Math.random() * 512, r = 30 + Math.random() * 90;
-      for (const [dx, dy] of [-512, 0, 512].flatMap(i => [-512, 0, 512].map(j => [i, j]))) {
-        const gr = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r);
-        gr.addColorStop(0, 'rgba(214,230,255,0.22)');
-        gr.addColorStop(1, 'rgba(214,230,255,0)');
-        g.fillStyle = gr;
-        g.fillRect(x + dx - r, y + dy - r, r * 2, r * 2);
-      }
-    }
-    this._cloudTex = PIXI.Texture.from(cv);
-    return this._cloudTex;
-  },
   _drawLayer() {
     try {
       this._dropFog();
@@ -406,7 +385,7 @@ export const Explore = {
       return x;
     };
     L.terrainPaint = g('tint');
-    // Leque: o relevo das casas e a luz do grupo ficam embaixo da névoa pintada
+    // o relevo das casas e a luz do grupo ficam embaixo da névoa pintada
     L.relief = g('relief');
     L.light = new PIXI.Sprite(lightTexture());
     L.light.anchor.set(0.5);
@@ -415,12 +394,11 @@ export const Explore = {
     L.addChild(L.light);
     L.sheet = new PIXI.Sprite(PIXI.Texture.EMPTY);
     L.addChild(L.sheet);
-    L.fog = g('fog');
     // Recorta o conjunto inteiro. O desfoque por célula deixava o mapa vazar
     // pelos cantos e mostrava o contorno hexagonal fora da imagem.
     const r = canvas.dimensions.sceneRect;
     L.mask = g('bounds').beginFill(0xffffff).drawRect(r.x,r.y,r.width,r.height).endFill();
-    L.clouds = new PIXI.TilingSprite(this._cloudTexture(), r.width, r.height);
+    L.clouds = new PIXI.TilingSprite(veilTexture(), r.width, r.height);
     L.clouds.position.set(r.x, r.y);
     L.cloudMask = new PIXI.Graphics();
     L.addChild(L.clouds, L.cloudMask);
@@ -490,7 +468,7 @@ export const Explore = {
     if ((!this.layer || this.layer.destroyed) && canvas?.ready && this.isMap()) this._drawLayer();
     const L = this.layer;
     if (!L || L.destroyed) return;
-    for (const k of ['terrainPaint', 'relief', 'fog', 'cloudMask', 'grid', 'path', 'marks']) L[k].clear();
+    for (const k of ['terrainPaint', 'relief', 'cloudMask', 'grid', 'path', 'marks']) L[k].clear();
     L.labels.removeChildren().forEach((c) => c.destroy());
     const map = this.isMap();
     L.visible = map;
@@ -499,7 +477,6 @@ export const Explore = {
     const gm = game.user.isGM && !streamOn();
     const all = this._allHexes();
     const rev = this.revealed();
-    L.fog.alpha = gm && !this.asPlayer ? 0.42 : 1;
     const content = gm ? this.content() : {};
 
     // terreno pintado (só no editor do mestre)
@@ -509,47 +486,20 @@ export const Explore = {
         L.terrainPaint.beginFill(t?.color ?? 0xffffff, st.terrain[k] ? 0.32 : 0.08).drawPolygon(this._poly(k, 0.04)).endFill();
       }
     }
-    const painted = lequeOn();
-    if (!painted) {
-      this._dropFog();
-      L.light.visible = false;
-      L.clouds.texture = this._cloudTexture();
-    }
-    // névoa
-    if (!painted) for (const k of all) {
-      if (rev.has(k)) continue;
-      const p = this._poly(k, -0.04);
-      L.fog.beginFill(0x14172e, 1).drawPolygon(p).endFill();
-      L.cloudMask.beginFill(0xffffff, 1).drawPolygon(p).endFill();
-    }
-    if (!painted) L.clouds.alpha = gm && !this.asPlayer ? 0.38 : 0.7;
-    // grade fina nos revelados
-    L.grid.lineStyle({ width: 1.5, color: 0x0a1433, alpha: 0.4 });
-    if (!painted) for (const k of rev) L.grid.drawPolygon(this._poly(k));
     if (gm && !this.asPlayer && this.editor) {
       L.grid.lineStyle({ width: 1, color: 0x0a1433, alpha: 0.35 });
       for (const k of all) if (!rev.has(k)) L.grid.drawPolygon(this._poly(k));
     }
     // caminho
     const pts = st.trail.map(k => rev.has(k) ? canvas.grid.getCenterPoint(parse(k)) : null);
-    if (painted) this._paintMap(L, { all, rev, trail: st.trail.map((k, i) => ({ k, p: pts[i] })), here: this.partyHex(), gm: gm && !this.asPlayer });
-    else if (pts.length > 1) {
-      L.path.lineStyle({ width: 5, color: 0xff2fb4, alpha: 0.9 });
-      for (const [i,p] of pts.entries()) {
-        if (!p) continue;
-        if (!pts[i-1]) L.path.moveTo(p.x,p.y);
-        else L.path.lineTo(p.x,p.y);
-      }
-    }
+    this._paintMap(L, { all, rev, trail: st.trail.map((k, i) => ({ k, p: pts[i] })), here: this.partyHex(), gm: gm && !this.asPlayer });
     // vizinhos e votos
     const here = this.partyHex();
     if (here && !st.locked && !(gm && !this.asPlayer && this.editor)) {
       for (const n of this.neighbors(here)) {
-        if (painted) {
-          const { size } = canvas.grid;
-          L.marks.lineStyle({ width: size * 0.06, color: 0x0a0716, alpha: 0.55, join: 'round' }).drawPolygon(this._poly(n, 0.12));
-          L.marks.lineStyle({ width: size * 0.03, color: 0xffffff, alpha: 1, join: 'round' }).beginFill(0xffffff, 0.14).drawPolygon(this._poly(n, 0.12)).endFill();
-        } else L.marks.lineStyle({ width: 3, color: 0xffffff, alpha: 0.85 }).drawPolygon(this._poly(n, 0.1));
+        const { size } = canvas.grid;
+        L.marks.lineStyle({ width: size * 0.06, color: 0x0a0716, alpha: 0.55, join: 'round' }).drawPolygon(this._poly(n, 0.12));
+        L.marks.lineStyle({ width: size * 0.03, color: 0xffffff, alpha: 1, join: 'round' }).beginFill(0xffffff, 0.14).drawPolygon(this._poly(n, 0.12)).endFill();
       }
       const tally = this._tally();
       for (const [k, users] of tally) {
@@ -840,7 +790,6 @@ export const Explore = {
       catch(err){console.warn('OtherSide | moradores',err);ct={...ct,npcs:ct.npcs??[]};}
     }
     const ev = { t: 'xevent', s: canvas.scene.id, k, kind, title, top, sub, auto: 0, grimoire: roll?.kind ? roll.grimoire : [], pub: place ? this._pub(ct) : null };
-    this.planning = false;
     this.event = { ...ev, ct, roll, canOpen, enc:null, te:null };
     Bus.emit(ev.t, ev);
     this._showEvent(ev);
@@ -1273,7 +1222,7 @@ export const Explore = {
     const b = ev.target.closest?.('[data-x]');
     if (!b || streamOn()) return;
     const a = b.dataset.x;
-    if (a === 'lq-route' && lequeOn()) return this._clickHex(b.dataset.v);
+    if (a === 'lq-route') return this._clickHex(b.dataset.v);
     const gm = game.user.isGM;
     if (a === 'lq-transport' && gm) return this.save({ transport: b.dataset.v });
     if (a === 'lq-pace' && gm) return this.setPace(b.dataset.v);
@@ -1316,10 +1265,9 @@ export const Explore = {
     if (a === "roll" && gm) {
       if(this.event || this.rolling) return ui.notifications.info("Conclua o evento atual antes de rolar outra viagem.");
       if (!this.partyHex()) return ui.notifications.warn('Defina o grupo no mapa antes de viajar.');
-      this.planning = !this.planning;
-      return this.refresh();
+      return ui.notifications.info(this.state().travelPaid ? 'Este trecho já teve teste de viagem.' : 'Escolha a ameaça do trecho em ROLAR VIAGEM.');
     }
-    if (a === 'travel-die' && gm && (this.planning || lequeOn()) && !this.event && !this.rolling) {
+    if (a === 'travel-die' && gm && !this.event && !this.rolling) {
       const die = Number(b.dataset.v);
       const here = this.partyHex();
       if (!here || !DICE.includes(die)) return;
@@ -1346,7 +1294,6 @@ export const Explore = {
       event.expanded = !event.expanded;
       return this.refresh();
     }
-    if (a === 'cancel-plan' && gm) { this.planning = false; return this.refresh(); }
     if (a === 'open' && gm) return this.openScene().catch(err=>ui.notifications.error(err.message));
     if (a === 'hold' && gm) {
       clearTimeout(this._autoTimer);
@@ -1456,41 +1403,6 @@ export const Explore = {
     }
     const st = this.state();
     const gm = game.user.isGM && !streamOn() && !this.asPlayer;
-    const clk = this.clock();
-    const here = this.partyHex();
-    const terr = here ? TERRAINS[this.terrainOf(here)] : null;
-    const heroes = this.heroes();
-    const mods = travelMods(heroes);
-    const base = here ? this.dieOf(here) : 8;
-    const fin = finalDie(Math.max(st.routeDie,base), mods);
-    const pips = PERIODS.map((p, i) => `<span class="osc-xpip ${i === clk.per ? 'on' : i < clk.per ? 'past' : ''}"><i></i>${p.slice(0, 7)}</span>`).join('');
-    const sun = clk.per <= 1 ? '☀' : '☾';
-    const suggested = Math.max(st.routeDie,base);
-    const mode = transport(mods,st.transport);
-    const leque = lequeOn();
-    const modsHtml = [
-      mods.stepDown ? `<div><b class="c1">Viajante Experiente</b> · ${esc(mods.stepDown)} · dado −1</div>` : '',
-      mods.discoverBy ? `<div><b class="c2">Caçador de Tesouros</b> · ${esc(mods.discoverBy)} · descoberta 1–${mods.discover}</div>` : '',
-      mods.resourceful.length ? `<div><b class="c1">Prático</b> · ${mods.resourceful.map((r) => esc(r.actor.name)).join(', ')} · +PI</div>` : '',
-      mods.cartography.length ? `<div><b class="c3">Cartografia</b> · ${esc(mods.cartography[0])} · pode rolar de novo</div>` : '',
-      `<label class="osc-transport">Hexágonos por dia a pé<input data-day-hex type="number" min="1" step="1" value="${st.hexPerDay}"></label>
-       <div>${travelWait(st.travelPaid, hexesLeft(st, mode.current.mult))}</div>`,
-      `<label class="osc-transport">Deslocamento<select data-transport>${mode.choices.map(v=>`<option value="${esc(v.id)}" ${v.id===mode.current.id?'selected':''}>${esc(v.label)} · ×${v.mult}</option>`).join('')}</select></label>`,
-    ].join('');
-    const log = st.log.slice(-4).reverse().map((l) => `<div><span>D${l.d} ${PERIODS[l.p]?.slice(0, 5) ?? ''}</span> ${esc(l.txt)}</div>`).join('') || '<div class="dim">nada ainda</div>';
-    const voters = this._voters().length;
-    const lead = Math.max(0,...[...this._tally().values()].map(group => group.length));
-    const prompt = gm ? 'Escolha um caminho' : streamOn() ? 'Votação de rota' : this.votes.has(game.user.id) ? 'Voto registrado · clique para retirar' : 'Vote em um hexágono vizinho';
-    const status = voters ? `${this.votes.size}/${voters} votos · ${lead}/${Math.floor(voters/2)+1} para maioria` : 'Sem jogadores conectados';
-    const cd = this.countdown ? Math.max(0, Math.ceil((this.countdown.at - Date.now()) / 1000)) : 0;
-    const voteLine = st.dg
-      ? '<div class="osc-xvote lock">DENTRO DA MASMORRA · A VIAGEM ESPERA</div>'
-      : st.locked
-      ? '<div class="osc-xvote lock">MAPA TRAVADO PELO MESTRE</div>'
-      : this.countdown
-        ? `<div class="osc-xvote go">MAIORIA · ANDA EM <span data-cd="vote">${cd}</span> s</div>`
-        : `<div class="osc-xvote"><b>${prompt}</b> <span>${status}</span></div>`;
-
     let ev = '';
     if (this.event) {
       const e = this.event;
@@ -1507,7 +1419,7 @@ export const Explore = {
           ${e.kind==='ruina'?'<button class="osc-xb hot" data-x="ruin-camp">Acampar nos ermos</button>':''}
           ${this.event.canOpen ? '<button class="osc-xb hot" data-x="open">ABRIR CENA</button>' : ''}
           ${e.auto ? '<button class="osc-xb" data-x="hold">SEGURAR</button>' : ''}
-          ${this.event.roll?.cartoOk ? heroes.filter(h=>buffs(h).some(b=>b.key==='map')).map(h=>`<button class="osc-xb" data-x="carto" data-v="${h.id}">CARTOGRAFIA · ${esc(h.name)} · ROLAR DE NOVO</button>`).join('') : ''}
+          ${this.event.roll?.cartoOk ? this.heroes().filter(h=>buffs(h).some(b=>b.key==='map')).map(h=>`<button class="osc-xb" data-x="carto" data-v="${h.id}">CARTOGRAFIA · ${esc(h.name)} · ROLAR DE NOVO</button>`).join('') : ''}
           <button class="osc-xb" data-x="close">FECHAR</button></div>` : ''}
         ${gm && this.event.ct?.note ? `<div class="osc-xev-note">${esc(this.event.ct.note)}</div>` : ''}
         ${gm && this.event.ct?.type === 'masmorra' ? `<div class="osc-xev-btns">${this.event.ct.dg && !Dungeons.cleared(this.event.ct.dg) ? '<button class="osc-xb hot" data-x="dg-enter" data-v="cenas">CONTINUAR A MASMORRA</button>' : '<button class="osc-xb hot" data-x="dg-enter" data-v="cenas">ENTRAR · POR CENAS</button><button class="osc-xb" data-x="dg-enter" data-v="interludio">ENTRAR · INTERLÚDIO</button>'}</div>` : ''}
@@ -1521,14 +1433,7 @@ export const Explore = {
         ${gm && !this.event.enc && ['combate','perigo'].includes(e.kind) && !this.event.canOpen ? '<div class="osc-xev-btns"><button class="osc-xb" data-x="enc-new">PREPARAR COMBATE</button></div>' : ''}
       </div>`;
     }
-    // 0.26.0: masmorra em andamento ocupa o lugar do card (quando não há outro card aberto)
-    if (!ev && gm && this.planning && !st.dg && !leque) {
-      ev = `<div class="osc-xev"><div class="osc-xev-band">VIAGEM · AMEAÇA DO DIA</div>
-        <div class="osc-xev-sub">Escolha a ameaça para rolar. Maior ameaça do trecho percorrido · d${suggested}</div>
-        <div class="osc-xev-btns">${DICE.map(d => `<button class="osc-xb ${d === suggested ? 'hot' : ''}" data-x="travel-die" data-v="${d}">${THREAT[d]} · d${d}${d !== finalDie(d,mods) ? ' → d'+finalDie(d,mods) : ''}</button>`).join('')}</div>
-        <div class="osc-xev-sub">Até ${mods.discover} · descoberta　 6+ · perigo</div>
-        <div class="osc-xev-btns"><button class="osc-xb" data-x="cancel-plan">VOLTAR</button></div></div>`;
-    }
+    // masmorra em andamento ocupa o lugar do card (quando não há outro card aberto)
     if (!ev && st.dg) {
       const d = gm ? this._dgCt() : null;
       ev = d ? Dungeons.gmHtml(d.dg, d.ct.name, this._dgRoomExtra(d.dg), d.dg.rooms[d.dg.cur]?.kind === 'tesouro' || d.dg.rooms[d.dg.cur]?.kind === 'foco' ? this._dgReward() : '') : Dungeons.pubHtml(st.dg);
@@ -1561,37 +1466,12 @@ export const Explore = {
         </div>`
       : '';
 
-    // 18/12 (reconstrução): dia e período na faixa de modo (zona 1), botões do mestre na barra (zona 3),
-    // região + teste de Viagem + diário num painel só (zona 2, só o mestre), voto no aviso (zona 5),
-    // card de evento na janela central (zona 4, com fila). Jogador vê o mapa, o voto e a janela.
-    void pips;
-    void sun;
-    void clk;
-    const ctx = gm && !this.asPlayer && !(leque && !editor)
-      ? `<div class="osc-z2">
-          ${leque ? '' : `<div class="osc-xpn">
-            <div class="osc-xk">HEXÁGONO ATUAL</div>
-            <div class="osc-xterr">${terr ? `${esc(terr.label).toUpperCase()} · ${THREAT[base] ?? ''}` : 'SEM GRUPO NO MAPA'}</div>
-            <div class="osc-xk">AMEAÇA DO TRECHO</div>
-            <div class="osc-xdie">${fin !== suggested ? `<s>d${suggested}</s> → ` : ''}<b>d${fin}</b></div>
-            <div class="osc-xmods">${modsHtml || '<div class="dim">nenhum poder de viagem no grupo</div>'}</div>
-          </div>`}
-          ${editor || (leque ? '' : `<details class="osc-xpn osc-xlogbox"${this._logOpen ? ' open' : ''}>
-            <summary class="osc-xk">DIÁRIO</summary>
-            <div class="osc-xlog">${log}</div>
-          </details>`)}
-        </div>`
-      : '';
-    this.root.innerHTML = `${ctx}
+    this.root.innerHTML = `${editor ? `<div class="osc-z2">${editor}</div>` : ''}
       ${showBack?'<div class="osc-exp-back"><button class="osc-xb hot" data-x="back">Concluir retorno</button></div>':''}
-      ${!editor && !ev && (this.lastTravel||st.lastTravel) && !leque ? `<div class="osc-travel-last">${esc(this.lastTravel||st.lastTravel)}</div>` : ''}
-      ${editor || leque ? '' : voteLine.replace('class="osc-xvote', 'class="osc-z5 osc-xvote')}
       ${ev.replace('class="osc-xev', 'class="osc-z4 osc-xev')}`;
-    const box = this.root.querySelector('.osc-xlogbox');
-    box?.addEventListener('toggle', () => (this._logOpen = box.open));
-    // no Leque o evento é o centro dele; o painel clássico só entra na fila quando o mestre abre
-    const classic = !!ev && (!leque || (gm && (Leque.full || !!this.event?.enc || !!(st.dg && this.dgx?.enc))));
-    Shell.center('explore', this.root.querySelector('.osc-z4'), classic);
+    // o evento já aparece no centro do Leque; a janela completa só entra na fila quando o mestre abre
+    const full = !!ev && gm && (Leque.full || !!this.event?.enc || !!(st.dg && this.dgx?.enc));
+    Shell.center('explore', this.root.querySelector('.osc-z4'), full);
   },
 
   _lequeHeroes() {
@@ -1661,37 +1541,12 @@ export const Explore = {
       priority: 10,
       active: () => on() && !this.state().dg,
       leque: () => this._lequeView(),
-      strip: () => {
-        const clk = this.clock();
-        const scene = canvas.scene.navName || canvas.scene.name || '';
-        return { scene, label: `EXPLORAÇÃO · ${scene.toUpperCase()}`, right: `${clk.per <= 1 ? '☀' : '☾'} DIA ${clk.day} · ${clk.label}` };
-      },
-      gm: () => {
-        const st = this.state();
-        return {
-          title: 'EXPLORAÇÃO',
-          items: [
-            { x: 'roll', label: 'ROLAR VIAGEM', main: true },
-            { x: 'period', label: 'AVANÇAR PERÍODO' },
-            { x: 'rest', label: 'ACAMPAR' },
-            { x: 'editor', label: this.editor ? '✎ EDITOR ✓' : '✎ EDITOR', on: this.editor },
-            { x: 'lock', label: st.locked ? 'DESTRAVAR MAPA' : 'TRAVAR MAPA', on: st.locked },
-            { x: 'asplayer', label: this.asPlayer ? 'VER COMO MESTRE' : 'VER COMO JOGADOR', on: this.asPlayer },
-          ],
-        };
-      },
       onClick: (ev) => this._onClick(ev),
     });
     Shell.register('dungeon', {
       priority: 20,
       active: () => on() && !!this.state().dg,
       leque: () => this._lequeDungeon(),
-      strip: () => {
-        const dg = this.state().dg;
-        const n = dg?.rooms?.length ?? 0;
-        return { label: `MASMORRA · ${(dg?.name ?? '').toUpperCase()}${n ? ` · SALA ${Math.min(n, (dg.cur ?? 0) + 1)} DE ${n}` : ''}`, right: 'O DIA NÃO PASSA' };
-      },
-      gm: () => ({ title: 'MASMORRA', items: [{ x: 'lock', label: this.state().locked ? 'DESTRAVAR MAPA' : 'TRAVAR MAPA', on: this.state().locked }] }),
       onClick: (ev) => this._onClick(ev),
     });
   },

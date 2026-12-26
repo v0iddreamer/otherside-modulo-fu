@@ -340,8 +340,8 @@ export function powerNote(b,c){
 }
 export function powerControls(b,c){
   const note=powerNote(b,c);
-  const button=(text,op,n=0)=>`<button type="button" class="osc-grow osc-forge-op" data-act="power" data-id="${esc(c.id)}" data-key="${op}" data-v="${n}">${esc(text)}</button>`;
-  let html=note?`<div class="osc-forge-note">${esc(note)}</div>`:'';
+  const button=(text,op,n=0)=>`<button type="button" class="lq-botao" data-act="power" data-id="${esc(c.id)}" data-key="${op}" data-v="${n}">${esc(text)}</button>`;
+  let html=note?`<div class="lq-nota">${esc(note)}</div>`:'';
   if(skilled(c,'auraCalma'))html+=button('Alcance da aura','aura');
   if(!permitted(b,c)&&!(mustCharge(b,c)&&!locked(b,c)&&!actionSpent(b,c)))return html;
   if(boss(c)==='catastrofe'&&last(b,c))html+=button('Usar Catástrofe','catastrofe');

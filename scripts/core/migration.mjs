@@ -4,8 +4,8 @@ import { MODULE_ID, esc } from '../util.mjs';
 import { isActiveGM } from './bus.mjs';
 
 export const SOURCE = 'otherside-combat-v2';
-/** tableLayout fica de fora: este módulo abre no Leque e a V2 não conhece essa opção. */
-const transient = new Set(['tableLayout', 'staging', 'interlude', 'exploreReturn', 'restPending', 'layoutMigrated', 'gmPersonal', 'combatLayout']);
+/** O que é só do momento (encontro, descanso ou volta em andamento) não vem da V2. */
+const transient = new Set(['staging', 'interlude', 'exploreReturn', 'restPending', 'gmPersonal']);
 const list = collection => Array.from(collection?.values?.() ?? collection ?? []);
 const flags = doc => doc?._source?.flags ?? doc?.flags ?? {};
 const copy = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));

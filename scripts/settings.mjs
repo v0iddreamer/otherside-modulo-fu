@@ -1,22 +1,6 @@
 
 import {registerLeque} from './features/leque/layout.mjs';
 import { MODULE_ID, setting, isStreamUser } from './util.mjs';
-import { HUD2_THEMES } from './features/hud2/presentation.mjs';
-
-export const layouts = Object.freeze({original:'Original · horizontal', horizon:'Horizonte · vertical', leque:'Leque · retrato à direita'});
-
-export const THEMES = {
-  otherside: 'Otherside: azul pintado, neon rosa, borda pixel, glitch RGB',
-  neonnoir: 'Neon Noir: preto, ciano, magenta e lima, letras condensadas',
-  classic: 'Clássico: moldura pixel verde, sem rotação, sem glitch',
-  fantasy: 'Alta Fantasia: dourado e pergaminho, serifa',
-  synthwave: 'Synthwave: pôr do sol roxo, laranja e rosa, letras largas',
-  crystal: 'Cristal: vidro translúcido, azul gelo e lilás',
-  terminal: 'Terminal: verde fósforo, tela de computador antigo',
-  sakura: 'Sakura: rosa suave e branco, letra pixel arredondada',
-  blood: 'Sangue: preto e vermelho, clima de vilão',
-  mono: 'Monocromático: preto e branco, alto contraste',
-};
 
 export function registerSettings(onChange) {
   const world = (key, name, hint, type, def, extra = {}) =>
@@ -24,9 +8,6 @@ export function registerSettings(onChange) {
   const client = (key, name, hint, type, def, extra = {}) =>
     game.settings.register(MODULE_ID, key, { name, hint, scope: 'client', config: true, type, default: def, onChange, ...extra });
 
-  world('tableLayout', 'Interface · HUD de combate', 'O mestre define a organização para todos. O modo Original preserva as posições personalizadas.', String, 'leque', {
-    choices: layouts
-  });
   registerLeque(onChange);
   client('cardDouble','Interface · Duplo clique no cartão','Shift + clique abre a ficha. Se escolher Ficha, use AGIR para iniciar o turno.',String,'turn',{choices:{turn:'Iniciar turno',sheet:'Abrir ficha'}});
   world('prepareBattle','Combate · Preparar antes de iniciar','Mantém os jogadores em espera até o mestre liberar a batalha.',Boolean,true);
@@ -35,12 +16,7 @@ export function registerSettings(onChange) {
   game.settings.register(MODULE_ID,'forjaPalavras',{scope:'world',config:false,type:Object,default:{}});
   game.settings.register(MODULE_ID,'staging',{scope:'world',config:false,type:Object,default:{},onChange:()=>Hooks.callAll(MODULE_ID+'.staging')});
   world('enabled', 'Interface · Ativar HUD', 'Desligue para voltar ao Foundry puro sem desinstalar.', Boolean, true);
-  world('theme', 'Interface · Tema', 'Define a paleta da mesa. Em Aparência da HUD, selecione Igual ao da mesa para acompanhar as alterações.', String, 'otherside', { choices: THEMES });
-  client('hud2Theme', 'Interface · Estilo da HUD', 'Neon e Azul 0.27 usam o leque de comandos e cores por personagem.', String, 'arcade', {
-    choices: { legacy: 'HUD clássica', ...HUD2_THEMES },
-  });
   client('uiScale', 'Interface · Tamanho da interface', 'Ajuste fino do tamanho, em %.', Number, 100, { range: { min: 70, max: 140, step: 5 } });
-  client('bigText', 'Interface · Texto ampliado', 'Menus, descrições, condições e cards dos heróis com letra maior. Desligue para o tamanho compacto.', Boolean, true);
   client('chatCombat', 'Interface · Recolher o chat no combate', 'Quando o combate começa, a barra lateral (chat) recolhe; quando ele acaba, abre de novo. O resultado de cada ação aparece na tela com o botão APLICAR.', Boolean, true);
   world('resultPanel', 'Combate · Painel de resultados', 'Permite ao mestre e a quem agiu aplicar dano, cura ou efeitos por alvo sem abrir o chat.', Boolean, true);
   world('scanCard', 'Combate · Ficha do inimigo ao Estudar', 'Depois de um Estudar, todos veem um cartão com o que o resultado revelou (PV, afinidades, traços, ataques).', Boolean, true);
@@ -62,7 +38,6 @@ export function registerSettings(onChange) {
   world('skillBand', 'Apresentação · Faixa da habilidade usada', 'Ao usar ataque, habilidade, magia ou item em combate, mostra uma faixa com o ícone e o nome para todos.', Boolean, true);
   world('battleScreens', 'Apresentação · Telas de ENCONTRO e VITÓRIA/DERROTA', 'Abertura com glitch quando o combate começa e tela de resultado com os destaques da luta quando ele termina.', Boolean, true);
   world('critArt', 'Apresentação · Arte de crítico e falha crítica', 'Tela cheia por ~1 s em todas as telas quando um teste do combate sai crítico ou falha crítica.', Boolean, true);
-  world('glitch', 'Apresentação · Efeito glitch', 'Tremidas RGB nos títulos e no cut-in.', Boolean, true);
 
   world('hideFoundry', 'Foundry · Esconder barra de macros e lista de jogadores em combate', 'Deixa o canto de baixo livre para o busto e os cards.', Boolean, true);
   world('hideFoundryTarget', 'Foundry · Esconder marcações do Foundry nos tokens', 'Tira as setas de alvo e a borda laranja de token selecionado; fica só a marcação do Otherside.', Boolean, true);
@@ -72,14 +47,11 @@ export function registerSettings(onChange) {
   client('reduceFx', 'Preferências · Reduzir efeitos', 'Cut-ins mais curtos, sem tremidas nem flashes. Também liga sozinho se o sistema pedir menos movimento.', Boolean, false);
   client('showCutIns', 'Preferências · Mostrar cut-ins', 'Desligue se preferir não ver os cut-ins nesta tela.', Boolean, true);
   client('streamMode', 'Transmissão · Modo transmissão', 'Para o computador que vai para o OBS: esconde toda a interface do Foundry e os botões de ferramenta, aumenta o texto pequeno e engrossa as texturas finas. Para sair: clique duplo no canto de cima à esquerda da tela.', Boolean, false);
-  world('streamFollowsGm', 'Transmissão · Usar estilo do mestre', 'A tela do usuário Transmissão (OBS) copia o estilo, tema, cores e fontes do mestre ativo.', Boolean, true);
+  world('streamFollowsGm', 'Transmissão · Usar estilo do mestre', 'A tela do usuário Transmissão (OBS) copia o tamanho, os menus movidos e o que o mestre ativo escondeu.', Boolean, true);
   client('debug', 'Diagnóstico · Modo depuração', 'Mostra no console (F12) os erros pequenos que o módulo tolera sem parar. Ligue só quando for mandar um print para correção.', Boolean, false);
   game.settings.register(MODULE_ID, 'personal', { scope: 'client', config: false, type: Object, default: {}, onChange });
   game.settings.register(MODULE_ID, 'gmPersonal', { scope: 'world', config: false, type: Object, default: {}, onChange });
   game.settings.register(MODULE_ID, 'lequeMoves', { scope: 'client', config: false, type: Object, default: {}, onChange });
-  game.settings.register(MODULE_ID, 'layout', { scope: 'client', config: false, type: Object, default: {}, onChange });
-  game.settings.register(MODULE_ID, 'combatLayout', {scope:'client',config:false,type:String,default:'original'});
-  game.settings.register(MODULE_ID, 'layoutMigrated', {scope:'world',config:false,type:Boolean,default:false});
 }
 
 export const reduceFx = () => {

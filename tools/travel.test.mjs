@@ -99,7 +99,8 @@ test('cada hexágono é um dia de viagem, com uma rolagem, relógio, chat, aviso
   assert.deepEqual(arrived,['1,0','2,0'],'o perigo segura a chegada');
   await x._onClick({target:{closest:()=>({dataset:{x:'close'}})}});
   assert.deepEqual(arrived,['1,0','2,0','3,0']);
-  assert.equal(notice.length,3);
+  assert.deepEqual([x.rolled.die,x.rolled.total,x.rolled.kind],[12,6,'perigo'],'a frase do alto conta a rolagem');
+  assert.equal(notice.length,0,'sem aviso repetido do Foundry');
   assert.equal(broadcast.filter(m=>m.t==='xtravel').length,3);
   // rolagem adiantada pelo mestre: vale para o próximo hexágono, sem outra
   await x._testTravel('3,0',8);

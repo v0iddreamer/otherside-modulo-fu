@@ -13,7 +13,7 @@
  *
  * Aqui só se desenha. Cada modo descreve a própria tela em Shell.register(id, { leque }), com os mesmos
  * data-act, data-x e data-il de sempre: regras, permissões e sockets continuam onde estavam.
- * O layout é uma opção de mundo (tableLayout), então mestre, jogadores e transmissão veem o mesmo.
+ * O visual é da mesa: mestre, jogadores e transmissão veem o mesmo.
  */
 import { pset } from '../../personal.mjs';
 import { esc, setting, clamp, num, streamOn } from '../../util.mjs';
@@ -50,7 +50,7 @@ const CTR_MIN = 0.68;
 const INFO_MIN = 190;
 const INFO_MAX = 430;
 
-export const lequeOn = () => setting('enabled') !== false && setting('tableLayout') === 'leque';
+export const lequeOn = () => setting('enabled') !== false;
 
 const attrs = (o) => DATA.filter((k) => o?.[k] !== undefined && o[k] !== null).map((k) => ` data-${k}="${esc(o[k])}"`).join('');
 const press = (o) => `${attrs(o)} role="button" tabindex="0"`;

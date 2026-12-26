@@ -96,24 +96,3 @@ export async function pickHeroColor(actor) {
   if (res === '') return actor.unsetFlag(MODULE_ID, FLAG_COLOR);
   if (typeof res === 'string' && /^#[0-9a-f]{6}$/i.test(res)) return actor.setFlag(MODULE_ID, FLAG_COLOR, res.toLowerCase());
 }
-
-/**
- * 0.21.0: cores do tema da mesa SEM a cor do herói da vez (--foe-a/--foe-b), para as barras dos inimigos
- * seguirem o tema do mestre mesmo quando a interface troca para a cor de um herói.
- */
-let foeKey = '';
-export function syncFoeColors(root) {
-  if (!root) return;
-  const st = root.style;
-  const keep = VARS.map((v) => [v, st.getPropertyValue(v)]);
-  for (const [v] of keep) st.removeProperty(v);
-  const cs = getComputedStyle(root);
-  const a = cs.getPropertyValue('--accent').trim();
-  const b = (cs.getPropertyValue('--rgb-b').trim() || cs.getPropertyValue('--halo').trim());
-  for (const [v, val] of keep) if (val) st.setProperty(v, val);
-  const key = `${a}|${b}`;
-  if (key === foeKey && st.getPropertyValue('--foe-a')) return;
-  foeKey = key;
-  if (a) st.setProperty('--foe-a', a);
-  if (b) st.setProperty('--foe-b', b);
-}

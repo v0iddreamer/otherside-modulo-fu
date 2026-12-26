@@ -80,7 +80,7 @@ function reset(img) {
 }
 
 export const FLAG_FRAME = 'frame';
-/** O retrato do Leque tem outro formato de quadro: ajuste próprio, sem mexer no do Original. */
+/** O retrato do Leque tem outro formato de quadro: ajuste próprio, separado do cut-in. */
 export const FLAG_FRAME_LEQUE = 'quadroLeque';
 
 /** Ajuste manual salvo no ator (0.17.0): { h, x, b } em frações do quadro. */
@@ -197,7 +197,7 @@ export function installPortraitFallback(root) {
   const portraitFallback = new URL('../styles/portrait.svg', import.meta.url).href;
   // Capture também imagens criadas depois, sem substituir onerror do cut-in.
   root.addEventListener('error', ({ target }) => {
-    if (!(target instanceof HTMLImageElement) || !target.matches('.osc-ci-art img,.osc-bust-img,.osc-def-img,.osc-il-hero img,.osc-il-focus img,.osc-scan-img,.osc-xnpc img,.osc-xenc-row img,.osc-trow img,.lq-arte,.lq-olho')) return;
+    if (!(target instanceof HTMLImageElement) || !target.matches('.osc-scan-img,.osc-xnpc img,.osc-xenc-row img,.lq-arte,.lq-olho')) return;
     if (target.getAttribute('src') === portraitFallback) return;
     target.removeAttribute('data-frame');
     target.src = portraitFallback;

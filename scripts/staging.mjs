@@ -1,6 +1,5 @@
 import { applyLeque } from './features/leque/layout.mjs';
 import { Mover } from './features/leque/mover.mjs';
-import { layouts } from './settings.mjs';
 import { recoverPreparation, confirmEncounter, cancelEncounter, requireHost, changingEncounter } from './features/encounters/session.mjs';
 import { openRoster } from './features/forge/roster.mjs';
 import { openForge } from './features/forge/ui.mjs';
@@ -56,31 +55,17 @@ export function renderPreparation(){
     const pending=setting('exploreReturn');
     const owned=!!pending?.attempt && state.attempt===pending.attempt;
     const tokens=tokensOf(combat);
-    const rows=tokens.map((t,i)=>`<button data-flip="${esc(t.id)}" title="Inverter direção">↔ ${i+1} · ${esc(t.name)}</button>`).join('');
-    const leque=panel.dataset.layout==='leque';
     const cards=tokens.map(t=>`<button data-flip="${esc(t.id)}" title="Virar para o outro lado"><img src="${esc(route(t.texture?.src||t.actor?.img||''))}" alt=""><b>${esc(t.name)}</b><span>↔ Virar</span></button>`).join('');
-    const hud=`<label>HUD <select>${Object.entries(layouts).map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</select></label>`;
     const leave=`<button data-do="cancel">${owned?"Cancelar e voltar":"Encerrar espera"}</button>`;
     const absent=state.interrupted ? '<small>Preparação interrompida. Volte ao mapa e tente novamente.</small>' : '<small>Carregando a arena…</small>';
     panel.innerHTML=combat&&explorationMap(combat.scene)?`<strong>ENCONTRO NO MAPA</strong><small>Abra uma arena com os participantes selecionados. O registro antigo será preservado.</small><button data-do="roster">Abrir na arena</button><button data-do="cancel">Encerrar espera</button>`
-      : leque&&combat ? `<header><strong>Preparar combate</strong><button data-do="fold" aria-expanded="${!folded}">${folded?'Abrir':'Recolher'}</button></header>
+      : combat ? `<header><strong>Preparar combate</strong><button data-do="fold" aria-expanded="${!folded}">${folded?'Abrir':'Recolher'}</button></header>
       <div class="lq-prep"><nav><button data-do="roster">Adicionar criaturas</button><button data-do="arrange">Organizar</button><button data-do="bg">Cenário e chão</button>${forgeOn()?'<button data-do="forge">Criar monstro</button>':''}</nav>
       <div class="lq-prep-lista">${cards||'<small>Nenhuma criatura ainda.</small>'}</div>
       <small>Recolha este painel para arrastar as criaturas na arena.</small></div>
       <footer>${leave}<button data-do="release">Liberar combate</button></footer>`
-      : `<strong>PREPARAR ENCONTRO</strong>
-      ${combat ? `<button data-do="bg">Cenário e chão</button>
-      ${hud}
-      <button data-do="roster">Adicionar criaturas</button>${forgeOn()?'<button data-do="forge">Criar monstro</button>':''}<button data-do="arrange">Organizar criaturas</button>
-      <small>Arraste tokens para posicionar. Clique no nome para inverter a direção. Use o rastreador para editar participantes.</small>
-      <details open><summary>Criaturas (${tokens.length})</summary>${rows}</details><button data-do="release">Liberar combate</button>` : absent}
-      ${leave}`;
-    panel.classList.toggle('lq-recolhido',leque&&!!combat&&folded);
-    const select=panel.querySelector('select');
-    if(select){
-      select.value=Object.hasOwn(layouts,setting('tableLayout'))?setting('tableLayout'):'original';
-      select.onchange=()=>game.settings.set(MODULE_ID,'tableLayout',select.value);
-    }
+      : `<strong>Preparar combate</strong>${absent}${leave}`;
+    panel.classList.toggle('lq-recolhido',!!combat&&folded);
     panel.onclick=async ev=>{
       const b=ev.target.closest('button');
       if(!b) return;

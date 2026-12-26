@@ -227,10 +227,8 @@ test('Registro central preserva escopos e diagnóstico avisa sem mudar as opçõ
   registerSettings(()=>{});
   registerSessionSettings({refreshMap:()=>calls.push('map'),refreshCamp:()=>calls.push('camp'),resetPortraits:()=>calls.push('npc')});
   registerBroadcastSettings(()=>{},()=>{});
-  assert.equal(entries.size,67);
-  assert.deepEqual(Object.keys(entries.get('tableLayout').choices),['original','horizon','leque']);
+  assert.equal(entries.size,59);
   assert.equal(entries.has('hideTah'),false);
-  assert.equal(entries.get('combatLayout').scope,'client');
   for (const key of ['exploreOn','sessionPoints','npcPortraits']) {
     assert.equal(entries.get(key).scope,'world');
     entries.get(key).onChange();

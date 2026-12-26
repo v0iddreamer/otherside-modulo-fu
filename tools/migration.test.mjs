@@ -8,7 +8,7 @@ function setup(){
   const doc=(uuid,data,existing={})=>({uuid,flags:{[SOURCE]:data,[ID]:existing},
     async setFlag(ns,k,v){writes.push([uuid,k]);this.flags[ns][k]=v;}});
   const put=(ns,k,v)=>world.set('db-'+ns+k,{key:ns+'.'+k,_source:{value:JSON.stringify(v)}});
-  for(const [key,type,scope='world'] of [['streamView',String],['tableLayout',String],['exploreReturn',Object],['encounterPools',Object],['personal',Object,'client'],['sfxVolume',Number,'client']])
+  for(const [key,type,scope='world'] of [['streamView',String],['exploreReturn',Object],['encounterPools',Object],['personal',Object,'client'],['sfxVolume',Number,'client']])
     settings.set(ID+'.'+key,{type,scope});
   put(SOURCE,'streamView','follow');
   put(SOURCE,'tableLayout','original');
@@ -42,7 +42,7 @@ test('Inventário sem gravação. Copia mapa, diário privado, Forja, itens e ef
   assert.equal(scene.tokens[0].flags[ID].frame.x,1);
   assert.equal(journal.flags[ID].content['0,1'].note,'segredo');
   assert.equal(client[ID+'.sfxVolume'],'0');
-  assert.ok(!writes.some(([,k])=>k==='tableLayout'),'a HUD da V2 não substitui o Leque');
+  assert.ok(!writes.some(([,k])=>k==='tableLayout'),'a escolha de HUD da V2 não tem mais destino');
   const count=writes.length;
   assert.equal(await transfer(inventory()),0);
   assert.equal(writes.length,count);

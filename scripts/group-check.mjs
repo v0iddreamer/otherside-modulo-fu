@@ -114,28 +114,4 @@ export const GroupCheck = {
       ui.notifications.error(`Não consegui rolar o teste de ${actor.name} (veja o console, F12).`);
     }
   },
-
-  /** HTML do aviso (todas as telas). */
-  html() {
-    const s = this.state;
-    if (!s) return '';
-    const what = `${ATTR[s.primary] ?? s.primary} + ${ATTR[s.secondary] ?? s.secondary}${s.difficulty ? ` · DIF ${s.difficulty}` : ''}`;
-    const rows = s.actors
-      .map((id) => {
-        const a = game.actors.get(id);
-        if (!a) return '';
-        const done = s.done.includes(id);
-        const can = !done && (a.isOwner || game.user.isGM) && (!game.user.isGM || !game.users.some((u) => u.active && !u.isGM && a.testUserPermission?.(u, 'OWNER')));
-        const mine = !game.user.isGM && a.isOwner;
-        return `<div class="osc-gc-p${done ? ' is-done' : ''}${mine ? ' is-mine' : ''}"><span>${esc(a.name.toUpperCase())}</span>${
-          done ? '<b>✓ ROLOU</b>' : can ? `<button type="button" data-act="gcroll" data-actor="${id}">ROLAR</button>` : '<i>AGUARDANDO…</i>'
-        }</div>`;
-      })
-      .join('');
-    return `<div class="osc-band"></div><div class="osc-gc-in">
-      <div class="osc-gc-head"><span>TESTE PARA TODOS</span>${game.user.isGM ? '<button type="button" class="osc-x" data-act="gccancel" title="Encerrar o pedido">✕</button>' : ''}</div>
-      ${s.label ? `<div class="osc-gc-label">${esc(s.label)}</div>` : ''}
-      <div class="osc-gc-what">${esc(what)}</div>
-      <div class="osc-gc-list">${rows}</div></div>`;
-  },
 };

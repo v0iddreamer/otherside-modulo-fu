@@ -11,7 +11,7 @@ import { initStaging,renderPreparation } from './staging.mjs';
 import { initBattleStats, renderReview } from './battle-stats.mjs';
 import { frameStage } from './scenes.mjs';
 import { MODULE_ID, setting, forgeOn } from './util.mjs';
-import { layouts, registerSettings, registerSessionSettings, registerBroadcastSettings } from './settings.mjs';
+import { registerSettings, registerSessionSettings, registerBroadcastSettings } from './settings.mjs';
 import { isActiveGM } from './core/bus.mjs';
 import { activeCombat, finishIfOnlyDefeated, patchFaction, patchTargets } from './fu.mjs';
 import { Stage } from './stage.mjs';
@@ -42,7 +42,7 @@ Hooks.once('init', () => {
   registerMeter();
   let view='';
   registerSettings(() => {
-    const key=['enabled','tableLayout','streamMode','lequeStyle','lequeTexture','lequePixel','lequeOlhar','lequeColagem','lequeConstelacao','lequePalette','lequeColors'].map(setting).join('|');
+    const key=['enabled','streamMode','lequeStyle','lequeTexture','lequePixel','lequeOlhar','lequeColagem','lequeConstelacao','lequePalette','lequeColors'].map(setting).join('|');
     if(game.ready && view!==key){
       view=key;
       Explore.refresh(true);
@@ -108,17 +108,6 @@ Hooks.once('ready', () => {
   if (game.system.id !== 'projectfu') {
     ui.notifications.warn('Otherside — Combate JRPG funciona só com o sistema Fabula Ultima (projectfu).');
     return;
-  }
-  if (isActiveGM() && (!setting('layoutMigrated') || !Object.hasOwn(layouts,setting('tableLayout')))) {
-    const migrate = async () => {
-      if (!setting('layoutMigrated') && setting('combatLayout') === 'horizon') {
-        await game.settings.set(MODULE_ID,'tableLayout','horizon');
-      } else if (!Object.hasOwn(layouts,setting('tableLayout'))) {
-        await game.settings.set(MODULE_ID,'tableLayout','original');
-      }
-      await game.settings.set(MODULE_ID,'layoutMigrated',true);
-    };
-    migrate().catch(err => console.warn('OtherSide | Migração da HUD',err));
   }
   patchTargets();
   initForge();
@@ -188,7 +177,7 @@ Hooks.once('ready', () => {
     /** Confere o que o módulo usa do Foundry, do FU e do Azure: api.diagnose() */
     diagnose,
   };
-  console.log(`${MODULE_ID} | pronto (tema: ${setting('theme')})`);
+  console.log(`${MODULE_ID} | pronto`);
 });
 
 /**

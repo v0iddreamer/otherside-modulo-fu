@@ -2,7 +2,6 @@ import { esc, streamUserId, isStreamUser } from '../../util.mjs';
 import { Bus, isActiveGM } from '../../core/bus.mjs';
 import { DICE, THREAT, TERRAINS, travelMods, travelStep, hexPerDay, transport, finalDie } from '../../explore-travel.mjs';
 import { ingredients } from '../interlude/camp.mjs';
-import { lequeOn } from '../leque/hud.mjs';
 
 const VOTE_DELAY = 3000;
 /** Quanto tempo o resultado da viagem fica na frase do alto. */
@@ -18,7 +17,7 @@ export const journey = {
   _clickHex(k) {
     const here = this.partyHex();
     const st = this.state();
-    if (!here || st.locked || this.event || this.planning || this.rolling || st.dg) return;
+    if (!here || st.locked || this.event || this.rolling || st.dg) return;
     if(k===here && game.user.isGM) return this.arrive(k,true);
     if (!this.neighbors(here).includes(k)) return;
     if (game.user.isGM) return this.step(k); // mestre desempata / força
@@ -63,7 +62,7 @@ export const journey = {
     if (win) this._voteTimer = setTimeout(() => {
       if (!isActiveGM() || canvas.scene?.id !== sceneId || this.countdown?.k !== win) return;
       if ((this._tally().get(win)?.length ?? 0) <= this._voters().length / 2) return this._checkMajority();
-      if (this.state().locked || this.event || this.planning || this.rolling || this.state().dg || !this.partyHex() || !this.neighbors(this.partyHex()).includes(win)) {
+      if (this.state().locked || this.event || this.rolling || this.state().dg || !this.partyHex() || !this.neighbors(this.partyHex()).includes(win)) {
         this.countdown = null;
         this.votes.clear();
         Bus.emit('xclear',{s:canvas.scene.id});
@@ -73,7 +72,7 @@ export const journey = {
     }, VOTE_DELAY);
   },
   async step(k,dragFrom=null) {
-    if (!game.user.isGM || this._stepping || this.planning || this.event || this.rolling) return;
+    if (!game.user.isGM || this._stepping || this.event || this.rolling) return;
     const t = this.partyToken();
     const from = dragFrom ?? this.partyHex();
     if (!t || !from) return ui.notifications.warn('Defina o token do grupo no editor (ferramenta GRUPO).');
@@ -146,11 +145,9 @@ export const journey = {
   _notifyRoll({die,total,kind,reroll}){
     if(!DICE.includes(die)||!Number.isInteger(total)||total<1||total>die) return;
     this.lastTravel=(reroll?'Cartografia':'Viagem')+' d'+die+' → '+total+' · '+(kind==='perigo'?'Perigo':kind==='descoberta'?'Descoberta':'Sem incidentes');
-    // no Leque o resultado aparece na frase do alto, para todos; nos outros layouts, no aviso do Foundry
-    if(lequeOn()){
-      this.rolled={die,total,kind,until:Date.now()+ROLL_MS};
-      setTimeout(()=>this.refresh(),ROLL_MS+50);
-    }else globalThis.ui?.notifications?.info?.(this.lastTravel);
+    // o resultado aparece na frase do alto, para todos
+    this.rolled={die,total,kind,until:Date.now()+ROLL_MS};
+    setTimeout(()=>this.refresh(),ROLL_MS+50);
     this.refresh();
   },
   async _logRoll(r, reroll = false, manual=false) {

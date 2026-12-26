@@ -71,7 +71,7 @@ function gmLines(S, foe) {
   const out = reactions(S.combat).map((it) => line({ ...it, name: it.label, note: 'REAÇÃO ▶' }));
   if (!foe) return out;
   const forged = foe.actor.getFlag?.(MODULE_ID, 'forge');
-  const powers = powerControls(S.combat, foe).replaceAll('osc-grow osc-forge-op', 'lq-botao').replaceAll('osc-forge-note', 'lq-nota');
+  const powers = powerControls(S.combat, foe);
   const draw = S.picking?.draw;
   const notes = [forged?.draft?.routine, ...(forged?.notes ?? []), forged?.draft?.manual].filter(Boolean);
   const said = [draw && `${draw.note} ${draw.warn ?? ''}`, ...notes].filter(Boolean).map((x) => `<p>${esc(x)}</p>`).join('');

@@ -698,8 +698,7 @@
 @media (prefers-reduced-motion: reduce) { #lq-st * { animation: none !important; transition: none !important; } }
 
 /* ==== o que era do Original e virou peça do Leque ==== */
-#osc-root[data-layout="leque"] :is(.osc-z1, .osc-z3, .osc-grp, .osc-strip, .osc-gm, .osc-xvote, .osc-glitch) { display: none !important; }
-#osc-root[data-layout="leque"] #osc-stage > .osc-detail, #osc-root[data-layout="leque"] > .osc-detail { display: none !important; }
+#osc-root[data-layout="leque"] :is( .osc-glitch) { display: none !important; }
 #osc-root[data-layout="leque"]:not([data-lq-classico="1"]) .osc-z4.osc-xev { display: none !important; }
 .osc-leque-fx { position: fixed; z-index: 14; transform-origin: 0 0; pointer-events: none; }
 body.osc-limpo :is(#ui-left, #ui-right, #ui-top, #ui-bottom, #sidebar, #scene-controls, #controls, #scene-navigation, #navigation, #hotbar, #players),
@@ -713,7 +712,7 @@ body.osc-limpo :is(#ui-left, #ui-right, #ui-top, #ui-bottom, #sidebar, #scene-co
 :is(#osc-root, #osc-prep, .osc-janela)[data-layout="leque"][data-leque-style="constelacao"] { --lq-ft: 'LQ Philo'; --lq-fx: 'LQ Philo'; --lq-sup: var(--lq-nv); --lq-sup2: var(--lq-nv1); --lq-txt: var(--lq-tx); --lq-txt2: var(--lq-tx2); --lq-lin: var(--lq-or); --lq-acento: var(--lq-or); --lq-raio: 0px; }
 
 /* As janelas ficam fora do palco e continuam com os próprios campos e cliques: só mudam de roupa, na mesma escala. */
-#osc-root[data-layout="leque"] :is(.osc-z2, .osc-z4, .osc-ap, .osc-ctx, .osc-benefits, .osc-qbadge, .osc-travel-last), #osc-prep[data-layout="leque"], #osc-root[data-layout="leque"] #osc-stage #osc-resolution {
+#osc-root[data-layout="leque"] :is(.osc-z2, .osc-z4, .osc-ap, .osc-ctx, .osc-benefits, .osc-qbadge), #osc-prep[data-layout="leque"], #osc-root[data-layout="leque"] #osc-stage #osc-resolution {
   --panel: var(--lq-sup); --panel-a: var(--lq-sup); --ink: var(--lq-txt); --ink-dark: var(--lq-sup); --muted: var(--lq-txt2); --faded: var(--lq-txt2);
   --gold: var(--lq-acento); --accent: var(--lq-p); --edge: var(--lq-lin); --neon: none; --sem-read: var(--lq-sup); --sem-dim: var(--lq-txt2);
   --sem-danger: var(--lq-acento); --sem-warn: var(--lq-acento); --sem-discovery: var(--lq-acento); --rgb-a: transparent; --rgb-b: var(--lq-lin);
@@ -722,47 +721,43 @@ body.osc-limpo :is(#ui-left, #ui-right, #ui-top, #ui-bottom, #sidebar, #scene-co
   font: 400 26px/1.15 var(--lq-fx); letter-spacing: 0; text-transform: none; text-shadow: none; clip-path: none; filter: none; backdrop-filter: none;
 }
 #osc-root[data-layout="leque"] :is(.osc-z2, .osc-z4, .osc-ap, .osc-ctx, .osc-benefits) :not(i, svg, path, img), #osc-prep[data-layout="leque"] *, #osc-root[data-layout="leque"] #osc-stage #osc-resolution * { letter-spacing: 0; text-shadow: none; text-transform: none; clip-path: none; animation: none; }
-#osc-root[data-layout="leque"] :is(.osc-z4, .osc-ap, .osc-ctx) .osc-band, #osc-root[data-layout="leque"] :is(.osc-z2, .osc-z4)::before { display: none; }
+#osc-root[data-layout="leque"] :is(.osc-z2, .osc-z4)::before { display: none; }
 #osc-root[data-layout="leque"] :is(.osc-z2, .osc-z4, .osc-ap, .osc-ctx, .osc-benefits) button, #osc-prep[data-layout="leque"] button, #osc-root[data-layout="leque"] #osc-stage #osc-resolution button {
   width: auto; height: auto; min-height: 0; margin: 0; padding: 7px 18px 9px; border: 0; border-radius: var(--lq-raio); background: var(--lq-sup2); box-shadow: none; color: var(--lq-txt); font: 400 28px/1 var(--lq-ft); text-align: center; transform: none; cursor: pointer;
 }
 #osc-root[data-layout="leque"] :is(.osc-z2, .osc-z4, .osc-ap, .osc-ctx, .osc-benefits) button:hover, #osc-prep[data-layout="leque"] button:hover, #osc-root[data-layout="leque"] #osc-stage #osc-resolution button:hover { background: #fff; color: var(--lq-k); }
-#osc-root[data-layout="leque"] :is(.osc-z2, .osc-z4, .osc-ap, .osc-benefits) :is(button.hot, button.on, button.go, button.is-main, .osc-gc-p button), #osc-prep[data-layout="leque"] button[data-do="release"], #osc-root[data-layout="leque"] #osc-stage #osc-resolution button[data-decision="end"] { background: var(--lq-p); color: var(--lq-k); }
+#osc-root[data-layout="leque"] :is(.osc-z2, .osc-z4, .osc-ap, .osc-benefits) :is(button.hot, button.on, button.go, button.is-main), #osc-prep[data-layout="leque"] button[data-do="release"], #osc-root[data-layout="leque"] #osc-stage #osc-resolution button[data-decision="end"] { background: var(--lq-p); color: var(--lq-k); }
 #osc-root[data-layout="leque"] :is(.osc-z2, .osc-z4) button:disabled { background: #5b5670; color: #d2cdf0; cursor: default; }
 #osc-root[data-layout="leque"] :is(button, summary, input, select):focus-visible, #osc-prep[data-layout="leque"] :is(button, select):focus-visible { outline: 4px solid var(--lq-nb); outline-offset: 2px; }
 #osc-root[data-layout="leque"] :is(.osc-z2, .osc-z4, .osc-benefits) :is(input:not([type="checkbox"], [type="hidden"], [type="range"]), select, textarea), #osc-prep[data-layout="leque"] select { height: auto; min-height: 46px; padding: 5px 12px; border: 3px solid var(--lq-txt2); border-radius: var(--lq-raio); background: var(--lq-sup2); color: var(--lq-txt); font: 400 26px/1.1 var(--lq-fx); }
 #osc-root[data-layout="leque"] .osc-z4 input[type="checkbox"] { width: 26px; height: 26px; margin: 0 10px 0 0; accent-color: var(--lq-p); }
 :is(#osc-root, #osc-prep)[data-layout="leque"] option { background: var(--lq-sup); color: var(--lq-txt); }
 #osc-root[data-layout="leque"] :is(.osc-z2, .osc-z4, .osc-ap, .osc-ctx, .osc-benefits, .osc-qbadge) :is(summary, label, p, small, span, b, strong, em, output, div, dt, dd, input, select, textarea, li, td, th) { font-family: var(--lq-fx) !important; }
-#osc-root[data-layout="leque"] :is(.osc-z2, .osc-z4, .osc-ap, .osc-ctx) :is(button, h2, h3, h4, output, .osc-xev-title, .osc-gc-what, .osc-scan-name, .osc-ap-title, .osc-ap-total, .osc-scan-row b, .osc-scan-attr) { font-family: var(--lq-ft) !important; font-weight: 400; }
+#osc-root[data-layout="leque"] :is(.osc-z2, .osc-z4, .osc-ap, .osc-ctx) :is(button, h2, h3, h4, output, .osc-xev-title, .osc-scan-name, .osc-ap-title, .osc-ap-total, .osc-scan-row b, .osc-scan-attr) { font-family: var(--lq-ft) !important; font-weight: 400; }
 
 /* no lugar da lista: ritmo da viagem e editor do mapa */
 #osc-root[data-layout="leque"] .osc-z2 { zoom: var(--lq-s, 1); left: calc(var(--sh-l, 0px) / var(--lq-s, 1) + 40px); right: auto; top: calc(var(--sh-t, 0px) / var(--lq-s, 1) + 40px); width: 520px; max-width: none; max-height: calc((100vh - var(--sh-t, 0px) - var(--sh-b, 0px)) / var(--lq-s, 1) - 320px); padding: 16px 24px 20px; overflow: auto; border-color: var(--lq-p); scrollbar-width: thin; }
 #osc-root[data-layout="leque"] .osc-z2 .osc-xpn { width: auto; padding: 0; border: 0; background: none; color: inherit; }
 #osc-root[data-layout="leque"] .osc-z2 .osc-xpn + .osc-xpn { margin-top: 12px; padding-top: 12px; border-top: 4px solid var(--lq-sup2); }
 #osc-root[data-layout="leque"] :is(.osc-z2, .osc-z4) .osc-xk { margin: 0 0 8px; color: var(--lq-acento); font: 400 32px/1 var(--lq-ft) !important; }
-#osc-root[data-layout="leque"] .osc-transport { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; color: var(--lq-txt2); }
-#osc-root[data-layout="leque"] .osc-transport :is(input, select) { width: auto; max-width: 220px; }
-#osc-root[data-layout="leque"] .osc-transport input { width: 100px; }
 #osc-root[data-layout="leque"] :is(.osc-xtools, .osc-xrow, .osc-xpal) { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 #osc-root[data-layout="leque"] .osc-xsw { display: flex; align-items: center; gap: 8px; }
 #osc-root[data-layout="leque"] .osc-xsw i { width: 20px; height: 20px; }
-#osc-root[data-layout="leque"] .osc-travel-last { zoom: var(--lq-s, 1); position: fixed; left: 50%; bottom: 300px; translate: -50% 0; width: max-content; max-width: 900px; padding: 8px 24px; }
 
 /* painel central completo */
 #osc-root[data-layout="leque"] .osc-z4 { zoom: var(--lq-s, 1); position: fixed !important; left: calc((100vw + var(--sh-l, 0px) - var(--sh-r, 0px)) / 2 / var(--lq-s, 1)) !important; right: auto !important; top: calc((100vh + var(--sh-t, 0px)) / 2 / var(--lq-s, 1)) !important; bottom: auto !important; translate: -50% -50% !important; transform: none !important; z-index: 30; width: 820px; min-width: 0; max-width: calc(100vw / var(--lq-s, 1) - 40px); max-height: calc((100vh - var(--sh-t, 0px)) / var(--lq-s, 1) - 260px); padding: 26px 34px 30px; overflow: auto; text-align: left; pointer-events: auto; animation: none; scrollbar-width: thin; }
 #osc-root[data-layout="leque"] .osc-z4[hidden], #osc-root[data-layout="leque"] .osc-z4[data-queued="1"] { display: none !important; }
 #osc-root[data-layout="leque"] .osc-xev-band { display: inline-block; padding: 4px 16px 6px; background: var(--lq-b); color: #fff !important; font: 400 26px/1 var(--lq-ft); }
-#osc-root[data-layout="leque"] :is(.osc-xev-title, .osc-gc-what, .lq-folha h2) { margin: 8px 0; border: 0; color: var(--lq-txt); font: 400 54px/1 var(--lq-ft); }
+#osc-root[data-layout="leque"] :is(.osc-xev-title, .lq-folha h2) { margin: 8px 0; border: 0; color: var(--lq-txt); font: 400 54px/1 var(--lq-ft); }
 #osc-root[data-layout="leque"] .osc-xev-sub { margin-top: 8px; padding: 0; color: var(--lq-txt); }
 #osc-root[data-layout="leque"] .osc-xev-btns { justify-content: flex-start; margin-top: 16px; gap: 10px; }
 #osc-root[data-layout="leque"] .osc-xev-note { padding: 0; color: var(--lq-acento); }
-#osc-root[data-layout="leque"] .osc-z4 :is(details, fieldset, .osc-xenc-row, .osc-xnpc, .osc-il-gm, .osc-il-own, li, td, th, label, p, small, span, b, strong, summary):not(.osc-xev-band) { background-color: transparent; box-shadow: none; color: inherit; }
+#osc-root[data-layout="leque"] .osc-z4 :is(details, fieldset, .osc-xenc-row, .osc-xnpc, .osc-il-gm, li, td, th, label, p, small, span, b, strong, summary):not(.osc-xev-band) { background-color: transparent; box-shadow: none; color: inherit; }
 #osc-root[data-layout="leque"] .osc-z4 :is(details, .osc-xenc-row, .osc-xnpc) { border-color: var(--lq-sup2); }
 #osc-root[data-layout="leque"] .osc-z4 .osc-il-gm { margin: 0; padding: 0; border: 0; }
-#osc-root[data-layout="leque"] .osc-z4 :is(.osc-xev-sub, .osc-xev-note, .osc-gc-label, .osc-gc-head, .osc-gc-p, .osc-gc-p *, .osc-il-hint, label, small, li, td, p, .osc-scan-traits, .osc-scan-list, .osc-scan-more) { font-size: 26px !important; line-height: 1.15 !important; }
+#osc-root[data-layout="leque"] .osc-z4 :is(.osc-xev-sub, .osc-xev-note, label, small, li, td, p, .osc-scan-traits, .osc-scan-list, .osc-scan-more) { font-size: 26px !important; line-height: 1.15 !important; }
 #osc-root[data-layout="leque"] :is(.osc-z2, .osc-z4) :where(div, span, summary, small, output) { font-size: 26px; }
-#osc-root[data-layout="leque"] :is(.osc-gc-p, .osc-scan-attr, .osc-scan-aff) { border-radius: var(--lq-raio); background: var(--lq-sup2); }
+#osc-root[data-layout="leque"] :is( .osc-scan-attr, .osc-scan-aff) { border-radius: var(--lq-raio); background: var(--lq-sup2); }
 #osc-root[data-layout="leque"] .osc-scan-card { width: 620px; padding: 0; background: none; }
 #osc-root[data-layout="leque"] .osc-scan-aff b { color: var(--lq-txt) !important; }
 #osc-root[data-layout="leque"] .osc-scan-beam { display: none; }
@@ -812,8 +807,7 @@ body.osc-limpo :is(#ui-left, #ui-right, #ui-top, #ui-bottom, #sidebar, #scene-co
 
 /* ---- no mapa: marcas da criatura, golpes e números ---- */
 #osc-root[data-layout="leque"] .osc-wtok.is-turn { outline: 0; box-shadow: none; }
-#osc-root[data-layout="leque"] .osc-reticle { display: none; }
-#osc-root[data-layout="leque"] :is(.osc-reticle, .osc-wtok)::before, #osc-root[data-layout="leque"] :is(.osc-reticle, .osc-wtok)::after { display: none; }
+#osc-root[data-layout="leque"] :is( .osc-wtok)::before, #osc-root[data-layout="leque"] :is( .osc-wtok)::after { display: none; }
 #osc-root[data-layout="leque"] .osc-wtok:is(.is-on, .is-pickable) { background: none; box-shadow: none; }
 #osc-root[data-layout="leque"] .osc-wtok.is-pickable, #osc-root[data-layout="leque"] .osc-wtok.is-pickable:hover { outline: 0; }
 #osc-root[data-layout="leque"] .osc-wagir { padding: 6px 20px 9px; border: 0; border-radius: 0; background: var(--lq-nb); color: var(--lq-k); font: 400 32px/1 var(--lq-ft); letter-spacing: 0; text-shadow: none; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); box-shadow: none; animation: none; }

@@ -118,7 +118,7 @@ export const outlineFor=hex=>contrast(rgb(hex),WHITE)<2.2?'var(--lq-k)':'#fff';
 export function clearSample(){sample=null}
 const variables=['--lq-b','--lq-p','--lq-nb','--lq-borda','--lq-sobre','--lq-k','--lq-k2','--lq-bm','--lq-pn','--lq-moldp','--lq-moldp2','--lq-moldc','--lq-z0','--lq-z1','--lq-z2','--lq-z3','--lq-z4'];
 export function applyLeque(root,enabled=true){
-  if(!enabled||setting('tableLayout')!=='leque'){
+  if(!enabled){
     if(root.dataset.layout==='leque'){
       delete root.dataset.layout;
       delete root.dataset.lequeStyle;
@@ -193,7 +193,7 @@ export function lequePick(panel,refresh){
   });
   preview();
   return async()=>{
-    if(!game.user.isGM||streamOn()||setting('tableLayout')!=='leque')return;
+    if(!game.user.isGM||streamOn())return;
     for(const k of ['lequeRingColor','lequeRing','lequeRingFx','lequeColors',...Object.values(VARIANT),'lequePalette','lequeStyle']){
       if(JSON.stringify(draft[k])!==JSON.stringify(original[k]))await game.settings.set(MODULE_ID,k,draft[k]);
     }
