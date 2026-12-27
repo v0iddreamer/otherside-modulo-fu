@@ -25,6 +25,7 @@ O botão da paleta, na borda direita, abre a Aparência do jogador: **Igual à m
 - `styles/leque.css`; máscaras e molduras em `styles/leque/`.
 - Fontes acrescentadas, todas com licença OFL: Alfa Slab One, Barlow Condensed, Philosopher, Grenze Gotisch, IM Fell English (e SC) e Libre Caslon Text.
 - Céu Noite da Constelação (atlas de estrelas): `styles/leque-atlas.css`, texturas `styles/leque/atlas-*.webp` e a forma `ATLAS` em `styles.mjs`. As cores são do tema: a paleta da mesa não as muda. Cada categoria de criatura tem a própria barra (classe `lq-rk-*` na linha da lista). As figuras de constelação são de Johan Meuris, do [Stellarium](https://github.com/Stellarium/stellarium), sob a [Licença Arte Livre](https://artlibre.org/licence/lal/pt/); as texturas `atlas-*` que as usam seguem a mesma licença.
+- Bordado (ponto-cruz sobre retalhos de tecido): `styles/leque-bordado.css`, texturas `styles/leque/bordado-*.webp` e a forma `bordado` em `styles.mjs`. A letra grande é a Jersey 10 recortando uma imagem de pontos (`background-clip: text`): cada ponto da letra mede 1/18,667 do tamanho da fonte, por isso `background-size` vai em `em`. As cores são do tema. `--lq-ke` é a escala da peça; a folga ao lado do texto divide por ela.
 
 ## Sigilo
 

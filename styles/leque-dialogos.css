@@ -100,16 +100,16 @@
 .osc-janela .j-op :focus-visible + span { outline: 3px solid var(--j-cor); outline-offset: 2px; }
 .osc-janela .j-op i { display: flex; }
 .osc-janela .j-op u { width: .85em; height: 1.1em; }
-.osc-pz-leque .lq-estilos { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.osc-pz-leque .lq-estilos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 /* cada estilo se apresenta com a própria letra e o próprio material */
 .osc-janela .lq-estilos .j-op > span { height: 3em; padding: .2em; font: 400 1.05em/1 'OSC Jersey'; text-align: center; }
 .osc-janela .lq-estilos [data-op="pinceladas"] { -webkit-mask: var(--lq-miolo-botao), var(--lq-m-barra) 0 0/100% 100%; mask: var(--lq-miolo-botao), var(--lq-m-barra) 0 0/100% 100%; }
 .osc-janela .lq-estilos [data-op="pixel"] { box-shadow: inset 0 0 0 .2em #ff9c86; }
 .osc-janela .lq-estilos [data-op="olhar"] { clip-path: polygon(8% 0, 100% 6%, 93% 100%, 0 92%); font: 400 1.05em/1 'LQ Anton' !important; }
-.osc-janela .lq-estilos .j-op > span:is([data-op="olhar"], [data-op="colagem"], [data-op="constelacao"]) { height: 3.6em; }
+.osc-janela .lq-estilos .j-op > span:is([data-op="olhar"], [data-op="colagem"], [data-op="constelacao"], [data-op="bordado"]) { height: 3.6em; }
 .osc-janela .lq-estilos .j-op > span[data-op="colagem"] { background: #f3e9d2; color: #14101f; font: 400 .85em/1 'LQ Slab'; clip-path: polygon(1% 4%, 30% 0, 62% 5%, 99% 1%, 97% 48%, 100% 95%, 66% 100%, 33% 95%, 2% 99%, 4% 50%); }
 .osc-janela .lq-estilos .j-op > span[data-op="constelacao"] { border: 0; background: linear-gradient(90deg, #ffe0a0, #ffe0a0) 0 100%/100% 2px no-repeat, #0d1444; color: #ffe0a0; font: 400 .8em/1 'LQ Philo'; }
-.osc-janela .lq-estilos .j-op :checked + span:is([data-op="colagem"], [data-op="constelacao"]) { background: var(--j-forte); color: #0a0716; }
+.osc-janela .lq-estilos .j-op :checked + span:is([data-op="colagem"], [data-op="constelacao"], [data-op="bordado"]) { background: var(--j-forte); color: #0a0716; }
 .osc-pz-leque .lq-cores { display: flex; gap: 1em; }
 .osc-pz-leque .lq-cores label { flex: 1; }
 .osc-pz-leque .lq-anel[hidden] { display: none; }
@@ -228,8 +228,8 @@
 .osc-janela[data-layout="leque"][data-leque-style="pixel"] { --d: calc(8px * var(--j, 1)); padding: 1.3em 1.5em 1.4em; border: var(--d) solid var(--lq-mo); background: radial-gradient(color-mix(in srgb,var(--lq-b) 27%,#0000) 3px, #0000 3.6px) 0 0/16px 16px, var(--lq-sup); clip-path: polygon(0 var(--d), var(--d) var(--d), var(--d) 0, calc(100% - var(--d)) 0, calc(100% - var(--d)) var(--d), 100% var(--d), 100% calc(100% - var(--d)), calc(100% - var(--d)) calc(100% - var(--d)), calc(100% - var(--d)) 100%, var(--d) 100%, var(--d) calc(100% - var(--d)), 0 calc(100% - var(--d))); }
 .osc-janela[data-layout="leque"][data-leque-style="olhar"] { padding: 1.7em 2.6em 1.9em 2.9em; background: linear-gradient(91deg, var(--lq-fiocor) 0 1.1em, var(--lq-p) 1.12em 1.5em, var(--lq-sup) 1.52em); clip-path: polygon(0 0, 100% 1.5%, 98.6% 100%, .8% 98.5%); }
 .osc-janela[data-layout="leque"][data-leque-style="colagem"] { padding: 1.9em 2.1em 2.1em; background: var(--lq-trama), linear-gradient(90deg, var(--lq-rasgo) 0 .6em, #0000 .6em calc(100% - .6em), var(--lq-rasgo) calc(100% - .6em)), linear-gradient(var(--lq-rasgo) 0 .7em, var(--lq-sup) .7em calc(100% - .7em), var(--lq-rasgo) calc(100% - .7em)); -webkit-mask: var(--lq-r-folha-fora) 0 0/100% 100%; mask: var(--lq-r-folha-fora) 0 0/100% 100%; }
-.osc-janela[data-layout="leque"][data-leque-style="constelacao"] { padding: 1.3em 1.6em 1.5em; border: 2px solid var(--lq-or); border-radius: 0; background: var(--lq-ceu3) 50% 0/520px auto, linear-gradient(180deg, var(--lq-nv1), var(--lq-nv) 55%, var(--lq-nv2)); box-shadow: none; --lq-raio: 0px; }
-.osc-janela[data-layout="leque"][data-leque-style="constelacao"] .os-lista h4 { background: var(--lq-nv1); }
+.osc-janela[data-layout="leque"]:is([data-leque-style="constelacao"], [data-leque-style="bordado"]) { padding: 1.3em 1.6em 1.5em; border: 2px solid var(--lq-or); border-radius: 0; background: var(--lq-ceu3) 50% 0/520px auto, linear-gradient(180deg, var(--lq-nv1), var(--lq-nv) 55%, var(--lq-nv2)); box-shadow: none; --lq-raio: 0px; }
+.osc-janela[data-layout="leque"]:is([data-leque-style="constelacao"], [data-leque-style="bordado"]) .os-lista h4 { background: var(--lq-nv1); }
 .osc-janela[data-layout="leque"][data-leque-style="olhar"] :is(button:not(.os-cri > button, .osc-sw, .os-grupo button), .j-op > span) { clip-path: polygon(.35em 0, 100% 0, calc(100% - .35em) 100%, 0 100%); }
 .osc-janela[data-layout="leque"][data-leque-style="pixel"] button:not(.os-cri > button) { clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)); }
 .osc-janela[data-layout="leque"][data-leque-style="colagem"] button { box-shadow: 2px 3px 0 #0a071640; }
@@ -242,7 +242,7 @@
 .osc-fe .osc-janela[data-layout="leque"] { display: flex; flex-direction: column; gap: .6em; }
 .osc-fe .osc-janela[data-layout="leque"] .osc-fe-head { color: var(--lq-txt); font: 400 2em/1 var(--lq-ft); }
 .osc-fe .osc-janela[data-layout="leque"] .osc-fe-hint { color: var(--lq-txt2); font: inherit; }
-.osc-janela .lq-estilos .j-op > span:is([data-op="colagem"], [data-op="constelacao"]) { height: 3.9em; }
+.osc-janela .lq-estilos .j-op > span:is([data-op="colagem"], [data-op="constelacao"], [data-op="bordado"]) { height: 3.9em; }
 .osc-janela[data-layout="leque"][data-leque-style="colagem"] .osc-gc-difs button { padding: .4em .45em .5em; font-size: .84em; }
 /* o recorte cresce com a largura: a janela mais larga precisa de mais margem */
 .lq-obs[data-layout="leque"][data-leque-style="colagem"] { padding-inline: 3.6em; }

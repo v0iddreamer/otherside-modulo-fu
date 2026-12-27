@@ -244,17 +244,17 @@
 .lq-ajuste.cv-ajuste { left: auto; right: calc(var(--osc-r, 0px) + 24px); top: calc(var(--osc-t, 0px) + 34vh); translate: none; }
 
 /* ==== Constelação: faixa de noite, um fio só e a estrela na junta ==== */
-#osc-conversa[data-leque-style="constelacao"] { --cv-ft: 'LQ Philo'; --cv-fx: 'LQ Philo'; --cv-leg: var(--lq-or); --cv-chao: var(--lq-nv2); --cv-corte: var(--lq-or); --cv-estrela: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%); }
-[data-leque-style="constelacao"] .cv-luz { filter: drop-shadow(4px 0 0 var(--lq-or)) drop-shadow(0 0 30px #000b); }
-[data-leque-style="constelacao"] .cv-forma i:nth-child(1) { inset: 0 -90px 0 -110px; background: linear-gradient(90deg, #0000, var(--lq-or) 14%, var(--lq-or) 86%, #0000) 0 0/100% 2px no-repeat, var(--lq-ceu3) 50% 0/620px auto, linear-gradient(var(--lq-nv1), var(--lq-nv) 45%, var(--lq-nv2)); -webkit-mask: linear-gradient(90deg, #0000, #000 12% 88%, #0000); mask: linear-gradient(90deg, #0000, #000 12% 88%, #0000); }
-[data-leque-style="constelacao"] .cv-caixa:not(.cv-narra) .cv-forma i:nth-child(2) { right: -8px; top: -37px; width: 76px; height: 76px; background: var(--lq-est); clip-path: var(--cv-estrela); }
-[data-leque-style="constelacao"] .cv-tit b { font-size: 102px; color: var(--lq-or); -webkit-text-stroke: 12px var(--lq-nv2); paint-order: stroke fill; }
-[data-leque-style="constelacao"] .cv-frase { color: var(--lq-tx); }
-[data-leque-style="constelacao"] .cv-lugar b { padding: 6px 70px 10px; color: var(--lq-tx); background: linear-gradient(90deg, #0000, var(--lq-or), #0000) 0 100%/100% 2px no-repeat, linear-gradient(90deg, #0000, var(--lq-nv) 25% 75%, #0000); }
-[data-leque-style="constelacao"] .cv-q { --cv-aro: var(--lq-or); }
-[data-leque-style="constelacao"] .cv-sq::before { inset: -2px; }
-[data-leque-style="constelacao"] .cv-on .cv-sq::before { inset: -3px; background: var(--lq-est); }
-[data-leque-style="constelacao"] .cv-on .cv-sq::after { content: ''; position: absolute; left: 50%; bottom: -14px; width: 28px; height: 28px; margin-left: -14px; background: var(--lq-est); clip-path: var(--cv-estrela); }
-[data-leque-style="constelacao"] .cv-bal::before { background: var(--lq-k); box-shadow: inset 0 -3px 0 var(--lq-or); clip-path: polygon(22px 0, calc(100% - 22px) 0, 100% 50%, calc(100% - 22px) 100%, 22px 100%, 0 50%); }
-[data-leque-style="constelacao"] .cv-bal .cv-rx { font-size: 92px; }
-[data-leque-style="constelacao"] .cv-po i { width: 18px; height: 18px; clip-path: var(--cv-estrela); }
+#osc-conversa:is([data-leque-style="constelacao"], [data-leque-style="bordado"]) { --cv-ft: 'LQ Philo'; --cv-fx: 'LQ Philo'; --cv-leg: var(--lq-or); --cv-chao: var(--lq-nv2); --cv-corte: var(--lq-or); --cv-estrela: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%); }
+:is([data-leque-style="constelacao"], [data-leque-style="bordado"]) .cv-luz { filter: drop-shadow(4px 0 0 var(--lq-or)) drop-shadow(0 0 30px #000b); }
+:is([data-leque-style="constelacao"], [data-leque-style="bordado"]) .cv-forma i:nth-child(1) { inset: 0 -90px 0 -110px; background: linear-gradient(90deg, #0000, var(--lq-or) 14%, var(--lq-or) 86%, #0000) 0 0/100% 2px no-repeat, var(--lq-ceu3) 50% 0/620px auto, linear-gradient(var(--lq-nv1), var(--lq-nv) 45%, var(--lq-nv2)); -webkit-mask: linear-gradient(90deg, #0000, #000 12% 88%, #0000); mask: linear-gradient(90deg, #0000, #000 12% 88%, #0000); }
+:is([data-leque-style="constelacao"], [data-leque-style="bordado"]) .cv-caixa:not(.cv-narra) .cv-forma i:nth-child(2) { right: -8px; top: -37px; width: 76px; height: 76px; background: var(--lq-est); clip-path: var(--cv-estrela); }
+:is([data-leque-style="constelacao"], [data-leque-style="bordado"]) .cv-tit b { font-size: 102px; color: var(--lq-or); -webkit-text-stroke: 12px var(--lq-nv2); paint-order: stroke fill; }
+:is([data-leque-style="constelacao"], [data-leque-style="bordado"]) .cv-frase { color: var(--lq-tx); }
+:is([data-leque-style="constelacao"], [data-leque-style="bordado"]) .cv-lugar b { padding: 6px 70px 10px; color: var(--lq-tx); background: linear-gradient(90deg, #0000, var(--lq-or), #0000) 0 100%/100% 2px no-repeat, linear-gradient(90deg, #0000, var(--lq-nv) 25% 75%, #0000); }
+:is([data-leque-style="constelacao"], [data-leque-style="bordado"]) .cv-q { --cv-aro: var(--lq-or); }
+:is([data-leque-style="constelacao"], [data-leque-style="bordado"]) .cv-sq::before { inset: -2px; }
+:is([data-leque-style="constelacao"], [data-leque-style="bordado"]) .cv-on .cv-sq::before { inset: -3px; background: var(--lq-est); }
+:is([data-leque-style="constelacao"], [data-leque-style="bordado"]) .cv-on .cv-sq::after { content: ''; position: absolute; left: 50%; bottom: -14px; width: 28px; height: 28px; margin-left: -14px; background: var(--lq-est); clip-path: var(--cv-estrela); }
+:is([data-leque-style="constelacao"], [data-leque-style="bordado"]) .cv-bal::before { background: var(--lq-k); box-shadow: inset 0 -3px 0 var(--lq-or); clip-path: polygon(22px 0, calc(100% - 22px) 0, 100% 50%, calc(100% - 22px) 100%, 22px 100%, 0 50%); }
+:is([data-leque-style="constelacao"], [data-leque-style="bordado"]) .cv-bal .cv-rx { font-size: 92px; }
+:is([data-leque-style="constelacao"], [data-leque-style="bordado"]) .cv-po i { width: 18px; height: 18px; clip-path: var(--cv-estrela); }

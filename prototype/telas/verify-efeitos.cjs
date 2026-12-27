@@ -90,7 +90,7 @@ const TEXT = 'Ao causar dano, um aliado recupera <a class="inline inline-recover
     await p.click('[data-res=apply]');
     assert.deepEqual((await chips(p)).map((x) => x.toUpperCase()), ['CAIN']);
   });
-  for (const style of ['pinceladas', 'pixel', 'olhar', 'colagem', 'constelacao']) {
+  for (const style of ['pinceladas', 'pixel', 'olhar', 'colagem', 'constelacao','bordado']) {
     for (const width of [1920, 1050]) {
       await run(`cabe na tela: ${style} ${width}`, { style, width, height: width === 1920 ? 1080 : 800 }, async (p) => {
         await post(p, 'h', target('Gárgula', 'Actor.f1') + rule('Absorver PM', TEXT));

@@ -13,6 +13,7 @@ const GESTURE = {
   pixel: { ms: 420, from: { transform: 'translateY(720px)', opacity: 1 }, easing: 'steps(7)' },
   olhar: { ms: 340, from: { transform: 'translate(-900px, 160px) skewX(-24deg)', opacity: 1 }, past: 'translateX(34px) skewX(3deg)' },
   colagem: { ms: 560, from: { transform: 'translate(-160px, 820px) rotate(-22deg)', opacity: 1 }, past: 'translateY(-26px) rotate(2deg)' },
+  bordado: { ms: 560, from: { transform: 'translateY(820px)', opacity: 1 }, past: 'translateY(-18px)' },
   constelacao: { ms: 950, from: { transform: 'translateY(70px)', opacity: 0 }, easing: 'ease-out' },
 };
 export function enter(node, style, delay = 0) {

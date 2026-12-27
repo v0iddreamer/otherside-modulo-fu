@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const mesa = require('./leque-mesa.cjs');
 const out = process.argv[2];
-const STYLES = ['pinceladas', 'pixel', 'olhar', 'colagem', 'constelacao'];
+const STYLES = ['pinceladas', 'pixel', 'olhar', 'colagem', 'constelacao','bordado'];
 
 /** Criaturas no meio e à direita, como na mesa: o canto do resumo fica livre. */
 const aside = (p) => p.evaluate(() => {

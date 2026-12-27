@@ -147,7 +147,7 @@ const clicks = (p) => p.evaluate(() => window.clicks);
     assert.match((await panel(p))[0], /GASTAR 20 PM/i);
   });
   const jobs = [];
-  for (const style of ['pinceladas', 'pixel', 'olhar', 'colagem', 'constelacao']) {
+  for (const style of ['pinceladas', 'pixel', 'olhar', 'colagem', 'constelacao','bordado']) {
     for (const width of [1920, 1050]) {
       jobs.push(() => run(`cabe na tela: ${style} ${width}`, { role: 'jogador', style, width, height: width === 1920 ? 1080 : 800 }, async (p) => {
         await post(p, 'g', HIT + cost());

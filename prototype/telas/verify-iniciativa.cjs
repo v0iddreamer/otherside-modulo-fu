@@ -88,7 +88,7 @@ const clean = (p) => p.evaluate(() => {
       assert.match(await center(p), /Os inimigos começam/i);
       assert.deepEqual(await cmds(p), []);
     }],
-    ...['pixel', 'olhar', 'colagem', 'constelacao'].map((style) => [`8 ${style}`, { role: 'jogador', style }, { lead: 'h0', rolls: ALL }, async () => {}]),
+    ...['pixel', 'olhar', 'colagem', 'constelacao','bordado'].map((style) => [`8 ${style}`, { role: 'jogador', style }, { lead: 'h0', rolls: ALL }, async () => {}]),
     ['9 notebook 1920 com 6 heróis', { role: 'mestre', heroes: 6 }, { heroes: ['h0', 'h1', 'h2', 'h3', 'h4', 'h5'], lead: 'h4', rolls: ALL }, async () => {}],
     ['0 do preparo à primeira rodada', { role: 'mestre' }, {}, async (p) => {
       await mesa.dialogs(p);

@@ -9,7 +9,7 @@
 .lq-ob { --lq-sup: var(--lq-k); --lq-sup2: var(--lq-k2); --lq-e: 2; position: relative; box-sizing: border-box; display: flex; flex-direction: column; width: 520px; height: 520px; overflow: hidden; background: var(--lq-sup); color: #fff; line-height: 1; }
 .lq-ob.lq-pixel { --lq-sup: var(--lq-pn); }
 .lq-ob.lq-colagem { --lq-sup: var(--lq-pp); --lq-sup2: var(--lq-pp2); color: var(--lq-tp); }
-.lq-ob.lq-constelacao { --lq-sup: var(--lq-nv); --lq-sup2: var(--lq-nv1); }
+.lq-ob:is(.lq-constelacao, .lq-bordado) { --lq-sup: var(--lq-nv); --lq-sup2: var(--lq-nv1); }
 .lq-ob.lq-vazado { background: none; }
 .lq-ob .lq-foto { position: relative; flex: 1; min-height: 0; overflow: hidden; border-bottom: 8px solid var(--lq-p); background: var(--lq-sup2); }
 .lq-ob.lq-vazado .lq-foto { background: none; }
@@ -22,7 +22,7 @@
 .lq-ob .lq-st span.lq-kk { background: #5a5570; color: #fff; }
 .lq-ob.lq-olhar .lq-st span { font: 400 27px/1.1 'LQ Anton'; transform: skewX(-12deg); }
 .lq-ob.lq-tm .lq-st span { font-family: var(--lq-ft); font-size: 27px; }
-.lq-ob.lq-constelacao .lq-st span:not(.lq-cn) { padding-inline: 24px; clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0 50%); }
+.lq-ob:is(.lq-constelacao, .lq-bordado) .lq-st span:not(.lq-cn) { padding-inline: 24px; clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0 50%); }
 /* condições: a borda (.lq-an-*) vem de leque.css */
 .lq-ob .lq-st { gap: 13px; }
 .lq-ob .lq-st .lq-cn { display: flex; align-items: center; gap: 10px; box-sizing: border-box; height: 43px; padding: 0 12px 0 0; border-radius: 10px; background: var(--lq-k); color: #fff; }
@@ -31,7 +31,7 @@
 .lq-ob .lq-st .lq-cn:not(:has(img)) { padding-left: 12px; }
 .lq-ob .lq-st .lq-cn b { font: inherit; }
 .lq-ob.lq-pixel .lq-st .lq-cn, .lq-ob.lq-pixel .lq-st .lq-cn img { border-radius: 0; }
-.lq-ob.lq-constelacao .lq-st .lq-cn { border-radius: 0; }
+.lq-ob:is(.lq-constelacao, .lq-bordado) .lq-st .lq-cn { border-radius: 0; }
 /* os cartões da mesa em dobro: 240 de largura vira 480 */
 .lq-ob .lq-dados { flex: none; box-sizing: border-box; width: 260px; padding: 5px 11px 6px; zoom: 2; background: var(--lq-sup); }
 .lq-ob .lq-topo { display: flex; align-items: stretch; gap: 10px; }
@@ -74,9 +74,9 @@
 .lq-wc.lq-pinceladas .lq-faixa > i { inset: -10px -8px -8px; background: var(--lq-sup); -webkit-mask: var(--lq-m-carta) 0 0/100% 100%; mask: var(--lq-m-carta) 0 0/100% 100%; }
 .lq-wc.lq-pixel .lq-faixa > i { background: var(--lq-sup); box-shadow: inset 0 0 0 6px var(--lq-p); }
 .lq-wc.lq-olhar .lq-faixa > i { background: linear-gradient(94deg, var(--lq-fiocor) 0 10px, var(--lq-p) 10.5px 16px, var(--lq-sup) 16.5px); }
-.lq-wc.lq-constelacao .lq-faixa > i { background: linear-gradient(var(--lq-p), var(--lq-p)) 0 0/100% 4px no-repeat, linear-gradient(180deg, var(--lq-nv1), var(--lq-nv2)); }
+.lq-wc:is(.lq-constelacao, .lq-bordado) .lq-faixa > i { background: linear-gradient(var(--lq-p), var(--lq-p)) 0 0/100% 4px no-repeat, linear-gradient(180deg, var(--lq-nv1), var(--lq-nv2)); }
 .lq-wc.lq-colagem .lq-faixa > i { background: var(--lq-trama), linear-gradient(var(--lq-p) 0 7px, #fff 7px 13px, var(--lq-sup) 13px); }
-.lq-wc:is(.lq-olhar, .lq-constelacao) .lq-ro .lq-bx { margin-right: 7px; }
+.lq-wc:is(.lq-olhar, .lq-constelacao, .lq-bordado) .lq-ro .lq-bx { margin-right: 7px; }
 
 /* ---- cartão do jogador: 980 por 480, com o furo da câmera em 16:9 ---- */
 .lq-ob.lq-ct { display: block; background: none; }
@@ -104,7 +104,7 @@
 .lq-ct .lq-ro.lq-x svg { width: 17px; height: 17px; }
 .lq-ct .lq-ro.lq-x svg.lq-pf { margin-left: 5px; }
 .lq-ct .lq-ro.lq-x::after, .lq-ct .lq-ro.lq-x span { display: none; }
-.lq-ct:is(.lq-olhar, .lq-constelacao) .lq-ro .lq-bx { margin-right: 7px; }
+.lq-ct:is(.lq-olhar, .lq-constelacao, .lq-bordado) .lq-ro .lq-bx { margin-right: 7px; }
 .lq-ct.lq-esq.lq-ob .lq-fundo { left: 16px; }
 .lq-ct.lq-esq.lq-ob:is(.lq-pinceladas, .lq-olhar) .lq-fundo { left: 8px; }
 .lq-ct.lq-esq .lq-cab { left: 366px; }
@@ -196,15 +196,15 @@
 .lq-ct.lq-colagem .lq-fundo::before { content: ''; position: absolute; right: 22px; top: -15px; width: 104px; height: 27px; background: linear-gradient(90deg, #fff5 0 4px, #0000 4px calc(100% - 4px), #fff5 0), color-mix(in srgb, var(--lq-p) 88%, #0000); clip-path: polygon(0 0, 3% 20%, 0 40%, 3% 60%, 0 80%, 3% 100%, 97% 100%, 100% 80%, 97% 60%, 100% 40%, 97% 20%, 100% 0); transform: rotate(5deg); }
 
 /* Constelação: pedaço de céu com fio de ouro duplo e uma estrela em cada canto da câmera */
-.lq-ct.lq-constelacao .lq-chapa i:first-child { background: var(--lq-gr); box-shadow: inset 0 0 0 3px var(--lq-or), inset 0 0 0 6px var(--lq-nv2), inset 0 0 0 7px var(--lq-or); }
-.lq-ct.lq-constelacao .lq-chapa i:last-child { inset: 8px; background: var(--lq-ceu3) 0 0/420px 200px; opacity: .8; }
-.lq-ct.lq-constelacao .lq-furo { box-shadow: 0 0 0 2px var(--lq-or), 0 0 0 5px var(--lq-nv2), 0 0 0 6px var(--lq-or); }
-.lq-ct.lq-constelacao .lq-furo i { width: 34px; height: 34px; background: var(--lq-est); clip-path: var(--lq-estrela); }
-.lq-ct.lq-constelacao .lq-furo i:nth-child(1) { left: -20px; top: -20px; }
-.lq-ct.lq-constelacao .lq-furo i:nth-child(2) { right: -20px; top: -20px; }
-.lq-ct.lq-constelacao .lq-furo i:nth-child(3) { right: -20px; bottom: -20px; }
-.lq-ct.lq-constelacao .lq-furo i:nth-child(4) { left: -20px; bottom: -20px; }
-.lq-ct.lq-constelacao .lq-fundo { background: var(--lq-ceu3) 0 0/420px 200px, radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--lq-p) 60%, var(--lq-nv1)), var(--lq-nv1) 55%, var(--lq-nv2)); box-shadow: 0 0 0 2px var(--lq-or); }
+.lq-ct:is(.lq-constelacao, .lq-bordado) .lq-chapa i:first-child { background: var(--lq-gr); box-shadow: inset 0 0 0 3px var(--lq-or), inset 0 0 0 6px var(--lq-nv2), inset 0 0 0 7px var(--lq-or); }
+.lq-ct:is(.lq-constelacao, .lq-bordado) .lq-chapa i:last-child { inset: 8px; background: var(--lq-ceu3) 0 0/420px 200px; opacity: .8; }
+.lq-ct:is(.lq-constelacao, .lq-bordado) .lq-furo { box-shadow: 0 0 0 2px var(--lq-or), 0 0 0 5px var(--lq-nv2), 0 0 0 6px var(--lq-or); }
+.lq-ct:is(.lq-constelacao, .lq-bordado) .lq-furo i { width: 34px; height: 34px; background: var(--lq-est); clip-path: var(--lq-estrela); }
+.lq-ct:is(.lq-constelacao, .lq-bordado) .lq-furo i:nth-child(1) { left: -20px; top: -20px; }
+.lq-ct:is(.lq-constelacao, .lq-bordado) .lq-furo i:nth-child(2) { right: -20px; top: -20px; }
+.lq-ct:is(.lq-constelacao, .lq-bordado) .lq-furo i:nth-child(3) { right: -20px; bottom: -20px; }
+.lq-ct:is(.lq-constelacao, .lq-bordado) .lq-furo i:nth-child(4) { left: -20px; bottom: -20px; }
+.lq-ct:is(.lq-constelacao, .lq-bordado) .lq-fundo { background: var(--lq-ceu3) 0 0/420px 200px, radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--lq-p) 60%, var(--lq-nv1)), var(--lq-nv1) 55%, var(--lq-nv2)); box-shadow: 0 0 0 2px var(--lq-or); }
 .lq-ct.lq-constelacao[data-lq-var="carta"].lq-acao .lq-nome { color: #8c1c13; }
 .lq-ct.lq-constelacao[data-lq-var="eclipse"] .lq-fundo { background: radial-gradient(circle at 50% 42%, var(--lq-nv3) 118px, #fff 121px, var(--lq-or) 128px, color-mix(in srgb, var(--lq-or) 40%, #0000) 150px, #0000 220px), var(--lq-nv2); }
 .lq-ct.lq-constelacao[data-lq-var="vila"] .lq-furo i { width: 22px; height: 34px; }

@@ -94,7 +94,7 @@ const cut = (p) => p.evaluate(() => {
     await p.waitForTimeout(100);
     assert.equal(await open(p), false);
   }));
-  for (const style of ['pinceladas', 'pixel', 'olhar', 'colagem', 'constelacao']) {
+  for (const style of ['pinceladas', 'pixel', 'olhar', 'colagem', 'constelacao','bordado']) {
     for (const width of [1920, 1050]) {
       jobs.push(() => run(`cabe na tela: ${style} ${width}`, { style, width, height: width === 1920 ? 1080 : 800 }, async (p) => {
         await post(p, 'a', CRIT, DANO);

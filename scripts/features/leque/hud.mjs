@@ -648,7 +648,8 @@ export const Leque = {
     const paint = st === STYLES.pinceladas;
     this.root.classList.toggle('lq-open', open);
     this.els.fan.classList.toggle('lq-ja', jump);
-    const put = (el, [x, y, a, k]) => { el.style.transform = `translate(${(-x).toFixed(1)}px,${y.toFixed(1)}px) rotate(${(-a).toFixed(2)}deg) scale(${k.toFixed(3)}) translateY(-50%)`; };
+    // --lq-ke: a escala da peça; o CSS divide por ela para a folga ao lado do texto ficar igual em todas
+    const put = (el, [x, y, a, k]) => { el.style.setProperty('--lq-ke', k.toFixed(3)); el.style.transform = `translate(${(-x).toFixed(1)}px,${y.toFixed(1)}px) rotate(${(-a).toFixed(2)}deg) scale(${k.toFixed(3)}) translateY(-50%)`; };
     // papel comprido fica mais reto, senão a ponta cobre o vizinho
     const flatten = (el, q) => { if (st.paper) q[2] *= Math.min(1, 210 / Math.max(1, el.offsetWidth * q[3])); };
     const edges = [];

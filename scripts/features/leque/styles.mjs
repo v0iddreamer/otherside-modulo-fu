@@ -125,6 +125,7 @@ function skyArt({ s, lo, n, variant }) {
 }
 
 /* ------------------------------------------------------------------ estilos */
+const SEAM = [540, 566, 584, 592, 596, 616, 690];
 /** wide: nome mais longo que cabe no tamanho cheio; long: o mesmo nas opções (21 se faltar). dx: respiro do comando. gap: do comando até a opção. ds: recuo da descrição. */
 export const STYLES = {
   pinceladas: {
@@ -157,6 +158,17 @@ export const STYLES = {
     pr: (i, h) => [1110 + [0, 26, 8, 34, 14, 30][i % 6], 430 + i * 86, 0, i === h ? 1.1 : 1],
     art: skyArt,
   },
+  // retalhos bordados alinhados pela direita, acompanhando o contorno do retrato
+  bordado: {
+    wide: 8, long: 17, dx: 0, gap: 40, shift: 0, ds: 40, dsGm: 20, solo: true,
+    pc: (i, s, o, so) => {
+      if (so) return [604, 556, 0, 1];
+      if (o && i === s) return [630, 330, 0, 1];
+      return [SEAM[i], 1026 - (6 - i) * 124 - (i < s ? 50 : i === s ? 25 : 0), 0, 1];
+    },
+    pr: (i, h) => [630 + [0, 12, 4, 16, 8, 12][i % 6], 474 + i * 90, 0, i === h ? 1.06 : 1],
+    art: () => '',
+  },
 };
 /**
  * Constelação, céu Noite: um atlas de estrelas antigo. Os comandos são tiras de papel em arco em volta do retrato, cada uma
@@ -178,7 +190,7 @@ const ATLAS = {
 /** O desenho que vale para um estilo e a variação dele. */
 export const layoutOf = ({ style, variant }) => (style === 'constelacao' && variant === 'noite' ? ATLAS : STYLES[style]);
 /** Estilos que usam a base de temas do CSS (.lq-tm). */
-export const THEMED = new Set(['colagem', 'constelacao']);
+export const THEMED = new Set(['colagem', 'constelacao', 'bordado']);
 
 /* ------------------------------------------------------------------ símbolos dos comandos do mestre */
 const GLYPHS = {

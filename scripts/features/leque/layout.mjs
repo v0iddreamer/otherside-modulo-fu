@@ -18,18 +18,19 @@ const palettes = {
   geada:['#33507f','#dff1ff','#a9cdf2','#dbe9fa']
 };
 const fields = {
-  lequeStyle: ['Estilo',{pinceladas:'Pinceladas',pixel:'Pixel',olhar:'Olhar',colagem:'Colagem',constelacao:'Constelação'}],
+  lequeStyle: ['Estilo',{pinceladas:'Pinceladas',pixel:'Pixel',olhar:'Olhar',colagem:'Colagem',constelacao:'Constelação',bordado:'Bordado'}],
   lequeTexture: ['Textura',{seca:'Seca',nanquim:'Nanquim',aquarela:'Aquarela',giz:'Giz',spray:'Spray'}],
   lequePixel: ['Variação',{bits:'16 bits',janela:'Janela de RPG',portatil:'Portátil',terminal:'Terminal',estacao:'Painel de estação'}],
   lequeOlhar: ['Variação',{lamina:'Lâmina',manga:'Mangá',aco:'Aço',raio:'Raio',veu:'Véu branco'}],
   lequeColagem: ['Papel',{creme:'Creme',caderno:'Caderno',jornal:'Jornal',kraft:'Kraft',papelpreto:'Papel preto'}],
   lequeConstelacao: ['Céu',{noite:'Noite',aurora:'Aurora',eclipse:'Eclipse',carta:'Carta antiga',vila:'Vila na névoa'}],
+  lequeBordado: ['Tecido',{linho:'Linho e linha'}],
   lequePalette: ['Paleta',{tinta:'Tinta de OtherSide',vinho:'Vinho e ouro',mata:'Mata e brasa',noite:'Noite e menta',abismo:'Abismo',cerejeira:'Cerejeira',deserto:'Deserto e turquesa',veneno:'Veneno',coroa:'Coroa',osso:'Sangue e osso',nanquim:'Preto e branco',neblina:'Névoa e lampião',ferrugem:'Metal e sinal',geada:'Geada',propria:'Própria'}],
   lequeRing: ['Borda dos status',{heroi:'Cor do herói',mesa:'Cor da mesa',tipo:'Ruim ou bom',ouro:'Dourada',branca:'Branca',propria:'Própria'}],
   lequeRingFx: ['Efeito da borda',{brilho:'Brilho',linha:'Linha',dupla:'Linha dupla',nada:'Sem borda'}]
 };
 /** A configuração que guarda a variação de cada estilo. */
-const VARIANT={pinceladas:'lequeTexture',pixel:'lequePixel',olhar:'lequeOlhar',colagem:'lequeColagem',constelacao:'lequeConstelacao'};
+const VARIANT={pinceladas:'lequeTexture',pixel:'lequePixel',olhar:'lequeOlhar',colagem:'lequeColagem',constelacao:'lequeConstelacao',bordado:'lequeBordado'};
 /** Combinações prontas: um clique acerta estilo, variação e paleta. */
 const SETS=[
   ['OtherSide','pinceladas','seca','tinta'],['Mural','pinceladas','spray','veneno'],['Quadro-negro','pinceladas','giz','abismo'],

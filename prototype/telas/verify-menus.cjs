@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const mesa = require('./leque-mesa.cjs');
 
-const STYLES = ['pinceladas', 'pixel', 'olhar', 'colagem', 'constelacao'];
+const STYLES = ['pinceladas', 'pixel', 'olhar', 'colagem', 'constelacao','bordado'];
 const LONG = 'O corredor termina num salão redondo coberto de espelhos. Cada um mostra o grupo de um jeito, e um deles não mostra ninguém. O ar pesa, cada passo ecoa duas vezes e a porta some assim que o último entra. Alguém cochicha um nome atrás do vidro, e o chão treme de leve a cada resposta errada.';
 const TALK = { npcs: [{ id: 'n1', name: 'Anselmo', figura: 'ferreiro', img: '', dentro: true }, { id: 'n2', name: 'Ilmara', figura: 'sacerdotisa', img: '', dentro: true }], alvo: 'n1', frase: 'O prefeito não quer que vocês saibam o que há na mina velha.' };
 

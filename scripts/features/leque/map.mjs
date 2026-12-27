@@ -80,6 +80,7 @@ function fogTone({ style, variant, base, support, frame }) {
     pixel: frame ? night(0.88, 0.64) : { dark: 0x0b0b2a, light: 0x262659 },
     olhar: frame ? night(0.95, 0.8) : { dark: 0x08060f, light: 0x211b33 },
     colagem: frame ? { dark: mixHex(base, 0x221d2e, 0.86), light: mixHex(base, 0x4a4360, 0.8) } : { dark: 0x2a2438, light: 0x443c58 },
+    bordado: { dark: 0x222d50, light: 0x2c3a63 },
     constelacao: frame ? night(0.86, 0.5) : { dark: 0x080d30, light: 0x1c2768 },
   }[style];
   if (variant === 'eclipse') Object.assign(shades, { dark: 0x060509, light: 0x1d1822 });
@@ -195,6 +196,14 @@ const PAINT = {
         c.lineTo(0, r * 0.4);
         c.fill();
       });
+    }
+  },
+  /** Trama do tecido: fio de cima e fio de baixo alternados. */
+  bordado(g, tone, rand) {
+    for (let y = 0; y < TILE; y += 4) for (let x = 0; x < TILE; x += 4) {
+      const over = ((x + y) / 4) % 2;
+      g.fillStyle = css(mixHex(tone.dark, tone.light, Math.min(1, (over ? 0.75 : 0.35) + rand() * 0.25)));
+      g.fillRect(x, y, 4, 4);
     }
   },
   constelacao(g, tone, rand) {
@@ -333,6 +342,20 @@ const SPILL = {
     }
     g.lineTo(s.bx - s.nx * 4, s.by - s.ny * 4);
     g.fill();
+  },
+  /** Beirada cortada à tesoura, com fios soltos. */
+  bordado(g, s, rand, size) {
+    for (let n = 0; n < 46; n++) {
+      const t = rand();
+      const w = size * 0.012;
+      const deep = size * (0.02 + rand() * 0.06);
+      const [x, y] = [s.ax + (s.bx - s.ax) * t, s.ay + (s.by - s.ay) * t];
+      g.beginPath();
+      g.moveTo(x - s.nx * 4, y - s.ny * 4);
+      g.lineTo(x + s.nx * deep, y + s.ny * deep);
+      g.lineWidth = w;
+      g.stroke();
+    }
   },
   constelacao(g, s, rand, size) {
     for (let n = 0; n < 9; n++) {

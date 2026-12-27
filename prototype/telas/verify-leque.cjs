@@ -5,7 +5,7 @@ const fs=require('node:fs/promises');
 const path=require('node:path');
 const mesa=require('./leque-mesa.cjs');
 
-const STYLES=['pinceladas','pixel','olhar','colagem','constelacao'];
+const STYLES=['pinceladas','pixel','olhar','colagem','constelacao','bordado'];
 const turn=(p,id)=>p.evaluate(id=>{
   const c=mesa.combat;
   c.combatant=mesa.cs.get(id);
@@ -236,7 +236,7 @@ async function main(){
     });
     assert.ok(top[1]>0&&Math.abs(top[0]-top[1])<3,`rolagem ${top}`);
   });
-  for(const style of ['pinceladas','pixel','olhar','colagem','constelacao'])run(`frase do alto no centro e nomes sem corte ${style}`,{style,role:'transmissao'},async p=>{
+  for(const style of ['pinceladas','pixel','olhar','colagem','constelacao','bordado'])run(`frase do alto no centro e nomes sem corte ${style}`,{style,role:'transmissao'},async p=>{
     await p.waitForTimeout(400);
     const r=await p.evaluate(()=>{
       const b=document.querySelector('#lq-ac').getBoundingClientRect();
@@ -299,7 +299,7 @@ async function main(){
     game.packs={get:()=>({collection:'x',getIndex:async()=>all.map((a,i)=>({...a,_id:'a'+i}))})};
     game.combat=null;canvas.scene={id:'s',getFlag:()=>null};
   });
-  for(const style of ['pinceladas','pixel','olhar','colagem','constelacao'])run(`janelas no tema ${style}`,{style,role:'mestre'},async p=>{
+  for(const style of ['pinceladas','pixel','olhar','colagem','constelacao','bordado'])run(`janelas no tema ${style}`,{style,role:'mestre'},async p=>{
     await mesa.dialogs(p);
     await npcs(p);
     p.evaluate(async()=>{const {Explore}=await import('/scripts/explore.mjs');Explore.heroes=()=>game.actors.filter(a=>a.type==='character');Explore._startCombat=async ct=>{window.started=ct};(await import('/scripts/features/forge/roster.mjs')).openRoster()});
@@ -325,7 +325,7 @@ async function main(){
     await p.waitForTimeout(200);
     assert.deepEqual(await broken(p,'.osc-pz'),[]);
   });
-  for(const [i,style] of ['pinceladas','pixel','olhar','colagem','constelacao'].entries())run(`Forja no tema ${style}`,{style,role:'mestre',texture:['giz','seca'][i]??'seca',...(i%2?{width:2560,height:1600}:{})},async p=>{
+  for(const [i,style] of ['pinceladas','pixel','olhar','colagem','constelacao','bordado'].entries())run(`Forja no tema ${style}`,{style,role:'mestre',texture:['giz','seca'][i]??'seca',...(i%2?{width:2560,height:1600}:{})},async p=>{
     await mesa.dialogs(p);
     await npcs(p);
     await mesa.forja(p);
@@ -372,7 +372,7 @@ async function main(){
     await p.waitForSelector('.os-adapta');
     assert.deepEqual(await broken(p,'.os-adapta'),[]);
   });
-  const VARIANTS={pixel:['bits','janela','portatil','terminal','estacao'],olhar:['lamina','manga','aco','raio','veu'],colagem:['creme','caderno','jornal','kraft','papelpreto'],constelacao:['noite','aurora','eclipse','carta','vila']};
+  const VARIANTS={pixel:['bits','janela','portatil','terminal','estacao'],olhar:['lamina','manga','aco','raio','veu'],colagem:['creme','caderno','jornal','kraft','papelpreto'],bordado:['linho'],constelacao:['noite','aurora','eclipse','carta','vila']};
   for(const [style,list] of Object.entries(VARIANTS))for(const [i,variant] of list.entries())run(`variação ${style} ${variant}`,{style,variant,palette:['cerejeira','abismo','osso','nanquim','veneno'][i],role:'jogador',foes:'grupo'},async p=>{
     const bad=[];
     const look=async name=>{await p.waitForTimeout(450);for(const x of await clashes(p))bad.push(`${name}: ${x}`)};
@@ -658,7 +658,7 @@ async function main(){
     for(let k=0;k<d.length;k+=4){if(d[k+3]<250)clear++;if(d[k]>240&&d[k+1]>60&&d[k+1]<100&&d[k+2]>130&&d[k+2]<170)own++}
     return {w:i.width,h:i.height,clear:clear/(d.length/4),pv:own};
   },[...bytes]);
-  for(const style of ['pinceladas','pixel','olhar','colagem','constelacao'])run(`retratos para o OBS ${style}`,{style},async p=>{
+  for(const style of ['pinceladas','pixel','olhar','colagem','constelacao','bordado'])run(`retratos para o OBS ${style}`,{style},async p=>{
     const srv=await obsTable(p);
     await p.evaluate(async()=>{
       mesa.cs[1].actor.name='<img src=x onerror=alert(1)>';
@@ -753,7 +753,7 @@ async function main(){
     const boxes=sel=>[...document.querySelectorAll(sel)].map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height);
     return boxes(a).some(x=>boxes(b).some(y=>x.left<y.right-3&&y.left<x.right-3&&x.top<y.bottom-3&&y.top<x.bottom-3));
   },[a,b]);
-  for(const style of ['pinceladas','pixel','olhar','colagem','constelacao'])for(const [width,height] of [[1920,1080],[1366,768],[2560,1600]])
+  for(const style of ['pinceladas','pixel','olhar','colagem','constelacao','bordado'])for(const [width,height] of [[1920,1080],[1366,768],[2560,1600]])
     run(`menu do Foundry aberto ${style} ${width}`,{style,role:'mestre',foes:'grupo',sidebar:348,width,height},async p=>{
       await turn(p,'cf0');
       await p.evaluate(()=>document.querySelector('[data-lq=bars]').click());
@@ -831,11 +831,11 @@ async function main(){
     p.errors=p.errors.filter(e=>!/token do OBS/.test(e));
     srv.close();
   });
-  for(const [style,variants] of Object.entries({pinceladas:['seca','nanquim','aquarela','giz','spray'],pixel:['bits','janela','portatil','terminal','estacao'],olhar:['lamina','manga','aco','raio','veu'],colagem:['creme','papelpreto'],constelacao:['noite','carta','vila']}))run(`OBS: números inteiros e furo livre ${style}`,{style,role:'mestre'},async p=>{
+  for(const [style,variants] of Object.entries({pinceladas:['seca','nanquim','aquarela','giz','spray'],pixel:['bits','janela','portatil','terminal','estacao'],olhar:['lamina','manga','aco','raio','veu'],colagem:['creme','papelpreto'],bordado:['linho'],constelacao:['noite','carta','vila']}))run(`OBS: números inteiros e furo livre ${style}`,{style,role:'mestre'},async p=>{
     await obsTable(p).then(srv=>srv.close());
     for(const variant of variants)for(const side of ['direita','esquerda']){
       const r=await p.evaluate(async({variant,side})=>{
-        for(const k of ['lequeTexture','lequePixel','lequeOlhar','lequeColagem','lequeConstelacao'])config[k]=variant;
+        for(const k of ['lequeTexture','lequePixel','lequeOlhar','lequeColagem','lequeConstelacao','lequeBordado'])config[k]=variant;
         const {snapshot}=await import('/scripts/features/obs/portraits.mjs'),{heroImage}=await import('/scripts/features/obs/card.mjs');
         const {tema,herois:[h]}=await snapshot();
         Object.assign(h,{pv:[128,140],pm:[100,110],pi:12,situacao:'',condicoes:[]});
@@ -883,7 +883,7 @@ async function main(){
     assert.ok((await look(p,srv.files.get('/cain.png'))).clear>=0);
     srv.close();
   });
-  for(const style of ['pinceladas','pixel','olhar','colagem','constelacao'])run(`acampamento sem sobreposição ${style}`,{style,role:'mestre'},async p=>{
+  for(const style of ['pinceladas','pixel','olhar','colagem','constelacao','bordado'])run(`acampamento sem sobreposição ${style}`,{style,role:'mestre'},async p=>{
     await mesa.rest(p,{rested:true});
     await p.waitForTimeout(300);
     await p.locator('.lq-cd').nth(3).click();
@@ -919,7 +919,7 @@ async function main(){
     await p.waitForTimeout(500);
     assert.equal(await p.locator('.lq-cura').count(),0,'ataque não é cura');
   });
-  for(const style of ['pinceladas','pixel','olhar','colagem','constelacao'])run(`banners ${style}`,{style,role:'mestre',foes:'grupo',sidebar:348},async p=>{
+  for(const style of ['pinceladas','pixel','olhar','colagem','constelacao','bordado'])run(`banners ${style}`,{style,role:'mestre',foes:'grupo',sidebar:348},async p=>{
     await p.evaluate(()=>document.querySelector('[data-lq=bars]').click());
     await p.waitForTimeout(250);
     for(const kind of ['hero','encounter','crit']){
