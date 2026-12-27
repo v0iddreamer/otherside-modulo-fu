@@ -16,29 +16,29 @@
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao.lq-m-mestre .lq-retalho { display: none; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-liga { stroke: #1b2a48; stroke-width: 10; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-liga2 { stroke: #ead9b0; stroke-width: 3.6; stroke-dasharray: 21 13; }
-#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd { height: 106px; padding: 0 44px 0 62px; font: 400 58px/1 'LQ Atlas' !important; color: #f1e4c3; filter: drop-shadow(0 5px 0 #0004); }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd { height: 106px; padding: 0 42px; font: 400 58px/1 'LQ Atlas' !important; color: #f1e4c3; filter: drop-shadow(0 5px 0 #0004); }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd b { font: inherit !important; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd small { font: 400 32px/1 'LQ Atlas' !important; margin-left: 24px; color: #e8b25a; opacity: 1; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd::before { inset: 0; background: url("leque/atlas-tira-0.webp") 0 0/100% 100%; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd:nth-of-type(3n+2)::before { background-image: url("leque/atlas-tira-1.webp"); }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd:nth-of-type(3n)::before { background-image: url("leque/atlas-tira-2.webp"); }
-#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd::after { content: ''; position: absolute; left: -28px; top: 50%; width: 66px; height: 66px; margin-top: -33px; background: url("leque/atlas-estrela-0.webp") 0 0/100% 100%; }
-#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd:nth-of-type(4n+2)::after { background-image: url("leque/atlas-estrela-1.webp"); width: 76px; height: 76px; left: -34px; margin-top: -38px; }
-#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd:nth-of-type(4n+3)::after { background-image: url("leque/atlas-estrela-2.webp"); width: 58px; height: 58px; left: -25px; margin-top: -29px; }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd::after { content: ''; position: absolute; left: -30px; top: 50%; width: 56px; height: 56px; margin-top: -28px; background: url("leque/atlas-estrela-0.webp") 0 0/100% 100%; }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd:nth-of-type(4n+2)::after { background-image: url("leque/atlas-estrela-1.webp"); width: 62px; height: 62px; left: -36px; margin-top: -31px; }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd:nth-of-type(4n+3)::after { background-image: url("leque/atlas-estrela-2.webp"); width: 50px; height: 50px; left: -26px; margin-top: -25px; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd:nth-of-type(4n)::after { background-image: url("leque/atlas-estrela-3.webp"); }
-#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd.lq-end { height: 88px; padding: 0 38px 0 42px; font-size: 42px !important; }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd.lq-end { height: 88px; padding: 0 42px; font-size: 42px !important; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd.lq-end:not(.lq-on)::before { background-image: url("leque/atlas-tira-fim.webp"); }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd.lq-end b { color: #2a1f16; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd.lq-end::after { width: 44px; height: 44px; margin-top: -22px; left: -22px; }
-#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd.lq-on { height: 186px; padding: 0 68px 0 116px; font-size: 97px !important; filter: drop-shadow(0 8px 0 #0005); }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd.lq-on { height: 186px; padding: 0 42px; font-size: 97px !important; filter: drop-shadow(0 8px 0 #0005); }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd.lq-on.lq-end { height: 140px; font-size: 60px !important; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd.lq-on::before { background: url("leque/atlas-tira-escolhida.webp") 0 0/100% 100%; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd.lq-on b { color: #2a1f16; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd.lq-on small { font-size: 52px !important; color: #a8431f; }
-#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd.lq-on::after { background-image: url("leque/atlas-estrela-escolhida.webp"); width: 148px; height: 148px; margin-top: -74px; left: -52px; }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd.lq-on::after { background-image: url("leque/atlas-estrela-escolhida.webp"); width: 104px; height: 104px; margin-top: -52px; left: -78px; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd.lq-fraco { opacity: .75; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao.lq-solo .lq-cmd.lq-sh { opacity: 0; visibility: hidden; }
-#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-rib { height: 78px; padding: 0 36px; font: 400 43px/1 'LQ Atlas' !important; color: #f1e4c3; filter: drop-shadow(0 4px 0 #0004); }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-rib { height: 78px; padding: 0 42px; font: 400 43px/1 'LQ Atlas' !important; color: #f1e4c3; filter: drop-shadow(0 4px 0 #0004); }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-rib b { font: inherit !important; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-rib small { font: 400 28px/1 'LQ Atlas' !important; margin-left: 22px; color: #e8b25a; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-rib::before { inset: 0; background: url("leque/atlas-tira-1.webp") 0 0/100% 100%; }
@@ -50,28 +50,28 @@
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-rib .lq-ic { font-size: 38px; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-rib.lq-hot .lq-ic { padding: 6px; background: #1b2a48; border-radius: 46% 54% 50% 48%; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao #lq-mais { color: #ead9b0; font-family: 'LQ Atlas'; }
-#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-plV { left: auto; right: 14px; top: auto; bottom: 14px; padding: 18px 34px 20px; transform: rotate(-2deg); background: url("leque/atlas-placa.webp") 0 0/100% 100%; color: #2a1f16; }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-plV { left: auto; right: 14px; top: auto; bottom: 14px; padding: 18px 42px 20px; transform: rotate(-2deg); background: url("leque/atlas-placa.webp") 0 0/100% 100%; color: #2a1f16; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-plV small { font: italic 400 25px/1 'LQ Atlas' !important; color: #a8431f; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-plV b { font: 400 42px/1.1 'LQ Atlas'; color: #2a1f16; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-plV i { font: italic 400 21px/1.1 'LQ Atlas'; color: #5a4630; }
 
 /* ---- criaturas: cada categoria tem o próprio papel e a própria barra ---- */
-#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-ln { width: 500px; margin: 0 0 4px; padding: 11px 48px 14px 60px; transform: rotate(-.6deg); filter: drop-shadow(0 4px 0 #0004); }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-ln { width: 452px; margin: 0 0 4px; padding: 11px 30px 14px; transform: rotate(-.6deg); filter: drop-shadow(0 4px 0 #0004); }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-ln:nth-child(even) { transform: rotate(.7deg); }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-ln::before, #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-ln + .lq-ln::before { inset: 0; top: 0; background: url("leque/atlas-linha-1.webp") 0 0/100% 100%; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-ln:nth-child(even)::before { background-image: url("leque/atlas-linha-0.webp"); }
-#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-ln::after { left: -14px; top: 50%; width: 58px; height: 58px; margin-top: -29px; background: url("leque/atlas-estrela-1.webp") 0 0/100% 100%; clip-path: none; }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-ln::after { left: -26px; top: 50%; width: 46px; height: 46px; margin-top: -23px; background: url("leque/atlas-estrela-1.webp") 0 0/100% 100%; clip-path: none; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-ln:nth-child(even)::after { background: url("leque/atlas-estrela-2.webp") 0 0/100% 100%; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-ln b { font: 400 29px/1.1 'LQ Atlas'; color: #f1e4c3; }
-#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-ln small { top: 13px; right: 50px; font: italic 400 26px/1 'LQ Atlas' !important; color: #e8b25a; }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-ln small { top: 13px; right: 30px; font: italic 400 26px/1 'LQ Atlas' !important; color: #e8b25a; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao #lq-cri { width: 590px; }
-#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-ln.lq-tc { width: 586px; margin-bottom: 8px; padding: 26px 52px 36px 86px; }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-ln.lq-tc { width: 508px; margin-bottom: 8px; padding: 26px 30px 36px; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-ln.lq-tc::before { background: url("leque/atlas-chefe.webp") 0 0/100% 100%; }
-#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-ln.lq-tc::after { left: -18px; top: 50%; width: 104px; height: 104px; margin-top: -52px; background: url("leque/atlas-estrela-0.webp") 0 0/100% 100%; }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-ln.lq-tc::after { left: -40px; top: 50%; width: 62px; height: 62px; margin-top: -31px; background: url("leque/atlas-estrela-0.webp") 0 0/100% 100%; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-ln.lq-tc b { font-size: 37px; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-ln .lq-nome { padding-right: 98px; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-ln.lq-tc .lq-nome { padding-right: 116px; }
-#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-ln.lq-tc small { top: 31px; right: 54px; font-size: 27px !important; }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-ln.lq-tc small { top: 31px; right: 30px; font-size: 27px !important; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-ln.lq-texto { padding-bottom: 34px; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-ln:not(.lq-tc):has(p) { padding-top: 21px; padding-bottom: 25px; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-ln:not(.lq-tc):has(p) small { top: 23px; }
@@ -98,34 +98,34 @@
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-ln.lq-rk-soldier .lq-bx i { background: url("leque/atlas-fila-vida.webp") 0 50%/100% auto no-repeat; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-ln.lq-rk-soldier .lq-bx::after { display: none; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-ln.lq-ko .lq-bx { visibility: hidden; }
-#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao #lq-cri.lq-muitas .lq-ln:not(.lq-tc) { padding: 6px 48px 7px 56px; margin-bottom: 0; }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao #lq-cri.lq-muitas .lq-ln:not(.lq-tc) { padding: 6px 30px 7px; margin-bottom: 0; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao #lq-cri.lq-muitas .lq-ln.lq-tc { padding-top: 20px; padding-bottom: 30px; margin-bottom: 2px; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao #lq-cri.lq-muitas .lq-ln:not(.lq-tc) .lq-nome { font-size: 26px; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao #lq-cri.lq-muitas .lq-ln:not(.lq-tc) small { top: 8px; font-size: 22px !important; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao #lq-cri.lq-muitas .lq-ln:not(.lq-tc) .lq-bx { height: 15px; margin-top: 1px; }
-#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao #lq-cri.lq-muitas .lq-ln:not(.lq-tc)::after { width: 46px; height: 46px; margin-top: -23px; left: -8px; }
-#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao #lq-fx { padding: 15px 44px 17px; gap: 24px; filter: drop-shadow(0 4px 0 #0004); }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao #lq-cri.lq-muitas .lq-ln:not(.lq-tc)::after { width: 38px; height: 38px; margin-top: -19px; left: -20px; }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao #lq-fx { padding: 15px 30px 17px; gap: 24px; filter: drop-shadow(0 4px 0 #0004); }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao #lq-fx::before { inset: 0; background: url("leque/atlas-rodada.webp") 0 0/100% 100%; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao #lq-fx b { font: 400 38px/1.1 'LQ Atlas' !important; color: #f1e4c3; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao #lq-fx span { padding: 0; background: none; clip-path: none; color: #e8b25a; font: 400 35px/1.1 'LQ Atlas' !important; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao #lq-fx small { font: italic 400 30px/1.1 'LQ Atlas' !important; color: #c3b48c; }
 
 /* ---- grupo: o rosto aparece por trás do papel ---- */
-#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cd { width: 230px; height: 230px; padding: 0 20px; }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cd { width: 230px; height: 230px; padding: 0 25px; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao #lq-gr .lq-cd.lq-ci { height: 250px; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cd::before { inset: 72px -5px -9px; box-shadow: none !important; background: url("leque/atlas-carta-0.webp") 0 0/100% 100%; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cd:nth-child(3n+2)::before { background-image: url("leque/atlas-carta-1.webp"); }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cd:nth-child(3n)::before { background-image: url("leque/atlas-carta-2.webp"); }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cd::after { display: none; }
-#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cd .lq-ey { height: 76px; margin: 0 -14px 17px; border: 0; background: none !important; z-index: -2; clip-path: polygon(2% 30%, 9% 12%, 22% 5%, 38% 0, 60% 2%, 80% 0, 93% 10%, 99% 32%, 100% 100%, 0 100%); }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cd .lq-ey { height: 76px; margin: 0 -19px 17px; border: 0; background: none !important; z-index: -2; clip-path: polygon(2% 30%, 9% 12%, 22% 5%, 38% 0, 60% 2%, 80% 0, 93% 10%, 99% 32%, 100% 100%, 0 100%); }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cd > b { font: 400 32px/1 'LQ Atlas'; color: #f1e4c3; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cd.lq-off > b { color: #a9afbd; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-idt { font: italic 400 18px/1.1 'LQ Atlas'; color: #c3b48c; }
-#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cd em { top: 60px !important; right: -4px; min-width: 104px; padding: 10px 16px 11px; clip-path: none; background: url("leque/atlas-etiqueta-0.webp") 0 0/100% 100% !important; color: #2a1f16 !important; font: 400 17px/1 'LQ Atlas' !important; text-align: center; transform: rotate(-2deg); }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cd em { top: 60px !important; right: -4px; min-width: 0; padding: 10px 15px 11px; clip-path: none; background: url("leque/atlas-etiqueta-0.webp") 0 0/100% 100% !important; color: #2a1f16 !important; font: 400 17px/1 'LQ Atlas' !important; text-align: center; transform: rotate(-2deg); }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cd em.lq-cr { background-image: url("leque/atlas-etiqueta-1.webp") !important; color: #b4460f !important; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cd.lq-on em, #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cd em.lq-ok { color: #a8431f !important; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cd.lq-on::before { filter: drop-shadow(3px 0 0 #e8b25a) drop-shadow(-3px 0 0 #e8b25a) drop-shadow(0 3px 0 #e8b25a) drop-shadow(0 -3px 0 #e8b25a); }
-#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cd .lq-cn { border-radius: 3px; background: #ead9b0; color: #2a1f16; }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cd .lq-cn { padding-inline: 15px; border-radius: 3px; background: #ead9b0; color: #2a1f16; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-ro { gap: 8px; color: #f1e4c3; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-ro > span { font: 400 21px/1 'LQ Atlas' !important; color: #d9cba6; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-ro u { font: 400 24px/1 'LQ Atlas' !important; color: #f1e4c3; letter-spacing: -.5px; }
@@ -149,8 +149,8 @@
 /* ---- frase, janela do meio, salas, atingidos ---- */
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao { color: #ead9b0; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao :is(#lq-ac,#lq-feitos) { filter: none; }
-#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao :is(#lq-ac,#lq-feitos) span { clip-path: none; background: url("leque/atlas-cmd0.webp") 0 0/100% 100%; color: #ead9b0; padding: 13px 30px 15px; margin-left: -6px; font: 400 35px/1.05 'LQ Atlas'; }
-#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao :is(#lq-ac,#lq-feitos) .lq-q { background-image: url("leque/atlas-cmdc1.webp"); color: #2a1f16; font-size: 42px; position: relative; z-index: 1; padding: 12px 38px 14px; }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao :is(#lq-ac,#lq-feitos) span { clip-path: none; background: url("leque/atlas-cmd0.webp") 0 0/100% 100%; color: #ead9b0; padding: 13px 42px 15px; margin-left: -6px; font: 400 35px/1.05 'LQ Atlas'; }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao :is(#lq-ac,#lq-feitos) .lq-q { background-image: url("leque/atlas-cmdc1.webp"); color: #2a1f16; font-size: 42px; position: relative; z-index: 1; padding: 12px 42px 14px; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao :is(#lq-ac,#lq-feitos) .lq-d { background-image: url("leque/atlas-cmd2.webp"); }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao :is(#lq-ctr,#lq-res):before { box-shadow: none; background: url("leque/atlas-ctr.webp") 0 0/100% 100%; inset: -10px -14px -16px; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao :is(#lq-ctr,#lq-res):after { display: none; }
@@ -245,3 +245,4 @@
 #osc-root[data-lq-var="noite"][data-leque-style="constelacao"] .osc-ap button { padding-block: .16em .26em !important; }
 :is(#osc-prep, .osc-janela)[data-lq-var="noite"][data-leque-style="constelacao"][data-layout] :is(.j-topo button, .header-control) { padding: .2em !important; }
 #osc-root[data-lq-var="noite"][data-leque-style="constelacao"] .osc-z2 { max-height: calc((100vh - var(--sh-t, 0px) - var(--sh-b, 0px)) / var(--lq-s, 1) - 350px); }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao :is(#lq-ds, #lq-ok) :is(b, span) { padding-inline: 42px; }
