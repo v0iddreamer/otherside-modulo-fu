@@ -557,6 +557,27 @@ const SYSTEM = `
     assert.match((await rows(p)).join('\n'), /Matemágica.*10 PM/i);
   });
 
+  // casos cheios: várias respostas no mesmo golpe
+  const FULL = { skills: [['bone-crusher', 2, 'Quebra-Ossos'], ['heartbreaker', 1, 'Desalmado'], ['iron-forest', 1, 'Floresta de Ferro'], ['lucky-seven', 1, 'Sete da Sorte'], ['counterattack', 1, 'Contra-ataque'], ['painful-lesson', 2, 'Lição Dolorosa'], ['heart-of-darkness', 1, 'Coração da Escuridão'], ['ecdysis', 1, 'Ecdise'], ['crossfire', 1, 'Fogo Cruzado']], features: { infusions: [['inf', 'Infusões', { rank: 'basic', ipCost: 2, basicInfusions: [{ name: 'Fogo', extraDamage: 5, changedDamageType: 'fire', description: '' }] }]] }, setup: ARMS };
+  await run('cheio: acerto próprio com cinco escolhas', FULL, async (p) => {
+    await hit(p, "a.system.bonds = [{ name: foe.name, strength: 2 }]; a.system.resources.mp.value = 50; await blow(a, foe, arm(a, 'lanca', 'Lança', 'spear', 'melee'), 14); const m = game.messages.at(-1); Object.assign(m.flags.projectfu.Check, { roll: {}, primary: { result: 5 }, secondary: { result: 6 } }); Hooks.callAll('renderChatMessageHTML', m);");
+    await shot(p, 'cheio-acerto');
+    assert.equal(await p.locator('[data-res="react"]').count(), 5);
+    assert.ok(await p.evaluate(() => { const e = document.querySelector('.osc-ap'); return e.scrollHeight <= e.clientHeight + 2; }), 'o painel cortou alguma coisa');
+  });
+  await run('cheio: depois de sofrer dano, quatro respostas', FULL, async (p) => {
+    await hit(p, "arm(a, 'faca', 'Faca', 'dagger', 'melee'); window.claw = arm(foe, 'garra', 'Garra', 'brawling', 'melee'); await blow(foe, a, claw, 12); a.system.resources.hp.value = 20; await hurt(foe, a, claw);");
+    await shot(p, 'cheio-sofrido');
+    assert.equal(await p.locator('[data-res="react"]').count(), 4);
+    assert.ok(await p.evaluate(() => { const e = document.querySelector('.osc-ap'); return e.scrollHeight <= e.clientHeight + 2; }), 'o painel cortou alguma coisa');
+  });
+  await run('cheio: o mestre vê que um jogador ainda pode responder', FULL, async (p) => {
+    await hit(p, "game.users.push({ id: 'u1', active: true, isGM: false, name: 'Ana' }); a.testUserPermission = (u) => u.id === 'u1' || u.isGM; arm(a, 'arco2', 'Arco', 'bow', 'ranged'); await blow(foe, ally, arm(foe, 'arco', 'Arco', 'bow', 'ranged'), 12);");
+    await shot(p, 'cheio-mestre');
+    assert.match(await p.locator('.osc-ap-hold').innerText(), /Cain pode usar Fogo Cruzado/i);
+    assert.equal(await p.locator('[data-res="react"]').count(), 0);
+  });
+
   await lab.close();
   process.exit(failed ? 1 : 0);
 })();

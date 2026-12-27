@@ -66,7 +66,7 @@ function read(root, fields) {
  * Campo: { name, label, options: [[valor, texto, desligado]], value, multi: máximo de marcas }.
  * @returns {Promise<object | null>} null: voltou sem escolher.
  */
-export async function ask({ title, text = '', fields, preview = null, ok = 'Continuar', width = 520 }) {
+export async function ask({ title, text = '', fields, preview = null, ok = 'Continuar', cancel = 'Voltar', width = 520 }) {
   const update = (root) => {
     for (const f of fields.filter((x) => x.multi)) {
       const all = [...root.querySelectorAll(`input[name="${f.name}"]`)];
@@ -91,7 +91,7 @@ export async function ask({ title, text = '', fields, preview = null, ok = 'Cont
     },
     buttons: [
       { action: 'ok', label: ok, default: true, callback: (event, button, dialog) => read(dialog?.element ?? button.closest('dialog, .application'), fields) },
-      { action: 'cancel', label: 'Voltar', callback: () => null },
+      { action: 'cancel', label: cancel, callback: () => null },
     ],
     rejectClose: false,
   }).then((v) => (v && typeof v === 'object' ? v : null));

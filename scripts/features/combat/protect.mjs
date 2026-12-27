@@ -35,7 +35,7 @@ function guardians() {
 export function protectable(msg, user = game.user) {
   const check = checkOf(msg);
   const targets = check?.additionalData?.targets;
-  if (!targets?.length || check.fumble || !['accuracy', 'magic', 'display'].includes(check.type)) return [];
+  if (!targets?.length || check.fumble || check.additionalData.oscTrick || !['accuracy', 'magic', 'display'].includes(check.type)) return [];
   const attacker = actorAt(check.actorUuid);
   if (!attacker) return [];
   const side = friendly(attacker);

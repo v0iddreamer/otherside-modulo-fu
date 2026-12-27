@@ -17,13 +17,15 @@ import { damageDone, landed } from '../combat/hits.mjs';
 import { OWN, answers, askSpend as spendOpportunity, chance, panelHtml, spentOn } from '../combat/opportunity.mjs';
 import { applyText, groups, owner, receivers, textEffects } from '../combat/chat-effects.mjs';
 import { askApply, featureOf, featureRows, optionsHtml, ownsFeature } from '../classes/rows.mjs';
-import { offers, react } from '../classes/reactions.mjs';
+import { awaited, offers, react } from '../classes/reactions.mjs';
 import { choiceHtml, costRows, extraCosts, pay, payHtml, payerOf, settleCost } from '../combat/spend.mjs';
 import { fail } from '../../core/log.mjs';
 import { Leque } from '../leque/hud.mjs';
 import { Mover } from '../leque/mover.mjs';
 
 const TTL = 40000;
+const TTL_REPLY = 90000; // com uma resposta de classe à espera
+const unpaid = (c) => c.rows.some((r) => !r.done && (r.spend || r.feat));
 
 /** Dano antes do efeito, alvo por alvo, na ordem do chat. */
 function ordered(rows) {
@@ -44,6 +46,18 @@ function settle(rows, msgId) {
   }
   return rows;
 }
+
+/** Respostas de classe, juntas por personagem: uma vai na própria linha; duas ou mais, em botões embaixo do nome. */
+function replies(list) {
+  const by = new Map();
+  list.forEach((r, i) => by.set(r.name, [...(by.get(r.name) ?? []), [r, i]]));
+  const button = ([r, i]) => `<button type="button" class="osc-sb" data-res="react" data-i="${i}" title="${esc(r.tip)}">${esc(r.label)}</button>`;
+  return [...by].map(([name, own]) => (own.length === 1
+    ? `<div class="osc-ap-row osc-ap-reply"><span class="osc-ap-name">${esc(name.toUpperCase())}</span>${button(own[0])}</div>`
+    : `<div class="osc-ap-row osc-ap-reply"><span class="osc-ap-name">${esc(name.toUpperCase())} PODE USAR</span></div><div class="osc-ap-pick"><div>${own.map(button).join('')}</div></div>`));
+}
+/** Aviso do mestre: um jogador ainda pode mudar este golpe. */
+const hold = (list) => list.map((w) => `<p class="osc-ap-hold">Antes do dano, ${esc(w.name)} pode usar ${esc(w.labels.join(' ou ').toLowerCase().replace(/(^|\s)(\p{L})(?=\p{L}{3})/gu, (m) => m.toUpperCase()))}.</p>`).join('');
 
 export const Results = {
   root: null,
@@ -173,8 +187,8 @@ export const Results = {
     const item = itemUuid ? fromUuidSync(itemUuid) : null;
     const who = msg.speaker?.alias ?? item?.parent?.name ?? '';
     const prev = this.cur?.msgId === msg.id ? this.cur : null;
-    // outro resultado tomou o lugar: a oportunidade ainda não gasta volta depois dele
-    if (this.cur?.opp && !prev && !this._wait.includes(this.cur.msgId)) this._wait.push(this.cur.msgId);
+    // outro resultado tomou o lugar: oportunidade, custo e efeito ainda por resolver voltam depois dele
+    if (this.cur && (this.cur.opp || unpaid(this.cur)) && !prev && !this._wait.includes(this.cur.msgId)) this._wait.push(this.cur.msgId);
     this.cur = {
       msgId: msg.id,
       title: [who, item?.name].filter(Boolean).join(' → ').toUpperCase() || 'RESULTADO',
@@ -188,6 +202,7 @@ export const Results = {
       }), msg.id),
       protect,
       react,
+      awaited: awaited(msg),
       opp: opp && { ...opp, ui: prev?.opp?.ui ?? { open: false, id: '', vals: {}, sent: false } },
       item,
       actor: item?.actor?.uuid ?? ChatMessage.getSpeakerActor?.(msg.speaker)?.uuid ?? null,
@@ -367,12 +382,15 @@ export const Results = {
       if (shown) Leque._draw(); // a descrição da opção volta ao lugar
       return;
     }
-    if (!c.opp && !c.rows.some((r) => r.feat && !r.done)) this._timer = setTimeout(() => this.close(), TTL);
+    if (!c.opp && !c.rows.some((r) => r.feat && !r.done)) this._timer = setTimeout(() => this.close(), c.react?.some((r) => !r.soft) ? TTL_REPLY : TTL);
     const verdict = (result) => (result === 'hit' ? '<b class="is-hit">ACERTO</b>' : result === 'miss' ? '<b class="is-miss">ERROU</b>' : '');
     const shields = (p) => p.by.map((g) => `<button type="button" class="osc-sb" data-res="protect" data-i="${p.index}" data-by="${esc(g.uuid)}" title="${esc(`${g.name} toma o lugar de ${p.name}. O ataque passa a valer contra a defesa de ${g.name}.`)}">PROTEGER${game.user.isGM || p.by.length > 1 ? `: ${esc(g.name.toUpperCase())}` : ''}</button>`).join('');
     const shown = new Set();
+    // o golpe já entrou e só restam respostas: as linhas prontas saem, e o painel não cobre os comandos
+    const settled = !!c.react?.length && c.rows.every((r) => r.done);
     const rows = c.rows
       .map((r, i) => {
+        if (settled) return '';
         const spot = r.done ? null : c.protect?.find((p) => p.uuid === r.uuid && !shown.has(p.index));
         if (spot) shown.add(spot.index);
         const btn = r.done
@@ -388,7 +406,7 @@ export const Results = {
         return `<div class="osc-ap-row"><span class="osc-ap-name">${esc(name)}</span>${verdict(r.result)}${btn}</div>${r.pick && r.open ? this._choices(c, r, i) : ''}${r.choices?.length > 1 && !r.done ? choiceHtml(r, i) : ''}${r.feat && r.options.length > 1 && !r.done ? optionsHtml(r, i) : ''}${spot ? `<div class="osc-ap-row"><span class="osc-ap-name">NO LUGAR DE ${esc(spot.name.toUpperCase())}</span>${shields(spot)}</div>` : ''}`;
       })
       .concat((c.protect ?? []).filter((p) => !shown.has(p.index)).map((p) => `<div class="osc-ap-row"><span class="osc-ap-name">${esc(p.name.toUpperCase())}</span>${verdict(p.result)}${shields(p)}</div>`))
-      .concat((c.react ?? []).map((r, i) => `<div class="osc-ap-row"><span class="osc-ap-name">${esc(r.name.toUpperCase())}</span><button type="button" class="osc-sb" data-res="react" data-i="${i}" title="${esc(r.tip)}">${esc(r.label)}</button></div>`))
+      .concat(replies(c.react ?? []))
       .join('');
     const plainRows = c.rows.filter((r) => !r.done && (r.feat ? r.options.length === 1 : r.spend && !(r.choices?.length > 1)));
     const all = plainRows.length > 1 && plainRows.some((r) => r.feat);
@@ -397,7 +415,7 @@ export const Results = {
     // quem agiu já está em cena: aqui só o golpe, o total e o que falta aplicar
     const name = c.action || c.title.split(' → ').pop();
     el.innerHTML = `<div class="osc-ap-head"><b class="osc-ap-title">${esc(name)}</b><b class="osc-ap-total">${c.total ?? ''}</b></div>${c.crit || c.fumble ? `<p class="osc-ap-crit">${c.crit ? 'Crítico' : 'Falha crítica'}</p>` : ''}
-      <div class="osc-ap-rows">${rows}${c.opp ? panelHtml(c.opp, c.opp.ui) : ''}</div>
+      <div class="osc-ap-rows">${hold(c.awaited ?? [])}${rows}${c.opp ? panelHtml(c.opp, c.opp.ui) : ''}</div>
       <div class="osc-ap-foot">${all ? '<button type="button" class="osc-sb is-main" data-res="all">APLICAR TUDO</button>' : ''}<button type="button" class="osc-ap-link" data-res="chat">Ver no chat</button><button type="button" class="osc-ap-link" data-res="close">Fechar</button></div>`;
     if (typing) el.querySelector(`[data-opp="${typing}"]`)?.focus();
     Mover.apply();

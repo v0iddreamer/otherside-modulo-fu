@@ -55,6 +55,10 @@ function repeated(a, kind, rows, main) {
   return kind === 'damage' && !owner(a) && rows.some((r) => r.action === 'applyDamage');
 }
 
+/** Lembretes do ProjectFU que já têm botão próprio aqui (classes/reactions.mjs, classes/command.mjs): sem linha repetida. */
+const HANDLED = new Set(['bone-crusher', 'warning-shot', 'crossfire', 'high-speed', 'life-transference']);
+const handled = (a) => { const id = owner(a); return !!id && HANDLED.has(fromUuidSync(id)?.system?.fuid); };
+
 /** Links do texto como linhas do painel. */
 export function textEffects(nodes, rows, { main = null, crit = false, skip = () => false } = {}) {
   const out = new Map();
@@ -62,7 +66,7 @@ export function textEffects(nodes, rows, { main = null, crit = false, skip = () 
     for (const a of anchors(node)) {
       const kind = kindOf(a);
       const key = linkKey(a);
-      if (out.has(key) || skip(a) || repeated(a, kind, rows, main)) continue;
+      if (out.has(key) || skip(a) || handled(a) || repeated(a, kind, rows, main)) continue;
       const chance = opportunity(a);
       if (chance && !crit) continue;
       const box = a.closest('.chat-item-text');

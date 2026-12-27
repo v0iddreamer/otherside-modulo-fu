@@ -823,6 +823,7 @@ export class Stage {
     return null;
   }
 
+  static #lastFx = null;
   static #attackFx(msg) {
     if (!visibleAction(msg)) return;
     try {
@@ -832,6 +833,8 @@ export class Stage {
       if (azureActive()) return; // o Azure Fabula anima (com a ponte para heróis sem token)
       const check = msg.getFlag?.('projectfu', 'Check');
       if (!check) return;
+      if (check.id && this.#lastFx === check.id) return why('cartão refeito do mesmo teste');
+      this.#lastFx = check.id;
       const targets = check.additionalData?.targets;
       if (!Array.isArray(targets) || !targets.length) return why('mensagem sem alvos');
       const combat = FU.activeCombat();

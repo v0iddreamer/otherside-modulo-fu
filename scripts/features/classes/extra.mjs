@@ -15,7 +15,7 @@
  *   cost               { item, resource, amount }: pago ao confirmar
  *   mark               uuid do efeito que conta os usos (Aceleração)
  */
-import { MODULE_ID, esc, num } from '../../util.mjs';
+import { MODULE_ID, esc, num, streamOn, streamUserId } from '../../util.mjs';
 import { Bus, isActiveGM } from '../../core/bus.mjs';
 import { fail } from '../../core/log.mjs';
 import { attacksOf, basicAction, canAfford, costOf, isOffensive, reachOf, spellsOf, targetRule, useItem, weaponTargets } from '../../fu.mjs';
@@ -66,6 +66,16 @@ function limitOf(item, single) {
 const lastCheck = (actor, item) => Array.from(game.messages?.contents ?? game.messages ?? []).slice(-12).reverse().map(checkOf)
   .find((c) => c && c.actorUuid === actor.uuid && c.itemUuid === item.uuid) ?? null;
 
+/** Um recado curto para a mesa toda, menos a transmissão: o chat fica recolhido no combate. */
+export function tell(text) {
+  ui.notifications.info(text);
+  Bus.emit('aviso', { text });
+}
+const standing = (a) => num(a.system?.resources?.hp?.value) > 0;
+
+let turn = Promise.resolve(); // uma janela por vez, na ordem em que chegaram
+const queue = (g) => (turn = turn.then(() => act(g)).catch((err) => fail(g.name, err)));
+
 /** Abre a janela aqui e faz a ação. Devolve { item, targets, check }, ou null se a pessoa preferiu não usar. */
 export async function act(g) {
   const actor = actorAt(g.actor);
@@ -87,7 +97,7 @@ export async function act(g) {
   const aimsAt = (v) => (lone ? units : units.filter((a) => v.alvo?.includes(a.uuid)));
   const notes = [g.bonus && `+${g.bonus} no teste`, g.hrZero && 'dano sem o Resultado Alto', g.cost && `custa ${g.cost.amount} ${g.cost.resource === 'ip' ? 'PI' : 'PM'}`].filter(Boolean).join(', ');
   const got = await ask({
-    title: `${g.name}: ${actor.name}`, ok: 'Usar', width: 600, text: `${g.text ?? 'Ação livre, agora.'}${notes ? ` (${notes})` : ''}`,
+    title: `${g.name}: ${actor.name}`, ok: 'Usar', cancel: 'Não usar', width: 600, text: `${g.text ?? 'Ação livre, agora.'}${notes ? ` (${notes})` : ''}`,
     fields: [
       { name: 'com', label: 'Com o quê', value: options[0][0], options },
       !lone && units.length && { name: 'alvo', label: 'Alvo', multi: 99, value: units.length === 1 ? [units[0].uuid] : [], options: units.map((a) => [a.uuid, a.name]) },
@@ -102,8 +112,11 @@ export async function act(g) {
     },
   });
   if (!got) return null;
+  if (!game.combat?.started) return void ui.notifications.warn(`${g.name}: o conflito já acabou.`) ?? null;
   const item = find(got.com);
   const targets = item ? (limitOf(item, g.single) ? aimsAt(got) : [actor]) : [];
+  // alguém pode ter caído enquanto a janela estava aberta
+  if (targets.length && !targets.some(standing)) return void ui.notifications.warn(`${g.name}: ${targets.map((a) => a.name).join(' e ')} já caiu.`) ?? null;
   if (g.cost) {
     const skill = fromUuidSync(g.cost.item);
     await post({ actor, item: skill, targets: [], text: `<p>${esc(g.text ?? skill.name)}</p>`, cost: { resource: g.cost.resource ?? 'mp', amount: g.cost.amount }, skill: true });
@@ -122,9 +135,9 @@ export async function act(g) {
 export async function give(g) {
   const actor = actorAt(g.actor);
   if (!actor) return;
-  const players = game.users.filter((u) => u.active && !u.isGM && actor.testUserPermission(u, 'OWNER'));
+  const players = game.users.filter((u) => u.active && !u.isGM && u.id !== streamUserId() && actor.testUserPermission(u, 'OWNER'));
   const to = players.find((u) => u.character?.uuid === actor.uuid) ?? players[0] ?? game.users.activeGM ?? game.user;
-  if (to.id === game.user.id) return void await act(g).catch((err) => fail(g.name, err));
+  if (to.id === game.user.id) return void await queue(g);
   Bus.emit('extra', { to: to.id, grant: g });
   ui.notifications.info(`${g.name}: a escolha abriu para ${to.name}.`);
 }
@@ -162,7 +175,11 @@ export function afterHaste(actor, item, targets) {
 }
 
 export function initExtra() {
-  Bus.on('extra', (m) => { if (m.to === game.user.id) act(m.grant).catch((err) => fail(m.grant?.name, err)); });
+  Bus.on('extra', (m) => {
+    if (m.to === game.user.id) queue(m.grant);
+    else if (isActiveGM()) ui.notifications.info(`${actorAt(m.grant?.actor)?.name ?? 'Alguém'} está escolhendo: ${m.grant?.name}.`);
+  });
+  Bus.on('aviso', (m) => { if (!streamOn()) ui.notifications.info(String(m.text ?? '')); });
   Bus.on('haste', (m) => { if (isActiveGM()) hurry(m).catch((err) => fail('Aceleração', err)); });
   Hooks.on('projectfu.prepareCheck', (check, actor) => {
     const mods = primed.get(actor?.uuid);

@@ -16,6 +16,9 @@ Só existe uma HUD, o [Leque](LEQUE.md). `features/shell/shell.mjs` é a casca: 
 - **Janela central:** classe `.osc-z4` e `Shell.center(chave, el, aberta)`. Uma por vez; as outras esperam na fila.
 - **Nada cobre os menus do Foundry.** As bordas livres ficam em `--sh-l`, `--sh-r`, `--sh-t` e `--sh-b`.
 - **Cada papel vê o seu.** Jogador e transmissão nunca recebem no HTML o que é só do mestre (`features/leque/check.mjs` confere).
+- **Respostas de classe:** ficam no painel de resultado, nunca em janela própria. Cada jogador vê só as do personagem dele; o mestre responde por quem está sem jogador e recebe o aviso "Antes do dano, Fulano pode usar...". `features/classes/reactions.mjs` decide o que vale: antes do dano, o que muda o golpe; depois, o que depende de ter sofrido. Quem refaz o cartão do teste (`remake`) não repete animação nem tela de crítico.
+- **Ação fora do turno:** `features/classes/extra.mjs` abre a janela na tela de quem joga com o personagem, uma por vez, e nunca na da transmissão. `features/classes/command.mjs` diz quais poderes fazem isso.
+- **Lembrete do ProjectFU com botão próprio aqui** entra em `HANDLED` (`features/combat/chat-effects.mjs`), para não aparecer duas vezes.
 - **Resultado com APLICAR:** o botão aperta o mesmo botão do FU no chat. A regra continua no sistema.
 - **Cor nunca sozinha:** sempre com texto ou forma. Nada pisca parado; movimento reduzido desliga as transições.
 

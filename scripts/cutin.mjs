@@ -171,6 +171,10 @@ export class CutIn {
     if (!check || !(check.critical || check.fumble)) return;
     if (!FU.activeCombat()) return;
     if (!visibleAction(msg)) return;
+    // infusão, Desalmado e outros refazem o cartão do mesmo teste: a tela já apareceu, a menos que os dados tenham mudado
+    const shown = `check:${check.id}:${num(check.primary?.result)}+${num(check.secondary?.result)}`;
+    if (check.id && this.#seen.has(shown)) return;
+    this.#seen.add(shown);
     const actor = check.actorUuid ? fromUuidSync(check.actorUuid) : null;
     const name = (actor?.name ?? msg.speaker?.alias ?? '').toUpperCase();
     const p = num(check.primary?.result);

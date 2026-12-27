@@ -9,7 +9,7 @@ import { canAfford, targetRule, turnKey, useItem } from '../../fu.mjs';
 import { afflict } from '../forge/powers.mjs';
 import { fail } from '../../core/log.mjs';
 import { COND, alliesOf, ask, has, have, levelOf, post } from './base.mjs';
-import { act, categoryOf, give, weaponsFor } from './extra.mjs';
+import { act, categoryOf, give, tell, weaponsFor } from './extra.mjs';
 
 const NONE = { rule: 'none', max: 0 };
 const ONE = { rule: 'single', max: 1 };
@@ -28,6 +28,7 @@ async function chariot(actor) {
   if (!list.length) return;
   const got = await ask({ title: skill.name, ok: 'Escolher', text: 'Quem age logo depois de você?', fields: [{ name: 'a', label: 'Aliado que ainda não agiu', value: list[0].uuid, options: list.map((a) => [a.uuid, a.name]) }] });
   const next = got && fromUuidSync(got.a);
+  if (next) tell(`${next.name} age logo depois de ${actor.name}.`);
   if (next) await post({ actor, item: skill, targets: [next], text: `<p>${esc(next.name)} age logo depois de ${esc(actor.name)}.</p>` });
 }
 
@@ -150,6 +151,7 @@ export async function afterDismiss(actor) {
 export function initCommand() {
   Hooks.on('projectfu.events.combat', async (event) => {
     if (event.type !== 'FU.StartOfCombat') return;
+    await new Promise((done) => { setTimeout(done, 4000); }); // depois da tela de ENCONTRO
     // só o computador que começa o combate recebe este evento
     for (const c of members(game.combat).filter((x) => x.actor.type === 'character' && !outOfFight(x))) {
       try {

@@ -751,6 +751,7 @@ body.osc-limpo :is(#ui-left, #ui-right, #ui-top, #ui-bottom, #sidebar, #scene-co
 #osc-root[data-layout="leque"] .osc-ap-pick > div { display: flex; flex-wrap: wrap; gap: 8px; }
 #osc-root[data-layout="leque"] .osc-ap-pick p { margin: 0; color: var(--lq-txt2); font-size: 23px; }
 #osc-root[data-layout="leque"] .osc-ap-pick button { width: auto; }
+#osc-root[data-layout="leque"] .osc-ap-hold { margin: 0; padding: 2px 0 6px; color: var(--lq-acento); font-size: 25px; line-height: 1.2; }
 #osc-root[data-layout="leque"] .osc-ap-pick button:disabled { opacity: .6; cursor: default; }
 #osc-root[data-layout="leque"] .osc-ap-foot .osc-ap-link { padding: 4px 12px; background: none; color: var(--lq-txt2); font-size: 25px; text-decoration: underline; text-underline-offset: 4px; }
 

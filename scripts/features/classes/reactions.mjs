@@ -2,7 +2,7 @@
  * Respostas a um golpe que já está na tela: dons psíquicos, infusões, Contra-ataque, Fogo Cruzado, Imbatível e as outras. Cada uma aparece no painel
  * de resultado só para quem pode usá-la, só quando a regra deixa, e some depois de usada.
  */
-import { MODULE_ID, esc, num } from '../../util.mjs';
+import { MODULE_ID, esc, num, streamUserId } from '../../util.mjs';
 import { Bus, isActiveGM } from '../../core/bus.mjs';
 import { fail } from '../../core/log.mjs';
 import { members, outOfFight, turnKey } from '../../state/combat.mjs';
@@ -11,7 +11,7 @@ import { checkOf, damageDone, dealsDamage } from '../combat/hits.mjs';
 import { actorAt, friendly, judged, rewrite } from '../combat/protect.mjs';
 import { basicAction, costOf } from '../../fu.mjs';
 import { COND, DMG, ask, clockOf, dataOf, featuresOf, foesOf, has, have, levelOf, partyOf, plain, post } from './base.mjs';
-import { act, categoryOf, rangeOf, weaponsFor, withRoll } from './extra.mjs';
+import { act, categoryOf, rangeOf, tell, weaponsFor, withRoll } from './extra.mjs';
 import { giftCost, giftNamed, mind, shieldOf, useGift } from './esper.mjs';
 
 const own = (msg) => msg?.flags?.[MODULE_ID] ?? {};
@@ -20,9 +20,12 @@ const targetsOf = (check) => check?.additionalData?.targets ?? [];
 
 /** Heróis em cena que este usuário controla. O mestre só responde por quem está sem jogador conectado. */
 function mine(down = false) {
-  const played = (a) => game.users.some((u) => u.active && !u.isGM && a.testUserPermission(u, 'OWNER'));
-  return members(game.combat).filter((c) => (down || !outOfFight(c)) && c.actor.type === 'character' && c.actor.isOwner && !(game.user.isGM && played(c.actor))).map((c) => c.actor);
+  const camera = streamUserId();
+  const played = (a) => game.users.some((u) => u.active && !u.isGM && u.id !== camera && a.testUserPermission(u, 'OWNER'));
+  const answers = (a) => (everyone ? played(a) : a.isOwner && !(game.user.isGM && played(a)));
+  return members(game.combat).filter((c) => (down || !outOfFight(c)) && c.actor.type === 'character' && answers(c.actor)).map((c) => c.actor);
 }
+let everyone = false; // só enquanto `awaited` pergunta pelos jogadores
 
 /* ------------------------------------------------------------------ o que oferecer */
 
@@ -159,6 +162,21 @@ export function offers(msg) {
   return out;
 }
 
+/** Respostas que mudam o golpe: só valem antes de o dano entrar. */
+const BEFORE = new Set(['shield', 'crossfire', 'silence', 'mirror', 'swarm']);
+/** Para o mestre: quais jogadores ainda podem mudar este golpe. Aplicar o dano antes tira a vez deles. */
+export function awaited(msg) {
+  if (!game.user.isGM) return [];
+  everyone = true;
+  try {
+    const list = new Map();
+    for (const o of offers(msg).filter((x) => BEFORE.has(x.key))) list.set(o.name, [...(list.get(o.name) ?? []), o.label.split(/ · |:/)[0]]);
+    return [...list].map(([name, labels]) => ({ name, labels }));
+  } finally {
+    everyone = false;
+  }
+}
+
 /* ------------------------------------------------------------------ usar */
 
 const costOfVial = (item) => num(dataOf(item).ipCost) || 2;
@@ -269,7 +287,7 @@ const MORE = {
     const got = await ask({ title: skill.name, ok: 'Usar', text: `O ataque não causa dano.${two ? ' Escolha até duas opções.' : ''}`, fields: [{ name: 'o', label: 'Quem foi atingido', multi: two ? 2 : 1, value: [], options: [...states.map((s) => [s, `Fica ${COND[s]}`]), ['mp', `Perde ${loss} PM`]] }], preview: (v) => ({ html: '', ok: v.o.length > 0 }) });
     if (!got || damageDone(msg.id).size) return false;
     const targets = targetsOf(check).filter((t) => t.result === 'hit').map((t) => actorAt(t.uuid)).filter(Boolean);
-    await modify(check, (c) => { delete c.additionalData.damage; });
+    await modify(check, (c) => { delete c.additionalData.damage; c.additionalData.oscTrick = true; });
     await post({ actor, item: skill, targets, skill: true, text: got.o.map((o) => (o === 'mp' ? `<p>Cada alvo perde: @LOSS[${loss} mp]</p>` : `<p>Cada alvo sofre: @EFFECT[${o}]</p>`)).join('') });
     return finish(pick);
   },
@@ -291,6 +309,7 @@ const MORE = {
     ] });
     if (!got || damageDone(msg.id).size) return false;
     await modify(check, (c, C) => { C.configure(c).modifyDamage((d) => { d.addMultiplier(skill.name, 0.5); return d; }); c.additionalData.oscForest = true; });
+    tell(`Até o próximo turno de ${actor.name}, ${actorAt(got.a).name} paga 10 PM para usar ${got.k}.`);
     await post({ actor, item: skill, targets: [actorAt(got.a)], skill: true, cost: { resource: 'mp', amount: 20 }, text: `<p>Até o seu próximo turno, ${esc(actorAt(got.a).name)} paga 10 PM para usar ${got.k}.</p>` });
     return finish(pick);
   },

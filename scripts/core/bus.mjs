@@ -15,6 +15,7 @@
  *   feat         aplicar o efeito de uma característica de classe (features/classes/rows.mjs)
  *   react        dom ou outra resposta a um golpe (features/classes/reactions.mjs)
  *   extra        ação livre fora do turno, na tela de quem joga com o personagem (features/classes/extra.mjs)
+ *   aviso        recado curto para a mesa toda (features/classes/extra.mjs)
  *   haste        marcar quem recebeu Aceleração (features/classes/extra.mjs)
  *   ilreq        pedido de jogador no Interlúdio (features/interlude)
  *   inilead      um jogador se oferece para liderar a Iniciativa (features/combat/initiative.mjs)
