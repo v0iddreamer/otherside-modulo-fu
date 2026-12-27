@@ -4,7 +4,7 @@ A HUD do módulo. Criaturas no alto à esquerda, grupo embaixo à esquerda, retr
 
 ## Estilos
 
-Em Aparência, o mestre escolhe para toda a mesa: Pinceladas (tinta seca, nanquim, aquarela, giz ou spray), Pixel, Olhar, Colagem e Constelação, com onze paletas prontas e uma própria. Cada estilo tem variações de material:
+Em Aparência, o mestre escolhe para toda a mesa e cada jogador pode trocar só na própria tela (veja Visual de cada jogador): Pinceladas (tinta seca, nanquim, aquarela, giz ou spray), Pixel, Olhar, Colagem e Constelação, com onze paletas prontas e uma própria. Cada estilo tem variações de material:
 
 - Pinceladas, textura: tinta seca, nanquim, aquarela, giz, spray.
 - Pixel: 16 bits, janela de RPG, portátil, terminal, painel de estação.
@@ -13,6 +13,10 @@ Em Aparência, o mestre escolhe para toda a mesa: Pinceladas (tinta seca, nanqui
 - Constelação, céu: noite, aurora, eclipse, carta antiga, vila na névoa.
 
 A variação vai em `data-lq-var` e mora em `styles/leque-variacoes.css`; os tons de cada paleta saem de `tones()` em `layout.mjs`. As combinações prontas são a lista `SETS` do mesmo arquivo. Variação nova: opção em `layout.mjs`, bloco no CSS e conferência em `verify-leque.cjs`. PV rosa, PM azul e Crise laranja são iguais em todas as paletas; as ferramentas do mestre seguem a paleta da mesa.
+
+## Visual de cada jogador
+
+O botão da paleta, na borda direita, abre a Aparência do jogador: **Igual à mesa** ou **Meu visual**, com as mesmas opções do mestre. A escolha fica em `visualProprio`, setting de escopo `user`: vai na conta do jogador, não no navegador. `read()` em `layout.mjs` é a única porta: devolve o visual próprio para jogador e sempre o da mesa para o mestre e para a live, mesmo que haja um gravado. Os retratos do OBS saem do computador do mestre, então seguem a mesa. A cor de cada herói continua igual em todas as telas.
 
 ## Onde está o código
 

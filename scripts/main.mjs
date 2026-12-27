@@ -1,5 +1,6 @@
 import { registerPortraits, initPortraits } from './features/obs/portraits.mjs';
 import { dressAll } from './features/leque/janela.mjs';
+import { lookKey } from './features/leque/layout.mjs';
 import { registerMeter } from './perf.mjs';
 import { registerVisual } from './features/forge/visual-ui.mjs';
 import { NpcGen } from './features/npcs/npc-gen.mjs';
@@ -47,7 +48,7 @@ Hooks.once('init', () => {
   registerMeter();
   let view='';
   registerSettings(() => {
-    const key=['enabled','streamMode','lequeStyle','lequeTexture','lequePixel','lequeOlhar','lequeColagem','lequeConstelacao','lequePalette','lequeColors'].map(setting).join('|');
+    const key=[setting('enabled'),setting('streamMode'),lookKey()].join('|');
     if(game.ready && view!==key){
       view=key;
       Explore.refresh(true);

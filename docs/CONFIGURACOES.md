@@ -33,7 +33,7 @@ Gerado com `node tools/settings-inventory.mjs`. A leitura direta mostra onde com
 | `attackSpeed` | Local | Preferências · Velocidade dos ataques (%) | `settings.mjs` |
 | `reduceFx` | Local | Preferências · Reduzir efeitos | `features/leque/hud.mjs`, `personal.mjs`, `settings.mjs`, `stage.mjs` |
 | `showCutIns` | Local | Preferências · Mostrar cut-ins | `cutin.mjs`, `personal.mjs` |
-| `streamMode` | Local | Transmissão · Modo transmissão | `util.mjs` |
+| `streamMode` | Local | Transmissão · Modo transmissão | `main.mjs`, `util.mjs` |
 | `streamFollowsGm` | Mesa | Transmissão · Usar estilo do mestre | `features/leque/mover.mjs`, `personal.mjs` |
 | `debug` | Local | Diagnóstico · Modo depuração | `core/log.mjs` |
 | `exploreOn` | Mesa | Exploração · Mapa de região | `explore.mjs` |
@@ -42,7 +42,7 @@ Gerado com `node tools/settings-inventory.mjs`. A leitura direta mostra onde com
 | `streamView` | Mesa | Transmissão · Câmera | `broadcast.mjs` |
 | `streamVolume` | Mesa | Transmissão · Volume | `sfx.mjs` |
 
-## 28 registros internos
+## 29 registros internos
 
 | Chave | Escopo | Função | Leituras em scripts/ |
 |---|---|---|---|
@@ -55,8 +55,9 @@ Gerado com `node tools/settings-inventory.mjs`. A leitura direta mostra onde com
 | `lequePalette` | Mesa | Paleta | Rever acesso indireto |
 | `lequeRing` | Mesa | Borda dos status | Rever acesso indireto |
 | `lequeRingFx` | Mesa | Efeito da borda | Rever acesso indireto |
-| `lequeRingColor` | Mesa | Interno | `features/leque/layout.mjs` |
-| `lequeColors` | Mesa | Interno | `features/leque/layout.mjs` |
+| `lequeRingColor` | Mesa | Interno | Rever acesso indireto |
+| `lequeColors` | Mesa | Interno | Rever acesso indireto |
+| `visualProprio` | Jogador | Interno | `features/leque/layout.mjs` |
 | `forjaPalavras` | Mesa | Interno | `features/forge/ui.mjs` |
 | `staging` | Mesa | Interno | `battle-bg.mjs`, `explore.mjs`, `features/encounters/session.mjs`, `features/forge/roster.mjs`, `staging.mjs` |
 | `personal` | Local | Interno | `personal.mjs` |

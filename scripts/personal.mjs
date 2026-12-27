@@ -1,11 +1,12 @@
 /**
  * O que cada pessoa escolhe para a própria tela: tamanho, sons, menos movimento e o que esconder no combate.
- * Fica salvo só neste computador (setting client 'personal'). O mestre também escolhe aqui o visual da mesa toda.
+ * Fica salvo só neste computador (setting client 'personal'). O mestre também escolhe aqui o visual da mesa toda;
+ * o jogador pode trocar esse visual só na tela dele (setting 'visualProprio').
  * Painel: AJUSTES, APARÊNCIA, com prévia ao vivo; SALVAR grava, CANCELAR volta como estava.
  */
 import { clearSample, lequeForm, lequePick } from './features/leque/layout.mjs';
 import { dress, movable } from './features/leque/janela.mjs';
-import { MODULE_ID, esc, setting, isStreamUser } from './util.mjs';
+import { MODULE_ID, esc, setting, isStreamUser, streamOn } from './util.mjs';
 import { isActiveGM } from './core/bus.mjs';
 import { quiet } from './core/log.mjs';
 
@@ -79,7 +80,7 @@ export function registerAppearance(refresh) {
   }
   game.settings.registerMenu(MODULE_ID, 'appearance', {
     name: 'Aparência da HUD', label: 'Personalizar', icon: 'fa-solid fa-palette',
-    hint: 'Tamanho, sons e o que esconder nesta tela. O mestre também escolhe o estilo e as cores da mesa.',
+    hint: 'Tamanho, sons e o que esconder nesta tela. O mestre escolhe o estilo e as cores da mesa; cada jogador pode ter os seus, só na tela dele.',
     type: AppearanceMenu, restricted: false
   });
 }
@@ -97,10 +98,10 @@ export function openPersonalize(refresh) {
   const table = game.user.isGM && !isStreamUser();
   const slider = (attr, key, label, min, max, value) => `<label><span>${label} <em data-out="${key}">${value}%</em></span><input type="range" min="${min}" max="${max}" step="5" data-${attr}="${key}" value="${value}"></label>`;
   const check = (attr, key, label, on) => `<label class="osc-pz-chk"><input type="checkbox" data-${attr}="${key}"${on ? ' checked' : ''}> ${esc(label)}</label>`;
-  /** A cor, a letra e a moldura são da mesa: na parte de cada tela ficam só as opções pessoais. */
+  /** A live não escolhe visual: ela mostra o da mesa. */
   const html = () => `<header class="j-topo"><h1>Aparência</h1><button type="button" data-a="cancel" aria-label="Fechar">✕</button></header>
     <div class="j-corpo"><div class="j-colunas">
-      ${table ? `<section><h3>Mesa toda</h3><small>A prévia aparece só para você. Salvar muda para todos.</small>${lequeForm()}</section>` : ''}
+      ${table ? `<section><h3>Mesa toda</h3><small>A prévia aparece só para você. Salvar muda para todos.</small>${lequeForm()}</section>` : streamOn() ? '' : `<section><h3>Meu visual</h3><small>Muda só a sua tela. O mestre, os outros jogadores e a live continuam com o da mesa.</small>${lequeForm()}</section>`}
       <section><h3>Só nesta tela</h3>
         ${slider('s', 'uiScale', 'Tamanho da HUD', 70, 115, Math.min(115, preview.s.uiScale))}
         ${slider('fx', 'sfxVolume', 'Volume dos sons', 0, 100, fx.sfxVolume)}
@@ -159,6 +160,7 @@ export function openPersonalize(refresh) {
       Object.assign(p, preview.p);
       preview.p = p;
       draw();
+      el.querySelector('[name=visualDono][value=mesa]')?.click();
       return refresh();
     }
     if (a === 'save') {

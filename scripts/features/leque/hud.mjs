@@ -86,6 +86,8 @@ export function line(o) {
 /** Marcadores de um relógio. */
 export const clock = (filled, size) => `<div class="lq-pp">${Array.from({ length: size }, (_, i) => `<i${i < filled ? ' class="lq-ch"' : ''}></i>`).join('')}</div>`;
 
+/** Paleta de pintor, no botão que abre a Aparência do jogador. */
+const PALETTE = 'M12 2C6 2 1 6.500 1 12s5 10 11 10c2 0 2.500-1.500 2-3-.6-1.800.6-3 2.500-3H19c2.500 0 4-1.700 4-4 0-5.500-5-10-11-10zM6 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM10 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM16 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z';
 /** PI e PF: pontos que se contam e gastam um a um, por isso símbolo e número no lugar da barra. */
 const POINTS = {
   pi: 'M8 1h8v3h-1v5l6 10a3 3 0 0 1-3 4H6a3 3 0 0 1-3-4L9 9V4H8zM10 13l-3 5h10l-3-5z',
@@ -373,7 +375,8 @@ export const Leque = {
     this._okBesideGroup();
     const tab = gm && v.tools !== false ? `<div data-lq="mesa" role="button" tabindex="0" title="${this.toolsOpen ? 'Guardar as' : 'Abrir as'} ferramentas da mesa">${this.toolsOpen ? 'MESTRE ✕' : 'MESTRE'}</div>${this.toolsOpen && !Mover.on ? '<div class="lq-mover" data-lq="mover" role="button" tabindex="0" title="Arrastar as peças da sua tela">MOVER MENUS</div>' : ''}` : '';
     this._set('aba', tab);
-    this._set('gav', this.canHide ? `<div data-lq="bars" role="button" tabindex="0" title="${this.barsOpen ? 'Guardar' : 'Mostrar'} as barras e o chat do Foundry" aria-label="Barras do Foundry">${this.barsOpen ? '›' : '‹'}</div>` : '');
+    const look = gm || streamOn() ? '' : `<div class="lq-visual" data-act="personal" role="button" tabindex="0" title="Aparência: estilo e cores da sua tela" aria-label="Aparência"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="${PALETTE}"/></svg></div>`;
+    this._set('gav', look + (this.canHide ? `<div data-lq="bars" role="button" tabindex="0" title="${this.barsOpen ? 'Guardar' : 'Mostrar'} as barras e o chat do Foundry" aria-label="Barras do Foundry">${this.barsOpen ? '›' : '‹'}</div>` : ''));
     this.host.dataset.lqClassico = v.classic ? '1' : '0';
     if (!v.more) this.full = false;
     this._setFan(fan);

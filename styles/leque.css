@@ -676,6 +676,8 @@
 .lq-tm #lq-aba > div { font-family: var(--lq-ft); font-size: 32px; }
 #lq-gav { position: absolute; right: 0; top: 40%; z-index: 7; }
 #lq-gav > div { padding: 22px 7px 26px 10px; background: var(--lq-k); color: #fff; font: 40px/.7 'OSC Chakra'; opacity: .55; }
+#lq-gav > .lq-visual { margin-bottom: 8px; padding: 9px 7px 9px 10px; line-height: 0; }
+#lq-gav .lq-visual svg { width: 26px; height: 26px; }
 #lq-gav > div:hover, #lq-gav > div:focus-visible { opacity: 1; }
 
 /* centro, salas e dinheiro */

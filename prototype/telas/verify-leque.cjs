@@ -401,6 +401,39 @@ async function main(){
     await p.waitForTimeout(150);
     assert.deepEqual(await look(),before);
   });
+  run('o jogador escolhe o próprio visual e volta ao da mesa',{role:'jogador'},async p=>{
+    const look=async()=>(await p.waitForTimeout(80),p.evaluate(()=>{const r=document.querySelector('#osc-root');return [r.dataset.lequeStyle,r.dataset.lqVar??'',r.style.getPropertyValue('--lq-p')].join()}));
+    const open=async()=>{await p.click('.lq-visual');await p.waitForSelector('.osc-pz')};
+    const mesaLook=await look();
+    await open();
+    assert.equal(await p.isChecked('[name=visualDono][value=mesa]'),true);
+    await p.locator('[data-pronta]').nth(5).click();
+    assert.equal(await p.isChecked('[name=visualDono][value=meu]'),true);
+    const mine=await look();
+    assert.notEqual(mine,mesaLook);
+    assert.deepEqual(await broken(p,'.osc-pz'),[]);
+    await p.click('.osc-pz [data-a=save]');
+    await p.waitForFunction(()=>config.visualProprio?.lequeStyle==='pixel');
+    assert.equal(await look(),mine);
+    assert.equal(await p.evaluate(()=>config.lequeStyle),'pinceladas','o jogador mexeu na mesa');
+    await p.evaluate(()=>{config.lequeStyle='colagem';mesa.Stage.refresh()});
+    assert.equal(await look(),mine,'a troca do mestre passou por cima');
+    await open();
+    await p.locator('.lq-dono .j-op').first().click();
+    assert.match(await look(),/^colagem/);
+    await p.locator('.lq-dono .j-op').last().click();
+    assert.equal(await look(),mine,'ir à mesa e voltar perdeu a escolha');
+    await p.locator('.lq-dono .j-op').first().click();
+    await p.click('.osc-pz [data-a=save]');
+    await p.waitForFunction(()=>config.visualProprio&&!Object.keys(config.visualProprio).length);
+    assert.match(await look(),/^colagem/);
+  });
+  for(const role of ['mestre','transmissao'])run(`visual do jogador não chega: ${role}`,{role},async p=>{
+    const look=async()=>(await p.waitForTimeout(80),p.evaluate(()=>document.querySelector('#osc-root').dataset.lequeStyle));
+    await p.evaluate(()=>{config.visualProprio={lequeStyle:'pixel',lequePixel:'terminal',lequePalette:'mata'};mesa.Stage.refresh()});
+    assert.equal(await look(),'pinceladas');
+    assert.equal(await p.locator('.lq-visual').count(),0);
+  });
   run('menus do Foundry por cima do módulo',{role:'mestre',sidebar:348},async p=>{
     await p.evaluate(()=>document.querySelector('[data-lq=bars]').click());
     await p.waitForTimeout(200);
