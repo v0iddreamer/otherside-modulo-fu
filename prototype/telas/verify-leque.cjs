@@ -429,6 +429,29 @@ async function main(){
     const [w,s]=await p.evaluate(()=>['.osc-pz','#sidebar'].map(x=>{const b=document.querySelector(x).getBoundingClientRect();return [b.left,b.right]}));
     assert.ok(w[0]>=0&&w[1]<=s[0]+1,`${w} contra ${s}`);
   });
+  run('tamanho da criatura no Preparar combate',{role:'mestre',foes:'grupo'},async p=>{
+    await p.evaluate(async()=>{
+      const st=await import('/scripts/staging.mjs');
+      CONFIG.Combat={documentClass:class{startCombat(){}}};
+      canvas.grid={size:120};canvas.scene={id:'s',grid:{size:120},getFlag:()=>null};
+      mesa.combat.scene=canvas.scene;
+      game.combats={get:()=>mesa.combat,[Symbol.iterator]:()=>[mesa.combat][Symbol.iterator]()};
+      for(const c of mesa.combat.combatants)if(c.token)Object.assign(c.token,{x:500,y:500,width:1,height:1,texture:{src:c.actor.img},
+        update:async function(d){await new Promise(r=>setTimeout(r,30));Object.assign(this,d);Hooks.callAll('updateToken',this,d)}});
+      config.staging={scene:'s',combat:'test'};
+      st.initStaging();
+      st.renderPreparation();
+    });
+    const card=p.locator('#osc-prep [data-foe]').first();
+    for(let i=0;i<4;i++)await card.locator('[data-size="1"]').click();
+    await p.waitForFunction(()=>document.querySelector('#osc-prep output').textContent==='3');
+    await p.click('[data-do=fold]');
+    await card.locator('[data-size="-1"]').click();
+    await p.waitForFunction(()=>document.querySelector('#osc-prep output').textContent==='2,5');
+    assert.equal(await card.locator('[data-flip]').isVisible(),false);
+    const foes=await p.evaluate(()=>mesa.combat.combatants.filter(c=>c.token).map(c=>[c.token.width,c.token.x,c.token.y]));
+    assert.deepEqual(foes,[[2.5,410,320],[1,500,500],[1,500,500]],'só a criatura escolhida, com os pés no lugar');
+  });
   run('liberar combate com pergunta do sistema na frente',{role:'mestre',foes:'grupo',texture:'giz'},async p=>{
     await mesa.dialogs(p);
     await p.evaluate(async()=>{

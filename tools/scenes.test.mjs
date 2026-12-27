@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Explore } from '../scripts/explore.mjs';
 import { Interlude } from '../scripts/features/interlude/interlude.mjs';
-import { formation, stageScene, fillEncounterHP } from '../scripts/scenes.mjs';
+import { formation, resized, stageScene, fillEncounterHP } from '../scripts/scenes.mjs';
 import { MODULE_ID } from '../scripts/util.mjs';
 import { attackRate } from '../scripts/settings.mjs';
 
@@ -100,4 +100,18 @@ test('Piso de batalha ancora os pés na área útil, respeitando tamanhos e marg
     if(n>1) assert.equal(feet[0],feet[1]);
   }
   assert.deepEqual(formation(r,0,2,100,{},100,{mode:'off'}),formation(r,0,2,100));
+});
+
+test('Tamanho da criatura: meio quadrado por passo, com os pés no lugar', () => {
+  const t={x:300,y:400,width:1,height:1};
+  const feet=o=>[o.x+o.width*60,o.y+o.height*120];
+  const up=resized(t,1,120);
+  assert.deepEqual(up,{width:1.5,height:1.5,x:270,y:340});
+  assert.deepEqual(feet(up),feet(t));
+  assert.deepEqual(resized(up,-1,120),{width:1,height:1,x:300,y:400});
+  // quem não é quadrado cresce nos dois lados
+  assert.deepEqual(resized({x:0,y:0,width:2,height:4},2,100),{width:2.5,height:5,x:-25,y:-100});
+  assert.equal(resized({...t,width:.5,height:.5},-1,120),null);
+  assert.equal(resized({...t,width:9,height:9},1,120),null);
+  assert.equal(resized({...t,width:12,height:12},1,120),null,'maior que o limite não encolhe ao aumentar');
 });
