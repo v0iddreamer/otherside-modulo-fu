@@ -16,7 +16,7 @@ import { protectable, askProtect } from '../combat/protect.mjs';
 import { damageDone, landed } from '../combat/hits.mjs';
 import { OWN, answers, askSpend as spendOpportunity, chance, panelHtml, spentOn } from '../combat/opportunity.mjs';
 import { applyText, groups, receivers, textEffects } from '../combat/chat-effects.mjs';
-import { pay, payHtml, payerOf, settleCost } from '../combat/spend.mjs';
+import { choiceHtml, costRows, pay, payerOf, settleCost } from '../combat/spend.mjs';
 import { fail } from '../../core/log.mjs';
 import { Leque } from '../leque/hud.mjs';
 import { Mover } from '../leque/mover.mjs';
@@ -69,7 +69,6 @@ export const Results = {
       }
     });
     el.addEventListener('input', (ev) => {
-      if (ev.target.dataset?.pay && this.cur?.pay) this.cur.pay.amount = ev.target.value;
       const key = ev.target.dataset?.opp;
       if (key && this.cur?.opp) this.cur.opp.ui.vals[key] = ev.target.value;
     });
@@ -122,11 +121,12 @@ export const Results = {
     const { rows: all, allMiss } = FU.chatTargetActions(msg.id);
     const rows = all.filter((r) => !r.spend || fromUuidSync(r.payer ?? '')?.isOwner);
     const main = msg.getFlag?.('projectfu', 'Item') ?? null;
+    const item = main ? fromUuidSync(main) : null;
     const crit = !!msg.getFlag?.('projectfu', 'Check')?.critical;
     // gasta com outra coisa, a oportunidade do feitiço não vale mais
     const gone = spentOn(msg) && spentOn(msg) !== OWN;
     const extra = allMiss ? [] : textEffects(FU.chatNodes(msg.id), rows, { main, crit }).filter((r) => !(r.chance && gone));
-    return { rows: [...rows, ...extra], allMiss };
+    return { rows: costRows([...rows, ...extra], payerOf(msg, item), item), allMiss };
   },
 
   _read(msg, late = false) {
@@ -170,8 +170,6 @@ export const Results = {
       }), msg.id),
       protect,
       opp: opp && { ...opp, ui: prev?.opp?.ui ?? { open: false, id: '', vals: {}, sent: false } },
-      payer: mine && !rows.some((r) => r.spend) ? payerOf(msg, item) : null,
-      pay: prev?.pay ?? { open: false, amount: 10, sent: [] },
       item,
       actor: item?.actor?.uuid ?? ChatMessage.getSpeakerActor?.(msg.speaker)?.uuid ?? null,
       targets: (check?.additionalData?.targets ?? []).map((t) => t.uuid),
@@ -192,11 +190,6 @@ export const Results = {
       return;
     }
     if (b.dataset.res.startsWith('opp')) return this._opportunity(c, b);
-    if (b.dataset.res === 'pay') {
-      c.pay.open = !c.pay.open;
-      return this.render();
-    }
-    if (b.dataset.res === 'pay-go') return this._pay(c, b.dataset.k);
     const i = Number(b.dataset.i);
     if (b.dataset.res === 'protect') {
       const spot = c.protect.find((p) => p.index === i);
@@ -208,6 +201,7 @@ export const Results = {
     }
     const r = c.rows[i];
     if (!r || r.done || waits(c.rows, r)) return;
+    if (r.choices) return b.dataset.res === 'pay' && this._pay(c, r, Number(b.dataset.n));
     if (r.pick && b.dataset.res === 'apply') {
       r.open = !r.open;
       return this.render();
@@ -230,18 +224,22 @@ export const Results = {
     this.render();
   },
 
-  async _pay(c, kind) {
-    if (c.pay.busy) return; // um clique só
-    c.pay.busy = true;
+  async _pay(c, r, amount) {
+    if (c.paying) return; // um clique só
+    c.paying = true;
+    let spent = false;
     try {
-      const spent = await pay(c.payer, kind, c.pay.amount, c.item);
-      if (spent) Object.assign(c.pay, { open: false, sent: [...c.pay.sent, spent] });
+      spent = await pay(r, amount, c.item);
     } catch (err) {
       fail('gastar recurso', err);
     } finally {
-      c.pay.busy = false;
+      c.paying = false;
     }
-    if (this.cur?.msgId === c.msgId) this.render();
+    // o painel pode ter sido relido enquanto o sistema gastava
+    const row = this.cur?.msgId === c.msgId && this.cur.rows.find((x) => x.key === r.key);
+    if (!spent || !row) return;
+    row.done = true;
+    this._next();
   },
 
   _opportunity({ msgId, opp }, { dataset: { res, k, v } }) {
@@ -315,20 +313,21 @@ export const Results = {
           ? '<span class="osc-ap-done">✓ ENVIADO</span>'
           : waits(c.rows, r)
           ? `<span class="osc-ap-wait" title="O efeito entra depois do dano, em quem o recebeu">${esc(r.label)}: APÓS O DANO</span>`
+          : r.choices
+          ? ''
           : `<button type="button" class="osc-sb is-main" data-res="apply" data-i="${i}" ${r.pick ? `aria-expanded="${!!r.open}" ` : ''}title="${esc(String(r.tip ?? '').replace(/<br\s*\/?\s*>/gi, '\n'))}${r.action === 'applyDamage' ? ' · Shift: ignora resistências' : ''}">${esc(r.label)}</button>`;
         const name = r.pick && !r.name ? 'QUEM RECEBE?' : r.name.toUpperCase();
-        return `<div class="osc-ap-row"><span class="osc-ap-name">${esc(name)}</span>${verdict(r.result)}${btn}</div>${r.pick && r.open ? this._choices(c, r, i) : ''}${spot ? `<div class="osc-ap-row"><span class="osc-ap-name">NO LUGAR DE ${esc(spot.name.toUpperCase())}</span>${shields(spot)}</div>` : ''}`;
+        return `<div class="osc-ap-row"><span class="osc-ap-name">${esc(name)}</span>${verdict(r.result)}${btn}</div>${r.pick && r.open ? this._choices(c, r, i) : ''}${r.choices && !r.done ? choiceHtml(r, i) : ''}${spot ? `<div class="osc-ap-row"><span class="osc-ap-name">NO LUGAR DE ${esc(spot.name.toUpperCase())}</span>${shields(spot)}</div>` : ''}`;
       })
       .concat((c.protect ?? []).filter((p) => !shown.has(p.index)).map((p) => `<div class="osc-ap-row"><span class="osc-ap-name">${esc(p.name.toUpperCase())}</span>${verdict(p.result)}${shields(p)}</div>`))
-      .concat((c.pay?.sent ?? []).map((t) => `<div class="osc-ap-row"><span class="osc-ap-name">GASTOU ${t}</span><span class="osc-ap-done">✓ ENVIADO</span></div>`))
-      .join('') + (c.payer && c.pay?.open ? payHtml(c.payer, c.pay) : '');
+      .join('');
     el.hidden = false;
     const typing = el.contains(document.activeElement) ? document.activeElement.dataset.opp : null;
     // quem agiu já está em cena: aqui só o golpe, o total e o que falta aplicar
     const name = c.action || c.title.split(' → ').pop();
     el.innerHTML = `<div class="osc-ap-head"><b class="osc-ap-title">${esc(name)}</b><b class="osc-ap-total">${c.total ?? ''}</b></div>${c.crit || c.fumble ? `<p class="osc-ap-crit">${c.crit ? 'Crítico' : 'Falha crítica'}</p>` : ''}
       <div class="osc-ap-rows">${rows}${c.opp ? panelHtml(c.opp, c.opp.ui) : ''}</div>
-      <div class="osc-ap-foot">${c.payer ? `<button type="button" class="osc-ap-link" data-res="pay" aria-expanded="${c.pay.open}">Gastar recurso</button>` : ''}<button type="button" class="osc-ap-link" data-res="chat">Ver no chat</button><button type="button" class="osc-ap-link" data-res="close">Fechar</button></div>`;
+      <div class="osc-ap-foot"><button type="button" class="osc-ap-link" data-res="chat">Ver no chat</button><button type="button" class="osc-ap-link" data-res="close">Fechar</button></div>`;
     if (typing) el.querySelector(`[data-opp="${typing}"]`)?.focus();
     Mover.apply();
     Leque._draw();

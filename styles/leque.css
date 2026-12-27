@@ -928,6 +928,5 @@ body.osc-leque-aberto :is(#chat-notifications, .chat-notifications) { translate:
 #osc-root[data-layout="leque"] .osc-op .osc-ap-name { color: var(--lq-acento); }
 #osc-root[data-layout="leque"] .osc-ap-pick .osc-op-text { color: var(--lq-txt); font-size: 25px; }
 #osc-root[data-layout="leque"] .osc-op-ask { display: grid; gap: 6px; color: var(--lq-txt2); font-size: 23px; }
-#osc-root[data-layout="leque"] :is(.osc-op-ask, .osc-pay) input { box-sizing: border-box; width: 100%; height: auto; min-height: 46px; padding: 5px 12px; border: 3px solid var(--lq-txt2); border-radius: var(--lq-raio); background: var(--lq-sup2); color: var(--lq-txt); font: 400 26px/1.1 var(--lq-fx); }
+#osc-root[data-layout="leque"] .osc-op-ask input { box-sizing: border-box; width: 100%; height: auto; min-height: 46px; padding: 5px 12px; border: 3px solid var(--lq-txt2); border-radius: var(--lq-raio); background: var(--lq-sup2); color: var(--lq-txt); font: 400 26px/1.1 var(--lq-fx); }
 #osc-root[data-layout="leque"] .osc-op-done { align-items: center; }
-#osc-root[data-layout="leque"] .osc-pay input { width: 110px; text-align: center; }

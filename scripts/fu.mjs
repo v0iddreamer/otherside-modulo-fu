@@ -554,7 +554,7 @@ export function chatTargetActions(msgId) {
       const label = a.textContent.trim().replace(/\s+/g, ' ') || CHAT_TARGET_ACTIONS[action] || tip || action;
       const name = uuid ? (doc?.actor ?? doc)?.name ?? target?.textContent?.trim()?.split('\n')[0] ?? 'Alvo'
         : spend ? 'Custo' : '';
-      out.push({ key, n, action, uuid, label, tip, name, spend, payer: a.dataset.actor, resource: a.dataset.resource, own: !!own, effectId, fields:a.dataset.fields,
+      out.push({ key, n, action, uuid, label, tip, name, spend, payer: a.dataset.actor, resource: a.dataset.resource, amount: num(a.dataset.amount), own: !!own, effectId, fields:a.dataset.fields,
         result: target?.classList.contains('hit') ? 'hit' : null });
     }
   }

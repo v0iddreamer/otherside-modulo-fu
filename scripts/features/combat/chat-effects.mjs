@@ -64,7 +64,7 @@ export function textEffects(nodes, rows, { main = null, crit = false } = {}) {
       const box = a.closest('.chat-item-text');
       const words = pt(clean(a.textContent));
       out.set(key, {
-        key, pick: true, link: true, chance, kind, status: a.dataset.status ?? null,
+        key, pick: true, link: true, chance, kind, status: a.dataset.status ?? null, resource: a.dataset.type,
         label: VERB[kind] + words,
         name: chance ? 'Oportunidade' : clean(box?.closest('fieldset')?.querySelector('legend')?.textContent),
         note: box ? pt(clean(box.textContent)) : '',
