@@ -28,7 +28,12 @@ Estilos: `styles/otherside.css` tem a base comum (medidas, fontes, palco, janela
 ## Viagem, arena e retomada
 
 - `rules/table.mjs` concentra as contas, sem gravar nada: Crise, nível do grupo, ameaça, dano de perigo e EXP.
-- `explore.mjs` guarda o estado do mapa. `features/travel-events/journey.mjs` reúne voto, movimento, teste e chegada. `explore-travel.mjs` traz terreno, transporte e modificadores.
+- `explore.mjs` guarda o estado do mapa, os lugares, a masmorra e a proposta de combate. A viagem mora em `features/viagem/`:
+  - `regras.mjs`: caminho, dias, voto, guia, sorteio, névoa e conversão de mapas antigos. Só contas, com teste em `tools/viagem.test.mjs`. As decisões da mesa que podem mudar ficam em `MESA`, no alto do arquivo.
+  - `viagem.mjs`: a jornada em etapas (escolha, dia, sorte, cena, noite, achado ou sugestão, chegada). Toda tela pede por `vj`; só o mestre responsável grava, uma coisa por vez.
+  - `vista.mjs`: o que cada papel vê em cada etapa. `mapa.mjs` e `nevoa.mjs`: o mapa, a estrada, as placas e a névoa de cada tema. `preparo.mjs`: janelas do mestre. `teste.mjs`: testes do sistema. `encontros.mjs`: textos nossos.
+  - O que está escondido, os três encontros da vez e a pilha ficam no diário do mapa, só do mestre. A cena do mapa guarda apenas o que os jogadores podem ver.
+- `explore-travel.mjs` traz terreno, ameaça, transporte e modificadores dos heróis.
 - `features/encounters/encounter.mjs` compõe o encontro. `session.mjs` reserva o evento, prepara a arena, confirma ou cancela e limpa as cópias no retorno. O que está reservado fica no diário do mestre.
 - `features/interlude/operations.mjs` registra cobranças, descanso e EXP. Uma retomada compara os saldos gravados com a situação atual antes de repetir uma escrita.
 - `core/bus.mjs` recebe os eventos do módulo. Operações compartilhadas conferem o mestre ativo.

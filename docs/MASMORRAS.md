@@ -3,11 +3,11 @@
 Regras: Livro Básico p.110 (três estilos), p.111 (relógios de perigo), p.258–263 (funções, preparo, arquivo de masmorras), p.264 (recompensas).
 
 ## Entrar
-- Hexágono com conteúdo do tipo Masmorra mostra ENTRAR · POR CENAS ou ENTRAR · INTERLÚDIO (se tiver uma cena ligada, ABRIR CENA continua valendo para a exploração detalhada).
-- A masmorra sai de um modelo pelo terreno do hexágono (ruína, caverna, torre, esgoto, templo, mina; textos nossos em `scripts/features/dungeons/dungeon-tables.mjs`).
+- Um lugar do mapa do tipo Masmorra mostra ENTRAR · POR CENAS ou ENTRAR · INTERLÚDIO (se tiver uma cena ligada, ABRIR CENA continua valendo para a exploração detalhada).
+- A masmorra sai de um modelo pelo terreno do lugar (ruína, caverna, torre, esgoto, templo, mina; textos nossos em `scripts/features/dungeons/dungeon-tables.mjs`).
 - Por cenas: 3 a 5 salas sorteadas (modelo narrativo opcional) e o coração por último. Interlúdio: um obstáculo com teste em grupo opcional e o coração.
 - O coração tem um foco: antagonista, artefato ou informação (LB p.260). O mestre decide se haverá combate e escolhe a dificuldade.
-- Leitura nossa: dentro da masmorra não há teste de Viagem nem voto, e não passa dia; sair volta ao mesmo hexágono.
+- Leitura nossa: dentro da masmorra não há rolagem de viagem nem voto, e não passa dia; sair volta ao mesmo ponto do mapa.
 
 ## Dentro
 - Jogadores veem a fileira de salas (as não reveladas como ?), a sala atual e os relógios.
@@ -15,4 +15,4 @@ Regras: Livro Básico p.110 (três estilos), p.111 (relógios de perigo), p.258�
 - Sala de obstáculo ou armadilha: teste em grupo, dano por nível, condição, PI (o mesmo painel do perigo da Viagem).
 - Sala de combate: GERAR COMBATE DA MASMORRA usa as criaturas do lugar Masmorra e a cena de batalha de masmorra. Depois do combate o mapa volta com a masmorra aberta.
 - Sala de tesouro: zênites, tabela e guia de recompensa (LB p.264).
-- Relógio cheio avisa no chat. SAIR DA MASMORRA guarda o progresso; com todas as salas concluídas, o hexágono fica limpo.
+- Relógio cheio avisa no chat. SAIR DA MASMORRA guarda o progresso; com todas as salas concluídas, o lugar fica concluído.

@@ -695,9 +695,6 @@ body.osc-limpo :is(#ui-left, #ui-right, #ui-top, #ui-bottom, #sidebar, #scene-co
 #osc-root[data-layout="leque"] .osc-z2 .osc-xpn { width: auto; padding: 0; border: 0; background: none; color: inherit; }
 #osc-root[data-layout="leque"] .osc-z2 .osc-xpn + .osc-xpn { margin-top: 12px; padding-top: 12px; border-top: 4px solid var(--lq-sup2); }
 #osc-root[data-layout="leque"] :is(.osc-z2, .osc-z4) .osc-xk { margin: 0 0 8px; color: var(--lq-acento); font: 400 32px/1 var(--lq-ft) !important; }
-#osc-root[data-layout="leque"] :is(.osc-xtools, .osc-xrow, .osc-xpal) { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
-#osc-root[data-layout="leque"] .osc-xsw { display: flex; align-items: center; gap: 8px; }
-#osc-root[data-layout="leque"] .osc-xsw i { width: 20px; height: 20px; }
 
 /* painel central completo */
 #osc-root[data-layout="leque"] .osc-z4 { zoom: var(--lq-s, 1); position: fixed !important; left: calc((100vw + var(--sh-l, 0px) - var(--sh-r, 0px)) / 2 / var(--lq-s, 1)) !important; right: auto !important; top: calc((100vh + var(--sh-t, 0px)) / 2 / var(--lq-s, 1)) !important; bottom: auto !important; translate: -50% -50% !important; transform: none !important; z-index: 30; width: 820px; min-width: 0; max-width: calc(100vw / var(--lq-s, 1) - 40px); max-height: calc((100vh - var(--sh-t, 0px)) / var(--lq-s, 1) - 260px); padding: 26px 34px 30px; overflow: auto; text-align: left; pointer-events: auto; animation: none; scrollbar-width: thin; }

@@ -20,9 +20,9 @@ const result = (p) => p.evaluate(() => {
   mesa.Results.cur = { msgId: 'x', title: 'Guardião → Garra', action: 'Garra', total: 14, rows: ['Cain', 'Sorreio', 'Luna'].map((name, i) => ({ key: `k${i}`, name, result: i ? 'hit' : 'miss', label: '14 dano', action: 'applyDamage' })), t: Date.now() };
   mesa.Results.render();
 });
-const event = async (p, kind) => { await mesa.explore(p); await mesa.event(p, kind); };
+const event = async (p) => { await mesa.explore(p); await mesa.event(p); };
+const jornada = async (p, etapa) => { await mesa.explore(p); await mesa.etapa(p, etapa); };
 const full = async (p) => { await p.waitForTimeout(250); await p.locator('[data-lq=full]').first().click(); };
-const editor = (p) => p.evaluate(() => { mesa.Explore.editor = true; mesa.Explore.refresh(); });
 const long = (p) => p.evaluate((text) => { document.querySelector('#lq-ctr p').textContent = text; mesa.Leque._center(); }, LONG);
 
 /** Tudo que o mestre vê aberto na mesa. */
@@ -47,14 +47,14 @@ const SCENES = {
   'teste e ferramentas': async (p) => { await mesa.check(p); await tools(p); },
   viagem: (p) => mesa.explore(p),
   'viagem e ferramentas': async (p) => { await mesa.explore(p); await tools(p); },
-  'editor do mapa': async (p) => { await mesa.explore(p); await editor(p); },
-  'editor e perigo': async (p) => { await event(p, 'perigo'); await editor(p); },
-  'editor e cidade': async (p) => { await event(p, 'assentamento'); await editor(p); },
-  perigo: (p) => event(p, 'perigo'),
-  'perigo de texto longo': async (p) => { await event(p, 'perigo'); await p.waitForTimeout(300); await long(p); },
-  'perigo e ferramentas': async (p) => { await event(p, 'perigo'); await tools(p); },
-  cidade: (p) => event(p, 'assentamento'),
-  'cidade completa': async (p) => { await event(p, 'assentamento'); await full(p); },
+  'viagem, votação': (p) => jornada(p, 'escolha'),
+  'viagem, três encontros': (p) => jornada(p, 'sorte'),
+  'viagem, encontro': (p) => jornada(p, 'cena'),
+  'encontro de texto longo': async (p) => { await jornada(p, 'cena'); await p.waitForTimeout(300); await long(p); },
+  'encontro e ferramentas': async (p) => { await jornada(p, 'cena'); await tools(p); },
+  'viagem, chegada': (p) => jornada(p, 'chegada'),
+  cidade: (p) => event(p),
+  'cidade completa': async (p) => { await event(p); await full(p); },
   masmorra: async (p) => { await mesa.explore(p); await mesa.dungeon(p); },
   'masmorra de texto longo': async (p) => { await mesa.explore(p); await mesa.dungeon(p); await p.waitForTimeout(300); await long(p); },
   'masmorra e ferramentas': async (p) => { await mesa.explore(p); await mesa.dungeon(p); await tools(p); },
@@ -206,8 +206,8 @@ async function main() {
     await p.waitForTimeout(300);
     assert.deepEqual(await names(), ['aba', 'cri', 'ctr', 'fx', 'gr', 'hz', 'sl']);
   });
-  run('mover: janela completa e editor, segurando o fundo', {}, async (p) => {
-    await event(p, 'assentamento');
+  run('mover: janela completa, segurando o fundo', {}, async (p) => {
+    await event(p);
     await full(p);
     await p.waitForTimeout(300);
     const a = await spot(p, '.osc-z4');
@@ -216,11 +216,6 @@ async function main() {
     await p.evaluate(() => mesa.Explore.refresh());
     await p.waitForTimeout(200);
     near(await spot(p, '.osc-z4'), [a[0] - 200, a[1] + 120], 'janela completa redesenhada');
-    await editor(p);
-    await p.waitForTimeout(300);
-    const b = await spot(p, '.osc-z2');
-    await drag(p, '.osc-z2', 60, 90, [400, 30]);
-    near(await spot(p, '.osc-z2'), [b[0] + 60, b[1] + 90], 'editor');
   });
   run('mover: resultado do golpe', {}, async (p) => {
     await turn(p, 'cf0');

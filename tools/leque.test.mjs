@@ -5,7 +5,6 @@ import { readFileSync } from 'node:fs';
 import { registerSettings } from '../scripts/settings.mjs';
 import { autoFrame } from '../scripts/art-fit.mjs';
 import { applyLeque, currentStyle, currentColors, lookKey } from '../scripts/features/leque/layout.mjs';
-import { explorationView } from '../scripts/features/leque/exploration.mjs';
 import { Shell } from '../scripts/features/shell/shell.mjs';
 
 const root = () => {
@@ -85,22 +84,6 @@ test('A casca troca de modo e esvazia quando o módulo é desligado', () => {
     delete globalThis.window;
     delete globalThis.canvas;
   }
-});
-
-const trip = (extra) => explorationView({
-  gm: true, stream: false, heroes: [], voters: new Set(), votedBy: new Set(), votes: 0, routes: [], dice: [{ die: 8, rolled: 8 }], suggested: 8, die: 8,
-  mods: { discover: 1, resourceful: [], cartography: [] }, terrain: 'Bosque', wait: '', mode: { current: { id: 'foot', mult: 1 }, choices: [] }, perDay: 1, day: 2, period: 'MANHÃ', scene: 'Mapa & bosque',
-  seconds: null, rolled: null, log: [], maps: [], tables: [], money: 0, ...extra,
-});
-test('Viagem: o alto diz dia e lugar, travar vira destravar e o mestre mantém os comandos', () => {
-  const items = (v) => Object.fromEntries(v.fan.items.filter((i) => i.x).map((i) => [i.x, i]));
-  const open = trip({ locked: false });
-  assert.deepEqual(open.top, ['DIA 2', 'MANHÃ', 'Mapa & bosque']);
-  assert.equal(items(open).lock.label, 'TRAVAR MAPA');
-  const shut = trip({ locked: true });
-  assert.equal(items(shut).lock.label, 'DESTRAVAR MAPA');
-  for (const x of ['period', 'rest', 'editor', 'asplayer']) assert.ok(items(shut)[x], x);
-  assert.deepEqual(trip({ locked: false, rolled: { die: 10, total: 7, kind: 'perigo' } }).say, ['VIAGEM D10', 'TIROU 7', 'PERIGO']);
 });
 
 test('Retrato usa a mesma altura em arte larga e vertical', () => {

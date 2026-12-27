@@ -62,11 +62,14 @@ test('apenas o dono escolhe, sem duplicar a atividade, uso de Cartografia só pa
   await Promise.all([Interlude._queue(use),Interlude._queue(use)]);
   assert.equal(a.flags.camp.length,1);
   assert.deepEqual(travelMods([a]).cartography,['A']);
-  const x={event:{roll:{base:8}},heroes:()=>[a,b],travelRoll:async(base,mods,heroes,repeat,show)=>show({base,repeat}),closeEvent(){},_logRoll(){},openEvent(){}};
-  await Explore.rerollCarto.call(x,'B');
+  const dia={stage:'noite',roll:{base:8,carto:true},days:[{n:1}]};
+  const refeitas=[];
+  const x={heroes:()=>[a,b],_aqui:()=>null,travelRoll:async(base,_m,_h,repeat)=>({base,repeat,kind:null}),_resultado:async(t,r)=>refeitas.push([t.days.length,r.repeat])};
+  await Explore._denovo.call(x,dia,'B');
   assert.equal(a.flags.camp.length,1);
-  await Explore.rerollCarto.call(x,'A');
+  await Explore._denovo.call(x,dia,'A');
   assert.equal(a.flags.camp.length,0);
+  assert.deepEqual(refeitas,[[0,true]],'a rolagem refeita troca o registro do dia');
 });
 test('somente quem descansou perde o benefício anterior',async()=>{
   const a=hero('A'),b=hero('B');

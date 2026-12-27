@@ -24,8 +24,8 @@ O sorteio prioriza fichas diferentes. Ao sortear novamente no mesmo lugar e difi
 
 ## Temas de encontro
 
-Em **Preparar combate → Tema**, escolha **Só neste encontro** ou **Usar na campanha**. A segunda opção vale para novos encontros em todo o mundo do Foundry, inclusive masmorras. O mestre também pode definir o padrão em **Temas** no editor do mapa. Para voltar ao funcionamento original, escolha **Seguir o terreno** e salve para a campanha.
+Em **Preparar combate → Tema**, escolha **Só neste encontro** ou **Usar na campanha**. A segunda opção vale para novos encontros em todo o mundo do Foundry, inclusive masmorras. O mestre também pode definir o padrão em **Encontros → Temas de criaturas**, no preparo da viagem. Para voltar ao funcionamento original, escolha **Seguir o terreno** e salve para a campanha.
 
-Um tema usa sua própria lista editável. Por exemplo, **Frio e esquecido** reúne lobos, criaturas de gelo e mortos-vivos, mesmo quando o hexágono é uma floresta. Em **Editar tema**, desmarque fichas ou arraste outras. Essas alterações valem para a lista do tema no mundo todo. **Criaturas** continua editando o lugar. Exclusões explícitas do lugar são respeitadas mesmo com um tema ativo.
+Um tema usa sua própria lista editável. Por exemplo, **Frio e esquecido** reúne lobos, criaturas de gelo e mortos-vivos, mesmo quando o dia é numa floresta. Em **Editar tema**, desmarque fichas ou arraste outras. Essas alterações valem para a lista do tema no mundo todo. **Criaturas** continua editando o lugar. Exclusões explícitas do lugar são respeitadas mesmo com um tema ativo.
 
 Marque **Exigir também o terreno atual** para usar somente fichas presentes nas duas listas. Isso pode reduzir a variedade ou impedir uma formação exata. O gerador nunca completa a proposta com fichas de fora do tema. Os temas são sugestões editoriais e não alteram o terreno, o dado de viagem, a cena de batalha ou as regras de dificuldade.

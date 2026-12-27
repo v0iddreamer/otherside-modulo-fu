@@ -1,6 +1,6 @@
 # Assentamentos
 
-O mestre escolhe aldeia, vila ou cidade ao pintar o hexágono ou ao abrir o painel do lugar. A chegada abre o painel para o grupo.
+O mestre escolhe aldeia, vila ou cidade ao criar o lugar no mapa ou no painel dele. Na chegada, **ENTRAR** abre o painel para o grupo.
 
 | Local | Estalagem por pessoa e noite |
 |---|---|

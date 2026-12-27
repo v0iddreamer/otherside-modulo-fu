@@ -1,6 +1,6 @@
 /**
- * Leque · exploração, eventos, assentamento e masmorra. O mapa é o protagonista: o trecho fica na lista,
- * os caminhos e as ferramentas do mestre no leque, o evento no centro. Os cliques voltam a explore.mjs pelos
+ * Leque · lugares do mapa, assentamento e masmorra, e as escolhas de perigo e recompensa que a viagem também usa.
+ * A jornada em si está em features/viagem/vista.mjs. Os cliques voltam a explore.mjs pelos
  * mesmos data-x. O painel clássico completo continua a um clique (MAIS OPÇÕES), com tudo o que ele já fazia.
  */
 import { esc } from '../../util.mjs';
@@ -12,89 +12,17 @@ import { LEVELS, IP_PRICE, levelOf } from '../settlements/settlement.mjs';
 import { NpcGen } from '../npcs/npc-gen.mjs';
 import { heroCard, line, clock } from './hud.mjs';
 
-const THREATS = { 6: 'MÍNIMA', 8: 'BAIXA', 10: 'MÉDIA', 12: 'ALTA', 20: 'MUITO ALTA' };
 const FULL = { lq: 'full', label: 'MAIS OPÇÕES' };
 const BACK = { key: 'classico', gm: true, sel: 0, items: [{ lq: 'full', label: 'VOLTAR AO LEQUE' }] };
 
-const group = (heroes, tagOf = () => null) => heroes.map((h) => heroCard(h, { act: 'card', identity: true, ...tagOf(h), hint: 'Shift + clique abre a ficha · botão direito personaliza' }));
+const group = (heroes) => heroes.map((h) => heroCard(h, { act: 'card', identity: true, hint: 'Shift + clique abre a ficha · botão direito personaliza' }));
 const note = (name, text, o = {}) => line({ name, html: `<p>${esc(text)}</p>`, ...o });
-const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 /** O preço não muda aqui: só o recurso do herói escolhido entra na conta do próprio módulo. */
 const card = (h3, h2, text, extra = '') => `<h3>${esc(h3)}</h3><h2${String(h2).length > 22 ? ' class="lq-longo"' : ''}>${esc(h2)}</h2>${text ? `<p>${text}</p>` : ''}${extra}`;
 
-/* ------------------------------------------------------------------ viagem */
-function travelList(S) {
-  const { mods } = S;
-  const out = [line({ big: true, name: S.terrain || 'SEM GRUPO NO MAPA', note: 'Hexágono atual', html: `<p>Ameaça do trecho <em>${S.die === S.suggested ? `d${S.die}` : `d${S.suggested} → d${S.die}`}</em></p>` })];
-  if (mods.stepDown) out.push(note('Viajante Experiente', `${mods.stepDown} · o dado cai um passo`));
-  if (mods.discoverBy) out.push(note('Caçador de Tesouros', `${mods.discoverBy} · descoberta de 1 a ${mods.discover}`));
-  if (mods.resourceful.length) out.push(note('Prático', `${mods.resourceful.map((r) => r.actor.name).join(', ')} · recupera PI`));
-  if (mods.cartography.length) out.push(note('Cartografia', `${mods.cartography[0]} · pode rolar de novo`));
-  out.push(note('Rolagem do dia', S.wait));
-  if (S.log.length) out.push(line({ name: 'Diário', html: S.log.map((x) => `<p>${esc(x)}</p>`).join('') }));
-  return out;
-}
-
-function travelTools(S) {
-  const paces = [...new Set([1, 2, 3, 4, S.perDay])].sort((a, b) => a - b);
-  const dice = S.dice.map(({ die, rolled }) => ({
-    x: 'travel-die', v: die, label: THREATS[die], small: die === rolled ? `d${die}` : `d${die} → d${rolled}`, button: 'ROLAR',
-    text: `${die === S.suggested ? 'Sugerida para o trecho. ' : ''}Até ${S.mods.discover}, descoberta. 6 ou mais, perigo.`,
-  }));
-  return [
-    S.paid ? { x: 'roll', label: 'ROLAR VIAGEM', off: true, small: 'já feito', dim: true } : { label: 'ROLAR VIAGEM', small: `d${S.die}`, subs: dice, hot: Math.max(0, S.dice.findIndex((d) => d.die === S.suggested)) },
-    { x: 'period', label: 'AVANÇAR PERÍODO' },
-    { x: 'rest', label: 'ACAMPAR' },
-    { x: 'editor', label: S.editor ? 'FECHAR EDITOR' : 'EDITOR' },
-    { x: 'lock', label: S.locked ? 'DESTRAVAR MAPA' : 'TRAVAR MAPA' },
-    {
-      label: 'DESLOCAMENTO', small: `${S.perDay * S.mode.current.mult} por dia`,
-      subs: [
-        ...S.mode.choices.map((v) => ({ x: 'lq-transport', v: v.id, label: v.label, small: `×${v.mult}`, on: v.id === S.mode.current.id, text: v.id === S.mode.current.id ? 'Em uso.' : 'Muda quantos hexágonos o grupo anda por dia.', button: 'USAR' })),
-        ...paces.map((n) => ({ x: 'lq-pace', v: n, label: `${n} HEX POR DIA`, small: n === S.perDay ? 'em uso' : '', on: n === S.perDay, button: 'USAR', text: `A pé, o grupo anda ${plural(n, 'hexágono', 'hexágonos')} por dia. A rolagem de viagem é uma por dia.` })),
-      ],
-    },
-    { x: 'asplayer', label: 'VER COMO JOGADOR' },
-  ];
-}
-
-export function explorationView(S) {
-  const open = !S.locked && !S.event;
-  const view = {
-    scene: 'viagem', top: [`DIA ${S.day}`, S.period, S.scene],
-    group: group(S.heroes, (h) => {
-      if (!open || !S.voters.has(h.id)) return null;
-      const done = S.votedBy.has(h.id);
-      return { tag: done ? 'VOTOU' : 'PENSANDO', good: done, on: h.id === S.me?.id };
-    }),
-  };
-  if (S.gm && !S.editor) view.list = travelList(S);
-  if (S.event) return eventView(S, view);
-  if (S.rolled) {
-    const { die, total, kind } = S.rolled;
-    view.say = [`VIAGEM D${die}`, `TIROU ${total}`, { perigo: 'PERIGO', descoberta: 'DESCOBERTA' }[kind] ?? 'SEM INCIDENTES'];
-  } else if (S.seconds !== null) {
-    view.say = ['O GRUPO', S.leading, 'ANDA'];
-    view.sayHtml = `ANDA EM <span data-cd="vote">${S.seconds}</span> s`;
-  } else if (S.locked) view.say = S.gm ? null : ['MAPA TRAVADO', 'O MESTRE CONDUZ'];
-  else if (S.gm || S.stream) view.say = S.voters.size ? ['VOTAÇÃO', `${S.votes} DE ${S.voters.size}`, S.votes ? 'JÁ VOTARAM' : ''] : null;
-  else view.say = S.voted ? ['SEU VOTO', S.votedName] : ['PARA ONDE?', 'VOTE'];
-  if (S.gm) {
-    view.fan = { key: 'viagem:mestre', gm: true, items: travelTools(S) };
-    return view;
-  }
-  const items = S.routes.map((r) => ({ x: 'lq-route', v: r.k, label: r.name, small: [r.side, r.votes ? plural(r.votes, 'voto', 'votos') : ''].filter(Boolean).join(' · '), title: r.votes && r.mine ? 'Clique de novo para retirar o voto' : '' }));
-  if (S.asPlayer) items.push({ x: 'asplayer', label: 'VOLTAR A MESTRE', end: true });
-  if (items.length && !S.stream && (open || S.asPlayer)) {
-    const mine = S.routes.findIndex((r) => r.mine);
-    view.fan = { key: 'viagem:jogador', hero: S.me, small: 'Seu voto', items: open ? items : items.slice(-1), quiet: mine < 0, ...(mine >= 0 ? { sel: mine } : {}) };
-  }
-  return view;
-}
-
 /* ------------------------------------------------------------------ eventos */
 /** Teste, dano, condição e recompensa do evento de viagem: grava a escolha e faz, no mesmo clique. */
-function hazardItems(te, heroes) {
+export function hazardItems(te, heroes) {
   const names = ['FRACO', 'FORTE', 'INTENSO'];
   const type = DMG_TYPES_PT[te.dmgType] ?? te.dmgType;
   const types = Object.keys(DMG_TYPES_PT);
@@ -112,7 +40,7 @@ function hazardItems(te, heroes) {
   ];
 }
 
-function rewardItems(te, heroes, tables) {
+export function rewardItems(te, heroes, tables) {
   const guide = rewardGuide(te.level, heroes.length);
   const n = heroes.length || 1;
   // valores que dividem certo entre os heróis, até a média da sessão
@@ -149,13 +77,12 @@ function npcItems(ct) {
 
 const npcLines = (list) => (list ?? []).map((n) => line({ name: n.name, note: n.role, html: `<p>${esc(NpcGen.attitudeLabel(n.attitude))}${n.trait ? ` · ${esc(n.trait)}` : ''}</p>` }));
 
-function eventView(S, view) {
+/** Um lugar do mapa ou uma proposta de combate. */
+export function eventView(S) {
   const e = S.event;
-  const kind = { perigo: 'perigo', descoberta: 'descoberta' }[e.kind] ?? 'viagem';
-  const wait = e.auto ? ` · abrindo em <span data-cd="ev">${Math.max(0, Math.ceil((e.auto - Date.now()) / 1000))}</span> s` : '';
-  const asks = e.grimoire?.length ? `<p>Grimório Misterioso: ${esc(e.grimoire.join(', '))} pode fazer uma pergunta ao mestre.</p>` : '';
-  view.scene = kind;
-  view.center = card(e.top || 'VIAGEM', e.title ?? '', `${esc(e.sub ?? '')}${wait}`, asks);
+  const view = { top: [`DIA ${S.day}`, S.period, S.scene], group: group(S.heroes) };
+  view.scene = 'viagem';
+  view.center = card(e.top || 'VIAGEM', e.title ?? '', esc(e.sub ?? ''));
   view.say = null;
   if (!S.gm) {
     const pub = e.pub;
@@ -172,11 +99,6 @@ function eventView(S, view) {
   view.more = true;
   const list = [];
   if (ct?.note) list.push(note('Só para você', ct.note, { big: true }));
-  if (e.idea) list.push(line({ x: 'share-idea', name: 'Situação', note: 'REVELAR ▶', html: `<p>${esc(e.idea)}</p>`, title: 'Clique para mostrar aos jogadores' }));
-  if (e.te?.gc) {
-    const gc = e.te.gc;
-    list.push(note('Teste em grupo', `${game.actors.get(gc.leader)?.name ?? ''} · ${{ wait: 'aguardando', pass: 'o grupo evitou o perigo', fail: 'o grupo falhou', open: 'o mestre decide' }[gc.status]}${gc.total != null ? ` · ${gc.total}` : ''}`));
-  }
   list.push(...npcLines(ct?.npcs));
   view.list = list;
   if (S.full || e.enc) {
@@ -186,7 +108,6 @@ function eventView(S, view) {
   }
   const items = [];
   if (e.canOpen) items.push({ x: 'open', label: 'ABRIR CENA' });
-  if (e.auto) items.push({ x: 'hold', label: 'SEGURAR' });
   if (e.kind === 'ruina') items.push({ x: 'ruin-camp', label: 'ACAMPAR AQUI' });
   if (ct?.type === 'masmorra') {
     items.push(ct.dg && !Dungeons.cleared(ct.dg) ? { x: 'dg-enter', v: 'cenas', label: 'CONTINUAR' }
@@ -197,10 +118,7 @@ function eventView(S, view) {
     view.money = `GRUPO ${S.money} z`;
     items.push(...townItems(S, ct));
   } else if (ct?.type === 'npc') items.push(...npcItems(ct));
-  if (S.maps.length) items.push({ label: 'CARTOGRAFIA', subs: S.maps.map((h) => ({ x: 'carto', v: h.id, label: h.name, text: 'Refaz o teste de viagem. O segundo resultado vale.', button: 'ROLAR DE NOVO' })) });
-  if (e.te) items.push(...(e.kind === 'perigo' ? hazardItems(e.te, S.heroes) : rewardItems(e.te, S.heroes, S.tables)));
-  if (e.roll?.kind) items.push({ x: 'situation', label: 'SORTEAR SITUAÇÃO', small: 'd20' });
-  if (['combate', 'perigo'].includes(e.kind) && !e.canOpen) items.push({ x: 'enc-new', label: 'PREPARAR COMBATE' });
+  if (e.kind === 'combate' && !e.canOpen) items.push({ x: 'enc-new', label: 'PREPARAR COMBATE' });
   items.push(FULL, { x: 'close', label: 'FECHAR', end: true });
   view.fan = { key: `evento:${e.k}:${e.title}`, gm: true, items };
   return view;
@@ -257,7 +175,6 @@ export function dungeonView(S) {
       { x: 'dg-search', label: 'VASCULHAR', small: 'teste' },
       { x: 'dg-rest', label: 'DESCANSAR AQUI' },
       ...(cur > 0 ? [{ x: 'dg-prev', label: 'VOLTAR SALA' }] : []),
-      { x: 'lock', label: S.locked ? 'DESTRAVAR MAPA' : 'TRAVAR MAPA' },
       FULL,
       { x: 'dg-exit', label: 'SAIR DA MASMORRA', end: true }],
   };

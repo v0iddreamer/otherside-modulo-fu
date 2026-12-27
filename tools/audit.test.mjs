@@ -8,7 +8,7 @@ import { partyLevel, threatBand, hazardDamage, sessionExp } from '../scripts/rul
 import { awardSession } from '../scripts/features/interlude/operations.mjs';
 import { registerSettings, registerSessionSettings, registerBroadcastSettings } from '../scripts/settings.mjs';
 import { runDiagnostics } from '../scripts/core/diagnostics.mjs';
-import { journey } from '../scripts/features/travel-events/journey.mjs';
+import { jornada } from '../scripts/features/viagem/viagem.mjs';
 import { Sync } from '../scripts/sync.mjs';
 
 function setup() {
@@ -214,10 +214,9 @@ test('Votos de desconectados, mestre e transmissão saem da contagem', () => {
   const { data } = setup();
   data.streamUser = 'stream';
   game.users.push(...['a','b','stream'].map(id=>({id,active:true})));
-  const ctx = Object.assign(Object.create(journey),{votes:new Map(game.users.map(u=>[u.id,'1,0']))});
-  assert.equal(ctx._tally().get('1,0').length,2);
+  assert.deepEqual(jornada._votantes(),['a','b']);
   game.users[1].active = false;
-  assert.deepEqual(ctx._tally().get('1,0').map(u=>u.id),['b']);
+  assert.deepEqual(jornada._votantes(),['b']);
 });
 
 test('Registro central preserva escopos e diagnóstico avisa sem mudar as opções', () => {

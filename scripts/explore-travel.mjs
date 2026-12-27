@@ -4,21 +4,21 @@ import { buffs } from './features/interlude/camp.mjs';
  * Só lê as fichas; quem aplica é explore.mjs, no cliente do mestre.
  */
 
-/** Terrenos do pincel: nome na tela, cor no editor, dado de Viagem (nível de ameaça, LB p.107). */
+/** Terrenos: nome na tela, dado de Viagem (nível de ameaça, LB p.107). */
 export const TERRAINS = {
-  estrada: { label: 'Estrada', color: 0xf2e6c4, die: 8 },
-  campo: { label: 'Campo', color: 0xe8c66a, die: 8 },
-  bosque: { label: 'Bosque', color: 0x7fbf5a, die: 10 },
-  colina: { label: 'Colina', color: 0xc9a25a, die: 10 },
-  rio: { label: 'Rio', color: 0x59a8ff, die: 10 },
-  floresta: { label: 'Floresta', color: 0x2f8f5a, die: 12 },
-  montanha: { label: 'Montanha', color: 0xc0703a, die: 12 },
-  pantano: { label: 'Pântano', color: 0x6f7f3a, die: 12 },
-  mar: { label: 'Mar', color: 0x2a6fd6, die: 12 },
-  deserto: { label: 'Deserto', color: 0xf0c060, die: 20 },
-  gelo: { label: 'Gelo', color: 0xdff4ff, die: 20 },
-  assentamento: { label: 'Assentamento', color: 0xff2fb4, die: 6 },
-  ruina: { label: 'Ruína', color: 0xb07cff, die: 10 },
+  estrada: { label: 'Estrada', die: 8 },
+  campo: { label: 'Campo', die: 8 },
+  bosque: { label: 'Bosque', die: 10 },
+  colina: { label: 'Colina', die: 10 },
+  rio: { label: 'Rio', die: 10 },
+  floresta: { label: 'Floresta', die: 12 },
+  montanha: { label: 'Montanha', die: 12 },
+  pantano: { label: 'Pântano', die: 12 },
+  mar: { label: 'Mar', die: 12 },
+  deserto: { label: 'Deserto', die: 20 },
+  gelo: { label: 'Gelo', die: 20 },
+  assentamento: { label: 'Assentamento', die: 6 },
+  ruina: { label: 'Ruína', die: 10 },
 };
 export const DEFAULT_TERRAIN = 'campo';
 export const DICE = [6, 8, 10, 12, 20];
@@ -109,68 +109,8 @@ export function finalDie(baseDie, mods) {
 
 export { hazardDamage } from './rules/table.mjs';
 
-// Distância escolhida para o trecho. Só o mestre conhece o meio em uso.
+/** Meio de transporte: quantas marcas do caminho cabem num dia. */
 export function transport(mods,id) {
   const choices = [{id:'walk',label:'A pé',mult:1},...mods.vehicles,{id:'air',label:'Transporte aéreo',mult:3}];
   return { choices, current:choices.find(v => v.id === id) ?? choices[0] };
-}
-
-/** Fim do dia de Viagem: o grupo sai de manhã e para no fim da tarde, a tempo de acampar. */
-const DAY = 24 * 3600;
-const STOP = 11 * 3600;
-
-/** Hexágonos a pé em um dia de Viagem. O livro conta em dias (LB p.106); aqui cada hexágono vale um dia. */
-export const hexPerDay = (st) => (Number(st?.hexPerDay) >= 1 ? Number(st.hexPerDay) : 1);
-/** O que falta andar no dia de Viagem aberto, em hexágonos a pé. */
-export const travelLeft = (st) => {
-  const left = Number(st?.travelLeft) || 0;
-  return left < 1e-8 ? hexPerDay(st) : Math.min(left, hexPerDay(st));
-};
-/** Quantos hexágonos o meio de transporte ainda anda antes de o dia fechar. */
-export const hexesLeft = (st, mult) => Math.ceil(travelLeft(st) * mult - 1e-8);
-
-/** Quando vem a próxima rolagem, para o painel do mestre. */
-export const travelWait = (paid, hexes) => {
-  const many = `${hexes} hexágonos`;
-  if (paid) return hexes === 1 ? 'Já feita: vale para o próximo hexágono' : `Já feita: vale pelos próximos ${many}`;
-  return hexes === 1 ? 'Ao entrar no próximo hexágono' : `Daqui a ${many}`;
-};
-
-/**
- * Um hexágono andado. due: o dia de Viagem fechou, hora do teste. stop: chegou a um destino; o resto do dia
- * conta inteiro (LB p.106). seconds: quanto o relógio anda, repartindo o dia pelos hexágonos que cabem nele.
- */
-export function travelStep(st, mult, { now = 0, stop = false } = {}) {
-  const steps = hexesLeft(st, mult);
-  const due = stop || steps <= 1;
-  const until = ((STOP - (now % DAY) + DAY) % DAY) || DAY;
-  return { due, travelLeft: due ? 0 : travelLeft(st) - 1 / mult, seconds: Math.round(due ? until : until / steps) };
-}
-
-// Índice curto para a consulta do mestre, Guia do Mestre pp. 24–27. Nada é aplicado pelo sorteio.
-const ideas={
-  perigo:[
-    'Distorção mágica na paisagem','Avaria no transporte','Avanço de um plano do vilão',
-    'Roubo de um objeto essencial','Ataque de feras ou plantas · lutar ou acalmá-las',
-    'Bloqueio da passagem','Aparição na névoa','Infestação nos suprimentos',
-    'Perseguição por uma patrulha','Envenenamento de um herói',
-    'Confronto com um vilão menor','Montarias assustadas','Pedido de socorro de um fugitivo',
-    'Caçadores de recompensas no encalço','Teste da nova arma de um vilão',
-    'Mortos-vivos no antigo campo de batalha','Provação imposta por uma entidade local',
-    'Povoado sob ataque','Região corrompida ou assombrada','Abusos cometidos por aliados'
-  ],
-  descoberta:[
-    'Mina abandonada com materiais','Águas ligadas ao rio das almas','Mercador itinerante com desconto',
-    'Atalho em uma antiga construção','Ajuda de um admirador','Criatura sábia em busca de histórias',
-    'Estalagem à beira da estrada','Montaria perdida ou veículo abandonado','Rebeldes iniciantes',
-    'Ruína com um tesouro','Aldeia de um ferreiro excepcional','Caravana de artistas ou mercadores',
-    'Hospitalidade de uma bruxa','Destroços de aeronave','Fadas que protegem a região',
-    'Encontro com uma cartógrafa','Comunidade de constructos','Espírito de um guerreiro ermitão',
-    'Reencontro com um conhecido','Viajantes de uma terra voadora'
-  ]
-};
-export function travelIdea(kind,n){
-  const title=ideas[kind]?.[n-1];
-  if(!title) return '';
-  return 'd20 → '+n+' · '+title+' · Guia do Mestre, p. '+((kind==='perigo'?24:26)+(n>10?1:0));
 }

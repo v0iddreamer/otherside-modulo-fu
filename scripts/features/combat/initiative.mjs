@@ -164,7 +164,7 @@ async function finish(combat, side) {
 
 /* ------------------------------------------------------------------ rolagens */
 /** Laço com nome diferente do líder (apelido, por exemplo): pergunta em vez de perder o bônus. */
-async function askBond(actor, leader) {
+export async function askBond(actor, leader) {
   const known = bondWith(actor, leader);
   const others = bondsOf(actor);
   if (known || !others.length) return known;

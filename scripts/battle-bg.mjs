@@ -10,7 +10,8 @@ import { quiet } from './core/log.mjs';
 
 const FLAG = 'battleBg';
 const FLOOR = 'battleFloor';
-const sceneImage = scene => scene.background?.src || scene.img || scene.levels?.get?.(scene.initialLevel)?.background?.src || scene.levels?.contents?.[0]?.background?.src || '';
+/** A imagem de fundo de uma cena, em qualquer formato do Foundry. */
+export const sceneImage = scene => scene.background?.src || scene.img || scene.levels?.get?.(scene.initialLevel)?.background?.src || scene.levels?.contents?.[0]?.background?.src || '';
 const videoPath = path => /\.(webm|mp4|m4v|ogv|mov)(?:[?#]|$)/i.test(path);
 const save = (scene,src,floor) => scene.update({
   [`flags.${MODULE_ID}.${FLAG}`]:src, [`flags.${MODULE_ID}.${FLOOR}`]:floor

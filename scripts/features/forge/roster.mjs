@@ -323,7 +323,7 @@ export async function openRoster(preselect = null, source = null, copies = 1) {
     const state = setting('staging');
     if (state?.scene && state.combat !== combat?.id)
       throw Error('Conclua a preparação em andamento antes de abrir outra arena.');
-    const k = map ? Explore.partyHex() : null;
+    const k = map ? 'dia' : null;
     await Explore._startCombat({
       heroes: chosen, actors: actors.map(a=>a.uuid), generated: !!actors.length,
       place: map ? Explore.terrainOf(k) : 'manual', night: map && Explore.clock().per>=2,

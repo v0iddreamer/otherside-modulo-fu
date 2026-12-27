@@ -8,7 +8,7 @@
  *   scan         ficha do inimigo depois de Estudar (scan.mjs)
  *   dmgtype      elemento do último dano (stage.mjs)
  *   view / view? câmera da Transmissão seguindo o mestre (broadcast.mjs)
- *   xvote xcount xclear xevent xtravel xclose xpan   Modo Exploração (explore.mjs)
+ *   vj xevent xclose   Viagem (features/viagem, explore.mjs)
  *   protect      tomar o lugar do alvo de um golpe (features/combat/protect.mjs)
  *   cover        dar cobertura a um aliado ao usar Guarda (features/combat/guard.mjs)
  *   opp / opp-no gastar uma oportunidade / recusa que devolve a escolha (features/combat/opportunity.mjs)

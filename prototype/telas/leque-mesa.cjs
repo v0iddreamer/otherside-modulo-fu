@@ -114,27 +114,72 @@ exports.table = async ({ br, url }, { role = 'mestre', heroes = 4, foes = 'chefe
   return page;
 };
 
-/** Troca a cena para o mapa de região, sem PIXI: só as peças da interface. */
-exports.explore = (page) => page.evaluate(async () => {
+/**
+ * Abre o mapa da viagem com o módulo de verdade: cena, diário do mestre e gravação simulados.
+ * st: estado inicial por cima do padrão (dois caminhos, três coisas escondidas). mesa.vj guarda a cena e o diário.
+ */
+exports.explore = (page, st = {}) => page.evaluate(async (st) => {
   const { Explore } = await import('/scripts/explore.mjs');
+  const ID = 'otherside-modulo-fu';
   game.combat = null;
   document.querySelector('#cena')?.remove();
-  document.body.style.background = 'url(/art/mapa.jpg) center/cover fixed';
-  const flag = { on: true, log: [{ d: 1, p: 0, txt: 'O grupo saiu de Raska.' }, { d: 2, p: 1, txt: 'Descoberta: um marco antigo.' }], terrain: { '5,5': 'campo', '4,5': 'floresta', '6,5': 'montanha', '5,4': 'agua' }, trail: ['5,5'], content: {} };
-  canvas.scene = { id: 'mapa', name: 'Vale de Raska', getFlag: () => flag, setFlag: async (_, _k, v) => { Object.assign(flag, v); Explore.refresh(); } };
-  canvas.grid = { isHexagonal: true, size: 100, getCenterPoint: ({ i, j }) => ({ x: j * 100 + (i % 2) * 50, y: i * 87 }), getAdjacentOffsets: ({ i, j }) => [[0, -1], [0, 1], [-1, 0], [-1, 1], [1, 0], [1, 1]].map(([a, b]) => ({ i: i + a, j: j + b })) };
-  Object.assign(Explore, { _redrawLayer() {}, _inside: () => true, partyHex: () => '5,5', partyToken: () => ({ actor: null }), heroes: () => game.actors.filter((a) => a.type === 'character'), _voters: () => [{ id: 'u1' }, { id: 'u2' }, { id: 'u3' }], save: async (p) => { Object.assign(flag, p); Explore.refresh(); } });
-  game.users.push({ id: 'u1', active: true, character: game.actors[0] }, { id: 'u2', active: true, character: game.actors[2] });
-  Explore.votes = new Map([['u1', '5,6'], ['u2', '5,6']]);
-  Explore.root = document.createElement('div');
-  Explore.root.className = 'osc-exp';
-  document.querySelector('#osc-root').append(Explore.root);
-  Explore.root.addEventListener('click', (ev) => Explore._onClick(ev));
-  Explore._registerShell();
-  window.mesa.Explore = Explore;
-  Explore.refresh();
+  document.body.style.background = '#222';
+  let n = 0;
+  foundry.utils.randomID = () => `id${++n}`;
+  // update do Foundry: chave com pontos, "-=" apaga, objeto junta, lista troca
+  const junta = (alvo, v) => { for (const [k, x] of Object.entries(v)) { if (x && typeof x === 'object' && !Array.isArray(x) && alvo[k] && typeof alvo[k] === 'object' && !Array.isArray(alvo[k])) junta(alvo[k], x); else alvo[k] = structuredClone(x); } };
+  const grava = (doc, hook) => async (upd) => {
+    const mudou = {};
+    for (const [path, v] of Object.entries(upd)) {
+      const ks = path.split('.');
+      const last = ks.pop();
+      let o = doc; let m = mudou;
+      for (const k of ks) { o = o[k] ??= {}; m = m[k] ??= {}; }
+      m[last] = v;
+      if (last.startsWith('-=')) delete o[last.slice(2)];
+      else junta(o, { [last]: v });
+    }
+    Hooks.callAll(hook, doc, structuredClone(mudou));
+    return doc;
+  };
+  const doc = (o, hook) => { const d = { ...o, getFlag: (_, k) => d.flags[ID]?.[k] ?? null }; d.update = grava(d, hook); d.setFlag = (_, k, v) => d.update({ [`flags.${ID}.${k}`]: v }); d.unsetFlag = async (_, k) => { delete d.flags[ID][k]; }; return d; };
+  const dia = (die, terrain) => ({ die, terrain, cap: false });
+  const flag = {
+    on: true, v: 2, t0: 0, mapa: '/art/mapa.jpg', open: [[555, 642, 165], [1288, 158, 145]], pos: { x: 555, y: 642 },
+    log: [{ d: 1, p: 0, txt: 'O grupo saiu de Raska' }],
+    paths: [
+      { id: 'mata', name: 'Pela mata', from: 'Raska', fromK: '', to: 'Torre de Albris', toK: 'torre', pts: [{ x: 555, y: 642 }, { x: 660, y: 540 }, { x: 790, y: 408, d: dia(12, 'floresta') }, { x: 1000, y: 270 }, { x: 1204, y: 170, d: dia(12, 'floresta') }] },
+      { id: 'vale', name: 'Pelo vale', from: 'Raska', fromK: '', to: 'Torre de Albris', toK: 'torre', pts: [{ x: 555, y: 642 }, { x: 724, y: 667, d: dia(8, 'campo') }, { x: 895, y: 573, d: dia(8, 'campo') }, { x: 990, y: 440, d: dia(10, 'colina') }, { x: 1110, y: 340 }, { x: 1204, y: 170, d: dia(10, 'colina') }] },
+    ],
+    places: [], signs: [], trip: null, ...st.flag,
+  };
+  const content = {
+    torre: { type: 'assentamento', name: 'Torre de Albris', ref: '', actors: [], note: '', level: 2, x: 1204, y: 170, shown: true, npcs: [] },
+    brisa: { type: 'assentamento', name: 'Vila de Brisa', ref: '', actors: [], note: 'A vila esconde a irmã do vilão.', level: 1, x: 880, y: 520, shown: false, sinal: 'Fumaça ao sul', dica: 'Doze casas, uma fumaça só. Ninguém fecha a porta por aqui.', npcs: [] },
+    pedra: { type: 'pista', name: 'Pedra riscada', ref: '', actors: [], note: '', x: 1105, y: 480, shown: false, sinal: '', dica: 'Uma seta aponta para o lado errado.' },
+    ...st.content,
+  };
+  canvas.scene = doc({ id: 'mapa', name: 'Vale de Raska', flags: { [ID]: { explore: flag } } }, 'updateScene');
+  const lista = (a) => Object.assign(a, { get: (id) => a.find((x) => x.id === id) ?? null });
+  game.scenes = lista([canvas.scene, ...(st.cenas ?? []).map(([id, name, mapa]) => doc({ id, name, flags: { [ID]: { explore: { on: true, v: 2, mapa } } } }, 'updateScene'))]);
+  game.journal = lista(game.user.isGM ? [doc({ id: 'diario', name: 'Diário', flags: { [ID]: { mapScene: 'mapa', content } } }, 'updateJournalEntry')] : []);
+  if (game.user.isGM) game.users.activeGM = game.user;
+  else { for (const [k, c] of Object.entries(content)) if (c.shown) flag.places.push({ k, x: c.x, y: c.y, name: c.name, type: c.type }); else if (c.sinal) flag.signs.push({ k, x: c.x, y: c.y, t: c.sinal }); }
+  game.tables ??= [];
+  game.packs ??= new Map();
+  game.time.advance = async (s) => { game.time.worldTime += s; Hooks.callAll('updateWorldTime'); };
+  const outros = game.actors.filter((a) => a.type === 'character' && a !== game.user.character);
+  outros.slice(0, game.user.character ? 3 : 4).forEach((c, i) => game.users.push({ id: `u${i + 1}`, active: true, isGM: false, character: c }));
+  // dados na ordem pedida em mesa.dados; sem pedido, 3
+  mesa.dados = [];
+  foundry.dice = { Roll: class { async evaluate() { this.total = mesa.dados.shift() ?? 3; return this; } async toMessage() {} } };
+  Explore.init(document.querySelector('#osc-root'));
+  mesa.Explore = Explore;
+  mesa.vj = { cena: canvas.scene, diario: game.journal[0] };
   mesa.Stage.refresh();
-});
+  Hooks.callAll('canvasReady');
+  await new Promise((r) => setTimeout(r, 60));
+}, st);
 
 /** Abre a cena de descanso. */
 exports.rest = (page, st = {}) => page.evaluate(async (st) => {
@@ -152,13 +197,38 @@ exports.rest = (page, st = {}) => page.evaluate(async (st) => {
   mesa.Stage.refresh();
 }, st);
 
-/** Evento aberto no mapa: perigo, descoberta ou assentamento. */
-exports.event = (page, kind) => page.evaluate(async (kind) => {
+/** Põe a jornada numa etapa pronta. extra: por cima do que a etapa traz. Precisa de explore antes. */
+exports.etapa = (page, etapa, extra = {}) => page.evaluate(async ({ etapa, extra }) => {
+  const roll = { id: '', die: 0, base: 0, total: 0, kind: '', by: '', carto: false, notes: [] };
+  const scene = { uid: '', id: '', title: '', text: '', tam: 0, tipo: '', attrs: [], nd: 10, cheio: 0, lead: '', rolls: [], ideas: [], res: '', grim: [] };
+  const base = { id: 'j', stage: 'escolha', path: '', back: false, leg: 0, legs: [], mult: 1, n: 0, look: 0, guide: '', votes: [], roll, scene, found: { k: '', name: '', text: '', tipo: '' }, talk: '', days: [] };
+  const on = { path: 'mata', guide: 'h0', legs: [{ i: 2, die: 12, terrain: 'floresta' }, { i: 4, die: 12, terrain: 'floresta' }] };
+  const um = { ...on, leg: 1, n: 1 };
+  const ponte = { ...scene, uid: 'c', id: 'ponte', tipo: 'perigo', tam: 1, title: 'A ponte podre', text: 'As cordas estalam uma a uma. Do outro lado, a trilha continua.', attrs: ['dex', 'ins'] };
+  const days = [{ n: 1, look: false, kind: 'calmo', title: 'Floresta', text: 'O grupo seguiu sem parar.' }, { n: 2, look: true, kind: 'arredores', title: 'Arredores', text: 'O grupo encontrou Vila de Brisa.' }, { n: 3, look: false, kind: 'perigo', title: 'A ponte podre', text: 'Custou caro, mas passou.' }];
+  const oito = { ...roll, id: 'r', die: 12, base: 12, total: 8, kind: 'perigo', by: 'Cain' };
+  const trip = {
+    escolha: { votes: [{ u: 'u1', p: 'mata' }, { u: 'u2', p: 'vale' }] },
+    dia: on,
+    sorte: { ...um, stage: 'sorte', roll: oito },
+    cena: { ...um, stage: 'cena', scene: { ...ponte, lead: 'h1', rolls: [{ actor: 'h2', papel: 'apoio', total: 12, ok: true, bond: 1 }] } },
+    relogio: { ...um, stage: 'cena', scene: { ...ponte, uid: 'r', tam: 2, cheio: 2, title: 'Névoa que chama nomes', rolls: [{ actor: 'h2', papel: 'relogio', total: 13, ok: true, bond: 0 }] } },
+    noite: { ...um, stage: 'noite', roll: { ...oito, total: 3, kind: '' }, days: days.slice(0, 1) },
+    conversa: { ...um, stage: 'noite', talk: 'Cain pergunta a Luna qual foi a última vez que dormiu sem medo.', days: days.slice(0, 1) },
+    achado: { ...um, stage: 'achado', n: 2, found: { k: 'brisa', name: 'Vila de Brisa', text: 'Doze casas, uma fumaça só. Ninguém fecha a porta por aqui.', tipo: 'assentamento' }, days: days.slice(0, 2) },
+    chegada: { ...on, stage: 'chegada', leg: 2, n: 3, found: { k: 'torre', name: 'Torre de Albris', text: '', tipo: 'assentamento' }, days },
+  }[etapa];
+  const open = [[555, 642, 165], [1288, 158, 145], ...(['escolha', 'dia'].includes(etapa) ? [] : [[610, 590, 92], [660, 540, 92], [725, 470, 92], [790, 408, 110]])];
+  await mesa.vj.cena.update({ 'flags.otherside-modulo-fu.explore.open': open, 'flags.otherside-modulo-fu.explore.trip': { ...base, stage: etapa, ...trip, ...extra } });
+  if (etapa === 'sorte' && game.user.isGM) await mesa.Explore._sortear(mesa.Explore.state().trip);
+  await new Promise((r) => setTimeout(r, 60));
+}, { etapa, extra });
+/** Um lugar aberto no mapa: a vila, com moradores. */
+exports.event = (page) => page.evaluate(async () => {
   const { Explore } = mesa;
   const npcs = [{ id: 'n1', name: 'Anselmo', role: 'Ferreiro', attitude: 'amigavel', trait: 'Fala alto', known: true }, { id: 'n2', name: 'Irmã Tessa', role: 'Curandeira', attitude: 'neutra', trait: 'Esconde um segredo', known: false }];
-  const ct = kind === 'assentamento' ? { type: kind, name: 'Vila de Raska', level: 2, npcs, note: 'O prefeito mente sobre a mina.' } : null;
-  await Explore.openEvent('5,5', ct, { die: 8, total: kind === 'perigo' ? 7 : 1, kind: ct ? null : kind, grimoire: [] });
-}, kind);
+  await Explore.openEvent('torre', { type: 'assentamento', name: 'Vila de Raska', level: 2, npcs, note: 'O prefeito mente sobre a mina.' });
+});
 
 /** Masmorra por cenas, na terceira sala. */
 exports.dungeon = (page) => page.evaluate(async () => {
@@ -166,8 +236,8 @@ exports.dungeon = (page) => page.evaluate(async () => {
   const rooms = [['passagem', 'Portão de ferro'], ['obstaculo', 'Ponte partida'], ['armadilha', 'Salão dos espelhos'], ['tesouro', 'Cofre'], ['foco', 'O coração']].map(([k, title], i) => ({ id: 'r' + i, kind: k, title, text: 'O ar pesa e cada passo ecoa duas vezes.', gm: i === 2 ? 'O terceiro espelho é falso.' : '', revealed: i <= 2, done: i < 2 }));
   const dg = { style: 'cenas', name: 'Ruínas de Albris', theme: 'Ruína antiga', rooms, cur: 2, clocks: [{ name: 'O teto cede', size: 6, filled: 2 }], focus: { kind: 'Emoção', text: 'A saudade de quem ficou.' } };
   const ct = { type: 'masmorra', name: dg.name, dg };
-  mesa.Explore.content = () => ct;
-  await mesa.Explore.save({ dg: Dungeons.pub(dg, '5,5', dg.name) });
+  mesa.Explore.content = (k) => (k ? ct : {});
+  await mesa.vj.cena.update({ 'flags.otherside-modulo-fu.explore.dg': Dungeons.pub(dg, 'torre', dg.name) });
   mesa.Explore.refresh();
 });
 
@@ -200,6 +270,7 @@ exports.dialogs = (page) => page.evaluate(() => {
     o.render?.({ target: app }, app);
   });
   Object.assign(foundry.applications.api, { DialogV2: { wait, confirm: wait, prompt: wait } });
+  foundry.applications.ux = { FormDataExtended: class { constructor(form) { this.object = Object.fromEntries([...form.elements].filter((e) => e.name).map((e) => [e.name, e.type === 'checkbox' ? e.checked : e.value])); } } };
   foundry.utils.getRoute = (s) => `/${s.replace('modules/otherside-modulo-fu/', '')}`;
   Hooks.off = () => {};
   game.users.activeGM = game.user;

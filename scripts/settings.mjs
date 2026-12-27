@@ -74,8 +74,8 @@ export function attackRate(percent = setting('attackSpeed')) {
 // permite abrir mundos existentes sem regravar preferências ou recibos.
 export function registerSessionSettings({ refreshMap, refreshCamp, refreshTalk, resetPortraits }) {
   game.settings.register(MODULE_ID, 'exploreOn', {
-    name: 'Exploração · Mapa de região',
-    hint: 'Liga a névoa, o voto do caminho, o marcador de dia e período e o teste de Viagem nas cenas marcadas como mapa de região (clique direito na cena).',
+    name: 'Viagem · Mapa da jornada',
+    hint: 'Liga o mapa com névoa, os caminhos por dias, a votação e os encontros da viagem. O mestre abre em ABRIR MAPA.',
     scope: 'world', config: true, type: Boolean, default: true, onChange: () => refreshMap(true),
   });
   game.settings.register(MODULE_ID, 'exploreBattle', { scope: 'world', config: false, type: Object, default: {} });

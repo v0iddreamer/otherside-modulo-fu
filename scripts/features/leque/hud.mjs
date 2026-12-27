@@ -44,8 +44,7 @@ const GROUP_W = 960;
 /** Botões da opção em foco: largura comum e altura contada da última opção. */
 const DESC_W = 440;
 const DESC_H = 140;
-/** Painel do editor do mapa (.osc-z2), borda que passa da janela do meio e o menor tamanho dela. */
-const EDITOR_W = 562;
+/** Borda que passa da janela do meio e o menor tamanho dela. */
 const CTR_EDGE = 40;
 const CTR_MIN = 0.68;
 /** Ficha da opção: menor e maior altura que ela pode ocupar acima do leque. */
@@ -373,8 +372,7 @@ export const Leque = {
       else this.root.style.removeProperty(k);
     }
 
-    // com o editor do mapa aberto, as notas da cena esperam: os dois ocupam o mesmo canto
-    const list = this.host.querySelector('.osc-z2') ? [] : v.list ?? [];
+    const list = v.list ?? [];
     if (this._set('cri', list.join(''))) this._fitNames(this.els.cri);
     this.els.cri.className = cls(list.length > 8 && 'lq-muitas', list.length > 12 && 'lq-rola');
     this._set('fx', v.top ? `<b>${esc(upper(v.top[0]))}</b>${v.top[1] ? `<span>${esc(upper(v.top[1]))}</span>` : ''}${v.clock ? '<i></i>' : ''}${v.top[2] ? `<small>${esc(v.top[2])}</small>` : ''}` : '');
@@ -485,8 +483,7 @@ export const Leque = {
   _center() {
     const { cri, info, aba, fx, ac, sl, feitos, ctr } = this.els;
     const w = this.root.offsetWidth;
-    // o editor do mapa abre no lugar da lista
-    const left = this.host.querySelector('.osc-z2') ? EDITOR_W : cri.hidden ? 14 : cri.offsetLeft + cri.offsetWidth;
+    const left = cri.hidden ? 14 : cri.offsetLeft + cri.offsetWidth;
     const lo = left + 26;
     const right = info.hidden ? w - 40 : info.offsetLeft - 30;
     const tab = aba.hidden ? right : Math.min(right, aba.offsetLeft - 30);

@@ -3,7 +3,7 @@
  *
  *   peças     lista, faixa, frase, grupo, leque, janela do meio, abas e as da cena de conversa: movem pelas molduras
  *             do modo MOVER MENUS, que qualquer cena abre
- *   janelas   evento completo, editor do mapa, resultado do golpe, preparação: pelas molduras ou direto, segurando o fundo
+ *   janelas   evento completo, resultado do golpe, preparação: pelas molduras ou direto, segurando o fundo
  *   painéis   Aparência, Retratos, Falas prontas: direto, pela faixa do título (movable, em janela.mjs)
  *
  * O deslocamento vira variável de CSS na página: quem redesenha uma peça não precisa saber que ela foi movida.
@@ -42,7 +42,6 @@ const PIECES = {
   'cv-lugar': { name: 'Lugar', sel: '.cv-lugar', cv: true },
   'cv-caixa': { name: 'Caixa da fala', sel: '.cv-caixa', parts: '.cv-frase, .cv-tit', cv: true },
   'cv-rod': { name: 'Botões da conversa', sel: '.cv-rod', cv: true },
-  z2: { name: 'Editor do mapa', sel: '#osc-root .osc-z2', free: true },
   z4: { name: 'Janela completa', sel: '#osc-root .osc-z4:not([hidden], [data-queued])', free: true },
   ap: { name: 'Resultado do golpe', sel: '#osc-root .osc-ap', free: true },
   fim: { name: 'Fim do combate', sel: '#osc-resolution', free: true },

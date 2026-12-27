@@ -37,7 +37,7 @@ Gerado com `node tools/settings-inventory.mjs`. A leitura direta mostra onde com
 | `streamMode` | Local | Transmissão · Modo transmissão | `main.mjs`, `util.mjs` |
 | `streamFollowsGm` | Mesa | Transmissão · Usar estilo do mestre | `features/leque/mover.mjs`, `personal.mjs` |
 | `debug` | Local | Diagnóstico · Modo depuração | `core/log.mjs` |
-| `exploreOn` | Mesa | Exploração · Mapa de região | `explore.mjs` |
+| `exploreOn` | Mesa | Viagem · Mapa da jornada | `explore.mjs` |
 | `npcPortraits` | Mesa | Exploração · Retratos de NPCs | `features/npcs/npc-gen.mjs` |
 | `streamUser` | Mesa | Transmissão · Usuário do OBS | `features/obs/portraits.mjs`, `util.mjs` |
 | `streamView` | Mesa | Transmissão · Câmera | `broadcast.mjs` |

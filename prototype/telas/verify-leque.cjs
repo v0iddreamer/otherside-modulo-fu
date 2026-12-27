@@ -81,13 +81,33 @@ async function main(){
       await p.click('[data-lq=mesa]');
       await mesa.explore(p);
       await look('viagem');
-      await mesa.event(p,'perigo');
-      await look('perigo');
-      await mesa.event(p,'assentamento');
+      await mesa.event(p);
       await look('cidade');
       assert.deepEqual(bad,[]);
     });
   }
+
+  // a jornada inteira em cada tema: nada se cobre, e as placas do mapa ficam livres
+  const plates=p=>p.evaluate(()=>{
+    const vis=sel=>[...document.querySelectorAll(sel)].filter(e=>e.checkVisibility({visibilityProperty:true})).map(e=>({e,r:e.getBoundingClientRect()})).filter(x=>x.r.width);
+    const cross=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>14&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>14;
+    const pl=vis('.vj-placas .vj-et, .vj-dado .vj-et'), hud=vis('.lq-cmd, #lq-gr .lq-cd, #lq-ac > *, #lq-cri > *');
+    return pl.flatMap((a,i)=>[...pl.slice(i+1),...hud].filter(b=>cross(a.r,b.r)).map(b=>`${a.e.textContent} x ${b.e.textContent.trim().slice(0,24)}`));
+  });
+  for(const style of STYLES)for(const [role,width,height,sidebar] of [['jogador',1920,1080,0],['jogador',1366,768,0],['mestre',1920,1080,0],['mestre',2560,1600,300],['transmissao',1920,1080,0]])
+    run(`jornada ${style} ${role} ${width}`,{style,role,width,height,sidebar},async p=>{
+      const bad=[];
+      await mesa.explore(p);
+      for(const k of ['escolha','dia','sorte','cena','relogio','noite','conversa','achado','chegada']){
+        await mesa.etapa(p,k);
+        await p.waitForTimeout(k==='escolha'?1600:750);
+        bad.push(...(await clashes(p)).map(x=>`${k}: ${x}`),...(await plates(p)).map(x=>`${k}: placa ${x}`));
+        if(process.env.FOTOS)await p.screenshot({path:`${process.env.FOTOS}/${style}-${role}-${width}-${k}.jpg`,type:'jpeg',quality:80});
+        if(role!=='mestre')assert.ok(!/Pedra riscada|Só para você|OUTROS TRÊS/i.test(await p.evaluate(()=>document.querySelector('#osc-root').innerHTML)),`segredo do mestre em ${k}`);
+        if(role==='transmissao')assert.equal(await p.locator('.lq-cmd:visible').count(),0,`comandos na live em ${k}`);
+      }
+      assert.deepEqual(bad,[]);
+    });
 
   for(const role of ['jogador','transmissao'])run(`alvo do mestre em escolha para ${role}`,{role,foes:'grupo'},async p=>{
     await p.evaluate(async()=>{
@@ -107,7 +127,7 @@ async function main(){
     assert.ok(!/212|de 330|data-lq="mesa"|SÓ PARA VOCÊ|Olhar do abismo/i.test(html),'segredo do mestre no HTML');
     if(role==='transmissao')assert.equal(await p.locator('#lq-st [data-act]:not(.lq-cd):visible').count(),0);
     await mesa.explore(p);
-    await mesa.event(p,'assentamento');
+    await mesa.event(p);
     await p.waitForTimeout(300);
     assert.ok(!/prefeito|Tessa|segredo/i.test(await p.evaluate(()=>document.querySelector('#osc-root').innerHTML)),'nota da cidade no HTML');
     await p.evaluate(()=>{mesa.Explore.event=null});
@@ -723,20 +743,32 @@ async function main(){
   });
 
   // 0.13.0: terceiro teste em mesa
-  run('viagem: ritmo no leque, resultado no alto e aviso do chat fora de trás',{role:'mestre'},async p=>{
+  run('viagem: um clique por passo, do preparo à chegada',{role:'mestre'},async p=>{
     await mesa.explore(p);
-    await p.evaluate(()=>document.body.insertAdjacentHTML('beforeend','<div id="chat-notifications" style="position:fixed;right:20px;bottom:120px;width:300px"><div class="message" id="rolagem" style="height:80px"><div class="osc-exp-chat">SEM INCIDENTES</div></div><div class="message" id="outro" style="height:80px">Outro aviso</div></div>'));
+    await p.evaluate(()=>document.body.insertAdjacentHTML('beforeend','<div id="chat-notifications" style="position:fixed;right:20px;bottom:120px;width:300px"><div class="message" id="rolagem" style="height:80px"><div class="osc-exp-chat">DIA CALMO</div></div><div class="message" id="outro" style="height:80px">Outro aviso</div></div>'));
     await p.waitForTimeout(400);
     assert.equal(await p.locator('#rolagem').isVisible(),false,'a rolagem aparece duas vezes');
     const covered=await p.evaluate(()=>{const a=document.querySelector('#outro').getBoundingClientRect();return [...document.querySelectorAll('.lq-cmd')].some(e=>{const b=e.getBoundingClientRect();return a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom})});
     assert.equal(covered,false,'aviso atrás do leque');
-    await p.evaluate(()=>mesa.Explore._notifyRoll({die:8,total:4,kind:null}));
-    await p.waitForFunction(()=>/TIROU/.test(document.querySelector('#lq-ac').innerText),null,{timeout:2000});
-    assert.match(await p.innerText('#lq-ac'),/VIAGEM D8\s*TIROU 4\s*SEM INCIDENTES/);
-    await p.click('.lq-cmd:has-text("DESLOCAMENTO")');await p.waitForTimeout(500);
-    await p.click('.lq-rib:has-text("2 HEX POR DIA")');await p.waitForTimeout(300);
-    assert.equal(await p.evaluate(()=>mesa.Explore.state().hexPerDay),2);
-    assert.match(await p.innerText('#lq-cri'),/Daqui a 2 hexágonos/i);
+    const go=async(label,stage)=>{await p.click(`.lq-cmd:has-text("${label}")`);await p.waitForTimeout(450);if(stage)assert.equal(await p.evaluate(()=>mesa.Explore.state().trip?.stage),stage,label)};
+    await go('CHAMAR GRUPO','escolha');
+    await go('PELA MATA','dia');
+    await p.evaluate(()=>{mesa.dados=[8]});
+    await go('ROLAR POR','sorte');
+    assert.equal(await p.locator('.vj-cartas .vj-ct').count(),3);
+    await p.locator('.vj-cartas .vj-ct').nth(1).click();
+    const nome=await p.locator('.vj-cartas .vj-ct.on h4').innerText();
+    await go('USAR ESTE','cena');
+    assert.equal((await p.innerText('#lq-ctr h2')).toLowerCase(),nome.toLowerCase());
+    await go('DEU CERTO','cena');
+    await go('SEGUIR VIAGEM','noite');
+    await go('INVESTIGAR','achado');
+    assert.match(await p.innerText('#lq-ctr'),/Vila de Brisa/i);
+    await go('SEGUIR','dia');
+    await go('ROLAR POR','chegada');
+    assert.equal(await p.locator('.vj-dias > *').count(),3);
+    await go('ENCERRAR JORNADA');
+    assert.equal(await p.evaluate(()=>mesa.Explore.state().trip),null);
   });
   run('cor do herói e Identidade iguais no combate, na viagem e no descanso',{role:'jogador'},async p=>{
     await p.evaluate(()=>{(mesa.flags.h0??={}).color='#6dffa0';mesa.cs[0].actor.system.resources.identity={name:'Príncipe exilado'}});
@@ -814,7 +846,7 @@ async function main(){
   });
   run('camera man sem escolha do mestre abre a viagem como transmissão',{role:'transmissao'},async p=>{
     await p.evaluate(()=>{config.streamUser='';game.user.name='Camera Man';if(!game.users.includes(game.user))game.users.push(game.user);document.body.insertAdjacentHTML('beforeend','<div id="hotbar" style="position:fixed;bottom:0;height:80px;width:700px"></div>')});
-    await mesa.explore(p);await p.waitForTimeout(400);
+    await mesa.explore(p);await mesa.etapa(p,'escolha');await p.waitForTimeout(400);
     assert.equal(await p.locator('#hotbar').isVisible(),false,'barra do Foundry na live');
     assert.equal(await p.locator('.lq-cmd:visible').count(),0,'leque de voto na live');
     assert.match(await p.innerText('#osc-root'),/VOTAÇÃO/);
@@ -901,7 +933,7 @@ async function main(){
   });
   run('evento completo sem cartões por cima',{role:'mestre'},async p=>{
     await mesa.explore(p);
-    await mesa.event(p,'assentamento');
+    await mesa.event(p);
     await p.waitForTimeout(400);
     await p.click('[data-lq=full]');
     await p.waitForTimeout(300);

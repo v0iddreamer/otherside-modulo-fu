@@ -21,7 +21,6 @@
 .cv-lugar { translate: var(--mv-cv-lugar, none); }
 .cv-caixa { translate: var(--mv-cv-caixa, none); }
 .cv-rod { translate: var(--mv-cv-rod, none); }
-#osc-root[data-layout="leque"] .osc-z2 { translate: var(--mv-z2, none); }
 #osc-root[data-layout="leque"] .osc-z4 { translate: calc(-50% + var(--mv-z4-x, 0px)) calc(-50% + var(--mv-z4-y, 0px)) !important; }
 #osc-root[data-layout="leque"] .osc-ap { translate: var(--mv-ap, none); }
 #osc-root[data-layout="leque"] #osc-stage #osc-resolution { translate: calc(-50% + var(--mv-fim-x, 0px)) var(--mv-fim-y, 0px); }

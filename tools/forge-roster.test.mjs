@@ -76,6 +76,7 @@ function setup() {
     users: [],
     actors: list(hero, npc),
     combats: list(),
+    journal: list(),
     scenes: list(map, arena),
     settings: { get: (_, k) => settings[k], set: (_, k, v) => (settings[k] = v) },
   };
@@ -232,7 +233,7 @@ function encounterSetup(){
   };
   const explore={journal:()=>journal, _bare:()=>({}), refresh(){}};
   const open=()=>startEncounter(explore,{heroes:[hero],actors:[npc.uuid],place:'campo',night:false},arena,'1,0',{
-    consume:true,event:{ct:fields.content['1,0'],arrival:'1,0',roll:{total:8}},log:{txt:'Batalha'}
+    consume:true,event:{ct:fields.content['1,0'],roll:{total:8}},log:{txt:'Batalha'}
   });
   return {...base,fields,explore,open};
 }
@@ -259,7 +260,7 @@ test('Interrupção em cada etapa desfaz só a tentativa e retorna ao mapa',asyn
     assert.equal(explore.event.roll.total,8);
   }
 });
-test('Cancelar após reconexão preserva chegada, encontro e tokens do mestre, inclusive com reforços',async()=>{
+test('Cancelar após reconexão preserva encontro e tokens do mestre, inclusive com reforços',async()=>{
   const {open,settings,map,arena,fields,npc}=encounterSetup();
   settings.prepareBattle=true;
   const c=await open();
@@ -267,7 +268,7 @@ test('Cancelar após reconexão preserva chegada, encontro e tokens do mestre, i
   await addOpponents(c,[npc]);
   const restored={_bare:()=>({})};
   await cancelEncounter(restored);
-  assert.equal(restored.event.arrival,'1,0');
+  assert.equal(restored.event.roll.total,8);
   assert.equal(canvas.scene,map);
   assert.equal(arena.tokens.length,0);
   assert.equal(game.combats.length,0);
@@ -346,7 +347,7 @@ test('Viagem com perigo → Forja → espera → arena → retorno → descanso 
   const resources = { hp:{value:35,max:45},mp:{value:8,max:15},ip:{value:4,max:5},exp:{value:2} };
   Object.assign(hero, { items:[],system:{level:{value:10},resources},
     async update(values) { for (const [path,n] of Object.entries(values)) foundry.utils.setProperty(this,path,n); } });
-  const ctx = Object.assign(Object.create(Explore),explore,{state:()=>({}),partyToken:()=>null});
+  const ctx = Object.assign(Object.create(Explore),explore,{state:()=>({}),purse:()=>null});
   let message;
   foundry.dice = { Roll:class {
     async evaluate() { return { total:6,toMessage:async m=>{ message=m; } }; }

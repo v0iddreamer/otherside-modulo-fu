@@ -1,0 +1,135 @@
+/* Viagem: o mapa da jornada, por cima da cena do Foundry e por baixo do Leque.
+   Medidas no desenho de 1920 de largura; mapa.mjs escala as peças junto com a tela.
+   Cada tema só troca a letra (--vj-f), o papel das placas e dos cartões e a cor do texto. */
+#osc-viagem { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: auto; touch-action: none; cursor: grab; user-select: none; color: #fff;
+  --vj-f: 'OSC Jersey'; --vj-t: 'OSC VT'; --vj-tx: #fff; --vj-s: #d2cdf0; --vj-r: var(--lq-nb, #5ef0ff); --vj-d: var(--lq-p); }
+#osc-viagem[hidden], #osc-viagem [hidden] { display: none; }
+#osc-viagem:active { cursor: grabbing; }
+#osc-viagem.vj-mira { cursor: crosshair; }
+#osc-viagem > * { position: absolute; }
+.vj-chao { left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.vj-chao > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.vj-img :is(img, video, canvas), .vj-nev canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.vj-img canvas { image-rendering: pixelated; }
+/* a borda do mapa some na cor da névoa */
+.vj-chao::after { content: ''; position: absolute; inset: -1px; box-shadow: inset 0 0 46px 12px var(--vj-fundo); pointer-events: none; }
+.vj-tampa { position: absolute; inset: 0; }
+.vj-est { overflow: visible; pointer-events: none; }
+.vj-est text { font-family: var(--vj-f); }
+.vj-cena, .vj-escuro { inset: 0; pointer-events: none; }
+.vj-cena > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.vj-escuro { background: #0a0716; opacity: 0; transition: opacity .35s; }
+.vj-placas { inset: 0; pointer-events: none; }
+.vj-pl, .vj-grupo, .vj-dado { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; pointer-events: none; }
+.vj-anda { transition: transform 1.2s cubic-bezier(.4, 0, .3, 1); }
+.vj-grupo svg { position: absolute; left: -46px; top: -100px; width: 92px; }
+.vj-d10 { position: absolute; left: -265px; top: -170px; width: 150px; }
+.vj-d10 text { font-family: var(--vj-f); }
+.vj-nota { position: absolute; left: -190px; top: -8px; transform: translateX(-50%); }
+.vj-direita .vj-d10 { left: 115px; }
+.vj-direita .vj-nota { left: 190px; }
+
+/* ------------------------------------------------------------------ placas: a mesma folga dos dois lados */
+.vj-et { position: absolute; width: max-content; padding: 9px 28px 11px; isolation: isolate; text-align: center; white-space: nowrap; color: var(--vj-tx); }
+.vj-et::before { content: ''; position: absolute; inset: -8px -10px; z-index: -1; background: var(--lq-k); -webkit-mask: url("leque/seca-linha.webp") 0 0/100% 100%; mask: url("leque/seca-linha.webp") 0 0/100% 100%; }
+.vj-et b { display: block; font: 400 36px/1 var(--vj-f); text-transform: uppercase; }
+.vj-et small { display: block; font: 400 28px/1.05 var(--vj-t); color: var(--vj-s); }
+.vj-et.lu b { font-size: 42px; }
+.vj-et[data-x] { pointer-events: auto; cursor: pointer; }
+.vj-et.on::before { background: var(--lq-p); }
+.vj-et.on :is(b, small) { color: var(--lq-sobre, #0a0716); }
+.vj-et.es::before { background: var(--lq-b); }
+.vj-et.es small { color: #fff; }
+/* com uma ferramenta aberta, o clique é no mapa: placa nenhuma pode segurar */
+.vj-mira .vj-et[data-x] { pointer-events: none; }
+.vj-et[data-x]:is(:hover, :focus-visible) { filter: brightness(1.25); outline: none; }
+.vj-pino::before { content: ''; position: absolute; left: -10px; top: -10px; width: 20px; height: 20px; background: var(--lq-b); border: 4px solid #0a0716; outline: 3px solid #efe6cf; border-radius: 50%; }
+.vj-pino:has(> .lu)::before { background: var(--lq-p); }
+[data-estilo="pixel"] .vj-pino::before { border-radius: 0; }
+
+/* ------------------------------------------------------------------ cartões */
+.vj-quadro { transform-origin: 0 0; pointer-events: none; }
+.vj-ct { position: relative; box-sizing: border-box; margin: 0; padding: 34px 32px; isolation: isolate; color: var(--vj-tx); pointer-events: auto; cursor: pointer; transition: transform .15s; }
+.vj-ct::before { content: ''; position: absolute; inset: -14px -20px; z-index: -1; background: var(--lq-k); -webkit-mask: var(--lq-m-carta, url("leque/seca-carta.webp")) 0 0/100% 100%; mask: var(--lq-m-carta, url("leque/seca-carta.webp")) 0 0/100% 100%; }
+.vj-ct::after { content: ''; position: absolute; inset: -27px -35px; z-index: -2; background: var(--lq-p); opacity: 0; -webkit-mask: var(--lq-m-carta, url("leque/seca-carta.webp")) 0 0/100% 100%; mask: var(--lq-m-carta, url("leque/seca-carta.webp")) 0 0/100% 100%; }
+.vj-ct.on::after { opacity: 1; }
+.vj-ct.on { transform: translateY(-14px); }
+.vj-ct:not(.on):is(:hover, :focus-visible) { transform: translateY(-7px); outline: none; }
+.vj-ct small { display: block; margin-bottom: 12px; font: 400 28px/1 var(--vj-f); color: var(--vj-r); }
+.vj-ct h4 { margin: 0 0 14px; border: 0; font: 400 50px/.95 var(--vj-f); color: inherit; text-wrap: balance; }
+.vj-ct.on h4 { color: var(--vj-d); }
+.vj-ct p { margin: 0; font: 400 30px/1.08 var(--vj-t); }
+.vj-cartas { position: absolute; left: 250px; top: 226px; display: flex; align-items: stretch; gap: 60px; }
+.vj-cartas .vj-ct { width: 428px; min-height: 450px; display: flex; flex-direction: column; }
+.vj-cartas dl { display: grid; grid-template-columns: 100px 1fr; gap: 8px; margin: auto 0 0; padding-top: 22px; font: 400 29px/1.08 var(--vj-t); }
+.vj-cartas dt { font: 400 27px/1.12 var(--vj-f); color: var(--vj-r); }
+.vj-cartas dd { margin: 0; }
+.vj-mapas { position: absolute; left: 250px; top: 195px; display: grid; grid-template-columns: 860px 400px; gap: 84px; align-items: start; }
+.vj-mapas .l { display: grid; gap: 58px; }
+.vj-mapas i { display: block; height: 104px; margin-bottom: 16px; background: #0004 center/cover; }
+/* sem imagem ainda: um sinal de mais */
+.vj-mapas i svg { display: block; width: 90px; height: 100%; margin: auto; }
+.vj-mapas .vj-ct { padding: 22px 24px; }
+.vj-mapas .g i { height: 350px; }
+.vj-mapas h4 { margin-bottom: 6px; font-size: 38px; }
+.vj-dias { position: absolute; left: 1210px; top: 150px; width: 640px; display: grid; gap: 38px; }
+.vj-dias > div { position: relative; padding: 20px 30px 22px; isolation: isolate; color: var(--vj-tx); }
+.vj-dias > div::before { content: ''; position: absolute; inset: -10px -14px; z-index: -1; background: var(--lq-k); -webkit-mask: var(--lq-m-carta, url("leque/seca-carta.webp")) 0 0/100% 100%; mask: var(--lq-m-carta, url("leque/seca-carta.webp")) 0 0/100% 100%; }
+.vj-dias b { display: block; margin-bottom: 6px; font: 400 38px/1 var(--vj-f); }
+.vj-dias span { font: 400 30px/1.08 var(--vj-t); }
+.vj-dias .pe b { color: var(--vj-d); }
+.vj-dias .de b { color: var(--vj-r); }
+
+/* ------------------------------------------------------------------ temas */
+#osc-viagem[data-estilo="constelacao"] { --vj-f: 'LQ Atlas'; --vj-t: 'LQ Atlas'; }
+#osc-viagem[data-estilo="bordado"] { --vj-f: 'LQ Pontinho'; --vj-t: 'LQ Pontinho'; }
+#osc-viagem[data-estilo="olhar"] { --vj-f: 'LQ Anton'; --vj-t: 'LQ Barlow'; }
+#osc-viagem[data-estilo="pixel"] { --vj-f: 'OSC Jersey'; --vj-t: 'OSC Jersey'; }
+/* papel de mapa antigo e retalho de linho: placa clara, letra escura */
+:is([data-estilo="constelacao"], [data-estilo="bordado"]) .vj-et { padding: 17px 42px 19px; --vj-tx: #1c1a2e; --vj-s: #3a3350; }
+:is([data-estilo="constelacao"], [data-estilo="bordado"]) .vj-et::before { background: var(--vj-placa) 0 0/100% 100%; -webkit-mask: none; mask: none; }
+:is([data-estilo="constelacao"], [data-estilo="bordado"]) .vj-et.on :is(b, small) { color: #7a1730; }
+:is([data-estilo="constelacao"], [data-estilo="bordado"]) .vj-et.es :is(b, small) { color: #24407c; }
+:is([data-estilo="constelacao"], [data-estilo="bordado"]) :is(.vj-ct, .vj-dias > div)::before { background: var(--vj-papel) 0 0/100% 100%; -webkit-mask: none; mask: none; }
+:is([data-estilo="constelacao"], [data-estilo="bordado"]) .vj-ct::after { background: var(--lq-p); -webkit-mask: var(--vj-papel) 0 0/100% 100%; mask: var(--vj-papel) 0 0/100% 100%; inset: -22px -28px; }
+#osc-viagem[data-estilo="constelacao"] { --vj-placa: url("leque/atlas-etiqueta-0.webp"); --vj-papel: url("leque/atlas-ctr.webp"); --vj-r: #e0a94a; --vj-d: #ead9b0; }
+#osc-viagem[data-estilo="bordado"] { --vj-placa: url("leque/bordado-etiqueta-0.webp"); --vj-papel: url("leque/bordado-ctr.webp"); --vj-r: #f0c14e; --vj-d: #f0c14e; }
+[data-estilo="olhar"] .vj-et { padding: 17px 42px 23px; }
+[data-estilo="olhar"] .vj-et::before { background: url("leque/olhar-etiqueta.webp") 0 0/100% 100%, var(--lq-k); -webkit-mask: url("leque/olhar-etiqueta-m.webp") 0 0/100% 100%; mask: url("leque/olhar-etiqueta-m.webp") 0 0/100% 100%; }
+[data-estilo="olhar"] .vj-et.on::before { background: var(--lq-p); }
+[data-estilo="olhar"] .vj-et b { font-size: 30px; line-height: 1.15; }
+[data-estilo="olhar"] .vj-et.lu b { font-size: 34px; }
+[data-estilo="olhar"] .vj-et small { font-size: 25px; }
+[data-estilo="olhar"] :is(.vj-ct, .vj-dias > div)::before { background: url("leque/olhar-centro.webp") 0 0/100% 100%, var(--lq-k); -webkit-mask: url("leque/olhar-centro-m.webp") 0 0/100% 100%; mask: url("leque/olhar-centro-m.webp") 0 0/100% 100%; }
+[data-estilo="olhar"] .vj-ct::after { inset: -23px -30px; -webkit-mask: url("leque/olhar-centro-m.webp") 0 0/100% 100%; mask: url("leque/olhar-centro-m.webp") 0 0/100% 100%; }
+[data-estilo="olhar"] .vj-ct h4 { font-size: 40px; line-height: 1.12; }
+[data-estilo="olhar"] .vj-ct p, [data-estilo="olhar"] .vj-dias span { font-size: 28px; }
+[data-estilo="olhar"] :is(.vj-ct small, .vj-cartas dt) { font-size: 22px; line-height: 1.3; }
+[data-estilo="pixel"] .vj-et { padding: 12px 26px 14px; --vj-s: #e7dcc0; }
+[data-estilo="pixel"] .vj-et::before, [data-estilo="pixel"] :is(.vj-ct, .vj-dias > div)::before { inset: 0; background: #1d2b33; border: 4px solid #e0b354; -webkit-mask: none; mask: none; clip-path: polygon(4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px), 0 4px, 4px 4px); }
+[data-estilo="pixel"] .vj-et.on::before { background: #e0b354; border-color: #fff3cf; }
+[data-estilo="pixel"] .vj-et.on :is(b, small) { color: #14202a; }
+[data-estilo="pixel"] .vj-et.es::before { background: #2f4a5e; border-color: #9fb9c4; }
+[data-estilo="pixel"] .vj-ct::after { inset: -10px; background: #e0b354; -webkit-mask: none; mask: none; }
+[data-estilo="pixel"] .vj-ct.on::before { border-color: #1d2b33; }
+#osc-viagem[data-estilo="pixel"] { --vj-r: #e0b354; --vj-d: #ffd97a; }
+/* colagem: tira e folha de papel rasgado, como o resto do tema */
+[data-estilo="colagem"] .vj-et::before { inset: -6px -10px; background: #fff; -webkit-mask-image: url("leque/papel-tira-fora.webp"); mask-image: url("leque/papel-tira-fora.webp"); }
+[data-estilo="colagem"] .vj-et::after { content: ''; position: absolute; inset: -6px -10px; z-index: -1; background: var(--lq-k); -webkit-mask: url("leque/papel-tira-dentro.webp") 0 0/100% 100%; mask: url("leque/papel-tira-dentro.webp") 0 0/100% 100%; }
+[data-estilo="colagem"] .vj-et.on::after { background: var(--lq-p); }
+[data-estilo="colagem"] .vj-et.es::after { background: var(--lq-b); }
+[data-estilo="colagem"] :is(.vj-ct, .vj-dias > div)::before { background: linear-gradient(var(--lq-k), var(--lq-k)); -webkit-mask-image: url("leque/papel-folha-dentro.webp"); mask-image: url("leque/papel-folha-dentro.webp"); }
+[data-estilo="colagem"] .vj-ct::after { opacity: 1; inset: -14px -20px; background: #fff; -webkit-mask-image: url("leque/papel-folha-fora.webp"); mask-image: url("leque/papel-folha-fora.webp"); }
+[data-estilo="colagem"] .vj-ct.on::after { inset: -25px -32px; background: var(--lq-p); }
+
+/* ------------------------------------------------------------------ pequenos acertos do Leque nesta tela */
+#osc-root .lq-t-chegada #lq-ctr { left: 90px !important; top: 176px; }
+#lq-ctr .vj-grim { margin-top: 14px; font-size: 30px; }
+#lq-ctr .lq-pp { display: flex; gap: 14px; margin: 20px 0 4px; }
+#lq-ctr .lq-pp i { height: 24px; max-width: 80px; }
+#lq-ctr .lq-pp i.lq-ch { background: var(--lq-p); }
+.osc-exp-form .vj-dia { display: grid; grid-template-columns: 5em 1fr 1fr auto; gap: 8px; align-items: center; margin-top: 8px; }
+.osc-exp-form .vj-dia label.row { white-space: nowrap; }
+.osc-exp-form .vj-dias-form { max-height: 40vh; overflow: auto; }
+@media (prefers-reduced-motion: reduce) { .vj-anda, .vj-ct { transition: none; } }
+.vj-calmo .vj-anda, .vj-calmo .vj-ct { transition: none; }

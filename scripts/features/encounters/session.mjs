@@ -95,7 +95,7 @@ export async function cancelEncounter(explore,ret=current(),created=[],localComb
     if(canvas.scene?.id!==origin.id || origin.active===false)await enterScene(origin);
     const {journal,pending}=reservation(ret);
     if(pending?.event){
-      explore.event={...pending.event,auto:0};
+      explore.event={...pending.event};
       Bus.emit('xevent',explore._bare());
     }
     if(pending?.dgx)explore.dgx=pending.dgx;
@@ -155,7 +155,7 @@ export async function startEncounter(explore,ct,ref,k,context=null){
     if(scene.id===origin.id || canvas.scene?.id!==origin.id)throw Error('A cena mudou. Confira a origem e a arena.');
     requireHost();
     const attempt=foundry.utils.randomID?.() ?? crypto.randomUUID();
-    ret={attempt,scene:origin.id,arena:scene.id,k,phase:'preparing',arrival:context?.event?.arrival??null,
+    ret={attempt,scene:origin.id,arena:scene.id,k,phase:'preparing',
       previous:current(),previousStage:prior??{}};
     await reserve(explore,origin,ret,context);
     await save(ret);

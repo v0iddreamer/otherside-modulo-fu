@@ -55,7 +55,8 @@
     "styles/leque-bordado.css",
     "styles/leque-olhar.css",
     "styles/leque-pixel.css",
-    "styles/leque-conversa.css"
+    "styles/leque-conversa.css",
+    "styles/viagem.css"
   ],
   "socket": true,
   "url": "https://github.com/v0iddreamer/otherside-modulo-fu",
