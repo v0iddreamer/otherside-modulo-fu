@@ -96,14 +96,24 @@ function show(actors, result, who) {
   layer?.remove();
   layer = document.createElement('div');
   layer.className = 'osc-scan osc-z4';
-  layer.innerHTML = `<div class="osc-scan-head"><span>${esc((who ?? '').toUpperCase())} ESTUDOU</span><button type="button" class="osc-scan-x" title="Fechar">✕</button></div>
-    <div class="osc-scan-cards">${actors.slice(0, 3).map((a) => studyCard(a, result)).join('')}</div>`;
+  // Varredura Rápida estuda todos os inimigos: três fichas por vez
+  const pages = Math.ceil(actors.length / 3);
+  let page = 0;
+  const cards = () => actors.slice(page * 3, page * 3 + 3).map((a) => studyCard(a, result)).join('');
+  layer.innerHTML = `<div class="osc-scan-head"><span>${esc((who ?? '').toUpperCase())} ESTUDOU</span>${pages > 1 ? `<button type="button" class="osc-scan-x osc-scan-next" title="Outras criaturas">1/${pages} ▸</button>` : ''}<button type="button" class="osc-scan-x" title="Fechar">✕</button></div>
+    <div class="osc-scan-cards">${cards()}</div>`;
   root.appendChild(layer);
   Shell.center('scan', layer, true);
   sfx('scan');
-  layer.querySelector('.osc-scan-x').addEventListener('click', () => close());
-  clearTimeout(timer);
-  timer = setTimeout(close, lv >= 2 ? 14000 : 8000);
+  const wait = () => { clearTimeout(timer); timer = setTimeout(close, lv >= 2 ? 14000 : 8000); };
+  layer.querySelector('.osc-scan-x:not(.osc-scan-next)').addEventListener('click', () => close());
+  layer.querySelector('.osc-scan-next')?.addEventListener('click', (ev) => {
+    page = (page + 1) % pages;
+    ev.currentTarget.textContent = `${page + 1}/${pages} ▸`;
+    ev.currentTarget.closest('.osc-scan').querySelector('.osc-scan-cards').innerHTML = cards();
+    wait();
+  });
+  wait();
 }
 
 function close() {

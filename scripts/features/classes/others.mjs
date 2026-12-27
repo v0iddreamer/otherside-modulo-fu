@@ -1,8 +1,10 @@
 /** As outras classes com características próprias: Dançarino, Simbolista, Florista, Invocador, Inventor, Piloto, Arcanista e Mutante. */
-import { COND, alliesOf, ask, clockOf, curesIn, dataOf, dropLines, feature, featuresOf, foesOf, has, have, levelOf, partyOf, plain, post, raw, said, step, withFeature } from './base.mjs';
+import { COND, alliesOf, ask, clockOf, curesIn, dataOf, dropLines, feature, featuresOf, foesOf, has, have, levelOf, partyOf, plain, post, raw, said, step, windows, withFeature } from './base.mjs';
 import { esc, num } from '../../util.mjs';
 import { costOf, useItem } from '../../fu.mjs';
+import { turnKey } from '../../state/combat.mjs';
 import { strike } from './free.mjs';
+import { give } from './extra.mjs';
 import { afterDismiss, afterPlant, noteSummon } from './command.mjs';
 import { isActiveGM } from '../../core/bus.mjs';
 import { fail } from '../../core/log.mjs';
@@ -145,8 +147,8 @@ const seedText = (seed, filled) => raw(Array.from(dataOf(seed).effects ?? []).fi
 const planted = (actor) => actor.system?.floralist?.planted ?? null;
 
 /** Quem o efeito da semente alcança e o que ele cura, pelo que está escrito. */
-export function seedPlan(actor, seed, filled) {
-  const html = seedText(seed, filled);
+export const seedPlan = (actor, seed, filled) => planOf(actor, seedText(seed, filled));
+function planOf(actor, html) {
   const text = plain(html);
   const wide = /\b(allies|every ally|aliad[oa]s|and<?\/?\w*>? every other|every other player)\b/i.test(text);
   const self = /choose yourself|escolha você/i.test(text);
@@ -181,10 +183,12 @@ function floralist(actor) {
       if (!garden) return void ui.notifications.warn(`${actor.name} precisa do item Jardim na ficha.`);
       await own.toggleActiveGarden(garden);
     }
-    if (planted(actor)) await actor.system.floralist.togglePlantedMagiseed(planted(actor));
+    const old = planted(actor);
+    if (old) await actor.system.floralist.togglePlantedMagiseed(old);
     await withFeature(seed, feature(actor, [actor], cost ? { costs: [{ name: skill?.name ?? 'Plantar', resource: 'mp', amount: cost }] } : {}), () => actor.system.floralist.togglePlantedMagiseed(seed));
     const text = seedText(seed, num(clockOf(actor, 'garden')?.current));
     if (text && !/end of your turn|fim do seu turno/i.test(plain(text))) await useSeed(actor, seed);
+    if (old) await lastBloom(actor, old);
     if (cost) await afterPlant(actor); // o Enxerto não paga e não conta
   };
   const pickSeed = (title, cost, skip) => async () => {
@@ -206,6 +210,29 @@ function floralist(actor) {
   return out;
 }
 
+/** Cloromancia Maior: a semente que saiu repete um dos efeitos de fim de turno dela. */
+const atEnd = (seed) => Array.from(dataOf(seed).effects ?? []).map((e) => raw(e.effect)).filter((t) => /end of your turn|fim do seu turno/i.test(plain(t)));
+const bloomed = new Map(); // ator → turno em que já usou
+async function lastBloom(actor, seed) {
+  const skill = has(actor, 'greater-chloromancy', 'cloromancia maior|greater chloromancy');
+  const turn = turnKey(game.combat);
+  if (!skill || !atEnd(seed).length || have(actor, 'mp') < 20 || (turn && bloomed.get(actor.uuid) === turn)) return;
+  bloomed.set(actor.uuid, turn);
+  await give({ kind: 'bloom', actor: actor.uuid, name: skill.name, item: skill.uuid, seed: seed.uuid });
+}
+windows.bloom = async (g) => {
+  const [actor, seed, skill] = [g.actor, g.seed, g.item].map((u) => fromUuidSync(u));
+  const texts = atEnd(seed);
+  const got = await ask({
+    title: `${skill.name}: ${seed.name}`, ok: 'Usar', cancel: 'Não usar', width: 600, text: 'A semente saiu do jardim. Por 20 PM, um dos efeitos dela acontece mais uma vez.',
+    fields: [{ name: 'e', label: 'Efeito', value: '0', options: texts.map((t, i) => [i, `Efeito ${i + 1}`]) }], preview: (v) => ({ html: `<p>${esc(about(actor, seed, texts[Number(v.e)]))}</p>`, ok: have(actor, 'mp') >= 20 }),
+  });
+  if (!got) return;
+  const text = texts[Number(got.e)];
+  const plan = planOf(actor, text);
+  await post({ actor, item: seed, targets: plan.foes, skill: true, cost: { resource: 'mp', amount: 20 }, text, data: { allies: plan.allies.map((a) => a.uuid), foes: plan.foes.map((a) => a.uuid), cure: plan.cure, pickOne: plan.pickOne } });
+};
+
 /** Fim do turno do Florista: o relógio avança; cheio, a semente sai; senão, o efeito do relógio de agora. */
 export async function growGarden(actor) {
   const seed = planted(actor);
@@ -217,7 +244,7 @@ export async function growGarden(actor) {
   if (filled >= num(clock.max)) {
     await actor.system.floralist.togglePlantedMagiseed(seed);
     await actor.updateProgress('garden', -filled);
-    return;
+    return lastBloom(actor, seed);
   }
   const text = seedText(seed, filled);
   // o que vale o tempo todo só entra de novo quando muda; o de "fim do turno" acontece sempre

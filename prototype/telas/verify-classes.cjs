@@ -68,6 +68,7 @@ const SYSTEM = `
         game.messages = Object.assign([], { get: (id) => game.messages.find((m) => m.id === id) });
         game.i18n = { format: (k) => k, localize: (k) => k };
         const mods = await Promise.all(['classes/index.mjs', 'combat/guard.mjs'].map((f) => import('/scripts/features/' + f)));
+        game.projectfu = { CheckConfiguration: { configure: () => new (class { updateTargetResults() {} })() } };
         mods[0].initClasses();
         const sys = await import('/systems/projectfu/tudo.mjs');
         for (const { actor } of mesa.cs) {
@@ -462,7 +463,7 @@ const SYSTEM = `
   // ataques fora da vez, respostas a golpes e escolhas no acerto
   const ARMS = () => {
     window.arm = (a, id, name, category, type) => {
-      const i = { id, uuid: 'Item.' + id, name, type: 'weapon', actor: a, parent: a, img: '', effects: [], system: { fuid: id, category: { value: category }, type: { value: type } } };
+      const i = { roll: () => game.projectfu.Checks.accuracyCheck(a, i), id, uuid: 'Item.' + id, name, type: 'weapon', actor: a, parent: a, img: '', effects: [], system: { fuid: id, category: { value: category }, type: { value: type } } };
       a.items = Object.assign(Array.from(a.items ?? []).filter((x) => x.type !== 'weapon'), { get: (k) => a.items.find((x) => x.id === k) });
       a.items.push(i); a.itemTypes.weapon = [i]; a.itemTypes.basic = []; a.system.equipped = { mainHand: id };
       const find = window.fromUuidSync; window.fromUuidSync = (u) => (u === i.uuid ? i : find(u));
@@ -586,6 +587,62 @@ const SYSTEM = `
     const got = await done(p);
     assert.ok(got.includes('Cain pfu-high-speed-check-bonus') && got.some((x) => /^Cain ataca .* com Arco/.test(x)), JSON.stringify(got));
     assert.match(await p.evaluate(() => window.said.join()), /Gastar 10 PM/);
+  });
+
+  // poderes heroicos que mudam a ação inteira
+  const heroic = (p, ...list) => p.evaluate((list) => { const a = game.actors[0]; for (const [fuid, name] of list) { const i = { id: fuid, uuid: 'Item.' + fuid, name, type: 'heroic', actor: a, parent: a, img: '', effects: [], system: { fuid, description: '' } }; a.items.push(i); (a.itemTypes.heroic ??= []).push(i); } }, list);
+  const TRIO = "const kit = ['mainHand', 'offHand', 'phantom'].map((s, n) => [s, arm(a, 'l' + n, ['Espada', 'Adaga', 'Sabre'][n], n === 1 ? 'dagger' : 'sword', 'melee')]); a.items = Object.assign([...a.items.filter((i) => i.type !== 'weapon'), ...kit.map(([, i]) => i)], { get: (k) => a.items.find((x) => x.id === k) }); a.system.equipped = Object.fromEntries(kit.map(([s, i]) => [s, i.id]));";
+  await run('Corte Triplo e Ou Vai ou Racha: linhas próprias em ATACAR', { setup: ARMS }, async (p) => {
+    await hit(p, TRIO); await heroic(p, ['triple-slash', 'Corte Triplo'], ['make-it-or-break-it', 'Ou Vai ou Racha']);
+    await p.click('[data-act="cat"][data-cat="attack"]'); await p.waitForTimeout(900); await shot(p, 'atacar-heroicos');
+    await p.locator('[data-act="use"]', { hasText: /corte triplo/i }).first().click(); await p.waitForTimeout(200); await p.click('text=/^usar$/i'); await p.waitForTimeout(300);
+    for (let i = 0; i < 3; i++) { if (i === 1) await shot(p, 'corte-triplo'); await p.locator('input[name="alvo"]').first().check({ force: true }); await go(p); await p.waitForTimeout(150); }
+    const got = (await done(p)).filter((x) => /ataca/.test(x));
+    assert.equal(got.length, 3); assert.ok(got.every((x) => /RA0/.test(x)) && /Espada/.test(got[0]) && /Adaga/.test(got[1]) && /Sabre/.test(got[2]), JSON.stringify(got));
+  });
+  await run('Ou Vai ou Racha: escolhe a arma e marca o teste', { setup: ARMS }, async (p) => {
+    await hit(p, TRIO); await heroic(p, ['make-it-or-break-it', 'Ou Vai ou Racha']);
+    await p.click('[data-act="cat"][data-cat="attack"]'); await p.waitForTimeout(200);
+    await p.locator('[data-act="use"]', { hasText: /ou vai ou racha/i }).first().click(); await p.waitForTimeout(300);
+    await mark(p, 'w', 'l1'); await shot(p, 'ou-vai-ou-racha'); await go(p); await aim(p, 'f0');
+    assert.ok(await p.evaluate(() => !!game.messages.at(-1).flags.projectfu.Check.additionalData.oscBreak));
+    assert.match((await done(p)).join(), /com Adaga/);
+  });
+  await run('Bimago: dois feitiços, um gasto só', { setup: ARMS }, async (p) => {
+    await hit(p, "arm(a, 'cajado', 'Cajado', 'arcane', 'melee');"); await heroic(p, ['bimagus', 'Bimago']);
+    await p.evaluate(() => { const a = game.actors[0]; for (const [id, name, n] of [['f1', 'Fulgur', 30], ['f2', 'Ventus', 10]]) { const i = { id, uuid: 'Item.' + id, name, type: 'spell', actor: a, parent: a, img: '', effects: [], system: { fuid: id, description: '', cost: { amount: String(n), resource: 'mp' }, targeting: { rule: 'single', max: 1 } }, roll: async () => done.push('conjura ' + name) }; a.items.push(i); a.itemTypes.spell.push(i); } });
+    await skill(p, 'Bimago');
+    await mark(p, 'f', 'f1'); await p.locator('input[name="a"]').first().check({ force: true }); await go(p);
+    await p.locator('input[name="a"]').first().check({ force: true }); await shot(p, 'bimago'); await go(p); await p.waitForTimeout(300);
+    assert.match(await p.evaluate(() => window.said.join()), /Gastar 20 PM/);
+    assert.deepEqual((await done(p)).filter((x) => /conjura/.test(x)), ['conjura Fulgur', 'conjura Ventus']);
+  });
+  await run('Varredura Rápida: um teste para todos os inimigos', {}, async (p) => {
+    await heroic(p, ['quick-scan', 'Varredura Rápida']);
+    await p.evaluate(async () => { const { recentTargets } = await import('/scripts/fu.mjs'); game.projectfu.ActionHandler = class { constructor(a) { this.a = a; } async handleAction(k) { done.push(`${k} ${recentTargets(this.a).length}`); } }; });
+    await p.click('[data-act="cat"][data-cat="actions"]'); await p.waitForTimeout(200);
+    await p.locator('[data-act="use"]', { hasText: /estudar/i }).first().click(); await p.waitForTimeout(300);
+    await shot(p, 'varredura-rapida'); await go(p); await p.waitForTimeout(300);
+    const n = await p.evaluate(() => mesa.cs.filter((c) => c.id.startsWith('cf')).length);
+    assert.ok((await done(p)).includes(`study ${n}`), JSON.stringify(await done(p)));
+  });
+  await run('Golpe Pulverizador: Trespassar com arma pesada ganha dano', { skills: [['breach', 2, 'Trespassar']], setup: ARMS }, async (p) => {
+    await heroic(p, ['pulverizing-strike', 'Golpe Pulverizador']);
+    await hit(p, `arm(a, 'malho', 'Malho', 'heavy', 'melee'); const s = a.items.find((i) => i.id === 'breach'); const C = { configure: (c) => ({ setDamage(t, n) { c.additionalData.damage = { type: t }; return this; }, modifyDamage(f) { f({ addModifiers() {} }); return this; }, addDamageBonus(l, n) { done.push(l + ' +' + n); return this; } }) };
+      game.projectfu.CheckConfiguration = C; game.projectfu.Checks.modifyCheck = async (id, fn) => fn(game.messages.at(-1).flags.projectfu.Check);
+      await blow(a, foe, s, 14); const c = game.messages.at(-1).flags.projectfu.Check; delete c.additionalData.damage; c.additionalData.weaponUsedBySkill = 'Item.malho'; Hooks.callAll('renderChatMessageHTML', game.messages.at(-1));`);
+    await shot(p, 'golpe-pulverizador'); await react(p, 'golpe pulverizador'); await shot(p, 'golpe-pulverizador-opcao'); await go(p);
+    assert.ok((await done(p)).includes('Trespassar +4'), JSON.stringify(await done(p)));
+  });
+  await run('Cloromancia Maior: a semente que sai repete um efeito', { features: { garden: [['jardim', 'Jardim', {}]], magiseed: [['cravo', 'Cravo', { effects: [{ start: 0, end: 3, effect: '<p>At the end of your turn, choose an enemy. They suffer: @EFFECT[slow]</p>' }] }]] } }, async (p) => {
+    await heroic(p, ['greater-chloromancy', 'Cloromancia Maior']);
+    await p.evaluate(async () => {
+      const a = game.actors[0]; const seed = a.items.find((i) => i.id === 'cravo'); a.clocks.garden = { current: 3, max: 4 };
+      a.system.floralist = { planted: seed, garden: {}, togglePlantedMagiseed: async () => { a.system.floralist.planted = null; } };
+      Hooks.callAll('projectfu.events.combat', { type: 'FU.EndOfTurn', actor: a }, (fn) => fn());
+    });
+    await p.waitForTimeout(300); await shot(p, 'cloromancia-maior'); await go(p); await p.waitForTimeout(200);
+    assert.match(await p.evaluate(() => window.said.join()), /EFFECT\[slow\][\s\S]*Gastar 20 PM|Gastar 20 PM[\s\S]*EFFECT\[slow\]/);
   });
 
   await lab.close();

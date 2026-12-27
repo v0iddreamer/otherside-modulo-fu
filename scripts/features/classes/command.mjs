@@ -9,7 +9,8 @@ import { canAfford, targetRule, turnKey, useItem } from '../../fu.mjs';
 import { afflict } from '../forge/powers.mjs';
 import { fail } from '../../core/log.mjs';
 import { COND, alliesOf, ask, has, have, levelOf, post } from './base.mjs';
-import { act, categoryOf, give, tell, weaponsFor } from './extra.mjs';
+import { act, arcaneArmed, give, tell, weaponsFor } from './extra.mjs';
+import { masteryOf } from './mastery.mjs';
 
 const NONE = { rule: 'none', max: 0 };
 const ONE = { rule: 'single', max: 1 };
@@ -87,7 +88,7 @@ async function attackTwice({ grant }) {
 }
 export function twiceEntries(actor) {
   const pair = twice(actor);
-  return pair ? [{ key: `duplo:${pair.skill.id}`, item: pair.skill, name: `${pair.skill.name}: dois ataques`, summary: 'Alvo único em cada um, dano sem o Resultado Alto', tag: '', target: NONE, offensive: true, attackOrSpell: true, run: () => attackTwice(pair) }] : [];
+  return pair ? [{ key: `duplo:${pair.skill.id}`, item: pair.skill, name: pair.skill.name, summary: 'Dois ataques, alvo único em cada um, dano sem o Resultado Alto', tag: '', target: NONE, offensive: true, attackOrSpell: true, run: () => attackTwice(pair) }] : [];
 }
 
 async function nap(actor, item) {
@@ -108,7 +109,7 @@ export function specialOf(actor, item) {
     const pair = twice(actor, item);
     return { target: NONE, dim: !pair, run: () => (pair ? attackTwice(pair) : ui.notifications.warn(`${item.name}: precisa da arma certa, sozinha nas mãos.`)) };
   }
-  return null;
+  return masteryOf(actor, item);
 }
 
 /* ------------------------------------------------------------------ junto de outra coisa */
@@ -141,10 +142,7 @@ export async function afterDismiss(actor) {
   const skill = has(actor, 'arcane-circle', 'círculo arcano|arcane circle');
   const turn = turnKey(game.combat);
   if (!skill || !turn || game.combat.combatant?.actor?.uuid !== actor.uuid || merged.get(actor.uuid) === turn) return;
-  // Conjuração Maromba: a arma que usa Vigor também conta como arcana
-  const brawn = has(actor, 'fitcast', 'conjuração maromba|fitcast');
-  const attrs = (i) => ['primary', 'secondary'].map((k) => i.system?.attributes?.[k]?.value);
-  if (!weaponsFor(actor).some((i) => categoryOf(i) === 'arcane' || (brawn && attrs(i).includes('mig')))) return;
+  if (!arcaneArmed(actor)) return;
   await act({ actor: actor.uuid, name: skill.name, text: 'O arcano foi dispensado: um feitiço de graça na ação, pagando os PM dele.', spell: { max: levelOf(skill) * 5 } });
 }
 

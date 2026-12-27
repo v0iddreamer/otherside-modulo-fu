@@ -19,7 +19,6 @@ const VARIABLE = {
   'linked-invocation': { step: 10, max: (nl) => nl * 10, each: 'uma criatura a mais a cada 10 PM' },
   'magic-cards': { step: 5, min: 10, max: (nl) => 10 + nl * 5, each: 'uma carta a cada 5 PM' },
   'ephemeral-tranquility': { step: 10, max: () => 20, each: 'um inimigo a cada 10 PM' },
-  bimagus: { step: 5, min: 20, max: () => 50, each: 'os dois feitiços somam até 20 PM a mais que o gasto' },
 };
 
 /** Custo que o sistema não pôs na mensagem. */

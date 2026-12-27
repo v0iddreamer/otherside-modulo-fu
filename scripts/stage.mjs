@@ -5,6 +5,7 @@ import { isGamble, bet, fixedTargets, cast } from './features/combat/gamble.mjs'
 import { classAttacks, classEntries } from './features/classes/index.mjs';
 import { afterCast } from './features/classes/free.mjs';
 import { choiceOf } from './features/classes/choices.mjs';
+import { studyChoice } from './features/classes/mastery.mjs';
 import { specialOf } from './features/classes/command.mjs';
 import { afterHaste } from './features/classes/extra.mjs';
 import { useGuard } from './features/combat/guard.mjs';
@@ -675,7 +676,7 @@ export class Stage {
     });
     if (cat === 'attack') {
       const list = FU.attacksOf(actor).map(item);
-      return [...classAttacks(actor, list), ...list];
+      return classAttacks(actor, list);
     }
     if (cat === 'skills') {
       const own = classEntries(actor);
@@ -686,6 +687,7 @@ export class Stage {
     if (cat === 'actions') {
       return ACTIONS.map((x) => ({
         key: x.key, cat, name: x.name, tag: '', cost: '', dim: false, summary: x.note, target: x.target ?? { rule: 'none', max: 0 }, offensive: x.key === 'study',
+        ask: x.key === 'study' ? studyChoice(actor) : null,
         run: (targets) => FU.basicAction(actor, x.key, targets),
       }));
     }

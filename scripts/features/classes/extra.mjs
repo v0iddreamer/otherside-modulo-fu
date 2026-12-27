@@ -5,7 +5,8 @@
  *
  * Pedido (só texto e números, porque viaja pelo canal do módulo):
  *   actor, name        quem age e por qual poder
- *   attack             { reach, categories } das armas que servem; {} para todas; ausente, sem ataque
+ *   kind               outra janela no lugar desta (`others.mjs` registra a da semente em `windows`)
+ *   attack             { reach, categories, ids } das armas que servem; {} para todas; ausente, sem ataque
  *   spell              { max, offensive } do feitiço; ausente, sem feitiço
  *   actions            ações do sistema que também servem: 'hinder', 'objective'
  *   foes               uuids: os únicos alvos possíveis
@@ -21,7 +22,7 @@ import { Bus, isActiveGM } from '../../core/bus.mjs';
 import { fail } from '../../core/log.mjs';
 import { attacksOf, basicAction, canAfford, costOf, isOffensive, reachOf, spellsOf, targetRule, useItem, weaponTargets } from '../../fu.mjs';
 import { checkOf } from '../combat/hits.mjs';
-import { ask, dataOf, foesOf, partyOf, post } from './base.mjs';
+import { ask, dataOf, foesOf, has, partyOf, post, windows } from './base.mjs';
 import { afflict } from '../forge/powers.mjs';
 import { strike } from './free.mjs';
 import { vehicleWeapons } from './others.mjs';
@@ -35,7 +36,7 @@ export const rangeOf = (item) => reachOf(item) ?? dataOf(item).weaponType ?? '';
 /* ------------------------------------------------------------------ ajustes de uma rolagem */
 
 const primed = new Map(); // ator → ajustes enquanto a ação dele rola
-/** Tudo o que este personagem rolar dentro de `fn` leva o bônus e o Resultado Alto em 0. */
+/** Tudo o que este personagem rolar dentro de `fn` leva o bônus e o Resultado Alto em 0. data: marcas no teste; free: sem custo. */
 export async function withRoll(actor, mods, fn) {
   primed.set(actor.uuid, mods);
   try {
@@ -47,9 +48,15 @@ export async function withRoll(actor, mods, fn) {
 
 /* ------------------------------------------------------------------ o que serve */
 
-export function weaponsFor(actor, { reach = null, categories = null } = {}) {
+export function weaponsFor(actor, { reach = null, categories = null, ids = null } = {}) {
   const list = [...attacksOf(actor), ...vehicleWeapons(actor).map((x) => x.item)];
-  return list.filter((i) => (!reach || rangeOf(i) === reach) && (!categories || categories.includes(categoryOf(i))));
+  return list.filter((i) => (!reach || rangeOf(i) === reach) && (!categories || categories.includes(categoryOf(i))) && (!ids || ids.includes(i.id)));
+}
+/** Tem arma arcana nas mãos? Com Conjuração Maromba, a que usa Vigor também conta. */
+export function arcaneArmed(actor) {
+  const brawn = has(actor, 'fitcast', 'conjuração maromba|fitcast');
+  const attrs = (i) => ['primary', 'secondary'].map((k) => i.system?.attributes?.[k]?.value);
+  return weaponsFor(actor).some((i) => categoryOf(i) === 'arcane' || (brawn && attrs(i).includes('mig')));
 }
 const spellCost = (item) => num(costOf(item)?.amount);
 export const spellsFor = (actor, { max = Infinity, offensive = false } = {}) => spellsOf(actor)
@@ -76,7 +83,7 @@ export function tell(text) {
 const standing = (a) => num(a.system?.resources?.hp?.value) > 0;
 
 let turn = Promise.resolve(); // uma janela por vez, na ordem em que chegaram
-const queue = (g) => (turn = turn.then(() => act(g)).catch((err) => fail(g.name, err)));
+const queue = (g) => (turn = turn.then(() => (windows[g.kind] ?? act)(g)).catch((err) => fail(g.name, err)));
 
 /** Abre a janela aqui e faz a ação. Devolve { item, targets, check }, ou null se a pessoa preferiu não usar. */
 export async function act(g) {
@@ -190,6 +197,10 @@ export function initExtra() {
     if (!mods) return;
     if (mods.bonus) check.modifiers.push({ label: mods.label, value: mods.bonus });
     if (mods.hrZero) check.additionalData.hrZero = true;
+    if (mods.data) Object.assign(check.additionalData, mods.data);
+  });
+  Hooks.on('projectfu.events.calculateExpense', (event) => {
+    if (primed.get(event.source?.actor?.uuid)?.free) event.expense.amount = 0;
   });
   Hooks.on('projectfu.events.combat', (event) => {
     // o turno não espera a resposta: a janela fica aberta para quem recebeu o feitiço

@@ -43,6 +43,9 @@ export const partyOf = (actor) => [actor, ...alliesOf(actor)];
 
 /* ------------------------------------------------------------------ perguntas */
 
+/** Janelas próprias que extra.mjs abre para outra pessoa, pelo nome em `kind`. */
+export const windows = {};
+
 const plain = (html) => { const t = document.createElement('template'); t.innerHTML = String(html ?? ''); return t.content.textContent.replace(/\s+/g, ' ').trim(); };
 export { plain };
 

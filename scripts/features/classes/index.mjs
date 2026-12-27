@@ -15,6 +15,7 @@ import { initThemeSong } from './theme-song.mjs';
 import { initBonuses } from './bonuses.mjs';
 import { initCommand, twiceEntries } from './command.mjs';
 import { initExtra } from './extra.mjs';
+import { initMastery, masteryAttacks } from './mastery.mjs';
 import { fail } from '../../core/log.mjs';
 
 const CLASSES = [chanter, gourmet, esper, ...others];
@@ -60,8 +61,10 @@ export function classEntries(actor) {
   return { list, hidden };
 }
 
-/** Ataques que uma característica acrescenta: o ataque livre e as armas do veículo. */
-export const classAttacks = (actor, attacks) => [...freeEntries(actor, attacks), ...[...twiceEntries(actor), ...vehicleWeapons(actor)].map((x) => ({ cat: 'attack', img: x.item.img, cost: '', dim: false, ...x }))];
+const attackRow = (x) => ({ cat: 'attack', img: x.item?.img, cost: '', dim: false, ...x });
+/** ATACAR: o ataque livre, que é para agora, vem antes; as armas seguem na frente dos poderes que mudam o ataque inteiro. */
+export const classAttacks = (actor, attacks) => [
+  ...freeEntries(actor, attacks), ...vehicleWeapons(actor).map(attackRow), ...attacks, ...[...twiceEntries(actor), ...masteryAttacks(actor, attacks)].map(attackRow)];
 
 export function initClasses() {
   initFeatureFlags();
@@ -73,4 +76,5 @@ export function initClasses() {
   initThemeSong();
   initExtra();
   initCommand();
+  initMastery();
 }

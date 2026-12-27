@@ -10,6 +10,7 @@ const { verseText } = await import('../scripts/features/classes/chanter.mjs');
 const { openChoices, pairKey, pairs } = await import('../scripts/features/classes/gourmet.mjs');
 const { byLevel, mixTarget, seedPlan } = await import('../scripts/features/classes/others.mjs');
 const { allowed, swapDice } = await import('../scripts/features/classes/bonuses.mjs');
+const { anomaly, bimagusCost, breakWeapon, capUpdate, patchRequest, redouble, trioOf } = await import('../scripts/features/classes/mastery.mjs');
 const { infusionsOf } = await import('../scripts/features/classes/reactions.mjs');
 
 const hero = { uuid: 'h', type: 'character', system: { level: { value: 32 }, attributes: { wlp: { current: 10 } } } };
@@ -78,4 +79,67 @@ test('troca de dado: só o menor, e só quando o novo é maior', () => {
   assert.equal(roll('accuracy', 'dex', 'mig'), 'dex+wlp');
   assert.equal(roll('accuracy', 'ins', 'ins'), 'ins+ins');
   assert.equal(roll('magic', 'dex', 'mig'), 'dex+mig');
+});
+
+test('Bimago: gasta o mínimo que cobre os dois feitiços', () => {
+  assert.deepEqual([[20, 10], [30, 15], [50, 20], [50, 25], [20, 15]].map(([a, b]) => bimagusCost(a, b)), [20, 25, 50, null, null]);
+});
+
+test('Anomalia: imune vira vulnerável uma vez, e o feitiço acaba', () => {
+  let gone = 0;
+  const actor = { effects: [{ system: { fuid: 'pfu-anomaly' }, delete: async () => { gone++; } }], system: { affinities: { fire: { current: 2 }, ice: { current: 1 } } } };
+  const ctx = (damageType, affinity) => ({ actor, damageType, affinity, modifiers: new Map([['affinity', 0]]) });
+  const cold = ctx('ice', 1); anomaly(cold);
+  assert.deepEqual([cold.affinity, gone], [1, 0]);
+  const hot = ctx('fire', 2); anomaly(hot);
+  assert.deepEqual([hot.affinity, hot.modifiers.get('affinity'), gone], [-1, 2, 1]);
+});
+
+test('Ou Vai ou Racha: o bônus é o Resultado Alto e acompanha o dado refeito', () => {
+  const check = { primary: { result: 7 }, secondary: { result: 4 }, additionalData: { oscBreak: 'c', damage: { _modifiers: [] } } };
+  redouble(check);
+  redouble({ ...check, primary: { result: 9 } });
+  assert.deepEqual(check.additionalData.damage._modifiers.map((m) => m.amount), [9]);
+});
+
+test('Ou Vai ou Racha: par muda a forma, e na segunda vez vai para a mochila', async () => {
+  globalThis.ui = { notifications: { info() {}, warn() {} } };
+  const before = globalThis.game;
+  globalThis.game = { ...before, combat: { id: 'c', started: true } };
+  const set = (o) => async (c) => { for (const [k, v] of Object.entries(c)) { const p = k.split('.'); const last = p.pop(); p.reduce((x, y) => (x[y] ??= {}), o)[last] = v; } };
+  const actor = { name: 'Cain', system: { equipped: { mainHand: 'w' } } };
+  actor.update = set(actor);
+  const item = { id: 'w', name: 'Lâmina', actor, flags: {}, system: { isTransforming: true, activeForm: 'primaryForm' } };
+  item.update = set(item);
+  globalThis.fromUuidSync = () => item;
+  const check = (id, result) => ({ id, result, itemUuid: 'w', additionalData: { oscBreak: 'c' } });
+  assert.equal(await breakWeapon(check('a', 11)), false);
+  assert.equal(await breakWeapon(check('b', 12)), true);
+  assert.equal(await breakWeapon(check('b', 12)), false);
+  assert.deepEqual([item.system.activeForm, actor.system.equipped.mainHand], ['secondaryForm', 'w']);
+  await breakWeapon(check('d', 14));
+  assert.equal(actor.system.equipped.mainHand, null);
+  globalThis.game = before;
+});
+
+test('Corte Triplo: três lâminas de uma mão e nenhuma armadura', () => {
+  const arm = (id, category, hands = 'one-handed') => ({ id, type: 'weapon', system: { category: { value: category }, type: { value: 'melee' }, hands: { value: hands } } });
+  const who = (equipped, items = [arm('a', 'sword'), arm('b', 'dagger'), arm('c', 'sword'), arm('d', 'sword', 'two-handed')]) => ({ items, system: { equipped } });
+  assert.equal(trioOf(who({ mainHand: 'a', offHand: 'b', phantom: 'c' })).arms.length, 3);
+  assert.ok(trioOf(who({ mainHand: 'a', offHand: 'b', phantom: 'd' })).why);
+  assert.ok(trioOf(who({ mainHand: 'a', offHand: 'b', phantom: 'c', armor: 'x' })).why);
+});
+
+test('Dosagem Precisa: até 150%, e a cura comum não derruba quem já passou', () => {
+  class Request { constructor(targets, amount, itemUuid) { Object.assign(this, { targets, amount, resourceType: 'hp', sourceInfo: { itemUuid } }); this.uncapped = false; } }
+  patchRequest(Request);
+  const healer = { items: [{ type: 'heroic', name: 'Skillful Dosage', system: { fuid: 'skillful-dosage' } }] };
+  const items = { cura: { type: 'spell', actor: healer }, outra: { type: 'spell', actor: { items: [] } } };
+  globalThis.fromUuidSync = (u) => items[u];
+  const target = (value) => ({ uuid: 't', system: { resources: { hp: { value, max: 50 } } } });
+  const heal = (a, n, item) => { const r = new Request([a], n, item); if (!r.uncapped) return null; const c = { system: { resources: { hp: { value: a.system.resources.hp.value + n } } } }; capUpdate(a, c); return c.system.resources.hp.value; };
+  assert.equal(heal(target(40), 60, 'cura'), 75);
+  assert.equal(heal(target(40), 20, 'cura'), 60);
+  assert.equal(heal(target(40), 60, 'outra'), null);
+  assert.equal(heal(target(70), 20, 'outra'), 70);
 });

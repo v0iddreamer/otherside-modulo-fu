@@ -9,9 +9,10 @@ import { members, outOfFight, turnKey } from '../../state/combat.mjs';
 import { inCrisis } from '../../rules/table.mjs';
 import { checkOf, damageDone, dealsDamage } from '../combat/hits.mjs';
 import { actorAt, friendly, judged, rewrite } from '../combat/protect.mjs';
-import { basicAction, costOf } from '../../fu.mjs';
-import { COND, DMG, ask, clockOf, dataOf, featuresOf, foesOf, has, have, levelOf, partyOf, plain, post } from './base.mjs';
+import { basicAction, costOf, damageTypeOf } from '../../fu.mjs';
+import { COND, DMG, ask, clockOf, dataOf, featuresOf, foesOf, has, have, levelOf, load, partyOf, plain, post } from './base.mjs';
 import { act, categoryOf, rangeOf, tell, weaponsFor, withRoll } from './extra.mjs';
+import { breakWeapon, breaksNow } from './mastery.mjs';
 import { giftCost, giftNamed, mind, shieldOf, useGift } from './esper.mjs';
 
 const own = (msg) => msg?.flags?.[MODULE_ID] ?? {};
@@ -64,8 +65,18 @@ function lastStand(check, hurt, add) {
 /** O grupo, com quem está caído. */
 const partyWith = (actor) => members(game.combat).filter((c) => c.actor.type === 'character' && friendly(c.actor) === friendly(actor)).map((c) => c.actor);
 
+/** Golpe Pulverizador: o Trespassar com arma pesada pode causar o Resultado Alto de dano. */
+function pulverize(check, a, add) {
+  const weapon = fromUuidSync(check.additionalData?.weaponUsedBySkill ?? '');
+  if (check.type !== 'accuracy' || dealsDamage(check) || !weapon || categoryOf(weapon) !== 'heavy' || rangeOf(weapon) !== 'melee' || !targetsOf(check).some((t) => t.result === 'hit')) return;
+  const skill = weaponOf(check) === has(a, 'breach', 'trespassar|breach') && has(a, 'pulverizing-strike', 'golpe pulverizador|pulverizing strike');
+  if (skill) add('pulverize', a, skill.name.toUpperCase(), 'O Trespassar também causa dano igual ao Resultado Alto, sem o bônus da arma.', { remake: true });
+}
+
 /** O que quem acertou pode fazer antes de o dano entrar. */
 function onOwnHit(check, a, add) {
+  if (breaksNow(check)) add('break', a, 'OU VAI OU RACHA: ENCERRAR', 'Resultado par: a arma muda de forma ou vai para a mochila agora. Sem o clique, acontece no fim do turno.', { soft: true });
+  pulverize(check, a, add);
   const hits = targetsOf(check).filter((t) => t.result === 'hit');
   if (check.type !== 'accuracy' || !dealsDamage(check) || !hits.length || check.additionalData.oscForest) return;
   const item = weaponOf(check);
@@ -289,6 +300,25 @@ const MORE = {
     const targets = targetsOf(check).filter((t) => t.result === 'hit').map((t) => actorAt(t.uuid)).filter(Boolean);
     await modify(check, (c) => { delete c.additionalData.damage; c.additionalData.oscTrick = true; });
     await post({ actor, item: skill, targets, skill: true, text: got.o.map((o) => (o === 'mp' ? `<p>Cada alvo perde: @LOSS[${loss} mp]</p>` : `<p>Cada alvo sofre: @EFFECT[${o}]</p>`)).join('') });
+    return finish(pick);
+  },
+  break: async (pick, actor, msg, check) => await breakWeapon(check) && finish(pick),
+  pulverize: async (pick, actor, msg, check) => {
+    const weapon = fromUuidSync(check.additionalData.weaponUsedBySkill ?? '');
+    const breach = has(actor, 'breach', 'trespassar|breach');
+    const extra = levelOf(breach) * 2;
+    const got = await ask({ title: `${breach.name}, com o golpe`, ok: 'Usar', fields: [{ name: 'o', label: 'Opção do Trespassar', value: 'dano', options: [['dano', `+${extra} de dano no alvo até o seu próximo turno`], ['escudo', 'Destruir um escudo'], ['armadura', 'Destruir a armadura']] }] });
+    if (!got) return false;
+    const { BonusesDataModel } = await load('documents/actors/common/bonuses-data-model');
+    await modify(check, (c, C) => {
+      const type = damageTypeOf(weapon) || 'physical';
+      // o ProjectFU só soma os bônus da ficha na primeira rolagem
+      C.configure(c).setDamage(type, 0).modifyDamage((d) => { d.addModifiers(BonusesDataModel.collectDamageBonuses(actor.system.bonuses, type, { weaponType: 'melee', weaponCategory: 'heavy' })); return d; });
+      // o efeito do Trespassar só entra depois do dano: neste golpe, a parte dele vai somada aqui
+      if (got.o === 'dano') C.configure(c).addDamageBonus(breach.name, extra);
+      else C.configure(c).setEffects({ entries: [] });
+    });
+    if (got.o !== 'dano') tell(`${breach.name}: ${targetsOf(check).filter((t) => t.result === 'hit').map((t) => t.name).join(' e ')} perde ${got.o === 'escudo' ? 'um escudo' : 'a armadura'}.`);
     return finish(pick);
   },
   heart: async (pick, actor, msg, check) => {
