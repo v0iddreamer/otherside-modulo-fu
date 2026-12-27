@@ -89,7 +89,7 @@ const SYSTEM = `
         }
         for (const [fuid, nl, name] of skills) { const i = put({ id: fuid, uuid: 'Item.' + fuid, name: name ?? fuid, type: 'skill', actor: a, parent: a, system: { fuid, level: { value: nl ?? 1 }, description: '' } }); a.itemTypes.skill.push(i); }
         const find = window.fromUuidSync;
-        window.fromUuidSync = (u) => find(u) ?? all.get(u) ?? null;
+        window.fromUuidSync = (u) => find(u) ?? all.get(u) ?? a.items.find((i) => i.uuid === u) ?? null;
         window.fromUuid = async (u) => fromUuidSync(u);
         a.clocks = {};
         a.resolveProgress = (id) => a.clocks[id] ?? null;
@@ -389,6 +389,73 @@ const SYSTEM = `
     await skill(p, 'terioformas'); await mark(p, 'f', 'lobo'); await mark(p, 'f', 'urso'); await go(p);
     assert.match((await rows(p)).join('\n'), /24 PV|24 hp/i);
     assert.deepEqual(await p.evaluate(() => game.actors[0].system.equipped.therioforms), ['lobo', 'urso']);
+  });
+
+  const spell = (fuid, name) => `(() => { const a = game.actors[0]; const i = { id: '${fuid}', uuid: 'Item.${fuid}', name: '${name}', type: 'spell', actor: a, parent: a, img: '', effects: [], system: { fuid: '${fuid}', cost: { resource: 'mp', amount: 10 }, targeting: { rule: 'multiple', max: 5 } } };
+    i.roll = async () => { const { recentTargets } = await import('/scripts/fu.mjs'); window.done.push('${name}: ' + recentTargets(a, i).map((t) => t.name).join(', ')); (await import('/systems/projectfu/tudo.mjs')).say(a, i, { projectfu: { Item: i.uuid } }, ''); };
+    a.items.push(i); a.itemTypes.spell.push(i); })()`;
+  const magic = async (p, label) => { await p.click('[data-act="cat"][data-cat="spells"]'); await p.waitForTimeout(150); await p.locator('[data-act="use"]', { hasText: new RegExp(label, 'i') }).first().click(); await p.waitForTimeout(250); };
+  for (const [fuid, name] of [['comet', 'Cometa'], ['volcano', 'Vulcão']]) {
+    await run(`${name}: todos os inimigos sem mirar, ou um só com mira`, { setup: spell(fuid, name) }, async (p) => {
+      await magic(p, name);
+      await shot(p, `${fuid}-escolha`);
+      await go(p);
+      assert.deepEqual(await done(p), [`${name}: Guardião de Latão, Gárgula, Diabrete de Ferro`]);
+      await again(p); await magic(p, name); await mark(p, 'modo', 'um'); await go(p); await aim(p, 'f1');
+      assert.equal((await done(p))[1], `${name}: Gárgula`);
+    });
+  }
+  await run('Arma Elemental: encantar a própria arma dá o ataque livre', { setup: `${spell('elemental-weapon', 'Arma Elemental')}; (() => { const a = game.actors[0]; const w = { id: 'faca', uuid: 'Item.faca', name: 'Faca', type: 'weapon', actor: a, parent: a, img: '', effects: [], system: { fuid: 'faca', category: { value: 'dagger' }, type: { value: 'melee' } } }; a.items.push(w); a.itemTypes.weapon.push(w); a.system.equipped = { mainHand: 'faca' }; a.items.find((i) => i.id === 'elemental-weapon').system.targeting = { rule: 'single', max: 1 };
+    game.projectfu.Checks.accuracyCheck = async (_, i) => { window.done.push('golpe de ' + i.name); }; })()` }, async (p) => {
+    await magic(p, 'Arma Elemental'); await aim(p, 'h0');
+    await again(p);
+    await p.click('[data-act="cat"][data-cat="attack"]'); await p.waitForTimeout(150);
+    const first = p.locator('[data-act="use"]').first();
+    assert.match(await first.innerText(), /arma elemental/i);
+    await first.click(); await p.waitForTimeout(150); await aim(p, 'f0');
+    assert.ok((await done(p)).includes('golpe de Faca'));
+  });
+  await run('Tecnomagia: só constructo ou elemental com condição, e cura as condições', { skills: [['gadgets', 1]], setup: () => {
+    for (const [id, kind] of [['cf0', 'construct'], ['cf1', 'beast']]) { const a = mesa.cs.find((c) => c.id === id).actor; a.system.species = { value: kind }; a.statuses.add('slow'); }
+  }, features: { magitech: [['tecno', 'Tecnomagia', { rank: 'basic', basic: '' }]] } }, async (p) => {
+    await skill(p, 'Tecnomagia'); await aim(p, 'f1');
+    assert.deepEqual(await done(p), []);
+    if (await p.locator('text=/outra ação/i').isVisible()) await again(p);
+    await skill(p, 'Tecnomagia'); await aim(p, 'f0');
+    await shot(p, 'tecnomagia');
+    if (await p.locator('[data-res="all"]').isVisible()) await all(p); else await p.click('[data-res="feat"]');
+    await p.waitForTimeout(200);
+    assert.ok((await done(p)).includes('Guardião de Latão sem slow'));
+  });
+  await run('Piloto: entra, liga a arma e ela aparece em ATACAR', { skills: [['personal-vehicle', 1]], setup: () => {
+    const a = game.actors[0]; const get = (id) => a.items.get(id);
+    const v = { vehicle: null, embarked: false, armor: null, weapons: [], supports: [] };
+    Object.assign(v, { updateActiveVehicle: (x) => ({ vehicle: x }), updateEmbarked: () => ({ embarked: !v.embarked }), updateActiveWeaponModules: (x) => ({ weapons: v.weapons.includes(x) ? v.weapons.filter((w) => w !== x) : [...v.weapons, x] }), updateActiveArmorModule: (x) => ({ armor: v.armor === x ? null : x }), updateActiveSupportModules: (x) => ({ supports: [...v.supports, x] }) });
+    a.system.vehicle = v;
+    a.update = async (c) => { Object.assign(v, c['system.vehicle'] ?? {}); };
+    game.projectfu.Checks.accuracyCheck = async (_, i) => { window.done.push('golpe de ' + i.name); };
+    if (!get('carro')) throw new Error('sem veículo');
+  }, features: { vehicle: [['carro', 'Corcel de Aço', { frame: 'steed', moduleSlots: 3, weaponSlots: 2 }]], weaponModule: [['canhao', 'Canhão', { weaponType: 'ranged', damage: { type: 'fire' }, description: '' }]], armorModule: [['placa', 'Blindagem', { description: '' }]] } }, async (p) => {
+    await skill(p, 'Entrar no veículo'); await p.click('[data-act="executeAction"]'); await p.waitForTimeout(400); await again(p);
+    await skill(p, 'Módulos do veículo'); await mark(p, 'm', 'canhao'); await mark(p, 'm', 'placa');
+    await shot(p, 'veiculo-modulos');
+    await go(p);
+    const v = await p.evaluate(() => { const x = game.actors[0].system.vehicle; return [x.embarked, x.weapons.map((w) => w.name), x.armor?.name]; });
+    assert.deepEqual(v, [true, ['Canhão'], 'Blindagem']);
+    if (await p.locator('text=/outra ação/i').isVisible()) await again(p);
+    await p.click('[data-act="cat"][data-cat="attack"]'); await p.waitForTimeout(150);
+    await p.locator('[data-act="use"]', { hasText: /canhão/i }).first().click(); await p.waitForTimeout(150); await aim(p, 'f0');
+    assert.ok((await done(p)).includes('golpe de Canhão'));
+  });
+  await run('Psiônico: Presença Reconfortante pergunta depois de dar cobertura', { ...MIND, features: { psychicGift: [['reassuring-presence', 'Presença Reconfortante', { trigger: '', description: "<p>Target Recovers: @GAIN[10+(&cs('brainwave-clock')*5) mp]</p>" }]] } }, async (p) => {
+    await p.evaluate(async () => { const m = await import('/scripts/features/classes/reactions.mjs'); m.afterCover(game.actors[0], game.actors[1]); });
+    await p.waitForTimeout(250);
+    await shot(p, 'presenca');
+    assert.match(await p.locator('button[data-action="ok"]').innerText(), /10 PM/);
+    await go(p);
+    assert.match((await rows(p)).join('\n'), /20 PM/);
+    await p.locator('[data-res="feat"]').first().click(); await p.waitForTimeout(250);
+    assert.ok((await done(p)).includes('Sorreio +20 mp'));
   });
 
   await lab.close();
