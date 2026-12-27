@@ -13,7 +13,7 @@ const SYSTEM = `
   let n = 0;
   export const say = (actor, item, flags, body) => {
     const id = 'm' + ++n;
-    const m = { id, timestamp: Date.now(), author: { id: game.user.id }, visible: true, isContentVisible: true, speaker: { alias: actor.name }, flags, getFlag: (_, k) => flags.projectfu[k],
+    const m = { id, timestamp: Date.now(), author: { id: game.user.id }, visible: true, isContentVisible: true, speaker: { alias: actor.name, actor: actor.id }, flags, getFlag: (_, k) => flags.projectfu[k],
       updateSource: (c) => Object.assign(flags, c.flags),
       update: async (c) => { for (const [k, v] of Object.entries(c.flags ?? {})) flags[k] = { ...flags[k], ...v }; Hooks.callAll('updateChatMessage', m, c); } };
     Hooks.callAll('preCreateChatMessage', m);
@@ -220,6 +220,38 @@ const SYSTEM = `
     assert.match(wrote, /@GAIN/);
   });
 
+  await run('Gourmet: no ataque livre a iguaria só chega a quem foi atingido, sem dano', { ...COOK, setup: () => {
+    const a = game.actors[0];
+    const knife = { id: 'faca', uuid: 'Item.faca', name: 'Faca', type: 'weapon', actor: a, parent: a, img: '', effects: [], system: { fuid: 'faca', category: { value: 'dagger' }, type: { value: 'melee' } } };
+    for (const id of ['sal', 'mel']) a.items.get(id).system.data.quantity = 2;
+    a.items.push(knife); a.itemTypes.weapon.push(knife); a.system.equipped = { mainHand: 'faca' };
+    const find = window.fromUuidSync;
+    window.fromUuidSync = (u) => (u === knife.uuid ? knife : find(u));
+    game.projectfu.Checks.accuracyCheck = async (actor, item) => {
+      const check = { id: 'k', type: 'accuracy', result: 12, actorUuid: actor.uuid, itemUuid: item.uuid, additionalData: { damage: { extra: 5 } } };
+      const late = [];
+      Hooks.callAll('projectfu.prepareCheck', check, actor, item, (fn) => late.push(fn));
+      late.forEach((fn) => fn());
+      window.damageLeft = check.additionalData.damage ?? null;
+      const { recentTargets } = await import('/scripts/fu.mjs');
+      check.additionalData.targets = recentTargets(actor, item).map((t) => ({ uuid: t.uuid, name: t.name, result: window.verdict }));
+      return (await import('/systems/projectfu/tudo.mjs')).say(actor, item, { projectfu: { Item: item.uuid, Check: check } }, '');
+    };
+  } }, async (p) => {
+    for (const [verdict, slow] of [['hit', true], ['miss', false]]) {
+      await p.evaluate((v) => { window.verdict = v; window.done.length = 0; }, verdict);
+      await skill(p, 'Cozinhar');
+      await mark(p, 'itens', 'sal#0'); await mark(p, 'itens', 'mel#0'); await mark(p, 'modo', 'faca');
+      await go(p); await aim(p, 'f0');
+      assert.equal(await p.evaluate(() => window.damageLeft), null);
+      if (!slow) { assert.ok(!(await done(p)).some((x) => /slow/.test(x))); break; }
+      await shot(p, 'gourmet-ataque');
+      await p.click('[data-res="feat"]'); await p.waitForTimeout(300);
+      assert.ok((await done(p)).includes('Guardião de Latão slow'));
+      await again(p);
+    }
+  });
+
   const MIND = {
     skills: [['psychic-gifts', 5]],
     setup: () => { game.actors[0].clocks['brainwave-clock'] = { current: 2, max: 4 }; },
@@ -261,6 +293,37 @@ const SYSTEM = `
     await p.waitForTimeout(300);
     const sent = await p.evaluate(() => window.sent.filter((m) => m.t === 'react'));
     assert.equal(sent[0]?.defense, 14);
+  });
+
+  const strike = (p) => p.evaluate(async () => {
+    const sys = await import('/systems/projectfu/tudo.mjs');
+    const [a, foe] = [game.actors[0], mesa.cs.find((c) => c.id === 'cf0').actor];
+    const row = `<div class="targets"><span class="flexrow"><span class="target hit"><div>${foe.name}</div><span class="endcap"><span class="hit">x</span></span></span><a data-action="applyDamage" data-id="${foe.uuid}" data-fields="e30="><span class="fu-tag">Aplicar Dano</span></a></span></div>`;
+    sys.say(a, { uuid: 'Item.golpe' }, { projectfu: { Item: 'Item.golpe', Check: { id: 'k', type: 'accuracy', result: 14, actorUuid: a.uuid, itemUuid: 'Item.golpe', additionalData: { damage: { type: 'physical' }, targets: [{ uuid: foe.uuid, name: foe.name, result: 'hit' }] } } } }, row);
+  }).then(() => p.waitForTimeout(300));
+  await run('Inventor: a infusão aparece no golpe que acertou', { role: 'jogador', skills: [['gadgets', 1]], features: { infusions: [['inf', 'Infusões', { rank: 'basic', ipCost: 2, basicInfusions: [{ name: 'Fogo', extraDamage: 5, changedDamageType: 'fire', description: '' }, { name: 'Gelo', extraDamage: 5, changedDamageType: 'ice', description: '' }] }]] } }, async (p) => {
+    await p.evaluate(() => { game.projectfu.Checks.modifyCheck = async (id, fn) => {
+      const check = game.messages.at(-1).flags.projectfu.Check; const damage = { type: 'physical', plus: 0, addModifier(_, n) { this.plus += n; } };
+      game.projectfu.CheckConfiguration.configure = () => ({ modifyDamage: (f) => f(damage) });
+      fn(check); window.done.push(`${damage.type} +${damage.plus}`, `custa ${check.additionalData.infusion.ipCost}`);
+    }; });
+    await strike(p);
+    assert.match((await rows(p)).join('\n'), /INFUSÃO · 2 PI/i);
+    await p.click('[data-res="react"]'); await p.waitForTimeout(250);
+    await mark(p, 'i', '1');
+    await go(p);
+    assert.deepEqual(await done(p), ['ice +5', 'custa 2']);
+  });
+
+  await run('Psiônico: a cura aparece depois de causar dano, com alguém em Crise', { ...USER, features: { psychicGift: [['life-transference', 'Transferência Vital', { trigger: '', description: "<p>Target Recovers: @GAIN[5+(&cs('brainwave-clock')*5) hp]</p>" }]] } }, async (p) => {
+    await strike(p);
+    assert.doesNotMatch((await rows(p)).join('\n'), /TRANSFERÊNCIA/i);
+    await p.evaluate(async () => {
+      const foe = mesa.cs.find((c) => c.id === 'cf0').actor;
+      (await import('/systems/projectfu/tudo.mjs')).say(foe, null, { projectfu: { Damage: 10, Source: { actorUuid: game.actors[0].uuid, itemUuid: 'Item.golpe' } } }, 'dano');
+    });
+    await p.waitForTimeout(300);
+    assert.match((await rows(p)).join('\n'), /TRANSFERÊNCIA VITAL · 10 PM/i);
   });
 
   await run('Dançarino: a segunda dança diferente custa 5 e a escolha é uma só', { skills: [['dance', 2]], setup: () => { mesa.flags.h0 = { PreviousDance: 'unicorn-dance' }; }, features: { dance: [['angel-dance', 'Dança do Anjo', { duration: 'nextTurn', description: '<p>You Gain: @EFFECT[pfu-angel-a] or @EFFECT[pfu-angel-b]</p>' }], ['banshee-dance', 'Dança da Banshee', { duration: 'instant', description: '<p>Target Suffers: @EFFECT[shaken]</p>' }]] } }, async (p) => {
