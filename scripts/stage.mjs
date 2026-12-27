@@ -804,7 +804,7 @@ export class Stage {
     const defP = c ? this.#portraitOf(c.id)?.querySelector('.lq-ey') : null;
     if (defP) {
       const r = this.#domToStage(defP.getBoundingClientRect());
-      if (r.w > 0) return { x: r.x + r.w * 0.55, y: r.y + r.h * 0.4, size: 120, bust: true };
+      if (r.w > 0) return { x: r.x + r.w * 0.55, y: r.y + r.h * 0.4, size: 120, bust: true, named: !!defP.closest('.lq-dq') };
     }
     const bust = c && this.#bustOf(c.id);
     if (bust) {
@@ -838,14 +838,15 @@ export class Stage {
       const miss = (t) => t.result === 'miss';
       targets.forEach((t, i) => {
         const dst = this.#anchorOf(combat, t.uuid ? fromUuidSync(t.uuid) : null);
-        if (dst) setTimeout(() => this.#playFx(src, dst, { miss: miss(t), crit: !!check.critical }), i * 220 / attackRate());
+        // A faixa do golpe já escreve ESQUIVOU: o ERROU solto só entra onde não há faixa.
+        if (dst) setTimeout(() => this.#playFx(src, dst, { miss: miss(t), label: !dst.named, crit: !!check.critical }), i * 220 / attackRate());
       });
     } catch (err) {
       warn('fx', err);
     }
   }
 
-  static #playFx(src, dst, { miss = false, crit = false } = {}) {
+  static #playFx(src, dst, { miss = false, crit = false, label = true } = {}) {
     const layer = document.createElement('div');
     layer.className = `osc-fx${crit ? ' is-crit' : ''}${miss ? ' is-miss' : ''}`;
     const dx = dst.x - src.x;
@@ -853,7 +854,7 @@ export class Stage {
     const len = Math.hypot(dx, dy);
     const ang = (Math.atan2(dy, dx) * 180) / Math.PI;
     layer.innerHTML = `<span class="osc-fx-beam" style="left:${src.x}px;top:${src.y}px;width:${len}px;rotate:${ang}deg"><i></i><i></i></span>
-      <span class="osc-fx-hit" style="left:${dst.x}px;top:${dst.y}px;--sz:${Math.max(60, dst.size)}px"><i></i><i></i><b>${miss ? 'ERROU' : ''}</b></span>`;
+      <span class="osc-fx-hit" style="left:${dst.x}px;top:${dst.y}px;--sz:${Math.max(60, dst.size)}px"><i></i><i></i><b>${miss && label ? 'ERROU' : ''}</b></span>`;
     this.#fxHost().appendChild(layer);
     const beam = layer.querySelector('.osc-fx-beam');
     const hit = layer.querySelector('.osc-fx-hit');
