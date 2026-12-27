@@ -5,6 +5,7 @@ import { MODULE_ID as ID } from '../scripts/util.mjs';
 const messages = {};
 globalThis.Hooks = { on: (n, f) => (messages[n] ??= []).push(f), callAll: (n, ...a) => messages[n]?.forEach((f) => f(...a)) };
 const { beginInitiative, bondWith, decidedFor, helpFor, initiativeClick, initInitiative, rollsInitiative, stepOf, supported, topFoe, winnerOf } = await import('../scripts/features/combat/initiative.mjs');
+const { initOf } = await import('../scripts/features/combat/initiative.mjs');
 
 const settings = {};
 const notes = [];
@@ -151,4 +152,14 @@ test('Laço: nome completo vale, nome parecido não', () => {
   const a = actor('ana', 'character', 0, [{ name: 'Cain', strength: 2 }, { name: 'Cainã', strength: 3 }]);
   assert.equal(bondWith(a, { name: 'Cain de Albris' }), 2);
   assert.equal(bondWith(a, { name: 'Luna' }), 0);
+});
+
+test('Câmera Lenta soma Esquiva e Tempo Roubado, uma vez só', () => {
+  const skill = (fuid, nl) => ({ type: 'skill', name: fuid, system: { fuid, level: { value: nl } } });
+  const items = [{ type: 'heroic', name: 'Bullet Time', system: { fuid: 'bullet-time' } }, skill('dodge', 2), skill('stolen-time', 3)];
+  const who = (init, list) => ({ items: list, system: { derived: { init } } });
+  const computed = () => Object.defineProperty({}, 'value', { get: () => -2, configurable: true });
+  assert.equal(initOf(who(computed(), items)), 3);
+  assert.equal(initOf(who(computed(), items.slice(1))), -2);
+  assert.equal(initOf(who({ value: 3 }, items)), 3, 'se o sistema já somou, não soma de novo');
 });

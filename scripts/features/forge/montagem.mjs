@@ -29,7 +29,7 @@ const GOLPE = {
   undead: ['Toque frio', 'Abraço da cova'],
   plant: ['Chicote de cipó', 'Raízes'],
 };
-/** Condições comuns (Lento, Fraco, Confuso, Abalado) que cada feitiço usa. */
+/** Condições comuns (Lento, Fraco, Atordoado, Abalado) que cada feitiço usa. */
 const GASTA = { condArea: 1, soproAm: 1, maldicao: 1, ultra: 2 };
 const MIN = { soldier: 2, elite: 3, champion: 4 };
 const oposto = { ice: 'fire', fire: 'ice', bolt: 'earth', earth: 'air', air: 'bolt', light: 'dark', dark: 'light', poison: 'fire', physical: 'bolt' };

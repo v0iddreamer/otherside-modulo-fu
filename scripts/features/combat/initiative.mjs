@@ -12,7 +12,7 @@ import { Bus, isActiveGM } from '../../core/bus.mjs';
 import { wrap } from '../../core/patches.mjs';
 import { fail } from '../../core/log.mjs';
 import { FRIENDLY, HOSTILE, isHero, members, outOfFight } from '../../state/combat.mjs';
-import { checkOutcome } from '../../fu.mjs';
+import { checkOutcome, skillNamed } from '../../fu.mjs';
 import { Janela } from '../leque/janela.mjs';
 import { confirmEncounter, requireHost } from '../encounters/session.mjs';
 
@@ -21,7 +21,14 @@ const MARK = 'othersideInitiative';
 const SUPPORT = 10;
 
 /* ------------------------------------------------------------------ regra */
-export const initOf = (actor) => num(actor?.system?.derived?.init?.value);
+export function initOf(actor) {
+  const init = actor?.system?.derived?.init;
+  const base = num(init?.value);
+  // Câmera Lenta soma antes de o ProjectFU calcular a Iniciativa, e a conta dele apaga a soma: sobra o cálculo (get) puro
+  if (!skillNamed(actor, 'bullet-time', /^(bullet time|c[âa]mera lenta)$/i) || !Object.getOwnPropertyDescriptor(init, 'value')?.get) return base;
+  const nl = (fuid, name) => num(skillNamed(actor, fuid, name)?.system?.level?.value);
+  return base + nl('dodge', /^(dodge|esquiva)$/i) + nl('stolen-time', /^(stolen time|tempo roubado)$/i);
+}
 
 /** O adversário de pé com a maior Iniciativa. */
 export function topFoe(combat) {

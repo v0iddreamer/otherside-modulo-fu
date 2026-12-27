@@ -16,7 +16,7 @@ import { protectable, askProtect } from '../combat/protect.mjs';
 import { damageDone, landed } from '../combat/hits.mjs';
 import { OWN, answers, askSpend as spendOpportunity, chance, panelHtml, spentOn } from '../combat/opportunity.mjs';
 import { applyText, groups, receivers, textEffects } from '../combat/chat-effects.mjs';
-import { choiceHtml, costRows, pay, payerOf, settleCost } from '../combat/spend.mjs';
+import { choiceHtml, costRows, pay, payHtml, payerOf, settleCost } from '../combat/spend.mjs';
 import { fail } from '../../core/log.mjs';
 import { Leque } from '../leque/hud.mjs';
 import { Mover } from '../leque/mover.mjs';
@@ -126,7 +126,7 @@ export const Results = {
     // gasta com outra coisa, a oportunidade do feitiço não vale mais
     const gone = spentOn(msg) && spentOn(msg) !== OWN;
     const extra = allMiss ? [] : textEffects(FU.chatNodes(msg.id), rows, { main, crit }).filter((r) => !(r.chance && gone));
-    return { rows: costRows([...rows, ...extra], payerOf(msg, item), item), allMiss };
+    return { rows: costRows([...rows, ...extra], payerOf(msg, item), item, msg.getFlag?.('projectfu', 'Check')?.additionalData?.targets?.length), allMiss };
   },
 
   _read(msg, late = false) {
@@ -314,10 +314,10 @@ export const Results = {
           : waits(c.rows, r)
           ? `<span class="osc-ap-wait" title="O efeito entra depois do dano, em quem o recebeu">${esc(r.label)}: APÓS O DANO</span>`
           : r.choices
-          ? ''
+          ? r.choices.length > 1 ? '' : payHtml(r, i)
           : `<button type="button" class="osc-sb is-main" data-res="apply" data-i="${i}" ${r.pick ? `aria-expanded="${!!r.open}" ` : ''}title="${esc(String(r.tip ?? '').replace(/<br\s*\/?\s*>/gi, '\n'))}${r.action === 'applyDamage' ? ' · Shift: ignora resistências' : ''}">${esc(r.label)}</button>`;
         const name = r.pick && !r.name ? 'QUEM RECEBE?' : r.name.toUpperCase();
-        return `<div class="osc-ap-row"><span class="osc-ap-name">${esc(name)}</span>${verdict(r.result)}${btn}</div>${r.pick && r.open ? this._choices(c, r, i) : ''}${r.choices && !r.done ? choiceHtml(r, i) : ''}${spot ? `<div class="osc-ap-row"><span class="osc-ap-name">NO LUGAR DE ${esc(spot.name.toUpperCase())}</span>${shields(spot)}</div>` : ''}`;
+        return `<div class="osc-ap-row"><span class="osc-ap-name">${esc(name)}</span>${verdict(r.result)}${btn}</div>${r.pick && r.open ? this._choices(c, r, i) : ''}${r.choices?.length > 1 && !r.done ? choiceHtml(r, i) : ''}${spot ? `<div class="osc-ap-row"><span class="osc-ap-name">NO LUGAR DE ${esc(spot.name.toUpperCase())}</span>${shields(spot)}</div>` : ''}`;
       })
       .concat((c.protect ?? []).filter((p) => !shown.has(p.index)).map((p) => `<div class="osc-ap-row"><span class="osc-ap-name">${esc(p.name.toUpperCase())}</span>${verdict(p.result)}${shields(p)}</div>`))
       .join('');

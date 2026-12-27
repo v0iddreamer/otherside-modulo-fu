@@ -4,7 +4,7 @@
  * O Apostar decide o gasto antes da rolagem (gamble.mjs) e chega aqui já com o valor certo.
  */
 import { num } from '../../util.mjs';
-import { res, skillNamed } from '../../fu.mjs';
+import { WEAPON_TYPES, res, skillNamed, weaponTargets } from '../../fu.mjs';
 
 const KINDS = { mp: 'PM', ip: 'PI', hp: 'PV' };
 const load = (path) => import(foundry.utils.getRoute(`systems/projectfu/module/${path}.mjs`));
@@ -21,6 +21,9 @@ const VARIABLE = {
   bimagus: { step: 5, min: 20, max: () => 50, each: 'os dois feitiços somam até 20 PM a mais que o gasto' },
 };
 
+/** Custo que o sistema não pôs na mensagem. */
+const BLANK = { key: 'cost', n: 0, action: 'applyResourceLoss', name: 'Custo', label: '', tip: '', spend: true, resource: 'mp' };
+
 /** Quem paga: o dono da ação, se este usuário controla a ficha dele. */
 export function payerOf(msg, item) {
   const uuid = item?.actor?.uuid ?? msg.getFlag?.('projectfu', 'Check')?.actorUuid;
@@ -36,14 +39,22 @@ export function options(rule, nl, base = 0) {
   return out;
 }
 
-/** As linhas de custo com escolha: gasto variável, ou os PV do Vismago sem PM para o feitiço. As outras ficam como estão. */
-export function costRows(rows, payer, item) {
+/**
+ * As linhas de custo com escolha: gasto variável, o alvo a mais da Barragem e da Chuva de Lâminas, ou os PV do Vismago
+ * sem PM para o feitiço. As outras ficam como estão. `aimed` é o número de alvos da mensagem.
+ */
+export function costRows(rows, payer, item, aimed = 0) {
   if (!payer || !item) return rows;
+  if (WEAPON_TYPES.includes(item.type)) {
+    const { free, by, cost } = weaponTargets(item);
+    if (!by || aimed <= free) return rows;
+    return [...rows, { ...BLANK, payer: payer.uuid, name: by.name, choices: [cost], note: 'Um alvo a mais neste ataque.' }];
+  }
   const rule = VARIABLE[item.system?.fuid];
   const cost = rows.find((r) => r.spend && r.payer === payer.uuid);
   if (rule) {
     const choices = options(rule, num(item.system.level?.value), cost?.amount);
-    const row = { key: 'cost', n: 0, action: 'applyResourceLoss', name: 'Custo', label: '', tip: '', spend: true, payer: payer.uuid, resource: 'mp', ...cost, choices, note: `Quanto gastar? É ${rule.each}.` };
+    const row = { ...BLANK, payer: payer.uuid, ...cost, choices, note: `Quanto gastar? É ${rule.each}.` };
     // o "Perder 5 PM" do texto é este mesmo custo
     return [...rows.filter((r) => r !== cost && !(r.link && r.kind === 'loss' && r.resource === row.resource)), row];
   }
@@ -51,6 +62,12 @@ export function costRows(rows, payer, item) {
     return rows.map((r) => (r === cost ? { ...r, resource: 'hp', choices: [cost.amount + 10], note: 'Vismago: sem PM para o feitiço, o custo sai dos PV.' } : r));
   }
   return rows;
+}
+
+/** Um valor só: o mesmo botão dos custos do sistema, na própria linha. */
+export function payHtml(row, i) {
+  const [n] = row.choices;
+  return `<button type="button" class="osc-sb is-main" data-res="pay" data-i="${i}" data-n="${n}" title="${row.note}">Gastar ${n} ${KINDS[row.resource]}</button>`;
 }
 
 export function choiceHtml(row, i) {

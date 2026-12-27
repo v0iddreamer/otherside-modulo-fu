@@ -147,7 +147,11 @@ function choice(S) {
 /** Um comando só, com o que foi escolhido, enquanto se mira, confere ou espera o resultado. */
 function chosen(S, actor) {
   const { picking: p, preview } = S;
-  if (p) return { label: p.label, small: p.costTxt || '', ...(p.entry && about(p.entry)) };
+  if (p) {
+    const more = p.entry?.extra;
+    const paid = more?.by && p.ids.size > more.free ? `${more.by.name}: +${more.cost} PM` : '';
+    return { label: p.label, small: paid || p.costTxt || '', ...(p.entry && about(p.entry)), ...(paid && { cost: paid }) };
+  }
   if (!preview) return null;
   const x = S.entries(actor, preview.cat).find((y) => y.key === preview.key);
   return x && { label: x.name, small: x.cost || '', ...about(x) };

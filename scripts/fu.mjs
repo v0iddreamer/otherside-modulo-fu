@@ -74,7 +74,7 @@ export function res(actor) {
 }
 
 const STATUS_PT = {
-  shaken: 'ABALADO', dazed: 'CONFUSO', enraged: 'FURIOSO', poisoned: 'ENVENENADO', slow: 'LENTO', weak: 'FRACO',
+  shaken: 'ABALADO', dazed: 'ATORDOADO', enraged: 'FURIOSO', poisoned: 'ENVENENADO', slow: 'LENTO', weak: 'FRACO',
   guard: 'GUARDA', provoked: 'PROVOCADO', invisible: 'INVISÍVEL', sleep: 'DORMINDO', flying: 'VOANDO', ko: 'NOCAUTE', 'osc-vantagem': '+4 NO TESTE',
 };
 
@@ -110,7 +110,7 @@ export const VILLAIN_PT = { minor: 'VILÃO MENOR', major: 'VILÃO', supreme: 'VI
 /* Ações                                                               */
 /* ------------------------------------------------------------------ */
 
-const WEAPON_TYPES = ['weapon', 'customWeapon'];
+export const WEAPON_TYPES = ['weapon', 'customWeapon'];
 
 /** Armas equipadas (mão principal, secundária, fantasma) ou ataques básicos da criatura. */
 export function attacksOf(actor) {
@@ -180,6 +180,25 @@ export function canAfford(actor, item) {
   return have === undefined ? true : have >= n;
 }
 
+/** Corpo a corpo ou à distância. A arma personalizada guarda o tipo direto, sem `.value`. */
+export const reachOf = (item) => item?.system?.type?.value ?? item?.system?.type;
+
+/** Habilidades que dão um alvo a mais ao ataque com arma (LB: Chuva de Lâminas e Barragem). */
+const EXTRA_TARGET = { melee: ['bladestorm', /^(bladestorm|chuva de l[âa]minas)$/i], ranged: ['barrage', /^(barrage|barragem)$/i] };
+const EXTRA_COST = 10;
+
+/**
+ * Alvos de um ataque com arma: `free` sem pagar nada, `max` pagando a habilidade `by`.
+ * O ProjectFU não tem campo para Multi em arma: ele vem escrito na qualidade.
+ */
+export function weaponTargets(item) {
+  const text = String(item.system?.quality?.value ?? item.system?.quality ?? '');
+  const free = Math.max(1, num(text.match(/\bmulti\s*\(?\s*(\d)/i)?.[1]));
+  const raise = EXTRA_TARGET[reachOf(item)];
+  const by = free < 3 && raise && item.actor?.type === 'character' ? skillNamed(item.actor, ...raise) : null;
+  return by ? { free, max: free + 1, by, cost: EXTRA_COST } : { free, max: free, by: null, cost: 0 };
+}
+
 /**
  * Regra de alvo do item: self | single | multiple | weapon | special, com o máximo.
  * Armas e ataques básicos: um alvo.
@@ -192,7 +211,12 @@ export function targetRule(item) {
   const multi = own ? num(own.multi) + (wide ? (num(own.multi) ? 1 : 2) : 0) : 0;
   if (multi >= 2) return { rule: 'multiple', max: multi };
   const t = item.system?.targeting;
-  if (!t?.rule && (WEAPON_TYPES.includes(item.type) || item.type === 'basic')) return { rule: 'single', max: 1 };
+  if (!t?.rule && WEAPON_TYPES.includes(item.type)) {
+    const { free, max, cost } = weaponTargets(item);
+    const reach = max > free && res(item.actor).mp.value < cost ? free : max;
+    return reach > 1 ? { rule: 'multiple', max: reach } : { rule: 'single', max: 1 };
+  }
+  if (!t?.rule && item.type === 'basic') return { rule: 'single', max: 1 };
   const rule = t?.rule ?? 'special';
   if (rule === 'self') return { rule, max: 0 };
   if (rule === 'single' || rule === 'weapon') return { rule, max: 1 };
@@ -202,6 +226,10 @@ export function targetRule(item) {
 
 export function targetText(item) {
   const { rule, max } = targetRule(item);
+  if (WEAPON_TYPES.includes(item?.type)) {
+    const w = weaponTargets(item);
+    if (w.by && max > w.free) return `${w.free > 1 ? `até ${w.free} alvos` : 'alvo único'}, ou ${max} com ${w.by.name} (+${w.cost} PM)`;
+  }
   if (rule === 'self') return 'em si';
   if (rule === 'multiple') return `até ${max} alvos`;
   if (rule === 'special') return 'alvo especial';
@@ -250,13 +278,14 @@ export { basicAction, useItem, targetData, patchTargets, clearTargets, recentTar
 
 export const hasGuard = (actor) => !!actor?.statuses?.has?.('guard');
 
-/** Quem provocou a criatura (efeito "provoked" com origem num ator), se der para saber. */
+/** Quem provocou a criatura (efeito "provoked"), pela origem ou pela fonte que o ProjectFU anota,, se der para saber. */
 export function provoker(actor) {
   if (!actor?.statuses?.has?.('provoked')) return null;
   for (const e of actor.effects ?? []) {
     if (e.disabled || e.isSuppressed || !e.statuses?.has?.('provoked')) continue;
     try {
-      const o = e.origin ? fromUuidSync(e.origin) : null;
+      const from = e.origin || e.flags?.projectfu?.Source?.actorUuid;
+      const o = from ? fromUuidSync(from) : null;
       const a = o?.actor ?? (o?.documentName === 'Actor' ? o : null);
       if (a) return a;
     } catch (err) {
@@ -312,7 +341,7 @@ export function npcProfile(doc) {
 /* ------------------------------------------------------------------ */
 
 export const DMG_TYPES_PT = { physical: 'físico', air: 'ar', bolt: 'raio', dark: 'trevas', earth: 'terra', fire: 'fogo', ice: 'gelo', light: 'luz', poison: 'veneno' };
-export const HAZARD_STATUS = { dazed: 'Confuso', shaken: 'Abalado', slow: 'Lento', weak: 'Fraco', enraged: 'Furioso', poisoned: 'Envenenado' };
+export const HAZARD_STATUS = { dazed: 'Atordoado', shaken: 'Abalado', slow: 'Lento', weak: 'Fraco', enraged: 'Furioso', poisoned: 'Envenenado' };
 
 /**
  * Dano de perigo num herói, com Afinidade (LB: vulnerável ×2, resistente ½, imune 0, absorção cura).

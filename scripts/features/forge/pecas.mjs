@@ -1,7 +1,7 @@
 // Peças da Criação Rápida do Bestiário I (pp. 30-73) e do Básico (pp. 306-311).
 // Textos resumidos com palavras próprias. s = habilidade de função, c = personalização,
 // sp = opção de espécie, faz = pedidos que a peça atende.
-export const CONDICOES = { slow: 'Lento', weak: 'Fraco', dazed: 'Confuso', shaken: 'Abalado', poisoned: 'Envenenado', enraged: 'Furioso' };
+export const CONDICOES = { slow: 'Lento', weak: 'Fraco', dazed: 'Atordoado', shaken: 'Abalado', poisoned: 'Envenenado', enraged: 'Furioso' };
 export const TIPOS = { physical: 'físico', air: 'ar', bolt: 'raio', dark: 'trevas', earth: 'terra', fire: 'fogo', ice: 'gelo', light: 'luz', poison: 'veneno' };
 export const PECAS = {
   // ações únicas
@@ -29,7 +29,7 @@ export const PECAS = {
     mp: 10,
     t: (c) => `Ela e os aliados ganham Resistência a ${TIPOS[c.guardEl]} até sofrer dano de uma Vulnerabilidade.`,
   },
-  aconselhar: { n: 'Aconselhar', k: 'acao', c: 'support', faz: 'comandar', mp: 10, t: () => `Um aliado se livra de Confuso e Abalado e ganha +3 no próximo teste.` },
+  aconselhar: { n: 'Aconselhar', k: 'acao', c: 'support', faz: 'comandar', mp: 10, t: () => `Um aliado se livra de Atordoado e Abalado e ganha +3 no próximo teste.` },
   inspirar: {
     n: 'Inspirar',
     k: 'acao',
@@ -45,7 +45,7 @@ export const PECAS = {
     faz: 'comandar',
     mp: 10,
     t: (c) =>
-      `Usa uma das duas. Aconselhar: um aliado se livra de Confuso e Abalado e ganha +3 no primeiro teste. Inspirar: um aliado recupera ${c.fraco} PV e aumenta um atributo em um dado.`,
+      `Usa uma das duas. Aconselhar: um aliado se livra de Atordoado e Abalado e ganha +3 no primeiro teste. Inspirar: um aliado recupera ${c.fraco} PV e aumenta um atributo em um dado.`,
   },
   estrategia: {
     n: 'Comando estratégico',
@@ -83,7 +83,7 @@ export const PECAS = {
     t: () => `Quando atacada corpo a corpo com resultado par, revida com o ataque normal (RA zero).`,
   },
   mira: { n: 'Mira travada', k: 'regra', s: 'hunter', faz: 'carregar mira', t: () => `Ao usar Guarda, marca um inimigo. O próximo ataque normal contra ele causa +10.` },
-  oportunista: { n: 'Oportunista', k: 'regra', s: 'hunter', t: () => `Em testes opostos contra quem está Lento ou Confuso, dados iguais são sucesso crítico.` },
+  oportunista: { n: 'Oportunista', k: 'regra', s: 'hunter', t: () => `Em testes opostos contra quem está Lento ou Atordoado, dados iguais são sucesso crítico.` },
   camuflagem: {
     n: 'Camuflagem de emergência',
     k: 'regra',
@@ -537,7 +537,7 @@ export const DESVANTAGENS = {
   trava: [
     'Travas de condição',
     () =>
-      `Confuso impede a ação Feitiço, Abalado impede a ação Poder, Lento impede o ataque normal e Fraco impede o ataque forte. Não pode ser imune a essas quatro. No fim das rodadas pares, livra-se de todas as condições.`,
+      `Atordoado impede a ação Feitiço, Abalado impede a ação Poder, Lento impede o ataque normal e Fraco impede o ataque forte. Não pode ser imune a essas quatro. No fim das rodadas pares, livra-se de todas as condições.`,
     {},
   ],
 };

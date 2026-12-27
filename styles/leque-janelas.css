@@ -28,6 +28,8 @@
 /* ---- aplicar dano ---- */
 #osc-root[data-layout="leque"] .osc-ap { width: 600px; max-height: 560px; overflow: hidden auto; scrollbar-width: none; }
 #osc-root[data-layout="leque"] .osc-ap:has(.osc-ap-pick) { max-height: 800px; }
+/* a borda de tinta já afasta o texto: menos folga em cima e embaixo, para não cobrir os comandos de quem age */
+#osc-root[data-layout="leque"][data-leque-style="pinceladas"] .osc-ap { padding-block: 40px 42px; }
 #osc-root[data-layout="leque"] .osc-ap-head { align-items: center; }
 #osc-root[data-layout="leque"] .osc-ap-title { font-size: 50px; }
 #osc-root[data-layout="leque"] .osc-ap-total { color: var(--lq-p); font-size: 84px; -webkit-text-stroke: 10px var(--lq-sup2); paint-order: stroke fill; }

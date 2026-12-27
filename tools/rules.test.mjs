@@ -4,7 +4,7 @@ import { Encounters } from '../scripts/features/encounters/encounter.mjs';
 import { TravelEvents } from '../scripts/features/travel-events/travel-events.mjs';
 import { Interlude } from '../scripts/features/interlude/interlude.mjs';
 import { hazardDamage, finalDie } from '../scripts/explore-travel.mjs';
-import { rewardGuide, targetRule, applyHazardDamage } from '../scripts/fu.mjs';
+import { rewardGuide, targetRule, targetText, weaponTargets, provoker, applyHazardDamage } from '../scripts/fu.mjs';
 import { services,levelOf } from '../scripts/features/settlements/settlement.mjs';
 
 test('LB 90 e 125 · três portes e mesmos serviços, preços por pessoa',()=>{
@@ -64,4 +64,28 @@ test('LB 226 · EXP usa só os participantes e preserva gastos simultâneos',asy
   globalThis.game={user:{id:1},users:{activeGM:{id:1}},settings:{get:(_,k)=>state[k],set:async(_,k,v)=>{await Promise.resolve();state[k]=v;}}};
   await Promise.all(['a','b'].map(uuid=>ctx._countFp({uuid,type:'character'},1)));
   assert.equal(state.sessionPoints.fabula,3);
+});
+
+test('LB · Barragem e Chuva de Lâminas dão um alvo a mais, pago, até Multi (3)',()=>{
+  const hero=(skills,mp=30)=>({type:'character',items:skills.map(fuid=>({type:'skill',name:fuid,system:{fuid,level:{value:1}}})),system:{resources:{mp:{value:mp,max:50}}}});
+  const bow=(actor,quality='',type='ranged')=>({type:'weapon',actor,system:{type:{value:type},quality:{value:quality}}});
+  assert.deepEqual(targetRule(bow(hero([]))),{rule:'single',max:1});
+  assert.deepEqual(targetRule(bow(hero(['barrage']))),{rule:'multiple',max:2});
+  assert.deepEqual(targetRule(bow(hero(['bladestorm']))),{rule:'single',max:1},'a de corpo a corpo não vale para o arco');
+  assert.deepEqual(targetRule({type:'customWeapon',actor:hero(['bladestorm']),system:{type:'melee',quality:''}}),{rule:'multiple',max:2});
+  assert.deepEqual(targetRule(bow(hero(['barrage'],5))),{rule:'single',max:1},'sem PM não há alvo a mais');
+  assert.deepEqual(targetRule(bow(hero([]),'Ataques com esta arma têm multi (2).')),{rule:'multiple',max:2});
+  assert.equal(weaponTargets(bow(hero(['barrage']),'multi (2)')).max,3);
+  assert.deepEqual(weaponTargets(bow(hero(['barrage']),'multi (3)')),{free:3,max:3,by:null,cost:0});
+  assert.equal(targetText(bow(hero(['barrage']))),'alvo único, ou 2 com barrage (+10 PM)');
+});
+
+test('Provocar: quem provocou sai da fonte que o ProjectFU anota no efeito',()=>{
+  const hero={documentName:'Actor',name:'Sorreio'};
+  const before=globalThis.fromUuidSync;
+  globalThis.fromUuidSync=u=>u==='Actor.h1'?hero:null;
+  const foe=e=>({statuses:new Set(['provoked']),effects:[{statuses:new Set(['provoked']),...e}]});
+  assert.equal(provoker(foe({origin:null,flags:{projectfu:{Source:{actorUuid:'Actor.h1'}}}})),hero);
+  assert.equal(provoker(foe({origin:null})),true);
+  globalThis.fromUuidSync=before;
 });

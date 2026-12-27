@@ -12,7 +12,7 @@ export const FAZ = {
     destruir: 'Destrói tudo', contra: 'Revida golpes', prender: 'Prende', crise: 'Piora quando ferida', aomorrer: 'Age ao cair',
   },
   Atrapalha: {
-    veneno: 'Envenena', medo: 'Causa medo (Abalado)', confundir: 'Confunde (Confuso)', lentidao: 'Deixa lento', fraqueza: 'Enfraquece', provocar: 'Enfurece', maldicao: 'Amaldiçoa',
+    veneno: 'Envenena', medo: 'Causa medo (Abalado)', confundir: 'Confunde (Atordoado)', lentidao: 'Deixa lento', fraqueza: 'Enfraquece', provocar: 'Enfurece', maldicao: 'Amaldiçoa',
     hipnose: 'Controla a mente', ilusao: 'Cria ilusões', roubar: 'Rouba itens', impedirCura: 'Impede cura', dissipar: 'Desfaz magia',
   },
   Resiste: {

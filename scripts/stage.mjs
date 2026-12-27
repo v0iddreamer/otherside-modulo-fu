@@ -636,20 +636,27 @@ export class Stage {
 
   /** Entradas de uma categoria: { key, name, tag, cost, dim, summary, run(targets) , target } */
   static #entries(actor, cat) {
+    // com Barragem ou Chuva de Lâminas, o selo mostra só o que a arma já dá de graça
+    const seal = (it, extra) => {
+      const n = extra?.by ? extra.free : FU.targetRule(it).rule === 'multiple' ? FU.targetRule(it).max : 1;
+      return n > 1 ? `MULTI ${n}` : '';
+    };
+    const extraOf = (it) => (cat === 'attack' && FU.WEAPON_TYPES.includes(it.type) ? FU.weaponTargets(it) : null);
     const item = (it) => ({
       key: it.id,
       cat,
       name: it.name,
       img: it.img,
       el: FU.damageTypeOf(it),
-      tag: FU.targetRule(it).rule === 'multiple' ? `MULTI ${FU.targetRule(it).max}` : '',
+      tag: seal(it, extraOf(it)),
+      extra: extraOf(it), // um alvo a mais, pago
       cost: FU.costText(it),
       dim: !FU.canAfford(actor, it),
       summary: FU.summaryOf(it),
       desc: plain(it.system?.description?.value ?? it.system?.description ?? it.system?.summary?.value, 2400),
       targetTxt: FU.targetText(it),
       target: FU.targetRule(it),
-      melee: it.system?.type?.value==='melee',
+      melee: FU.reachOf(it) === 'melee',
       attackOrSpell: cat === 'attack' || cat === 'spells',
       offensive: FU.isOffensive(it),
       gamble: isGamble(it) ? it : null, // rola antes de mirar

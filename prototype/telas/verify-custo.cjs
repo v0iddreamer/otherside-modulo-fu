@@ -90,7 +90,7 @@ const clicks = (p) => p.evaluate(() => window.clicks);
     if (mp !== null) actor.system.resources.mp.value = mp;
     window.used = item;
   }, { item, skills, mp }).then(() => post(p, 'v', (amount ? cost('Actor.h0', amount) : '') + text));
-  const chips = (p) => p.$$eval('[data-res=pay]', (l) => l.map((b) => b.innerText.trim() + (b.disabled ? ' (não)' : '')));
+  const chips = (p) => p.$$eval('[data-res=pay]', (l) => l.map((b) => (b.innerText.trim().startsWith('G') ? b.innerText.trim().toUpperCase() : b.innerText.trim()) + (b.disabled ? ' (não)' : '')));
   const skill = (fuid, nl = 1) => ({ name: fuid, type: 'skill', system: { fuid, level: { value: nl } } });
   await run('golpe sem custo não pede gasto', { role: 'jogador' }, async (p) => {
     await post(p, 'a', HIT);
@@ -121,11 +121,25 @@ const clicks = (p) => p.evaluate(() => window.clicks);
     await p.waitForTimeout(150);
     assert.deepEqual(await chips(p), ['10 PM', '20 PM']);
   });
+  await run('segundo alvo com Barragem cobra 10 PM; um alvo só, nada', { role: 'jogador' }, async (p) => {
+    await system(p);
+    const bow = { name: 'Arco', type: 'weapon', system: { type: { value: 'ranged' }, quality: { value: '' } } };
+    await use(p, bow, null, { skills: [{ ...skill('barrage'), name: 'Barragem' }], text: HIT });
+    await p.waitForTimeout(150);
+    assert.deepEqual(await chips(p), []);
+    await post(p, 'd', HIT + target('Diabrete', 'Actor.f2'), { targets: ['Actor.f1', 'Actor.f2'] });
+    await p.waitForTimeout(150);
+    assert.deepEqual(await chips(p), ['GASTAR 10 PM']);
+    if (out) await p.screenshot({ path: `${out}/barragem.png` });
+    await p.click('[data-res=pay]');
+    await p.waitForTimeout(300);
+    assert.deepEqual(await p.evaluate(() => window.paid), [['Cain', 'mp', -10, 'Arco']]);
+  });
   await run('Vismago sem PM paga em PV; com PM, paga o custo normal', { role: 'jogador' }, async (p) => {
     const spell = { name: 'Fogo', type: 'spell', system: { fuid: 'fire' } };
     await use(p, spell, 20, { skills: [skill('vismagus')], mp: 15 });
     await p.waitForTimeout(150);
-    assert.deepEqual(await chips(p), ['30 PV']);
+    assert.deepEqual(await chips(p), ['GASTAR 30 PV']);
     await p.click('[data-res=close]');
     await p.evaluate(() => { game.actors.get('h0').system.resources.mp.value = 20; });
     await post(p, 'w', cost('Actor.h0', 20));
