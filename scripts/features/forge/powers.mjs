@@ -127,7 +127,7 @@ export async function syncFields(b,removed=[]){
   for(const a of removed)if(!find(b,a)){await overlay(a,[]);await veil(a,false);}
 }
 /** Cura do próprio poder, com os mesmos ajustes que o sistema aplica (Vida e morte, cura bloqueada). */
-async function restore(actor,amount){
+export async function restore(actor,amount){
   const hp=actor.system.resources.hp;
   const gain=Math.floor((amount+(actor.system.bonuses?.incomingRecovery?.hp??0))*(actor.system.multipliers?.incomingRecovery?.hp??1));
   if(hp.value>0&&gain>0&&hp.value<hp.max)await actor.update({'system.resources.hp.value':Math.min(hp.max,hp.value+gain)});

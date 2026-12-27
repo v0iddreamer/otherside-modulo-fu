@@ -9,6 +9,8 @@
  *   dmgtype      elemento do último dano (stage.mjs)
  *   view / view? câmera da Transmissão seguindo o mestre (broadcast.mjs)
  *   xvote xcount xclear xevent xtravel xclose xpan   Modo Exploração (explore.mjs)
+ *   protect      tomar o lugar do alvo de um golpe (features/combat/protect.mjs)
+ *   cover        dar cobertura a um aliado ao usar Guarda (features/combat/guard.mjs)
  *   ilreq        pedido de jogador no Interlúdio (features/interlude)
  *   cvreage      reação de um herói ou NPC na cena de conversa (features/conversa)
  *   ilscroll     o mestre rolou a lista do descanso: a live acompanha (features/leque/hud.mjs)

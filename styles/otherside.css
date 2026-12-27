@@ -527,6 +527,7 @@ body.osc-stream-user .osc-stream-exit { display: none !important; }
 #osc-root .osc-ap-row .is-miss { color: var(--sem-dim); }
 #osc-root .osc-ap-row .osc-sb { width: auto; }
 #osc-root .osc-ap-done { font-family: var(--f-px); color: var(--sem-discovery); }
+#osc-root .osc-ap-wait { font-family: var(--f-px); color: var(--sem-dim); }
 #osc-root .osc-ap-foot { display: flex; gap: var(--sp); justify-content: flex-end; }
 #osc-root .osc-ap-foot .osc-sb { width: auto; font-size: var(--fs-1); }
 

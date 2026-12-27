@@ -126,6 +126,38 @@ async function main(){
     const net=await p.evaluate(()=>JSON.stringify(sent));
     assert.ok(!/ch\d|Olhar do abismo/.test(net),`rede: ${net.slice(0,300)}`);
   });
+  for(const style of STYLES)run(`Gamble rola antes de mirar ${style}`,{role:'jogador',style,foes:'grupo'},async p=>{
+    await mesa.dialogs(p);
+    await p.evaluate(()=>{
+      const a=mesa.cs[0].actor;
+      a.system.attributes={wlp:{current:8}};
+      const usos=window.usos=[];
+      a.itemTypes.spell=[{id:'g',uuid:'Item.g',name:'Gamble',type:'spell',img:'/styles/portrait.svg',system:{fuid:'gamble',cost:{amount:'10',resource:'mp'},targeting:{rule:'special',max:0},description:'<p>Vórtice.</p>@Embed[Compendium.x inline rollable]'},roll:async()=>usos.push(1)}];
+      const faces=[2,8];
+      window.Roll=class{constructor(f){this.f=f}async evaluate(){this.dice=[{results:faces.splice(0,Number(this.f[0])).map(result=>({result}))}];return this}async toMessage(){notes.push(this.f)}};
+    });
+    await turn(p,'ch0');
+    await p.click('.lq-cmd[data-cat=spells]');
+    await p.waitForTimeout(400);
+    assert.ok(!/@Embed/.test(await p.evaluate(()=>document.querySelector('#osc-root').innerHTML)));
+    await p.click('#lq-ds b');
+    await p.waitForTimeout(300);
+    assert.equal(await p.evaluate(()=>mesa.Stage.picking),null);
+    if(process.env.FOTOS)await p.screenshot({path:`${process.env.FOTOS}/gamble-${style}-1.png`});
+    await p.click('dialog [data-action=d2]');
+    await p.waitForTimeout(300);
+    if(process.env.FOTOS)await p.screenshot({path:`${process.env.FOTOS}/gamble-${style}-2.png`});
+    await p.click('dialog [data-action=f1]');
+    await p.waitForTimeout(500);
+    assert.deepEqual(await p.evaluate(()=>[mesa.Stage.picking.max,mesa.Stage.picking.label,notes.at(-1)]),[3,'Gamble · 8','2d8']);
+    await p.click('#lq-gr .lq-cd[data-id=ch1]');
+    await p.waitForTimeout(300);
+    if(process.env.FOTOS)await p.screenshot({path:`${process.env.FOTOS}/gamble-${style}-3.png`});
+    assert.deepEqual(await clashes(p),[]);
+    await p.click('#lq-ok [data-act=confirm]');
+    await p.waitForTimeout(200);
+    assert.equal(await p.evaluate(()=>usos.length),1);
+  });
   run('barras do Foundry saem no combate e voltam pela aba',{sidebar:300},async p=>{
     await turn(p,'ch0');
     await p.waitForTimeout(200);
