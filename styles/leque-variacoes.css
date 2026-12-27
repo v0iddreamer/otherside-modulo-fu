@@ -211,12 +211,15 @@
 [data-lq-var="veu"][data-leque-style="olhar"] .cv-forma i:nth-child(1) { display: none; }
 [data-lq-var="veu"][data-leque-style="olhar"] .cv-caixa .cv-forma i:nth-child(2) { inset: -44px -90px -30px -70px; clip-path: none; background: var(--v-fita) 0 100%/1300px 70px repeat-x, linear-gradient(180deg, color-mix(in srgb, var(--lq-b) 36%, var(--lq-k)), var(--lq-k)); -webkit-mask-box-image: url("leque/nevoa-folha.webp") 70 fill / 70px stretch; }
 [data-lq-var="veu"][data-leque-style="olhar"] :is(.cv-tit b, .cv-lugar b, .cv-q b) { font-weight: 700; }
-[data-lq-var="veu"][data-leque-style="olhar"] :is(.cv-tit b, .cv-lugar b) { position: relative; isolation: isolate; transform: none; clip-path: none; background: none; padding-inline: 70px; }
-[data-lq-var="veu"][data-leque-style="olhar"] .cv-tit b { --v-placa: var(--lq-p); }
-[data-lq-var="veu"][data-leque-style="olhar"] .cv-lugar b { --v-placa: var(--lq-fio, #fff); }
-/* só a faixa se desfaz na ponta: o nome fica inteiro, por mais comprido que seja */
-[data-lq-var="veu"][data-leque-style="olhar"] :is(.cv-tit b, .cv-lugar b)::before { content: ''; position: absolute; inset: 0 -7%; z-index: -1; background: var(--v-placa); -webkit-mask: var(--v-tira); mask: var(--v-tira); }
+[data-lq-var="veu"][data-leque-style="olhar"] :is(.cv-tit b, .cv-lugar b) { position: relative; isolation: isolate; transform: none; clip-path: none; background: none; color: #fff; -webkit-text-stroke: 8px var(--lq-k); paint-order: stroke fill; }
+[data-lq-var="veu"][data-leque-style="olhar"] .cv-tit { --cv-nome: .75; }
+[data-lq-var="veu"][data-leque-style="olhar"] .cv-tit b { padding: 0 34px 10px; }
+[data-lq-var="veu"][data-leque-style="olhar"] .cv-lugar b { padding: 6px 40px 12px; }
+/* letra branca sobre névoa escura, em qualquer paleta: a cor de destaque é só o traço embaixo, nunca atrás das letras */
+[data-lq-var="veu"][data-leque-style="olhar"] :is(.cv-tit b, .cv-lugar b)::before { content: ''; position: absolute; inset: -10% -90px -4%; z-index: -2; background: var(--lq-k); -webkit-mask: var(--v-tira); mask: var(--v-tira); }
+[data-lq-var="veu"][data-leque-style="olhar"] :is(.cv-tit b, .cv-lugar b)::after { content: ''; position: absolute; inset: auto -20px -4px; height: 14px; z-index: -1; background: var(--lq-p); -webkit-mask: var(--v-tira); mask: var(--v-tira); }
 [data-lq-var="veu"][data-leque-style="olhar"] .cv-q b { transform: translateX(-50%); }
+[data-lq-var="veu"][data-leque-style="olhar"] .cv-q.cv-on b { color: var(--lq-p); -webkit-text-stroke-color: var(--lq-k); }
 [data-lq-var="veu"][data-leque-style="olhar"] :is(.cv-sq::before, .cv-rosto) { clip-path: none; }
 
 /* o comando escolhido entra com uma falha curta, uma vez só: a luz pisca, a placa vira, o véu passa */
