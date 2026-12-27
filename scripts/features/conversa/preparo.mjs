@@ -5,7 +5,7 @@ import { FIGURAS } from './figuras.mjs';
 import { asText, saveTexts } from './falas.mjs';
 
 export const MAX_NPCS = 6;
-const VIDEO = /\.(webm|mp4|m4v|ogv|mov)(?:[?#]|$)/i;
+export const VIDEO = /\.(webm|mp4|m4v|ogv|mov)(?:[?#]|$)/i;
 const real = (src) => !!src && !src.includes('*') && !VIDEO.test(src) && !/icons\/svg\/(mystery-man|cowled|item-bag)\.svg/.test(src);
 /** A imagem do ator que serve para a cena: o token e, sem ele, o retrato. Nada: entra um personagem desenhado. */
 export const npcArt = (actor, token = null) => [token?.texture?.src, actor?.prototypeToken?.texture?.src, actor?.img].find(real) ?? '';
@@ -13,7 +13,8 @@ export const npcArt = (actor, token = null) => [token?.texture?.src, actor?.prot
 /** falas e aberta só existem enquanto a janela está aberta: não vão para o estado que os jogadores recebem. */
 const fresh = (data) => ({ id: foundry.utils.randomID(), actor: '', name: '', papel: '', img: '', figura: 'guarda', ...data });
 const fromActor = (actor, token = null) => fresh({ actor: actor.id, name: token?.name || actor.name, img: npcArt(actor, token), falas: asText({ actor: actor.id }) });
-const pick = (current, done) => {
+/** Abre os arquivos do Foundry, onde também se envia uma imagem do computador. */
+export const pick = (current, done) => {
   const FP = foundry.applications?.apps?.FilePicker?.implementation ?? globalThis.FilePicker;
   new FP({ type: 'image', current, callback: done }).render(true);
 };
@@ -26,14 +27,15 @@ const row = (n) => `<div class="cv-linha" data-id="${esc(n.id)}">
   <details${n.aberta ? ' open' : ''}><summary>Falas prontas${n.falas ? ` (${n.falas.split('\n').filter((t) => t.trim()).length})` : ''}</summary>
     <textarea data-k="falas" rows="3" placeholder="Uma fala por linha. Só você vê, até mostrar." aria-label="Falas prontas de ${esc(n.name)}">${esc(n.falas)}</textarea></details></div>`;
 
-/** Devolve { lugar, fundo, npcs } ou nada, se o mestre cancelar. */
-export async function prepare(state) {
+/** Devolve { lugar, fundo, npcs } ou nada, se o mestre cancelar. preview(canvas, fundo) desenha o cenário no tema da mesa. */
+export async function prepare(state, preview) {
   if (!game.user.isGM || streamOn()) return null;
   const draft = { lugar: state.lugar || canvas?.scene?.navName || canvas?.scene?.name || '', fundo: state.fundo, npcs: structuredClone(state.npcs).map((n) => ({ ...n, falas: asText(n) })) };
   const actors = game.actors.filter((a) => a.type === 'npc').sort((a, b) => a.name.localeCompare(b.name));
   const content = `<section class="cv-preparo">
-    <div class="cv-duas"><label><span>Lugar</span><input type="text" name="lugar" maxlength="60" value="${esc(draft.lugar)}"></label>
-      <div class="cv-cen"><span data-fundo></span><button type="button" data-p="fundo">Escolher cenário</button><button type="button" data-p="cena">Usar a cena aberta</button></div></div>
+    <div class="cv-duas"><canvas width="480" height="270" aria-label="Prévia do fundo no tema da mesa"></canvas>
+      <div class="cv-cen"><label><span>Lugar</span><input type="text" name="lugar" maxlength="60" value="${esc(draft.lugar)}"></label>
+        <span>Fundo: <b data-fundo></b></span><button type="button" data-p="fundo">Escolher fundo</button><button type="button" data-p="cena">Usar a cena</button></div></div>
     <h3>NPCs em cena</h3><div class="cv-lista"></div>
     <div class="cv-mais"><input type="search" name="busca" placeholder="Procurar NPC do mundo" aria-label="Procurar NPC do mundo"><select name="ator" aria-label="NPC do mundo"></select>
       <button type="button" data-p="ator">Adicionar</button><button type="button" data-p="tokens">Tokens selecionados</button><button type="button" data-p="novo">Sem ficha</button></div>
@@ -52,8 +54,12 @@ export async function prepare(state) {
       const q = (sel) => root.querySelector(sel);
       const list = () => {
         q('.cv-lista').innerHTML = draft.npcs.map(row).join('') || '<p>Ninguém ainda. Adicione abaixo.</p>';
-        q('[data-fundo]').textContent = draft.fundo ? decodeURIComponent(draft.fundo.split('/').pop()) : 'Fundo da cena aberta';
+        q('[data-fundo]').textContent = draft.fundo ? decodeURIComponent(draft.fundo.split('/').pop()) : 'o da cena aberta';
         inside();
+      };
+      const scenery = () => {
+        list();
+        preview?.(q('canvas'), draft.fundo);
       };
       const search = () => {
         const text = q('[name=busca]').value.trim().toLocaleLowerCase('pt-BR');
@@ -97,8 +103,8 @@ export async function prepare(state) {
         ev.preventDefault();
         const n = of(b);
         const act = {
-          fundo: () => pick(draft.fundo, (path) => { draft.fundo = path; list(); }),
-          cena: () => { draft.fundo = ''; list(); },
+          fundo: () => pick(draft.fundo, (path) => { draft.fundo = path; scenery(); }),
+          cena: () => { draft.fundo = ''; scenery(); },
           img: () => pick(n.img, (path) => { n.img = path; list(); }),
           sai: () => { draft.npcs = draft.npcs.filter((x) => x !== n); list(); },
           novo: () => add(fresh({ name: 'Desconhecido', figura: Object.keys(FIGURAS)[draft.npcs.length % 5] })),
@@ -111,7 +117,7 @@ export async function prepare(state) {
         }[b.dataset.p];
         act?.();
       });
-      list();
+      scenery();
       search();
     },
   });
