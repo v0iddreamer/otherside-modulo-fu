@@ -12,6 +12,7 @@
  *   single             um alvo só, mesmo com arma de vários alvos
  *   hrZero, keepHr     Resultado Alto em 0; categoria de arma que não perde o Resultado Alto
  *   bonus              soma no teste
+ *   effect             efeito do sistema que vale só durante a ação (o bônus de Alta Velocidade, lido por Caçador Silencioso)
  *   cost               { item, resource, amount }: pago ao confirmar
  *   mark               uuid do efeito que conta os usos (Aceleração)
  */
@@ -21,6 +22,7 @@ import { fail } from '../../core/log.mjs';
 import { attacksOf, basicAction, canAfford, costOf, isOffensive, reachOf, spellsOf, targetRule, useItem, weaponTargets } from '../../fu.mjs';
 import { checkOf } from '../combat/hits.mjs';
 import { ask, dataOf, foesOf, partyOf, post } from './base.mjs';
+import { afflict } from '../forge/powers.mjs';
 import { strike } from './free.mjs';
 import { vehicleWeapons } from './others.mjs';
 
@@ -122,10 +124,12 @@ export async function act(g) {
     await post({ actor, item: skill, targets: [], text: `<p>${esc(g.text ?? skill.name)}</p>`, cost: { resource: g.cost.resource ?? 'mp', amount: g.cost.amount }, skill: true });
   }
   const mods = { label: g.name, bonus: num(g.bonus), hrZero: !!g.hrZero && !(g.keepHr && categoryOf(item) === g.keepHr) };
+  if (g.effect) await afflict(actor, [g.effect], actor, fromUuidSync(g.cost.item));
   await withRoll(actor, mods, () => {
     if (!item) return basicAction(actor, got.com.slice(2));
     return item.type === 'spell' ? useItem(actor, item, targets) : strike(actor, item, targets);
   });
+  if (g.effect) for (const e of Array.from(actor.effects ?? []).filter((x) => x.system?.fuid === g.effect)) await e.delete();
   if (item?.type === 'spell') afterHaste(actor, item, targets);
   if (g.mark) await spend(g.mark);
   return { item, targets, check: item ? lastCheck(actor, item) : null };

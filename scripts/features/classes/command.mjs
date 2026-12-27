@@ -157,7 +157,7 @@ export function initCommand() {
       try {
         const skill = has(c.actor, 'high-speed', 'alta velocidade|high speed');
         if (skill && have(c.actor, 'mp') >= 10) {
-          await give({ actor: c.actor.uuid, name: skill.name, text: 'Antes da primeira rodada: um ataque livre, Atrapalhar ou Objetivo.', attack: {}, actions: ['hinder', 'objective'], bonus: levelOf(skill), cost: { item: skill.uuid, resource: 'mp', amount: 10 } });
+          await give({ actor: c.actor.uuid, name: skill.name, text: `Antes da primeira rodada: um ataque livre, Atrapalhar ou Objetivo, com +${levelOf(skill)} no teste.`, attack: {}, actions: ['hinder', 'objective'], effect: 'pfu-high-speed-check-bonus', cost: { item: skill.uuid, resource: 'mp', amount: 10 } });
         }
       } catch (err) {
         fail(`começo do conflito de ${c.actor.name}`, err);

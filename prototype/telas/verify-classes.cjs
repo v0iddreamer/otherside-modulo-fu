@@ -578,6 +578,16 @@ const SYSTEM = `
     assert.equal(await p.locator('[data-res="react"]').count(), 0);
   });
 
+  await run('Alta Velocidade: pergunta no começo do conflito e cobra os PM', { skills: [['high-speed', 2, 'Alta Velocidade']], setup: ARMS }, async (p) => {
+    await hit(p, "arm(a, 'arco', 'Arco', 'bow', 'ranged'); Hooks.callAll('projectfu.events.combat', { type: 'FU.StartOfCombat' }, () => {});");
+    await p.waitForTimeout(4100);
+    await shot(p, 'alta-velocidade');
+    await p.locator('input[name="alvo"]').first().check({ force: true }); await go(p); await p.waitForTimeout(300);
+    const got = await done(p);
+    assert.ok(got.includes('Cain pfu-high-speed-check-bonus') && got.some((x) => /^Cain ataca .* com Arco/.test(x)), JSON.stringify(got));
+    assert.match(await p.evaluate(() => window.said.join()), /Gastar 10 PM/);
+  });
+
   await lab.close();
   process.exit(failed ? 1 : 0);
 })();
