@@ -179,14 +179,17 @@ export const Shell = {
     const add = { act: 'addheroes', label: 'HERÓIS', text: 'Adiciona os heróis ausentes.', button: 'ABRIR' };
     const forge = forgeOn() ? [{ act: 'openforge', label: 'FORJA', text: 'Escreva um monstro e receba a ficha pronta.', button: 'ABRIR' }] : [];
     const check = { act: 'gcheck', label: 'PEDIR TESTE' };
+    const look = { act: 'personal', label: 'APARÊNCIA', text: 'Estilo, textura, cores, tamanho e sons.', button: 'ABRIR' };
     const tune = { label: 'AJUSTES', subs: [
-      { act: 'personal', label: 'APARÊNCIA', text: 'Estilo, textura, cores, tamanho e sons.', button: 'ABRIR' },
+      look,
       { lq: 'mover', label: 'MOVER MENUS', text: 'Arraste cada peça da sua tela para onde quiser. A live acompanha.', button: 'ABRIR' },
       { act: 'retratos', label: 'RETRATOS NO OBS', text: 'Vida e status dos heróis para a live.', button: 'ABRIR' },
       { act: 'migration', label: 'TRAZER DADOS DA V2', text: 'Copia mapas, criaturas e ajustes feitos com o OtherSide Combat V2 neste mundo.', button: 'ABRIR' },
       { act: 'diagnose', label: 'DIAGNÓSTICO', text: 'Confere se o Foundry, o Fabula Ultima e os outros módulos estão como o OtherSide precisa. Só lê, não muda nada.', button: 'ABRIR' },
       { act: 'settings', label: 'CONFIGURAÇÕES', text: 'Todas as opções do módulo.', button: 'ABRIR' }] };
     if (fight) return [{ act: 'battlebg', label: 'CENÁRIO' }, { label: 'ADICIONAR', subs: [{ act: 'roster', label: 'CRIATURAS', text: 'Traz criaturas para esta cena.', button: 'ABRIR' }, add, ...forge] }, check, tune, { act: 'endcombat', label: 'ENCERRAR COMBATE', end: true }];
+    // na conversa, só o que aparece por cima dela
+    if (mode === 'conversa') return [{ act: look.act, label: look.label }, { act: 'addheroes', label: 'PREPARAR COMBATE' }, check, { ...tune, subs: tune.subs.filter((x) => x !== look) }, { act: 'endsession', label: 'FIM DA SESSÃO', end: true }];
     return [
       { act: 'exploremap', label: map ? 'FECHAR MAPA' : 'ABRIR MAPA' },
       { act: 'addheroes', label: 'PREPARAR COMBATE' },

@@ -76,6 +76,7 @@ Tudo do módulo fica abaixo da interface do Foundry: o palco em `--osc-camada` (
 `scripts/features/conversa`, com `styles/leque-conversa.css`.
 
 - `conversa.mjs`: modo da casca (prioridade 45, some durante o combate), palco de 1920 de largura e reações. Todos em cena ficam em quadrados no alto (NPCs à esquerda, jogadores à direita); só o NPC destacado aparece grande, com a caixa saindo dele. Reações são só dos jogadores. O estado fica na configuração de mundo `conversa`, gravada só pelo mestre; encerrar guarda a preparação.
+- O botão MESTRE do rodapé abre as ferramentas da mesa acima da barra (`Leque.tools()`); some ao escolher, ao clicar na cena ou no mesmo botão. A lista da conversa fica em `Shell._tableItems`.
 - `medidas.mjs`: travas de tamanho, só contas (`tools/conversa.test.mjs`). O rosto vem do olhar marcado na ficha; sem ele, é medido na imagem. O ajuste do mestre fica na ficha (flag `conversa`) ou, sem ficha, no próprio NPC da cena.
 - `cenario.mjs`: cada estilo trata a própria imagem de fundo, uma vez, e guarda o resultado parado.
 - `falas.mjs`: falas prontas, guardadas num diário com permissão NENHUMA (flag `lista`). O jogador só recebe a fala quando ela é mostrada: `frase`, `efeito` e `vez` em `conversa`. `vez` muda a cada fala, para repetir a mesma com o efeito de novo.

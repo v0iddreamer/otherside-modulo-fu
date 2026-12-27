@@ -251,6 +251,11 @@ export const Leque = {
     return this._modes.click(ev);
   },
 
+  /** Abre ou fecha as ferramentas do mestre a partir de outra tela. */
+  tools(open = !this.toolsOpen) {
+    if (open !== this.toolsOpen) this._own('mesa');
+  },
+
   _own(what) {
     if (what === 'mover') return Mover.toggle();
     if (what === 'mesa') this.toolsOpen = !this.toolsOpen;
@@ -324,8 +329,9 @@ export const Leque = {
     const { bounds, mode, view, gm } = this._modes.read();
     this._measure(bounds);
     const v = view ?? {};
-    // a cena não tem a aba MESTRE: um menu que ficou aberto cobriria os botões dela, sem jeito de fechar
-    if (v.tools === false) this.toolsOpen = false;
+    // um menu que ficou aberto cobriria a conversa que está começando
+    if (mode === 'conversa' && this._mode !== mode) this.toolsOpen = false;
+    this._mode = mode;
     const { style, texture } = currentStyle();
     this.style = STYLES[style];
     const fan = this._pickFan(v, mode, gm);

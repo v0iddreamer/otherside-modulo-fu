@@ -12,7 +12,7 @@ import { fail, quiet } from '../../core/log.mjs';
 import { activeCombat, artOf } from '../../fu.mjs';
 import { Shell } from '../shell/shell.mjs';
 import { Mover } from '../leque/mover.mjs';
-import { toneOf } from '../leque/hud.mjs';
+import { Leque, toneOf } from '../leque/hud.mjs';
 import { currentStyle, currentColors, tones } from '../leque/layout.mjs';
 import { letters } from '../leque/styles.mjs';
 import { eyesOf } from '../leque/eyes.mjs';
@@ -147,6 +147,8 @@ export const Conversa = {
   /* ------------------------------------------------------------------ cliques */
   async _click(ev) {
     const b = ev.target.closest('button');
+    if (this.gm()) Leque.tools(b?.dataset.cv === 'mesa' && !Leque.toolsOpen); // clicar em qualquer outro lugar da cena guarda o menu do mestre
+    if (b?.dataset.cv === 'mesa') return;
     if (!b) return;
     if (b.dataset.r) return this._react(b.dataset.r);
     if (b.dataset.cv) return this._do(b.dataset.cv);
@@ -580,7 +582,7 @@ export const Conversa = {
     const b = (what, label, cls = 'cv-sec') => `<button type="button" class="${cls}" data-cv="${what}">${label}</button>`;
     const list = live || !this.me() ? '' : REACTIONS.map((r) => `<button type="button" data-r="${r.id}" title="${r.name}" aria-label="${r.name}">${reaction(r.id)}</button>`).join('');
     const html = this._fitting ? `<span>Clique no quadrado de quem você quer ajustar</span>${b('ajustar', 'CANCELAR')}`
-      : this.gm() ? b('falas', 'FALAS PRONTAS') + b('frase', 'FRASE') + b('ajustar', 'AJUSTAR') + b('mover', 'MOVER') + b('editar', 'EDITAR CENA') + b('fim', 'ENCERRAR', 'cv-pri') : list;
+      : this.gm() ? b('falas', 'FALAS PRONTAS') + b('frase', 'FRASE') + b('ajustar', 'AJUSTAR') + b('mover', 'MOVER') + b('editar', 'EDITAR CENA') + `<button type="button" class="cv-sec" data-cv="mesa" aria-expanded="${Leque.toolsOpen}" title="Aparência, teste, combate e ajustes">MESTRE</button>` + b('fim', 'ENCERRAR', 'cv-pri') : list;
     set(this.els.rod, html);
   },
 };
