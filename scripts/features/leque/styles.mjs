@@ -168,7 +168,7 @@ const ATLAS_TILT = [3, 2.5, -1.2, 1.6, -1, -2.4, -1];
 const ATLAS = {
   wide: 8, long: 17, dx: 0, gap: 40, shift: 0, ds: 40, dsGm: 20, solo: true, link: true,
   pc: (i, s, o, so) => {
-    if (so) return [610, 610, 3, 1]; // mirando ou testando: acima dos cartões do grupo
+    if (so) return [604, 556, 3, 1]; // mirando ou testando: acima dos cartões do grupo
     if (o && i === s) return [664, 330, -2, 1];
     return [ATLAS_X[i] - (i === s ? 80 : 0), 1028 - (6 - i) * 104 - (i < s ? 88 : i === s ? 42 : 0), ATLAS_TILT[i], 1];
   },

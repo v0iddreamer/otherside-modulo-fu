@@ -16,7 +16,7 @@
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao.lq-m-mestre .lq-retalho { display: none; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-liga { stroke: #1b2a48; stroke-width: 10; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-liga2 { stroke: #ead9b0; stroke-width: 3.6; stroke-dasharray: 21 13; }
-#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd { height: 106px; min-width: 452px; padding: 0 50px 0 64px; font: 400 58px/1 'LQ Atlas' !important; color: #f1e4c3; filter: drop-shadow(0 5px 0 #0004); }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd { height: 106px; padding: 0 44px 0 62px; font: 400 58px/1 'LQ Atlas' !important; color: #f1e4c3; filter: drop-shadow(0 5px 0 #0004); }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd b { font: inherit !important; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd small { font: 400 32px/1 'LQ Atlas' !important; margin-left: 24px; color: #e8b25a; opacity: 1; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd::before { inset: 0; background: url("leque/atlas-tira-0.webp") 0 0/100% 100%; }
@@ -26,21 +26,21 @@
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd:nth-of-type(4n+2)::after { background-image: url("leque/atlas-estrela-1.webp"); width: 76px; height: 76px; left: -34px; margin-top: -38px; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd:nth-of-type(4n+3)::after { background-image: url("leque/atlas-estrela-2.webp"); width: 58px; height: 58px; left: -25px; margin-top: -29px; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd:nth-of-type(4n)::after { background-image: url("leque/atlas-estrela-3.webp"); }
-#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd.lq-end { height: 88px; min-width: 0; padding: 0 44px 0 50px; font-size: 42px !important; }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd.lq-end { height: 88px; padding: 0 38px 0 42px; font-size: 42px !important; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd.lq-end:not(.lq-on)::before { background-image: url("leque/atlas-tira-fim.webp"); }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd.lq-end b { color: #2a1f16; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd.lq-end::after { width: 44px; height: 44px; margin-top: -22px; left: -22px; }
-#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd.lq-on { height: 186px; min-width: 700px; padding: 0 120px 0 112px; font-size: 97px !important; filter: drop-shadow(0 8px 0 #0005); }
-#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd.lq-on.lq-end { height: 140px; min-width: 0; font-size: 60px !important; }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd.lq-on { height: 186px; padding: 0 68px 0 116px; font-size: 97px !important; filter: drop-shadow(0 8px 0 #0005); }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd.lq-on.lq-end { height: 140px; font-size: 60px !important; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd.lq-on::before { background: url("leque/atlas-tira-escolhida.webp") 0 0/100% 100%; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd.lq-on b { color: #2a1f16; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd.lq-on small { font-size: 52px !important; color: #a8431f; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd.lq-on::after { background-image: url("leque/atlas-estrela-escolhida.webp"); width: 148px; height: 148px; margin-top: -74px; left: -52px; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-cmd.lq-fraco { opacity: .75; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao.lq-solo .lq-cmd.lq-sh { opacity: 0; visibility: hidden; }
-#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-rib { height: 78px; min-width: 410px; padding: 0 40px 0 32px; font: 400 43px/1 'LQ Atlas' !important; color: #f1e4c3; filter: drop-shadow(0 4px 0 #0004); }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-rib { height: 78px; padding: 0 36px; font: 400 43px/1 'LQ Atlas' !important; color: #f1e4c3; filter: drop-shadow(0 4px 0 #0004); }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-rib b { font: inherit !important; }
-#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-rib small { font: 400 28px/1 'LQ Atlas' !important; margin-left: auto; padding-left: 26px; color: #e8b25a; }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-rib small { font: 400 28px/1 'LQ Atlas' !important; margin-left: 22px; color: #e8b25a; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-rib::before { inset: 0; background: url("leque/atlas-tira-1.webp") 0 0/100% 100%; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-rib:nth-of-type(2n)::before { background-image: url("leque/atlas-tira-2.webp"); }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-rib.lq-hot, #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-rib.lq-hot b { color: #2a1f16; }
@@ -50,7 +50,7 @@
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-rib .lq-ic { font-size: 38px; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-rib.lq-hot .lq-ic { padding: 6px; background: #1b2a48; border-radius: 46% 54% 50% 48%; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao #lq-mais { color: #ead9b0; font-family: 'LQ Atlas'; }
-#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-plV { left: auto; right: 14px; top: auto; bottom: 14px; min-width: 226px; padding: 18px 34px 20px 30px; transform: rotate(-2deg); background: url("leque/atlas-placa.webp") 0 0/100% 100%; color: #2a1f16; }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-plV { left: auto; right: 14px; top: auto; bottom: 14px; padding: 18px 34px 20px; transform: rotate(-2deg); background: url("leque/atlas-placa.webp") 0 0/100% 100%; color: #2a1f16; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-plV small { font: italic 400 25px/1 'LQ Atlas' !important; color: #a8431f; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-plV b { font: 400 42px/1.1 'LQ Atlas'; color: #2a1f16; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-plV i { font: italic 400 21px/1.1 'LQ Atlas'; color: #5a4630; }
