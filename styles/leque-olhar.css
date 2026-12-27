@@ -1,0 +1,205 @@
+/*
+ * Olhar, variação Lâmina: tinta de carimbo cortada à goiva, com o papel aparecendo nas beiradas.
+ * Cada peça são duas imagens: o papel com os cortes (olhar-*.webp) e a silhueta (olhar-*-m.webp). A tinta é a cor da
+ * paleta, então o tema acompanha a paleta da mesa. As outras variações seguem em leque.css e leque-variacoes.css.
+ */
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar { --papel: #f3efe6; --vazio: #4a4458; --lq-fio: var(--papel); --lq-fiocor: var(--papel); }
+/* ---- comandos e opções: a folga ao lado do texto é de 28 px em toda peça ---- */
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar :is(.lq-cmd, .lq-rib) { isolation: isolate; display: flex; align-items: center; background: none; color: var(--papel); font: 400 54px/1 'LQ Anton'; filter: drop-shadow(0 5px 0 #0004); }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar :is(.lq-cmd, .lq-rib) b { font: inherit; transform: skewX(-8deg); }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar :is(.lq-cmd, .lq-rib) small { font: 400 .66em/1 'LQ Anton'; margin-left: 20px; color: inherit; transform: skewX(-8deg); opacity: .92; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-cmd { height: 98px; padding: 0 calc(42px / var(--lq-ke, 1)); }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar.lq-solo .lq-cmd.lq-sh { opacity: 0; visibility: hidden; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-cmd::before { content: ''; position: absolute; inset: 0; z-index: -1; clip-path: none; background: url("leque/olhar-tira-0.webp") 0 0/100% 100% no-repeat, var(--lq-k); -webkit-mask: url("leque/olhar-tira-0-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-tira-0-m.webp") 0 0/100% 100% no-repeat; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-cmd:nth-of-type(3n+2)::before { background-image: url("leque/olhar-tira-1.webp"); -webkit-mask-image: url("leque/olhar-tira-1-m.webp"); mask-image: url("leque/olhar-tira-1-m.webp"); }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-cmd:nth-of-type(3n)::before { background-image: url("leque/olhar-tira-2.webp"); -webkit-mask-image: url("leque/olhar-tira-2-m.webp"); mask-image: url("leque/olhar-tira-2-m.webp"); }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-cmd.lq-end { height: 80px; font-size: 40px; color: var(--lq-k); }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-cmd.lq-end b { font-size: inherit; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-cmd.lq-end::before { clip-path: none; background: url("leque/olhar-claro.webp") 0 0/100% 100% no-repeat, var(--papel); -webkit-mask: url("leque/olhar-claro-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-claro-m.webp") 0 0/100% 100% no-repeat; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-cmd.lq-on { height: 164px; padding: 0 calc(42px / var(--lq-ke, 1)); background: none; clip-path: none; color: var(--lq-k); font-size: 108px; filter: drop-shadow(0 8px 0 #0005); }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-cmd.lq-on b { font-size: inherit; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-cmd.lq-on small { font-size: 52px; color: inherit; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-cmd.lq-on::before { clip-path: none; background: url("leque/olhar-escolhida.webp") 0 0/100% 100% no-repeat, var(--lq-p); -webkit-mask: url("leque/olhar-escolhida-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-escolhida-m.webp") 0 0/100% 100% no-repeat; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-cmd.lq-on.lq-end { height: 112px; font-size: 58px; color: var(--lq-k); }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-rib { height: 84px; padding: 0 calc(42px / var(--lq-ke, 1)); font-size: 46px; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-rib::before { content: ''; position: absolute; inset: 0; z-index: -1; clip-path: none; background: url("leque/olhar-tira-1.webp") 0 0/100% 100% no-repeat, var(--lq-k); -webkit-mask: url("leque/olhar-tira-1-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-tira-1-m.webp") 0 0/100% 100% no-repeat; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-rib:nth-of-type(2n)::before { background-image: url("leque/olhar-tira-2.webp"); -webkit-mask-image: url("leque/olhar-tira-2-m.webp"); mask-image: url("leque/olhar-tira-2-m.webp"); }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-rib.lq-hot { background: none; clip-path: none; color: var(--lq-k); }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-rib.lq-hot small { color: var(--lq-b); }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-rib.lq-hot::before { clip-path: none; background: url("leque/olhar-claro.webp") 0 0/100% 100% no-repeat, var(--papel); -webkit-mask: url("leque/olhar-claro-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-claro-m.webp") 0 0/100% 100% no-repeat; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-rib .lq-ic { font-size: 36px; margin-right: 16px; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar #lq-ds :is(b, span) { padding: 12px 40px 14px; font: 400 32px/1.1 'LQ Anton'; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar #lq-ds b { color: var(--lq-k); clip-path: none; background: url("leque/olhar-etiqueta.webp") 0 0/100% 100% no-repeat, var(--lq-p); -webkit-mask: url("leque/olhar-etiqueta-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-etiqueta-m.webp") 0 0/100% 100% no-repeat; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar #lq-ds span { margin-left: 12px; color: var(--papel); clip-path: none; background: url("leque/olhar-etiqueta.webp") 0 0/100% 100% no-repeat, var(--lq-k); -webkit-mask: url("leque/olhar-etiqueta-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-etiqueta-m.webp") 0 0/100% 100% no-repeat; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar #lq-ds p { font: 600 32px/1.1 'LQ Barlow'; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar.lq-m-mestre #lq-hz { bottom: -96px; }
+/* ---- a fresta: só os olhos de quem age ---- */
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-band { left: -54px; top: 702px; width: 986px; height: 340px; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-band .lq-k { display: none; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-band .lq-w { transform: scaleX(-1); clip-path: none; background: url("leque/olhar-fresta.webp") 0 0/100% 100% no-repeat, var(--lq-b); -webkit-mask: url("leque/olhar-fresta-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-fresta-m.webp") 0 0/100% 100% no-repeat; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-band .lq-c { inset: 19px 20px 27px 16px; background: none; clip-path: polygon(100% 27%, 0 1%, 0 93%, 96.5% 99%); }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-plV { left: 1016px; top: auto; bottom: 8px; padding: 24px 42px 22px; transform: rotate(-2deg); clip-path: none; background: url("leque/olhar-placa.webp") 0 0/100% 100% no-repeat, var(--lq-k); -webkit-mask: url("leque/olhar-placa-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-placa-m.webp") 0 0/100% 100% no-repeat; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-plV small { font: 600 27px/1 'LQ Barlow'; color: #d5cfe0; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-plV b { font: 400 46px/1.2 'LQ Anton'; color: var(--papel); text-shadow: none; transform: skewX(-8deg); }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-plV i { font: 600 26px/1.1 'LQ Barlow'; color: #d5cfe0; }
+/* ---- criaturas: uma barra para cada categoria ---- */
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-ln { width: 450px; padding: 14px 40px 15px 28px; margin: 0 0 3px; filter: drop-shadow(0 4px 0 #0004); }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-ln::before { content: ''; position: absolute; inset: 0; z-index: -1; clip-path: none; background: url("leque/olhar-linha-0.webp") 0 0/100% 100% no-repeat, var(--lq-k); -webkit-mask: url("leque/olhar-linha-0-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-linha-0-m.webp") 0 0/100% 100% no-repeat; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-ln:nth-child(even)::before { background-image: url("leque/olhar-linha-1.webp"); -webkit-mask-image: url("leque/olhar-linha-1-m.webp"); mask-image: url("leque/olhar-linha-1-m.webp"); }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-ln b { font: 400 27px/1.2 'LQ Anton'; color: var(--papel); transform: skewX(-8deg); -webkit-text-stroke: 0; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-ln small { top: 18px; right: 40px; font: 600 24px/1 'LQ Barlow'; color: #d5cfe0; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-ln p { font: 500 23px/1.25 'LQ Barlow'; color: #d5cfe0; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-ln q { top: 12px; right: 34px; padding: 5px 20px 7px; font: 400 24px/1.1 'LQ Anton'; color: var(--lq-k); clip-path: none; background: url("leque/olhar-etiqueta.webp") 0 0/100% 100% no-repeat, var(--lq-p); -webkit-mask: url("leque/olhar-etiqueta-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-etiqueta-m.webp") 0 0/100% 100% no-repeat; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-ln.lq-tc { width: 586px; padding: 25px 58px 27px 38px; margin-bottom: 6px; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-ln.lq-tc::before { clip-path: none; background: url("leque/olhar-chefe.webp") 0 0/100% 100% no-repeat, var(--lq-b); -webkit-mask: url("leque/olhar-chefe-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-chefe-m.webp") 0 0/100% 100% no-repeat; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-ln.lq-tc::after { display: none; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-ln.lq-tc b { font-size: 42px; -webkit-text-stroke: 0; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-ln.lq-tc small { top: 38px; right: 58px; font-size: 28px; color: var(--papel); }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-ln:is(.lq-al, .lq-hv) { filter: drop-shadow(3px 0 0 var(--lq-p)) drop-shadow(-3px 0 0 var(--lq-p)) drop-shadow(0 3px 0 var(--lq-p)) drop-shadow(0 -3px 0 var(--lq-p)); }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-ln:is(.lq-al, .lq-hv)::before { background-color: var(--lq-k); }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-ln.lq-tc:is(.lq-al, .lq-hv)::before { background-color: var(--lq-b); }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-bx { filter: none; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-bx::before { display: none; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-bx::after { inset: 0; clip-path: none; background: linear-gradient(90deg, var(--lq-c) var(--lq-v), var(--vazio) var(--lq-v)); -webkit-mask: url("leque/olhar-corte.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-corte.webp") 0 0/100% 100% no-repeat; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-ln.lq-tc .lq-bx { height: 38px; margin-top: 4px; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-ln.lq-tc .lq-bx::after { background: linear-gradient(90deg, var(--lq-c) calc(var(--lq-v) - 4px), var(--papel) 0 var(--lq-v), color-mix(in srgb, var(--lq-k) 72%, var(--lq-b)) 0); }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-ln:not(.lq-tc) .lq-bx { height: 21px; margin-top: 3px; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-ln:not(.lq-tc) .lq-bx::after { -webkit-mask: url("leque/olhar-golpes.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-golpes.webp") 0 0/100% 100% no-repeat; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-ln.lq-rk-soldier .lq-bx::after { -webkit-mask: url("leque/olhar-fio.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-fio.webp") 0 0/100% 100% no-repeat; }
+/* sete criaturas ou mais: tiras mais baixas, para o menu do herói e o resumo caberem embaixo */
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar #lq-cri:has(.lq-ln:nth-child(7)) .lq-ln:not(.lq-tc) { padding-block: 9px 10px; margin-bottom: 0; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar #lq-cri:has(.lq-ln:nth-child(7)) .lq-ln:not(.lq-tc) small { top: 13px; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar #lq-cri.lq-muitas .lq-ln.lq-tc { padding-block: 18px 20px; margin-bottom: 0; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar #lq-cri.lq-muitas .lq-ln.lq-tc small { top: 30px; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar #lq-cri.lq-muitas .lq-ln.lq-tc .lq-bx { height: 30px; margin-top: 0; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar #lq-cri.lq-muitas .lq-ln:not(.lq-tc) { padding-block: 5px 6px; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar #lq-cri.lq-muitas .lq-ln:not(.lq-tc) b { font-size: 23px; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar #lq-cri.lq-muitas .lq-ln:not(.lq-tc) small { top: 9px; font-size: 21px; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar #lq-cri.lq-muitas .lq-ln:not(.lq-tc) .lq-bx { height: 14px; margin-top: 0; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-ln:has(p) { padding-bottom: 24px; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-ln.lq-tc:has(p) { padding-bottom: 36px; }
+/* ---- faixa de cima ---- */
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar #lq-fx { padding: 18px 31px 20px; gap: 20px; filter: drop-shadow(0 4px 0 #0004); }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar #lq-fx::before { clip-path: none; background: url("leque/olhar-rodada.webp") 0 0/100% 100% no-repeat, var(--lq-k); -webkit-mask: url("leque/olhar-rodada-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-rodada-m.webp") 0 0/100% 100% no-repeat; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar #lq-fx b { font: 400 34px/1.15 'LQ Anton'; color: var(--papel); transform: skewX(-8deg); }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar #lq-fx span { padding: 0; background: none; clip-path: none; font: 400 29px/1.15 'LQ Anton'; color: color-mix(in srgb, var(--lq-p) 72%, #fff); transform: skewX(-8deg); }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar #lq-fx small { font: 600 26px/1 'LQ Barlow'; color: #d5cfe0; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar #lq-ac { font: 400 32px/1.15 'LQ Anton'; filter: none; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar #lq-ac span { padding: 13px 28px 15px; margin-left: -6px; color: var(--papel); font: inherit; clip-path: none; background: url("leque/olhar-tira-0.webp") 0 0/100% 100% no-repeat, var(--lq-k); -webkit-mask: url("leque/olhar-tira-0-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-tira-0-m.webp") 0 0/100% 100% no-repeat; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar #lq-ac .lq-q { font-size: 38px; padding: 11px 28px 13px; color: var(--lq-k); clip-path: none; background: url("leque/olhar-escolhida.webp") 0 0/100% 100% no-repeat, var(--lq-p); -webkit-mask: url("leque/olhar-escolhida-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-escolhida-m.webp") 0 0/100% 100% no-repeat; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar #lq-ac .lq-d { color: var(--lq-k); clip-path: none; background: url("leque/olhar-claro.webp") 0 0/100% 100% no-repeat, var(--papel); -webkit-mask: url("leque/olhar-claro-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-claro-m.webp") 0 0/100% 100% no-repeat; }
+/* ---- grupo: os olhos em cima, a ficha embaixo ---- */
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar #lq-gr { gap: 6px; left: 30px; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-cd { width: 238px; height: 244px; padding: 0 22px; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-cd::before { inset: 88px 0 0; clip-path: none; background: url("leque/olhar-carta-0.webp") 0 0/100% 100% no-repeat, var(--lq-k); -webkit-mask: url("leque/olhar-carta-0-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-carta-0-m.webp") 0 0/100% 100% no-repeat; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-cd:nth-child(3n+2)::before { background-image: url("leque/olhar-carta-1.webp"); -webkit-mask-image: url("leque/olhar-carta-1-m.webp"); mask-image: url("leque/olhar-carta-1-m.webp"); }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-cd:nth-child(3n)::before { background-image: url("leque/olhar-carta-2.webp"); -webkit-mask-image: url("leque/olhar-carta-2-m.webp"); mask-image: url("leque/olhar-carta-2-m.webp"); }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-cd::after { left: -2px; right: -2px; top: 0; height: 104px; z-index: -1; clip-path: none; background: url("leque/olhar-olho-0.webp") 0 0/100% 100% no-repeat, var(--lq-b); -webkit-mask: url("leque/olhar-olho-0-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-olho-0-m.webp") 0 0/100% 100% no-repeat; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-cd:nth-child(even)::after { background-image: url("leque/olhar-olho-1.webp"); -webkit-mask-image: url("leque/olhar-olho-1-m.webp"); mask-image: url("leque/olhar-olho-1-m.webp"); }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-cd:is(.lq-on, .lq-mira)::after { background-color: var(--lq-p); }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-cd.lq-off::after { background-color: #5d586b; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-ey { height: 86px; margin: 8px -13px 0; background: none; z-index: 0; clip-path: polygon(1% 17%, 99% 2%, 93% 89%, 1% 98%); }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-cd:nth-child(even) .lq-ey { clip-path: polygon(1% 7%, 99% 13%, 96% 98%, 3% 90%); }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-cd > b { margin: 13px 0 5px; font: 400 27px/1.15 'LQ Anton'; color: var(--papel); -webkit-text-stroke: 0; transform: skewX(-8deg); }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-cd.lq-off > b { color: #9d97ab; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-cd em { top: -24px !important; right: -4px; padding: 8px 20px 9px; font: 400 18px/1.2 'LQ Anton'; transform: rotate(-2deg); -webkit-mask: url("leque/olhar-botao-m.webp") 0 0/100% 100%; mask: url("leque/olhar-botao-m.webp") 0 0/100% 100%; background-image: url("leque/olhar-botao.webp"); background-size: 100% 100%; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-ro { height: 27px; gap: 7px; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-ro > span { font: 600 21px/1 'LQ Barlow'; color: #cfc9da; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-ro u { font: 400 25px/1 'LQ Anton'; width: 70px; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-ro u s { font: 600 19px/1 'LQ Barlow'; color: #cfc9da; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-ro .lq-bx { height: 17px; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-ro.lq-v .lq-bx::after { background: linear-gradient(90deg, var(--lq-c) calc(var(--lq-v) - 3px), var(--papel) 0 var(--lq-v), var(--vazio) 0); -webkit-mask: url("leque/olhar-vida.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-vida.webp") 0 0/100% 100% no-repeat; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-ro.lq-m .lq-bx { height: 16px; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-ro.lq-m .lq-bx::after { -webkit-mask: url("leque/olhar-mente.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-mente.webp") 0 0/100% 100% no-repeat; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-cd.lq-off .lq-bx { filter: grayscale(1) brightness(.85); }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-ro.lq-x u { width: auto; }
+/* ---- quadro do meio, resultado e atingidos ---- */
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar #lq-ctr::before { clip-path: none; background: url("leque/olhar-centro.webp") 0 0/100% 100% no-repeat, var(--lq-k); -webkit-mask: url("leque/olhar-centro-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-centro-m.webp") 0 0/100% 100% no-repeat; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar #lq-ctr::after, #osc-root[data-lq-var="lamina"] #lq-st.lq-olhar #lq-res::after { display: none; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar #lq-ctr { padding-bottom: 58px; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar #lq-ctr p { font-family: 'LQ Barlow'; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar #lq-res::before { clip-path: none; background: url("leque/olhar-janela.webp") 0 0/100% 100% no-repeat, var(--lq-k); -webkit-mask: url("leque/olhar-janela-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-janela-m.webp") 0 0/100% 100% no-repeat; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-dq::after { display: none; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-dq::before { content: ''; position: absolute; inset: -9px; z-index: -1; clip-path: none; background: url("leque/olhar-fresta.webp") 0 0/100% 100% no-repeat, var(--lq-b); -webkit-mask: url("leque/olhar-fresta-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-fresta-m.webp") 0 0/100% 100% no-repeat; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-dq:not(.lq-es)::before { background-color: var(--lq-p); }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-dq .lq-ey { margin: 0; background: none; clip-path: polygon(1% 26%, 99% 3%, 98.5% 91%, 5.5% 97%); }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-dq b { left: 6px; bottom: -8px; padding: 8px 28px 10px; font-size: 30px; line-height: 1.1; color: var(--papel); -webkit-text-stroke: 0; transform: none; clip-path: none; background: url("leque/olhar-tira-0.webp") 0 0/100% 100% no-repeat, var(--lq-k); -webkit-mask: url("leque/olhar-tira-0-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-tira-0-m.webp") 0 0/100% 100% no-repeat; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-dq u { color: var(--papel); }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar #lq-df .lq-dq.lq-es u { right: -4px; bottom: 6px; padding: 8px 28px 10px; font-size: 38px; line-height: 1.1; color: var(--lq-k); -webkit-text-stroke: 0; transform: rotate(-1deg); clip-path: none; background: url("leque/olhar-claro.webp") 0 0/100% 100% no-repeat, var(--papel); -webkit-mask: url("leque/olhar-claro-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-claro-m.webp") 0 0/100% 100% no-repeat; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-sa { filter: none; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-sa::before { clip-path: none; background: url("leque/olhar-sala.webp") 0 0/100% 100% no-repeat, var(--lq-k); -webkit-mask: url("leque/olhar-sala-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-sala-m.webp") 0 0/100% 100% no-repeat; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-sa.lq-cur::before { background-color: var(--lq-p); }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar .lq-sa.lq-dn::before { background-color: var(--lq-b); }
+
+/* ---- confirmar, voltar e a aba do mestre ---- */
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar#lq-st #lq-ok:not(.lq-alto) { right: 40px; bottom: 404px; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar #lq-ok { filter: none; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar #lq-ok :is(b, span) { padding: 14px 28px 16px; font: 400 32px/1.15 'LQ Anton'; color: var(--papel); text-shadow: none; clip-path: none; background: url("leque/olhar-tira-0.webp") 0 0/100% 100% no-repeat, var(--lq-k); -webkit-mask: url("leque/olhar-tira-0-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-tira-0-m.webp") 0 0/100% 100% no-repeat; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar #lq-ok b { color: var(--lq-k); clip-path: none; background: url("leque/olhar-claro.webp") 0 0/100% 100% no-repeat, var(--papel); -webkit-mask: url("leque/olhar-claro-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-claro-m.webp") 0 0/100% 100% no-repeat; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar #lq-ok .lq-fora { background-color: #5d586b; color: var(--papel); background-image: url("leque/olhar-tira-0.webp"); }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar #lq-aba { right: -8px; }
+#osc-root[data-lq-var="lamina"] #lq-st.lq-olhar #lq-aba > div { padding: 13px 34px 15px 28px; font: 400 28px/1.15 'LQ Anton'; color: var(--lq-k); clip-path: none; background: url("leque/olhar-botao.webp") 0 0/100% 100% no-repeat, var(--lq-p); -webkit-mask: url("leque/olhar-botao-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-botao-m.webp") 0 0/100% 100% no-repeat; }
+/* ---- janelas ---- */
+:is(#osc-root[data-layout="leque"][data-leque-style="olhar"][data-lq-var="lamina"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-leque-style="olhar"][data-lq-var="lamina"]:not(.waiting)) { --papel: #f3efe6; --lq-fx: 'LQ Barlow'; padding: 36px 48px 38px; clip-path: none; background: url("leque/olhar-janela.webp") 0 0/100% 100% no-repeat, var(--lq-k); -webkit-mask: url("leque/olhar-janela-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-janela-m.webp") 0 0/100% 100% no-repeat; }
+#osc-root[data-layout="leque"][data-leque-style="olhar"][data-lq-var="lamina"] .osc-ap:not(:has(.osc-ap-pick)) { max-height: 540px; }
+#osc-root[data-layout="leque"][data-leque-style="olhar"][data-lq-var="lamina"] .lq-info { padding: 34px 46px 38px; clip-path: none; background: url("leque/olhar-ficha.webp") 0 0/100% 100% no-repeat, var(--lq-k); -webkit-mask: url("leque/olhar-ficha-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-ficha-m.webp") 0 0/100% 100% no-repeat; }
+#osc-root[data-layout="leque"][data-leque-style="olhar"][data-lq-var="lamina"] #lq-re .lq-info { padding: 30px 46px 44px; }
+#osc-root[data-layout="leque"][data-leque-style="olhar"][data-lq-var="lamina"] .osc-ctx { padding: 26px 40px 30px; }
+#osc-root[data-layout="leque"][data-leque-style="olhar"][data-lq-var="lamina"] .osc-ctx button { margin-top: 2px; padding-block: 3px 5px !important; }
+:is(#osc-root[data-layout="leque"][data-leque-style="olhar"][data-lq-var="lamina"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-leque-style="olhar"][data-lq-var="lamina"]:not(.waiting)) :is(p, small, span, .osc-ap-name) { font-family: 'LQ Barlow'; }
+:is(#osc-root[data-layout="leque"][data-leque-style="olhar"][data-lq-var="lamina"] :is(.osc-z4, .osc-ap, .osc-ctx), #osc-prep[data-leque-style="olhar"][data-lq-var="lamina"]:not(.waiting)) button:not(.osc-ap-link) { clip-path: none; background: url("leque/olhar-botao.webp") 0 0/100% 100% no-repeat, var(--lq-b); -webkit-mask: url("leque/olhar-botao-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-botao-m.webp") 0 0/100% 100% no-repeat; color: #fff; }
+:is(#osc-root[data-layout="leque"][data-leque-style="olhar"][data-lq-var="lamina"] :is(.osc-z4, .osc-ap, .osc-ctx), #osc-prep[data-leque-style="olhar"][data-lq-var="lamina"]:not(.waiting)) button:not(.osc-ap-link):is(:hover, .hot, .on, .go, .is-main, [data-do="release"]) { background-color: var(--lq-p); color: var(--lq-k); }
+
+/* ---- janelas do Foundry e preparo do combate ---- */
+.osc-janela[data-layout="leque"][data-leque-style="olhar"][data-lq-var="lamina"] { --papel: #f3efe6; --lq-fx: 'LQ Barlow'; padding: 2.5em 2.9em 2.7em; clip-path: none; background: url("leque/olhar-quadro.webp") 0 0/100% 100% no-repeat, var(--lq-sup); -webkit-mask: url("leque/olhar-quadro-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-quadro-m.webp") 0 0/100% 100% no-repeat; }
+.osc-janela[data-layout="leque"][data-leque-style="olhar"][data-lq-var="lamina"] :is(p, small, label, li, span, input, select, output, summary) { font-family: 'LQ Barlow'; }
+.osc-janela[data-layout="leque"][data-leque-style="olhar"][data-lq-var="lamina"] :is(button:not(.os-cri > button, .osc-sw, .os-grupo button), .j-op > span) { clip-path: none; -webkit-mask: url("leque/olhar-botao-m.webp") 0 0/100% 100%; mask: url("leque/olhar-botao-m.webp") 0 0/100% 100%; }
+/* ---- conversa ---- */
+#osc-conversa[data-leque-style="olhar"][data-lq-var="lamina"] { --papel: #f3efe6; --lq-fio: var(--papel); }
+#osc-conversa[data-leque-style="olhar"][data-lq-var="lamina"] .cv-forma i:nth-child(1) { inset: -16px -30px -14px -30px; clip-path: none; background: url("leque/olhar-fala.webp") 0 0/100% 100% no-repeat, var(--lq-k); -webkit-mask: url("leque/olhar-fala-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-fala-m.webp") 0 0/100% 100% no-repeat; }
+#osc-conversa[data-leque-style="olhar"][data-lq-var="lamina"] .cv-forma i:nth-child(2) { display: none; }
+#osc-conversa[data-leque-style="olhar"][data-lq-var="lamina"] .cv-narra .cv-forma i:nth-child(1) { inset: -16px -30px; clip-path: none; background: url("leque/olhar-fala.webp") 0 0/100% 100% no-repeat, var(--lq-k); -webkit-mask: url("leque/olhar-fala-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-fala-m.webp") 0 0/100% 100% no-repeat; }
+#osc-conversa[data-leque-style="olhar"][data-lq-var="lamina"] .cv-tit { left: 60px; bottom: calc(100% - 26px); }
+#osc-conversa[data-leque-style="olhar"][data-lq-var="lamina"] .cv-tit b { padding: 8px 34px 12px; font-size: 66px; color: var(--lq-k); transform: rotate(-1.5deg); clip-path: none; background: url("leque/olhar-escolhida.webp") 0 0/100% 100% no-repeat, var(--lq-p); -webkit-mask: url("leque/olhar-escolhida-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-escolhida-m.webp") 0 0/100% 100% no-repeat; }
+#osc-conversa[data-leque-style="olhar"][data-lq-var="lamina"] .cv-lugar b { padding: 12px 30px 14px; transform: rotate(-1deg); clip-path: none; background: url("leque/olhar-claro.webp") 0 0/100% 100% no-repeat, var(--papel); -webkit-mask: url("leque/olhar-claro-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-claro-m.webp") 0 0/100% 100% no-repeat; }
+#osc-conversa[data-leque-style="olhar"][data-lq-var="lamina"] .cv-q b { transform: translateX(-50%); }
+#osc-conversa[data-leque-style="olhar"][data-lq-var="lamina"] .cv-sq::before { clip-path: none; background: url("leque/olhar-sala.webp") 0 0/100% 100% no-repeat, var(--cv-aro); -webkit-mask: url("leque/olhar-sala-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-sala-m.webp") 0 0/100% 100% no-repeat; }
+/* ---- avisos de tela cheia ---- */
+:is(.lq-bn.lq-olhar[data-lq-var="lamina"], [data-lq-var="lamina"] .lq-bn.lq-olhar) { --papel: #f3efe6; }
+:is(.lq-bn.lq-olhar[data-lq-var="lamina"], [data-lq-var="lamina"] .lq-bn.lq-olhar) .lq-bn-faixa i { clip-path: none; }
+:is(.lq-bn.lq-olhar[data-lq-var="lamina"], [data-lq-var="lamina"] .lq-bn.lq-olhar) .lq-b1 { display: none; }
+:is(.lq-bn.lq-olhar[data-lq-var="lamina"], [data-lq-var="lamina"] .lq-bn.lq-olhar) .lq-b2 { clip-path: none; background: url("leque/olhar-faixa.webp") 0 0/100% 100% no-repeat, var(--lq-b); -webkit-mask: url("leque/olhar-faixa-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-faixa-m.webp") 0 0/100% 100% no-repeat; }
+:is(.lq-bn.lq-olhar[data-lq-var="lamina"], [data-lq-var="lamina"] .lq-bn.lq-olhar).is-foe .lq-b2 { background-color: var(--lq-k); }
+:is(.lq-bn.lq-olhar[data-lq-var="lamina"], [data-lq-var="lamina"] .lq-bn.lq-olhar) .lq-bn-faixa .lq-b3 { display: none; }
+:is(.lq-bn.lq-olhar[data-lq-var="lamina"], [data-lq-var="lamina"] .lq-bn.lq-olhar):is(.lq-bn-short, .lq-bn-skill) .lq-b2 { background-image: url("leque/olhar-curta.webp"); -webkit-mask-image: url("leque/olhar-curta-m.webp"); mask-image: url("leque/olhar-curta-m.webp"); }
+:is(.lq-bn.lq-olhar[data-lq-var="lamina"], [data-lq-var="lamina"] .lq-bn.lq-olhar) .lq-bn-olhos { inset: 24px 0 24px 16%; clip-path: polygon(0 15.5%, 100% 1%, 100% 81%, 0 96%); }
+:is(.lq-bn.lq-olhar[data-lq-var="lamina"], [data-lq-var="lamina"] .lq-bn.lq-olhar) .lq-bn-txt b { color: var(--papel); -webkit-text-stroke: 16px var(--lq-k); paint-order: stroke fill; transform: skewX(-8deg); }
+:is(.lq-bn.lq-olhar[data-lq-var="lamina"], [data-lq-var="lamina"] .lq-bn.lq-olhar) .lq-bn-txt small { padding: 10px 30px 12px; color: var(--lq-k); transform: none; clip-path: none; background: url("leque/olhar-botao.webp") 0 0/100% 100% no-repeat, var(--lq-p); -webkit-mask: url("leque/olhar-botao-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-botao-m.webp") 0 0/100% 100% no-repeat; }
+:is(.lq-bn.lq-olhar[data-lq-var="lamina"], [data-lq-var="lamina"] .lq-bn.lq-olhar) .lq-bn-lista li { border: 0; clip-path: none; background: url("leque/olhar-tira-0.webp") 0 0/100% 100% no-repeat, var(--lq-k); -webkit-mask: url("leque/olhar-tira-0-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-tira-0-m.webp") 0 0/100% 100% no-repeat; }
+/* ---- retratos do OBS ---- */
+:is(.lq-ob.lq-olhar[data-lq-var="lamina"], [data-lq-var="lamina"] .lq-ob.lq-olhar) { --papel: #f3efe6; --vazio: #4a4458; overflow: visible; color: var(--papel); }
+:is(.lq-ob.lq-olhar[data-lq-var="lamina"], [data-lq-var="lamina"] .lq-ob.lq-olhar) .lq-nome { font-family: 'LQ Anton'; color: var(--papel); transform: skewX(-8deg); transform-origin: 0 100%; }
+:is(.lq-ob.lq-olhar[data-lq-var="lamina"], [data-lq-var="lamina"] .lq-ob.lq-olhar) .lq-idt { font-family: 'LQ Barlow'; font-weight: 600; }
+:is(.lq-ob.lq-olhar[data-lq-var="lamina"], [data-lq-var="lamina"] .lq-ob.lq-olhar) .lq-st span:not(.lq-cn) { padding: 8px 24px 10px; transform: none; -webkit-mask: url("leque/olhar-botao-m.webp") 0 0/100% 100%; mask: url("leque/olhar-botao-m.webp") 0 0/100% 100%; }
+:is(.lq-ob.lq-olhar[data-lq-var="lamina"], [data-lq-var="lamina"] .lq-ob.lq-olhar) .lq-ro > span:not(.lq-bx) { font: 600 21px/1 'LQ Barlow'; color: #cfc9da; }
+:is(.lq-ob.lq-olhar[data-lq-var="lamina"], [data-lq-var="lamina"] .lq-ob.lq-olhar) .lq-ro u { font-family: 'LQ Anton'; }
+:is(.lq-ob.lq-olhar[data-lq-var="lamina"], [data-lq-var="lamina"] .lq-ob.lq-olhar) .lq-ro u s { font-family: 'LQ Barlow'; font-weight: 600; color: #cfc9da; }
+:is(.lq-ob.lq-olhar[data-lq-var="lamina"], [data-lq-var="lamina"] .lq-ob.lq-olhar) .lq-bx { filter: none; }
+:is(.lq-ob.lq-olhar[data-lq-var="lamina"], [data-lq-var="lamina"] .lq-ob.lq-olhar) .lq-bx::before { display: none; }
+:is(.lq-ob.lq-olhar[data-lq-var="lamina"], [data-lq-var="lamina"] .lq-ob.lq-olhar) .lq-ro.lq-v .lq-bx::after { inset: 0; clip-path: none; background: linear-gradient(90deg, var(--lq-c) calc(var(--lq-v) - 3px), var(--papel) 0 var(--lq-v), var(--vazio) 0); -webkit-mask: url("leque/olhar-vida.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-vida.webp") 0 0/100% 100% no-repeat; }
+:is(.lq-ob.lq-olhar[data-lq-var="lamina"], [data-lq-var="lamina"] .lq-ob.lq-olhar) .lq-ro.lq-m .lq-bx::after { inset: 0; clip-path: none; background: linear-gradient(90deg, var(--lq-c) var(--lq-v), var(--vazio) var(--lq-v)); -webkit-mask: url("leque/olhar-mente.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-mente.webp") 0 0/100% 100% no-repeat; }
+:is(.lq-ob.lq-olhar[data-lq-var="lamina"], [data-lq-var="lamina"] .lq-ob.lq-olhar):not(.lq-wc, .lq-ct) { padding: 14px; clip-path: none; background: url("leque/olhar-quadro.webp") 0 0/100% 100% no-repeat, var(--lq-k); -webkit-mask: url("leque/olhar-quadro-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-quadro-m.webp") 0 0/100% 100% no-repeat; }
+:is(.lq-ob.lq-olhar[data-lq-var="lamina"], [data-lq-var="lamina"] .lq-ob.lq-olhar):not(.lq-wc, .lq-ct) .lq-foto { border: 0; background: var(--lq-b); outline: 4px solid var(--papel); outline-offset: -4px; }
+:is(.lq-ob.lq-olhar[data-lq-var="lamina"], [data-lq-var="lamina"] .lq-ob.lq-olhar):not(.lq-wc, .lq-ct) .lq-dados { width: auto; background: none; }
+:is(.lq-ob.lq-olhar[data-lq-var="lamina"], [data-lq-var="lamina"] .lq-ob.lq-olhar).lq-wc .lq-faixa > i { inset: -6px -8px -8px; clip-path: none; background: url("leque/olhar-ficha.webp") 0 0/100% 100% no-repeat, var(--lq-k); -webkit-mask: url("leque/olhar-ficha-m.webp") 0 0/100% 100% no-repeat; mask: url("leque/olhar-ficha-m.webp") 0 0/100% 100% no-repeat; }
+:is(.lq-ob.lq-olhar[data-lq-var="lamina"], [data-lq-var="lamina"] .lq-ob.lq-olhar).lq-wc .lq-dados { padding: 8px 16px 2px 16px; }
+:is(.lq-ob.lq-olhar[data-lq-var="lamina"], [data-lq-var="lamina"] .lq-ob.lq-olhar).lq-ct .lq-chapa i, :is(.lq-ob.lq-olhar[data-lq-var="lamina"], [data-lq-var="lamina"] .lq-ob.lq-olhar).lq-ct .lq-furo i { display: none; }
+:is(.lq-ob.lq-olhar[data-lq-var="lamina"], [data-lq-var="lamina"] .lq-ob.lq-olhar).lq-ct .lq-chapa { background: url("leque/olhar-cartao.webp") 0 0/100% 100%, var(--lq-k); -webkit-mask: url("leque/olhar-cartao-m.webp") 0 0/100% 100%; mask: url("leque/olhar-cartao-m.webp") 0 0/100% 100%; }
+:is(.lq-ob.lq-olhar[data-lq-var="lamina"], [data-lq-var="lamina"] .lq-ob.lq-olhar).lq-ct .lq-fundo { clip-path: none; background: var(--lq-b); outline: 4px solid var(--papel); outline-offset: -4px; }
+:is(.lq-ob.lq-olhar[data-lq-var="lamina"], [data-lq-var="lamina"] .lq-ob.lq-olhar).lq-ct .lq-dados { padding: 0 16px; }
+:is(.lq-bn.lq-olhar[data-lq-var="lamina"], [data-lq-var="lamina"] .lq-bn.lq-olhar) .lq-bn-txt p { font-family: 'LQ Barlow'; font-weight: 600; }
+:is(.lq-ob.lq-olhar[data-lq-var="lamina"], [data-lq-var="lamina"] .lq-ob.lq-olhar).lq-ct .lq-cab { left: 28px; top: 7px; height: 50px; }
+:is(.lq-ob.lq-olhar[data-lq-var="lamina"], [data-lq-var="lamina"] .lq-ob.lq-olhar).lq-ct.lq-esq .lq-cab { left: 374px; }
+:is(.lq-ob.lq-olhar[data-lq-var="lamina"], [data-lq-var="lamina"] .lq-ob.lq-olhar).lq-ct .lq-nome { font-size: 36px; }
+/* o quadro do OBS não pode ter furo no fundo: sem recorte de silhueta */
+:is(.lq-ob.lq-olhar[data-lq-var="lamina"], [data-lq-var="lamina"] .lq-ob.lq-olhar):not(.lq-wc, .lq-ct) { -webkit-mask: none; mask: none; }

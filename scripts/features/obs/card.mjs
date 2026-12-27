@@ -16,7 +16,7 @@ import { THEMED } from '../leque/styles.mjs';
  */
 const SIZES = { webcam: [640, 560], cartao: [980, 480] };
 export const size = (look) => SIZES[look.format] ?? [520, look.crop === 'token' ? 800 : 600];
-const SHEETS = ['leque', 'leque-obs', 'leque-variacoes', 'leque-atlas', 'leque-bordado'];
+const SHEETS = ['leque', 'leque-obs', 'leque-variacoes', 'leque-atlas', 'leque-bordado', 'leque-olhar'];
 const url = (path) => new URL(route(`modules/${MODULE_ID}/styles/${path}`), location.origin).href;
 
 /* ------------------------------------------------------------------ arquivos embutidos */

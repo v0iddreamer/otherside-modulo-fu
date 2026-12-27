@@ -187,8 +187,18 @@ const ATLAS = {
   pr: (i, h) => [640 + [0, 16, -6, 20, 4, 14][i % 6], 466 + i * 84, [-1, 1.2, -0.8, 1, -1.2, 0.8][i % 6], i === h ? 1.08 : 1],
   art: () => `<i class="lq-retalho"></i>${svg('<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="lq-liga"/><path class="lq-liga lq-liga2"/></g>')}`,
 };
+/** Olhar, variação Lâmina: tiras cortadas à goiva, alinhadas pela direita, em cima da fresta com os olhos. */
+const CUT_X = [70, 78, 68, 76, 70, 64, 78];
+const CUT_TILT = [1.6, 2, -1.5, 1.4, -1, 1.2, -1.6];
+const CUT = {
+  wide: 11, long: 17, dx: 0, gap: 38, shift: 0, ds: 0, dsGm: 0, eye: true, solo: true,
+  pc: (i, s, o, so) => (so ? [60, 610, 4, 1] : o && i === s ? [58, 330, 3, 1] : [CUT_X[i] - (i === s ? 12 : 0), 690 - (6 - i) * 97 - (i < s ? 74 : i === s ? 34 : 0), i === s ? 3 : CUT_TILT[i], 1]),
+  pr: (i, h) => [560 + [0, 14, 4, 16, 6, 12][i % 6], 300 + i * 82, [1.4, -1, 1.2, -1.4, 1, -1.2][i % 6], i === h ? 1.1 : 1],
+  art: STYLES.olhar.art,
+};
 /** O desenho que vale para um estilo e a variação dele. */
-export const layoutOf = ({ style, variant }) => (style === 'constelacao' && variant === 'noite' ? ATLAS : STYLES[style]);
+const SPECIAL = { 'constelacao noite': ATLAS, 'olhar lamina': CUT };
+export const layoutOf = ({ style, variant }) => SPECIAL[`${style} ${variant}`] ?? STYLES[style];
 /** Estilos que usam a base de temas do CSS (.lq-tm). */
 export const THEMED = new Set(['colagem', 'constelacao', 'bordado']);
 

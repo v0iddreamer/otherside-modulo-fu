@@ -53,6 +53,7 @@
     "styles/leque-variacoes.css",
     "styles/leque-atlas.css",
     "styles/leque-bordado.css",
+    "styles/leque-olhar.css",
     "styles/leque-conversa.css"
   ],
   "socket": true,
