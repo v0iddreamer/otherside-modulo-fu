@@ -136,6 +136,23 @@ const state = (page) => page.evaluate(() => config.conversa);
   assert.deepEqual(pl.errors, []);
   await pl.close();
 
+  // conexão ruim: o retrato demora, o fundo falha na primeira vez; ninguém recarrega a página e tudo chega
+  const slow = await mesa.table(table, { role: 'jogador' });
+  let tries = 0;
+  let sent = 0;
+  await slow.route('**/art/abominacao.png*', async (r) => {
+    sent++; await new Promise((ok) => setTimeout(ok, 7000)); await r.continue(); });
+  await slow.route('**/art/campo.jpg*', (r) => (tries++ ? r.continue() : r.abort()));
+  await mesa.talk(slow, { npcs: [{ ...NPCS[0], img: '/art/abominacao.png' }], alvo: 'n1' });
+  const front = () => slow.locator('.cv-fala img').getAttribute('src');
+  await slow.waitForTimeout(5000);
+  assert.match(await front(), /^data:/, 'enquanto não chega, um personagem desenhado');
+  await slow.waitForTimeout(4000);
+  assert.match(await front(), /^blob:/, 'a imagem entra quando chega');
+  assert.equal(sent, 1, 'a imagem é baixada uma vez só');
+  assert.ok(tries > 1 && await slow.locator('.cv-fundo .cv-img').count() > 0, 'o fundo é pedido de novo');
+  await slow.close();
+
   // live: espelho limpo
   const live = await mesa.table(table, { role: 'transmissao' });
   await mesa.talk(live, { npcs: NPCS, alvo: 'n4' });

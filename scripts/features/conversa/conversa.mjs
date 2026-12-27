@@ -10,7 +10,6 @@ import { MODULE_ID, esc, setting, streamOn, clamp } from '../../util.mjs';
 import { Bus } from '../../core/bus.mjs';
 import { fail, quiet } from '../../core/log.mjs';
 import { activeCombat, artOf } from '../../fu.mjs';
-import { loadStill } from '../../battle-floor.mjs';
 import { Shell } from '../shell/shell.mjs';
 import { Mover } from '../leque/mover.mjs';
 import { toneOf } from '../leque/hud.mjs';
@@ -22,6 +21,7 @@ import { measure, faceOf, crop, square, lock } from './medidas.mjs';
 import { treat, mix } from './cenario.mjs';
 import { REACTIONS, reaction } from './reacoes.mjs';
 import { prepare, adjust, npcArt } from './preparo.mjs';
+import { arrive, LATE_MS } from './imagens.mjs';
 import { Falas, MAX_FALA, EFEITOS } from './falas.mjs';
 import { move, enter, leave, openBar, shutBar, popIn, popOut, accent } from './movimento.mjs';
 import { sfx } from '../../sfx.mjs';
@@ -261,26 +261,32 @@ export const Conversa = {
     this.refresh();
   },
 
-  /** Mede uma imagem uma vez; quando fica pronta, a cena se redesenha. */
+  /** Mede uma imagem uma vez; quando ela chega, a cena se redesenha. undefined: a caminho; null: demorou ou falhou, e segue sendo buscada. */
   _box(src) {
     if (this._boxes.has(src)) return this._boxes.get(src);
     this._boxes.set(src, undefined);
-    loadStill(src).then((img) => measure(img)).catch((err) => {
-      quiet('conversa: imagem', err);
-      return null;
-    }).then((box) => {
-      this._boxes.set(src, box);
+    const stand = () => {
+      if (this._boxes.get(src)) return;
+      this._boxes.set(src, null);
       this.refresh();
-    });
+    };
+    const late = setTimeout(stand, LATE_MS);
+    arrive(src, stand).then((img) => {
+      this._boxes.set(src, { ...measure(img), url: img.src });
+      this.refresh();
+    }).catch((err) => {
+      quiet('conversa: imagem', err);
+      this._boxes.delete(src); // a próxima mudança na cena recomeça as tentativas
+    }).finally(() => clearTimeout(late));
     return undefined;
   },
 
-  /** Quem é, com a imagem certa. Imagem que não abre vira personagem desenhado. */
+  /** Quem é, com a imagem certa. Enquanto a imagem não abre, um personagem desenhado fica no lugar. */
   _person(p, colors) {
     const src = p.src && this._box(p.src) !== null ? p.src : '';
     if (!src) return { ...p, src: figura(p.figura || 'guarda', colors), box: { w: 640, h: 720, x0: 0, x1: 1, y0: 0, y1: 1, top: 0.17 }, face: ROSTO_FIGURA };
     const box = this._box(src);
-    return { ...p, src, box, face: box && faceOf(box, p.eyes) };
+    return { ...p, src: box?.url ?? src, box, face: box && faceOf(box, p.eyes) };
   },
   _cast(s, colors) {
     const heroes = this.heroes().map((a) => {
@@ -487,10 +493,13 @@ export const Conversa = {
       setTimeout(() => old.forEach((n) => n !== node && n.remove()), 700);
     };
     const video = /\.(webm|mp4|m4v|ogv|mov)(?:[?#]|$)/i.test(src);
-    loadStill(video ? `modules/${MODULE_ID}/styles/camp.png` : src).then(async (img) => {
+    arrive(video ? `modules/${MODULE_ID}/styles/camp.png` : src).then(async (img) => {
       put(img);
       put(await treat(style, src, img, colors));
-    }).catch((err) => quiet('conversa: cenário', err));
+    }).catch((err) => {
+      quiet('conversa: cenário', err);
+      if (this._bg === mark) this._bg = '';
+    });
   },
 
   /** O quadrado de uma pessoa. O nó é o mesmo enquanto ela estiver em cena. */
