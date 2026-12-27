@@ -26,7 +26,7 @@ Uma nova versão: mude o número no `module.json`, anote abaixo, rode `npm run c
 
 ## Créditos
 
-Vocabulário da Forja derivado do [OpenWordnet-PT](https://github.com/own-pt/openWordnet-PT) (CC BY 4.0). Pixel art CC0 do Dungeon Crawl Stone Soup. Detalhes em [Forja](docs/FORJA.md#créditos) e [Biblioteca de arte](docs/ORACULO.md).
+Vocabulário da Forja derivado do [OpenWordnet-PT](https://github.com/own-pt/openWordnet-PT) (CC BY 4.0). Pixel art CC0 do Dungeon Crawl Stone Soup. Figuras de constelação de Johan Meuris (Stellarium), Licença Arte Livre. Detalhes em [Forja](docs/FORJA.md#créditos) e [Biblioteca de arte](docs/ORACULO.md).
 
 ## Versões
 

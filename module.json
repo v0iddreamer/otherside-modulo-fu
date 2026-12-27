@@ -51,6 +51,7 @@
     "styles/leque-mover.css",
     "styles/forja.css",
     "styles/leque-variacoes.css",
+    "styles/leque-atlas.css",
     "styles/leque-conversa.css"
   ],
   "socket": true,

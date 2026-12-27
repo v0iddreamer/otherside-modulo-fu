@@ -125,7 +125,7 @@ function skyArt({ s, lo, n, variant }) {
 }
 
 /* ------------------------------------------------------------------ estilos */
-/** wide: nome mais longo que cabe no tamanho cheio. dx: respiro do comando. gap: do comando até a opção. ds: recuo da descrição. */
+/** wide: nome mais longo que cabe no tamanho cheio; long: o mesmo nas opções (21 se faltar). dx: respiro do comando. gap: do comando até a opção. ds: recuo da descrição. */
 export const STYLES = {
   pinceladas: {
     wide: 8, dx: 75, gap: 46, shift: 40, ds: 20, dsGm: -30,
@@ -158,6 +158,25 @@ export const STYLES = {
     art: skyArt,
   },
 };
+/**
+ * Constelação, céu Noite: um atlas de estrelas antigo. Os comandos são tiras de papel em arco em volta do retrato, cada uma
+ * presa a uma estrela, e uma linha só costura as estrelas. link: a linha é refeita no lugar das tiras a cada escolha.
+ * solo: com a lista aberta só a tira escolhida fica, para as opções não disputarem espaço com as outras.
+ */
+const ATLAS_X = [720, 742, 690, 666, 680, 716, 750];
+const ATLAS_TILT = [3, 2.5, -1.2, 1.6, -1, -2.4, -1];
+const ATLAS = {
+  wide: 8, long: 17, dx: 0, gap: 40, shift: 0, ds: 40, dsGm: 20, solo: true, link: true,
+  pc: (i, s, o, so) => {
+    if (so) return [610, 610, 3, 1]; // mirando ou testando: acima dos cartões do grupo
+    if (o && i === s) return [664, 330, -2, 1];
+    return [ATLAS_X[i] - (i === s ? 80 : 0), 1028 - (6 - i) * 104 - (i < s ? 88 : i === s ? 42 : 0), ATLAS_TILT[i], 1];
+  },
+  pr: (i, h) => [640 + [0, 16, -6, 20, 4, 14][i % 6], 466 + i * 84, [-1, 1.2, -0.8, 1, -1.2, 0.8][i % 6], i === h ? 1.08 : 1],
+  art: () => `<i class="lq-retalho"></i>${svg('<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="lq-liga"/><path class="lq-liga lq-liga2"/></g>')}`,
+};
+/** O desenho que vale para um estilo e a variação dele. */
+export const layoutOf = ({ style, variant }) => (style === 'constelacao' && variant === 'noite' ? ATLAS : STYLES[style]);
 /** Estilos que usam a base de temas do CSS (.lq-tm). */
 export const THEMED = new Set(['colagem', 'constelacao']);
 

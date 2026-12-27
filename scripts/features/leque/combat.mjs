@@ -63,7 +63,7 @@ function foeLine(S, c, tier, marks) {
   const note = info.defeated ? 'CAÍDO' : info.active ? 'AGINDO' : invisible && !ready ? 'INVISÍVEL' : ready ? 'AGIR ▶' : gm ? `${hp.value}/${hp.max}` : villain && fp ? `${fp} PU` : RANKS[tier] ?? '';
   const title = [nameOf(c), invisible ? 'invisível: os inimigos não a veem' : '', RANKS[tier], num(c.totalTurns) > 1 ? `${c.totalTurns} turnos` : '', villain ? `${fp} Pontos de Ultima` : '', gm ? `${hp.value} de ${hp.max} PV` : '', gm && mp.max ? `${mp.value} de ${mp.max} PM` : '', ready ? 'clique para começar o turno' : ''].filter(Boolean).join(' · ');
   return line({
-    veil: invisible, big, unit: c.id, name: nameOf(c), note, title, ko: info.defeated, pick,
+    veil: invisible, big, rank: tier, unit: c.id, name: nameOf(c), note, title, ko: info.defeated, pick,
     on: info.active || (picking ? picking.ids.has(key) : S.focus.has(key)), mark: at >= 0 ? at + 1 : '',
     ...(pick ? { act: 'toggle', key } : ready ? { act: 'start', id: c.id } : {}),
     html: bar(info.defeated ? 0 : percent(hp), `lq-v${big ? ' lq-g' : ''}`, big ? 16 : 10),

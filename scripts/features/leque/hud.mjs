@@ -22,7 +22,7 @@ import { Bus } from '../../core/bus.mjs';
 import { res, inCrisis, statusIcons, artOf } from '../../fu.mjs';
 import { fitAll, frameAttr, FLAG_FRAME_LEQUE } from '../../art-fit.mjs';
 import { colorOf } from '../../hero-color.mjs';
-import { STYLES, THEMED, letters, element, glyph, emblem } from './styles.mjs';
+import { STYLES, THEMED, layoutOf, letters, element, glyph, emblem } from './styles.mjs';
 import { currentStyle, statusRing, readable, outlineFor, inkOn } from './layout.mjs';
 import { eyes, eyesOf, fitEyes } from './eyes.mjs';
 import { Mover } from './mover.mjs';
@@ -79,9 +79,9 @@ export function bar(pct, kind = '', blocks = 10) {
   return `<span class="${cls('lq-bx', kind, !pct && 'lq-zero')}" style="--lq-w:${p}%;--lq-v:${p}%"><i></i><span>${Array.from({ length: blocks }, (_, i) => `<s${i < full ? ' class="lq-ch"' : ''}></s>`).join('')}</span></span>`;
 }
 
-/** Linha da lista da esquerda. */
+/** Linha da lista da esquerda. rank: a categoria da criatura, para cada uma ter a sua barra. */
 export function line(o) {
-  const c = cls('lq-ln', o.big && 'lq-tc', o.on && 'lq-al', o.ko && 'lq-ko', o.veil && 'lq-veu', o.pick && 'lq-pick', o.act && 'lq-clica');
+  const c = cls('lq-ln', o.big && 'lq-tc', o.on && 'lq-al', o.ko && 'lq-ko', o.veil && 'lq-veu', o.pick && 'lq-pick', o.act && 'lq-clica', o.rank && `lq-rk-${o.rank}`);
   return `<div class="${c}"${o.unit ? ` data-unit="${esc(o.unit)}"` : ''}${o.act || o.x || o.il ? press(o) : ''}${o.title ? ` title="${esc(o.title)}"` : ''}>
     <b class="lq-nome">${esc(upper(o.name))}</b>${o.mark ? `<q>${esc(o.mark)}</q>` : o.note ? `<small>${esc(o.note)}</small>` : ''}${o.html ?? ''}</div>`;
 }
@@ -338,8 +338,9 @@ export const Leque = {
     // um menu que ficou aberto cobriria a conversa que está começando
     if (mode === 'conversa' && this._mode !== mode) this.toolsOpen = false;
     this._mode = mode;
-    const { style, texture } = currentStyle();
-    this.style = STYLES[style];
+    const chosen = currentStyle();
+    const { style, texture } = chosen;
+    this.style = layoutOf(chosen);
     const fan = this._pickFan(v, mode, gm);
     const boss = !!fan?.gm;
     this.root.dataset.lqTx = texture;
@@ -651,6 +652,9 @@ export const Leque = {
     // papel comprido fica mais reto, senão a ponta cobre o vizinho
     const flatten = (el, q) => { if (st.paper) q[2] *= Math.min(1, 210 / Math.max(1, el.offsetWidth * q[3])); };
     const edges = [];
+    const knots = [];
+    const solo = open && !!st.solo;
+    this.root.classList.toggle('lq-solo', solo);
     this.els.fan.querySelectorAll('.lq-cmd').forEach((el, i) => {
       const on = i === s.i;
       el.classList.toggle('lq-on', on && (open || !fan.quiet));
@@ -662,9 +666,15 @@ export const Leque = {
       if (on && fan.quiet && !open) c[3] *= 0.7; // nada escolhido ainda: ninguém se destaca
       flatten(el, c);
       put(el, c);
-      edges.push([c[1], c[0] + el.offsetWidth * c[3]]);
       el.style.zIndex = on ? 30 : 10 - Math.abs(i - s.i);
+      if (solo && !on) return;
+      const reach = el.offsetWidth * c[3];
+      edges.push([c[1], c[0] + reach]);
+      const tilt = (c[2] * Math.PI) / 180;
+      knots.push(`${(c[0] + reach * Math.cos(tilt)).toFixed(1)} ${(c[1] + reach * Math.sin(tilt)).toFixed(1)}`);
     });
+
+    if (st.link) for (const el of this.els.art.querySelectorAll('.lq-liga')) el.setAttribute('d', knots.length > 1 ? `M${knots.join('L')}` : '');
 
     // opções: no máximo seis por vez, todas na altura dos comandos e sem encostar neles
     const ribs = [...this.els.fan.querySelectorAll('.lq-rib')];
@@ -693,7 +703,7 @@ export const Leque = {
       el.style.visibility = shown ? 'visible' : 'hidden';
       let q = st.pr(clamp(at, 0, seen - 1), hot ? at : s.hot - s.from);
       if (tight < 1) q = [q[0], zero[1] + (q[1] - zero[1]) * tight, zero[2] + (q[2] - zero[2]) * tight, q[3] * 0.86];
-      q[3] *= Math.min(1, 21 / Math.max(1, (subs[i]?.label.length ?? 0) + (subs[i]?.small?.length ?? 0) * 0.6));
+      q[3] *= Math.min(1, (st.long ?? 21) / Math.max(1, (subs[i]?.label.length ?? 0) + (subs[i]?.small?.length ?? 0) * 0.6));
       q[0] += st.shift + push;
       q[1] += lift;
       if (at === seen - 1) last = [...q];

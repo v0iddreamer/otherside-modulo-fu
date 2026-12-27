@@ -23,7 +23,8 @@ O botão da paleta, na borda direita, abre a Aparência do jogador: **Igual à m
 - `scripts/features/leque/hud.mjs`: monta as peças na tela a partir de uma descrição da cena; `styles.mjs`: forma do leque em cada estilo; `layout.mjs`: opções da mesa; `eyes.mjs`: recorte do olhar.
 - `combat.mjs`, `check.mjs`, `exploration.mjs`, `rest.mjs`: descrevem combate, testes, viagem, masmorra, cidade e descanso. Regras e gravações continuam nos módulos de sempre.
 - `styles/leque.css`; máscaras e molduras em `styles/leque/`.
-- Fontes acrescentadas, todas com licença OFL: Alfa Slab One, Barlow Condensed, Philosopher, Grenze Gotisch e IM Fell English SC.
+- Fontes acrescentadas, todas com licença OFL: Alfa Slab One, Barlow Condensed, Philosopher, Grenze Gotisch, IM Fell English (e SC) e Libre Caslon Text.
+- Céu Noite da Constelação (atlas de estrelas): `styles/leque-atlas.css`, texturas `styles/leque/atlas-*.webp` e a forma `ATLAS` em `styles.mjs`. As cores são do tema: a paleta da mesa não as muda. Cada categoria de criatura tem a própria barra (classe `lq-rk-*` na linha da lista). As figuras de constelação são de Johan Meuris, do [Stellarium](https://github.com/Stellarium/stellarium), sob a [Licença Arte Livre](https://artlibre.org/licence/lal/pt/); as texturas `atlas-*` que as usam seguem a mesma licença.
 
 ## Sigilo
 
