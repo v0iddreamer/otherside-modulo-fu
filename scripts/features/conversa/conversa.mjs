@@ -20,7 +20,7 @@ import { figura, ROSTO_FIGURA } from './figuras.mjs';
 import { measure, faceOf, crop, square, lock } from './medidas.mjs';
 import { treat, mix } from './cenario.mjs';
 import { REACTIONS, reaction } from './reacoes.mjs';
-import { prepare, adjust, npcArt } from './preparo.mjs';
+import { prepare, adjust, npcArt, pick, VIDEO } from './preparo.mjs';
 import { arrive, LATE_MS } from './imagens.mjs';
 import { Falas, MAX_FALA, EFEITOS } from './falas.mjs';
 import { move, enter, leave, openBar, shutBar, popIn, popOut, accent } from './movimento.mjs';
@@ -138,7 +138,7 @@ export const Conversa = {
     if (!this.gm() || this._preparing) return; // uma janela de preparo por vez
     const s = this.st();
     this._preparing = true;
-    const next = await prepare(s).finally(() => { this._preparing = false; });
+    const next = await prepare(s, (cv, fundo) => this._preview(cv, fundo)).finally(() => { this._preparing = false; });
     if (!next) return;
     const keep = s.on && next.npcs.some((n) => n.id === s.alvo);
     await this.save({ ...next, on: true, id: s.on ? s.id : foundry.utils.randomID(), alvo: keep ? s.alvo : '', frase: keep ? s.frase : '', efeito: keep ? s.efeito : '' });
@@ -164,6 +164,7 @@ export const Conversa = {
     if (!this.gm()) return;
     if (what === 'mover') return Mover.toggle();
     if (what === 'editar') return this.open();
+    if (what === 'fundo') return pick(this.st().fundo, (fundo) => this.save({ fundo }).catch((err) => fail('conversa: fundo', err)));
     if (what === 'frase') return this._write(!this._writing);
     if (what === 'falas') return Falas.toggle(() => this.st(), (npc, line) => this.say(npc, line));
     if (what === 'ajustar') {
@@ -347,7 +348,7 @@ export const Conversa = {
       for (const [name, v] of Object.entries(vars)) root.style.setProperty(name, v);
     }
     const width = this._stage();
-    this._background(s, style, { k, b, gold: vars['--lq-moldc'] ?? '#ffe0a0', neblina: variant === 'vila' });
+    this._background(s);
 
     // Só quem fala aparece grande; todos em cena ficam nos quadrados do alto
     const { heroes, npcs } = this._cast(s, colors);
@@ -480,10 +481,34 @@ export const Conversa = {
     return w / k;
   },
 
-  /** A imagem aparece logo; a versão do tema entra por cima quando termina de ser pintada. */
-  _background(s, style, colors) {
+  /** De onde vem o cenário e como o tema da mesa o pinta. Sem imagem escolhida, vale a da cena aberta; vídeo não serve. */
+  _scenery(fundo) {
     const scene = canvas?.scene;
-    const src = s.fundo || scene?.background?.src || scene?.levels?.get?.(scene.initialLevel)?.background?.src || scene?.levels?.contents?.[0]?.background?.src || `modules/${MODULE_ID}/styles/camp.png`;
+    const src = fundo || scene?.background?.src || scene?.levels?.get?.(scene.initialLevel)?.background?.src || scene?.levels?.contents?.[0]?.background?.src;
+    const { style, variant } = currentStyle();
+    const vars = tones();
+    const colors = { k: vars['--lq-k'] ?? '#0a0716', b: currentColors()[0], gold: vars['--lq-moldc'] ?? '#ffe0a0', neblina: variant === 'vila' };
+    return { src: src && !VIDEO.test(src) ? src : `modules/${MODULE_ID}/styles/camp.png`, style, colors };
+  },
+  /** A prévia da janela de preparo: a imagem na hora e, em seguida, como ela fica no tema da mesa. */
+  _preview(cv, fundo) {
+    const { src, style, colors } = this._scenery(fundo);
+    cv._src = src;
+    const put = (img) => {
+      if (cv._src !== src || !img) return;
+      const [w, h] = [img.naturalWidth || img.width, img.naturalHeight || img.height];
+      const k = Math.max(cv.width / w, cv.height / h);
+      cv.getContext('2d').drawImage(img, (cv.width - w * k) / 2, (cv.height - h * k) / 2, w * k, h * k);
+    };
+    return arrive(src).then(async (img) => {
+      put(img);
+      put(await treat(style, src, img, colors));
+    }).catch((err) => quiet('conversa: prévia', err));
+  },
+
+  /** A imagem aparece logo; a versão do tema entra por cima quando termina de ser pintada. */
+  _background(s) {
+    const { src, style, colors } = this._scenery(s.fundo);
     const mark = [src, style, style === 'constelacao' ? Object.values(colors).join() : ''].join('|');
     if (this._bg === mark) return;
     this._bg = mark;
@@ -494,8 +519,7 @@ export const Conversa = {
       const old = [...this.els.fundo.children].slice(0, -1);
       setTimeout(() => old.forEach((n) => n !== node && n.remove()), 700);
     };
-    const video = /\.(webm|mp4|m4v|ogv|mov)(?:[?#]|$)/i.test(src);
-    arrive(video ? `modules/${MODULE_ID}/styles/camp.png` : src).then(async (img) => {
+    arrive(src).then(async (img) => {
       put(img);
       put(await treat(style, src, img, colors));
     }).catch((err) => {
@@ -582,7 +606,7 @@ export const Conversa = {
     const b = (what, label, cls = 'cv-sec') => `<button type="button" class="${cls}" data-cv="${what}">${label}</button>`;
     const list = live || !this.me() ? '' : REACTIONS.map((r) => `<button type="button" data-r="${r.id}" title="${r.name}" aria-label="${r.name}">${reaction(r.id)}</button>`).join('');
     const html = this._fitting ? `<span>Clique no quadrado de quem você quer ajustar</span>${b('ajustar', 'CANCELAR')}`
-      : this.gm() ? b('falas', 'FALAS PRONTAS') + b('frase', 'FRASE') + b('ajustar', 'AJUSTAR') + b('mover', 'MOVER') + b('editar', 'EDITAR CENA') + `<button type="button" class="cv-sec" data-cv="mesa" aria-expanded="${Leque.toolsOpen}" title="Aparência, teste, combate e ajustes">MESTRE</button>` + b('fim', 'ENCERRAR', 'cv-pri') : list;
+      : this.gm() ? b('falas', 'FALAS PRONTAS') + b('frase', 'FRASE') + b('fundo', 'FUNDO') + b('ajustar', 'AJUSTAR') + b('mover', 'MOVER') + b('editar', 'EDITAR CENA') + `<button type="button" class="cv-sec" data-cv="mesa" aria-expanded="${Leque.toolsOpen}" title="Aparência, teste, combate e ajustes">MESTRE</button>` + b('fim', 'ENCERRAR', 'cv-pri') : list;
     set(this.els.rod, html);
   },
 };

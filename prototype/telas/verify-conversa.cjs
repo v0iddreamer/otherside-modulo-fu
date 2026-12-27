@@ -61,6 +61,18 @@ const state = (page) => page.evaluate(() => config.conversa);
   assert.equal((await state(gm)).frase, 'Metade adiantado.');
   assert.equal(await gm.locator('.cv-rod [data-r]').count(), 0, 'reações são só dos jogadores');
   assert.equal(await gm.evaluate(() => mesa.Conversa._receive({ id: config.conversa.id, who: 'h0', kind: 'cor', u: 'mestre' })), false);
+  // fundo: escolhido no meio da cena, sem abrir a preparação
+  await gm.evaluate(() => { foundry.applications.apps = { FilePicker: { implementation: class { constructor(o) { this.o = o; } render() { this.o.callback('/art/campo.jpg'); } } } }; });
+  await gm.click('[data-cv=fundo]');
+  s = await state(gm);
+  assert.equal(s.fundo, '/art/campo.jpg');
+  await gm.click('[data-cv=editar]');
+  await gm.waitForTimeout(4500);
+  await shot(gm, 'fundo');
+  assert.ok(await gm.evaluate(() => document.querySelector('.cv-preparo canvas').getContext('2d').getImageData(240, 135, 1, 1).data[3] === 255), 'a prévia do fundo aparece');
+  await gm.click('[data-p=cena]');
+  await gm.click('dialog [data-action=cancel]');
+  assert.equal((await state(gm)).fundo, '/art/campo.jpg', 'cancelar não muda nada');
   // falas prontas: ficam só com o mestre até serem mostradas
   assert.equal((await state(gm)).npcs[1].falas, undefined, 'a fala guardada não vai para os jogadores');
   assert.equal(await gm.evaluate(() => game.journal[0].ownership.default), 0);

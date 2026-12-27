@@ -194,9 +194,10 @@
 .cv-preparo label > span { color: inherit; }
 .cv-preparo :is(input, select) { box-sizing: border-box; width: 100%; min-width: 0; }
 .cv-preparo button { width: auto; height: auto; min-height: 2em; margin: 0; white-space: nowrap; }
-.cv-preparo .cv-duas { display: grid; grid-template-columns: 1fr 1.3fr; gap: 1em; align-items: end; }
+.cv-preparo .cv-duas { display: grid; grid-template-columns: 1fr 1.3fr; gap: 1em; align-items: center; }
+.cv-preparo canvas { display: block; width: 100%; height: auto; }
 .cv-preparo .cv-cen { display: grid; grid-template-columns: 1fr 1fr; gap: .3em .5em; }
-.cv-preparo .cv-cen span { grid-column: 1/-1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cv-preparo .cv-cen > :is(label, span) { grid-column: 1/-1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cv-preparo .cv-lista { display: grid; gap: .5em; max-height: 34vh; padding: 4px; overflow: hidden auto; scrollbar-width: thin; }
 .cv-preparo .cv-linha { display: grid; grid-template-columns: 4.2em 1fr 1fr 1fr auto; gap: .6em; align-items: end; }
 .cv-preparo .cv-foto { width: 4.2em; height: 4.2em; padding: 0; overflow: hidden; white-space: normal; line-height: 1; }
