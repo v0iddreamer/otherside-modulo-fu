@@ -401,6 +401,39 @@ async function main(){
     await p.waitForTimeout(150);
     assert.deepEqual(await look(),before);
   });
+  run('o jogador escolhe o próprio visual e volta ao da mesa',{role:'jogador'},async p=>{
+    const look=async()=>(await p.waitForTimeout(80),p.evaluate(()=>{const r=document.querySelector('#osc-root');return [r.dataset.lequeStyle,r.dataset.lqVar??'',r.style.getPropertyValue('--lq-p')].join()}));
+    const open=async()=>{await p.click('.lq-visual');await p.waitForSelector('.osc-pz')};
+    const mesaLook=await look();
+    await open();
+    assert.equal(await p.isChecked('[name=visualDono][value=mesa]'),true);
+    await p.locator('[data-pronta]').nth(5).click();
+    assert.equal(await p.isChecked('[name=visualDono][value=meu]'),true);
+    const mine=await look();
+    assert.notEqual(mine,mesaLook);
+    assert.deepEqual(await broken(p,'.osc-pz'),[]);
+    await p.click('.osc-pz [data-a=save]');
+    await p.waitForFunction(()=>config.visualProprio?.lequeStyle==='pixel');
+    assert.equal(await look(),mine);
+    assert.equal(await p.evaluate(()=>config.lequeStyle),'pinceladas','o jogador mexeu na mesa');
+    await p.evaluate(()=>{config.lequeStyle='colagem';mesa.Stage.refresh()});
+    assert.equal(await look(),mine,'a troca do mestre passou por cima');
+    await open();
+    await p.locator('.lq-dono .j-op').first().click();
+    assert.match(await look(),/^colagem/);
+    await p.locator('.lq-dono .j-op').last().click();
+    assert.equal(await look(),mine,'ir à mesa e voltar perdeu a escolha');
+    await p.locator('.lq-dono .j-op').first().click();
+    await p.click('.osc-pz [data-a=save]');
+    await p.waitForFunction(()=>config.visualProprio&&!Object.keys(config.visualProprio).length);
+    assert.match(await look(),/^colagem/);
+  });
+  for(const role of ['mestre','transmissao'])run(`visual do jogador não chega: ${role}`,{role},async p=>{
+    const look=async()=>(await p.waitForTimeout(80),p.evaluate(()=>document.querySelector('#osc-root').dataset.lequeStyle));
+    await p.evaluate(()=>{config.visualProprio={lequeStyle:'pixel',lequePixel:'terminal',lequePalette:'mata'};mesa.Stage.refresh()});
+    assert.equal(await look(),'pinceladas');
+    assert.equal(await p.locator('.lq-visual').count(),0);
+  });
   run('menus do Foundry por cima do módulo',{role:'mestre',sidebar:348},async p=>{
     await p.evaluate(()=>document.querySelector('[data-lq=bars]').click());
     await p.waitForTimeout(200);
@@ -429,6 +462,29 @@ async function main(){
     const [w,s]=await p.evaluate(()=>['.osc-pz','#sidebar'].map(x=>{const b=document.querySelector(x).getBoundingClientRect();return [b.left,b.right]}));
     assert.ok(w[0]>=0&&w[1]<=s[0]+1,`${w} contra ${s}`);
   });
+  run('tamanho da criatura no Preparar combate',{role:'mestre',foes:'grupo'},async p=>{
+    await p.evaluate(async()=>{
+      const st=await import('/scripts/staging.mjs');
+      CONFIG.Combat={documentClass:class{startCombat(){}}};
+      canvas.grid={size:120};canvas.scene={id:'s',grid:{size:120},getFlag:()=>null};
+      mesa.combat.scene=canvas.scene;
+      game.combats={get:()=>mesa.combat,[Symbol.iterator]:()=>[mesa.combat][Symbol.iterator]()};
+      for(const c of mesa.combat.combatants)if(c.token)Object.assign(c.token,{x:500,y:500,width:1,height:1,texture:{src:c.actor.img},
+        update:async function(d){await new Promise(r=>setTimeout(r,30));Object.assign(this,d);Hooks.callAll('updateToken',this,d)}});
+      config.staging={scene:'s',combat:'test'};
+      st.initStaging();
+      st.renderPreparation();
+    });
+    const card=p.locator('#osc-prep [data-foe]').first();
+    for(let i=0;i<4;i++)await card.locator('[data-size="1"]').click();
+    await p.waitForFunction(()=>document.querySelector('#osc-prep output').textContent==='3');
+    await p.click('[data-do=fold]');
+    await card.locator('[data-size="-1"]').click();
+    await p.waitForFunction(()=>document.querySelector('#osc-prep output').textContent==='2,5');
+    assert.equal(await card.locator('[data-flip]').isVisible(),false);
+    const foes=await p.evaluate(()=>mesa.combat.combatants.filter(c=>c.token).map(c=>[c.token.width,c.token.x,c.token.y]));
+    assert.deepEqual(foes,[[2.5,410,320],[1,500,500],[1,500,500]],'só a criatura escolhida, com os pés no lugar');
+  });
   run('liberar combate com pergunta do sistema na frente',{role:'mestre',foes:'grupo',texture:'giz'},async p=>{
     await mesa.dialogs(p);
     await p.evaluate(async()=>{
@@ -439,7 +495,7 @@ async function main(){
       for(const x of c.combatants)if(x.token)Object.assign(x.token,{width:1,height:1,texture:{src:x.actor.img}});
       game.combats={get:id=>id===c.id?c:null,[Symbol.iterator]:()=>[c][Symbol.iterator]()};
       window.changed=k=>k==='staging'&&Hooks.callAll('otherside-modulo-fu.staging');
-      config.prepareBattle=true;
+      config.prepareBattle=true;config.initiative=false;
       (await import('/scripts/staging.mjs')).initStaging();
       await c.startCombat();
     });
@@ -643,7 +699,7 @@ async function main(){
     const from=srv.log.length;
     await p.evaluate(()=>{config.obsLook={format:'cartao'};Hooks.callAll('updateActor',mesa.cs[0].actor)});
     for(let i=0;i<60&&!srv.log.slice(from).some(x=>x.name==='cain.png');i++)await p.waitForTimeout(200);
-    const hole=await p.evaluate(async b=>{const i=await createImageBitmap(new Blob([new Uint8Array(b)]));const c=new OffscreenCanvas(i.width,i.height).getContext('2d',{willReadFrequently:true});c.drawImage(i,0,0);const at=(x,y,w,h)=>{const d=c.getImageData(x,y,w,h).data;let n=0;for(let k=3;k<d.length;k+=4)n+=d[k]>0;return n/(w*h)};return [i.width,i.height,at(20,66,540,240),at(0,410,980,70)]},[...srv.files.get('/cain.png')]);
+    const hole=await p.evaluate(async b=>{const i=await createImageBitmap(new Blob([new Uint8Array(b)]));const c=new OffscreenCanvas(i.width,i.height).getContext('2d',{willReadFrequently:true});c.drawImage(i,0,0);const at=(x,y,w,h)=>{const d=c.getImageData(x,y,w,h).data;let n=0;for(let k=3;k<d.length;k+=4)n+=d[k]>0;return n/(w*h)};return [i.width,i.height,at(22,68,540,240),at(20,412,940,56)]},[...srv.files.get('/cain.png')]);
     assert.deepEqual(hole,[980,480,0,1]);
     // chifre fino e braço aberto não mudam o tamanho nem o centro do corpo
     const same=await p.evaluate(async()=>{
@@ -762,6 +818,45 @@ async function main(){
     assert.equal(await p.locator('#hotbar').isVisible(),false,'barra do Foundry na live');
     assert.equal(await p.locator('.lq-cmd:visible').count(),0,'leque de voto na live');
     assert.match(await p.innerText('#osc-root'),/VOTAÇÃO/);
+  });
+  run('OBS: imagem que nunca responde não prende a janela',{role:'mestre'},async p=>{
+    const srv=await obsTable(p);
+    await p.route('**/presa.png',()=>{});
+    await p.evaluate(async()=>{
+      config.obsOn=false;mesa.cs[0].actor.prototypeToken={texture:{src:'/presa.png'}};
+      (await import('/scripts/features/obs/portraits.mjs')).openPortraits();
+    });
+    await p.waitForFunction(()=>/Desligado/.test(document.querySelector('.lq-obs output')?.textContent),null,{timeout:15000});
+    assert.ok(await p.locator('.lq-obs .lq-previa img').count(),'sem prévia');
+    p.errors=p.errors.filter(e=>!/token do OBS/.test(e));
+    srv.close();
+  });
+  for(const [style,variants] of Object.entries({pinceladas:['seca','nanquim','aquarela','giz','spray'],pixel:['bits','janela','portatil','terminal','estacao'],olhar:['lamina','manga','aco','raio','veu'],colagem:['creme','papelpreto'],constelacao:['noite','carta','vila']}))run(`OBS: números inteiros e furo livre ${style}`,{style,role:'mestre'},async p=>{
+    await obsTable(p).then(srv=>srv.close());
+    for(const variant of variants)for(const side of ['direita','esquerda']){
+      const r=await p.evaluate(async({variant,side})=>{
+        for(const k of ['lequeTexture','lequePixel','lequeOlhar','lequeColagem','lequeConstelacao'])config[k]=variant;
+        const {snapshot}=await import('/scripts/features/obs/portraits.mjs'),{heroImage}=await import('/scripts/features/obs/card.mjs');
+        const {tema,herois:[h]}=await snapshot();
+        Object.assign(h,{pv:[128,140],pm:[100,110],pi:12,situacao:'',condicoes:[]});
+        // o quadro montado para medir: o fim da tinta da barra contra o começo do número
+        let gap=99;
+        const add=document.body.append;
+        document.body.append=function(...n){add.apply(this,n);const root=n[0].shadowRoot;if(!root)return;
+          for(const row of root.querySelectorAll('.lq-ro:not(.lq-x)')){const bar=row.querySelector('.lq-bx'),num=row.querySelector('u');
+            const z=num.currentCSSZoom??1,over=Math.max(0,...['::before','::after'].map(x=>-parseFloat(getComputedStyle(bar,x).right)||0));
+            gap=Math.min(gap,(num.getBoundingClientRect().left-bar.getBoundingClientRect().right)/z-over);
+            if(getComputedStyle(num).zIndex!=='2')gap=-99}};
+        const blob=await heroImage(h,tema,{format:'cartao',side,mp:true,extra:true,ident:true,style:''});
+        delete document.body.append;
+        const i=await createImageBitmap(blob),c=new OffscreenCanvas(980,480).getContext('2d');c.drawImage(i,0,0);
+        const d=c.getImageData(side==='direita'?24:372,70,584,322).data;let n=0;for(let k=3;k<d.length;k+=4)n+=d[k]>0;
+        return {gap,hole:n/(d.length/4)};
+      },{variant,side});
+      assert.ok(r.gap>=0,`${variant}: barra em cima do número (${r.gap})`);
+      // o avatar passa um pouco para dentro da câmera, de propósito; a moldura não
+      assert.ok(r.hole<.03,`${variant} ${side}: moldura dentro da câmera (${r.hole})`);
+    }
   });
   run('janela dos retratos: prévia, endereço e janela avulsa',{role:'mestre'},async p=>{
     const srv=await obsTable(p);

@@ -29,6 +29,7 @@ const PIECES = {
   feitos: { name: 'O que cada um fez', sel: '#lq-feitos' },
   ctr: { name: 'Janela do meio', sel: '#lq-ctr' },
   zn: { name: 'Dinheiro', sel: '#lq-zn' },
+  re: { name: 'Resumo das rodadas', sel: '#lq-re', loose: true },
   gr: { name: 'Grupo', sel: '#lq-gr', parts: ':scope > *' },
   df: { name: 'Heróis atingidos', sel: '#lq-df', parts: ':scope > *', last: true },
   ok: { name: 'Botões da jogada', sel: '#lq-ok', parts: ':scope > *' },

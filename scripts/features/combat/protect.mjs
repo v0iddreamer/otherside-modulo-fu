@@ -13,12 +13,12 @@ import { checkOf, damageDone } from './hits.mjs';
 const own = (doc) => doc?.flags?.[MODULE_ID];
 const spent = (actor) => Array.from(actor.effects ?? []).some((e) => own(e)?.protectUsed);
 const inCombat = () => (game.combat?.started ? members(game.combat) : []);
-const actorAt = (uuid) => {
+export const actorAt = (uuid) => {
   const doc = uuid ? fromUuidSync(uuid) : null;
   return doc?.actor ?? doc;
 };
 /** Do lado dos heróis? No combate vale a facção; fora dele, o tipo da ficha. */
-const friendly = (actor) => {
+export const friendly = (actor) => {
   const c = inCombat().find((x) => x.actor.uuid === actor.uuid);
   return c ? isHero(c) : actor.type === 'character';
 };

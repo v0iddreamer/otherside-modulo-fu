@@ -285,6 +285,8 @@
 .lq-tt u { text-decoration:none; color:#a9a4c8; }
 .lq-tt .lq-ok u { color:var(--lq-nb); }
 .lq-olhar .lq-tt div { font:400 34px/1.1 'LQ Anton'; }
+.lq-ini u { white-space:nowrap; }
+.lq-colagem .lq-ini div { font-size:34px; }
 #lq-sl { position:absolute; left:640px; top:156px; display:flex; align-items:center; gap:22px; z-index:2; }
 .lq-sa { position:relative; width:112px; height:112px; display:grid; place-items:center; font:60px/1 'OSC Jersey'; isolation:isolate; color:#fff; }
 .lq-sa:before { content:''; position:absolute; inset:0; background:var(--lq-k); z-index:-1; }
@@ -676,6 +678,8 @@
 .lq-tm #lq-aba > div { font-family: var(--lq-ft); font-size: 32px; }
 #lq-gav { position: absolute; right: 0; top: 40%; z-index: 7; }
 #lq-gav > div { padding: 22px 7px 26px 10px; background: var(--lq-k); color: #fff; font: 40px/.7 'OSC Chakra'; opacity: .55; }
+#lq-gav > .lq-visual { margin-bottom: 8px; padding: 9px 7px 9px 10px; line-height: 0; }
+#lq-gav .lq-visual svg { width: 26px; height: 26px; }
 #lq-gav > div:hover, #lq-gav > div:focus-visible { opacity: 1; }
 
 /* centro, salas e dinheiro */
@@ -919,3 +923,11 @@ body.osc-leque-aberto :is(#chat-notifications, .chat-notifications) { translate:
 .lq-pinceladas .lq-ln.lq-tc:before { right: -52px; }
 /* tira alta (diário, moradores): borda de tamanho fixo e miolo liso, para a textura não passar pelo texto */
 :root:not([data-lq-tx="aquarela"]) .lq-pinceladas:not([data-lq-tx="aquarela"]) .lq-ln:not(.lq-tc):before { mask: linear-gradient(#000, #000) 20px 50% / calc(100% - 104px) calc(100% - 28px) no-repeat; -webkit-mask-box-image: var(--lq-m-linha) 30 160 30 40 fill / 18px 90px 18px 24px stretch; }
+
+/* oportunidade do crítico e da falha crítica */
+#osc-root[data-layout="leque"] .osc-op .osc-ap-name { color: var(--lq-acento); }
+#osc-root[data-layout="leque"] .osc-ap-pick .osc-op-text { color: var(--lq-txt); font-size: 25px; }
+#osc-root[data-layout="leque"] .osc-op-ask { display: grid; gap: 6px; color: var(--lq-txt2); font-size: 23px; }
+#osc-root[data-layout="leque"] :is(.osc-op-ask, .osc-pay) input { box-sizing: border-box; width: 100%; height: auto; min-height: 46px; padding: 5px 12px; border: 3px solid var(--lq-txt2); border-radius: var(--lq-raio); background: var(--lq-sup2); color: var(--lq-txt); font: 400 26px/1.1 var(--lq-fx); }
+#osc-root[data-layout="leque"] .osc-op-done { align-items: center; }
+#osc-root[data-layout="leque"] .osc-pay input { width: 110px; text-align: center; }

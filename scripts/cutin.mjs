@@ -165,6 +165,7 @@ export class CutIn {
   /* ---------------- crítico e fumble ---------------- */
   static #onMessage(msg) {
     this.#skillBand(msg);
+    this.#opportunityBand(msg);
     if (setting('critArt') === false || setting('showCutIns') === false) return;
     const check = msg.getFlag?.('projectfu', 'Check');
     if (!check || !(check.critical || check.fumble)) return;
@@ -216,6 +217,14 @@ export class CutIn {
     } catch (err) {
       console.warn(`${MODULE_ID} | faixa de habilidade`, err);
     }
+  }
+
+  /** A mesma faixa, com a oportunidade que alguém gastou. */
+  static #opportunityBand(msg) {
+    const used = msg.flags?.[MODULE_ID]?.opportunityUsed;
+    if (!used || setting('skillBand') === false || setting('showCutIns') === false || setting('intensity') === 'minimal') return;
+    if (!FU.activeCombat() || !visibleAction(msg)) return;
+    this.#enqueue(() => this.#show('skill', { name: used.name.toUpperCase(), who: used.who.toUpperCase(), icon: '', kind: 'OPORTUNIDADE', foe: used.foe }));
   }
 
   /** Teste da faixa de habilidade pela API. */

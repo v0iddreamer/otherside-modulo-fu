@@ -1,12 +1,13 @@
 import { applyLeque } from './features/leque/layout.mjs';
 import { Mover } from './features/leque/mover.mjs';
 import { recoverPreparation, confirmEncounter, cancelEncounter, requireHost, changingEncounter } from './features/encounters/session.mjs';
+import { beginInitiative, decidedFor, rollsInitiative } from './features/combat/initiative.mjs';
 import { openRoster } from './features/forge/roster.mjs';
 import { openForge } from './features/forge/ui.mjs';
 import { MODULE_ID, setting, esc, streamOn, forgeOn, route } from './util.mjs';
 import { wrap } from './core/patches.mjs';
 import { foesOf } from './fu.mjs';
-import { formation, explorationMap } from './scenes.mjs';
+import { formation, explorationMap, resized } from './scenes.mjs';
 import { floorOptions } from './battle-floor.mjs';
 import { BattleBg, pickBattleBg } from './battle-bg.mjs';
 
@@ -30,12 +31,26 @@ export async function arrange(c, face=true) {
   if(updates.length) await scene.updateEmbeddedDocuments('Token',updates,{animate:false});
 }
 
+const sizeText=t=>String(Math.max(t.width||1,t.height||1)).replace('.',',');
+// cliques seguidos no tamanho entram em fila: cada passo parte do anterior
+let sizing=Promise.resolve();
+function resize(combat,id,step){
+  sizing=sizing.then(async()=>{
+    requireHost();
+    const t=tokensOf(combat).find(t=>t.id===id);
+    const change=t && resized(t,step,(t.parent??canvas.scene).grid?.size??canvas.grid.size);
+    if(change) await t.update(change,{animate:false});
+  }).catch(err=>ui.notifications.error(err.message));
+}
+
 let original, args=[], busy=false, folded=false;
 export function renderPreparation(){
   const state=setting('staging') || {};
   document.getElementById('osc-prep')?.remove();
-  document.body.classList.toggle('osc-preparando',!!state.scene);
-  if(!state.scene) return;
+  // no teste de Iniciativa a arena já aparece para todos
+  const waiting=!!state.scene && !state.open;
+  document.body.classList.toggle('osc-preparando',waiting);
+  if(!waiting) return;
   const panel=document.createElement('section');
   panel.id='osc-prep';
   // a mesma escala da HUD, também numa janela pequena
@@ -55,20 +70,26 @@ export function renderPreparation(){
     const pending=setting('exploreReturn');
     const owned=!!pending?.attempt && state.attempt===pending.attempt;
     const tokens=tokensOf(combat);
-    const cards=tokens.map(t=>`<button data-flip="${esc(t.id)}" title="Virar para o outro lado"><img src="${esc(route(t.texture?.src||t.actor?.img||''))}" alt=""><b>${esc(t.name)}</b><span>↔ Virar</span></button>`).join('');
+    const cards=tokens.map(t=>{
+      const name=esc(t.name);
+      return `<article data-foe="${esc(t.id)}"><img src="${esc(route(t.texture?.src||t.actor?.img||''))}" alt=""><b title="${name}">${name}</b>
+        <div class="lq-prep-tam"><button data-size="-1" title="Diminuir na arena" aria-label="Diminuir ${name}">−</button><span>Tamanho <output>${sizeText(t)}</output></span><button data-size="1" title="Aumentar na arena" aria-label="Aumentar ${name}">+</button></div>
+        <button data-flip="${esc(t.id)}" title="Virar para o outro lado">↔ Virar</button></article>`;
+    }).join('');
     const leave=`<button data-do="cancel">${owned?"Cancelar e voltar":"Encerrar espera"}</button>`;
     const absent=state.interrupted ? '<small>Preparação interrompida. Volte ao mapa e tente novamente.</small>' : '<small>Carregando a arena…</small>';
     panel.innerHTML=combat&&explorationMap(combat.scene)?`<strong>ENCONTRO NO MAPA</strong><small>Abra uma arena com os participantes selecionados. O registro antigo será preservado.</small><button data-do="roster">Abrir na arena</button><button data-do="cancel">Encerrar espera</button>`
       : combat ? `<header><strong>Preparar combate</strong><button data-do="fold" aria-expanded="${!folded}">${folded?'Abrir':'Recolher'}</button></header>
       <div class="lq-prep"><nav><button data-do="roster">Adicionar criaturas</button><button data-do="arrange">Organizar</button><button data-do="bg">Cenário e chão</button>${forgeOn()?'<button data-do="forge">Criar monstro</button>':''}</nav>
       <div class="lq-prep-lista">${cards||'<small>Nenhuma criatura ainda.</small>'}</div>
-      <small>Recolha este painel para arrastar as criaturas na arena.</small></div>
+      <small>Recolha este painel para ver a arena, arrastar as criaturas e acertar o tamanho.</small></div>
       <footer>${leave}<button data-do="release">Liberar combate</button></footer>`
       : `<strong>Preparar combate</strong>${absent}${leave}`;
     panel.classList.toggle('lq-recolhido',!!combat&&folded);
     panel.onclick=async ev=>{
       const b=ev.target.closest('button');
       if(!b) return;
+      if(b.dataset.size) return resize(combat,b.closest('[data-foe]').dataset.foe,Number(b.dataset.size));
       if(busy) return ui.notifications.info('Ainda terminando o passo anterior.');
       if(b.dataset.do==='fold'){folded=!folded;renderPreparation();return;}
       busy=true;
@@ -88,6 +109,7 @@ export function renderPreparation(){
         else if(action==='release'){
           if(canvas.scene?.id!==state.scene)throw Error('Abra a arena antes de liberar o combate.');
           // o sistema pode perguntar qual lado começa: o painel sai da frente da pergunta
+          if(!combat.started && rollsInitiative(combat))return await beginInitiative(combat);
           if(!combat.started){
             panel.hidden=true;
             try{await original.apply(combat,args);}
@@ -116,6 +138,11 @@ export function initStaging(){
   Hooks.on('canvasReady',renderPreparation);
   for(const event of ['createCombatant','deleteCombatant','updateCombatant'])
     Hooks.on(event,()=>{if(game.user.isGM && setting('staging')?.combat)renderPreparation();});
+  // o tamanho também muda pela janela do token: só o número é trocado, sem redesenhar o painel
+  Hooks.on('updateToken',t=>{
+    const out=document.querySelector(`#osc-prep [data-foe="${CSS.escape(t.id)}"] output`);
+    if(out)out.textContent=sizeText(t);
+  });
   Hooks.on('deleteCombat',c=>{
     if(!game.user.isGM || c.id!==setting('staging')?.combat)return;
     if(!setting('staging')?.attempt)curtain(null);
@@ -124,11 +151,17 @@ export function initStaging(){
   wrap('prepareBattle',CONFIG.Combat.documentClass.prototype,'startCombat',start=>{
     original=start;
     return async function(...params){
+      if(decidedFor(this)) return start.apply(this,params);
       if(game.user.isGM && !this.started && setting('enabled')!==false && explorationMap(this.scene??canvas.scene)){
         await openRoster(null,this);
         return this;
       }
-      if(!game.user.isGM || this.started || !preparing()) return start.apply(this,params);
+      if(!game.user.isGM || this.started) return start.apply(this,params);
+      if(!preparing()){
+        if(!rollsInitiative(this)) return start.apply(this,params);
+        await beginInitiative(this);
+        return this;
+      }
       requireHost();
       const pending=setting('staging')?.combat;
       if(pending){

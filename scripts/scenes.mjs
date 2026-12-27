@@ -79,6 +79,19 @@ export function formation(rect, index, count, size, token = {}, footprint = size
   };
 }
 
+/**
+ * Um passo de tamanho (meio quadrado) para a criatura: muda o token inteiro, e não só o desenho, para o clique,
+ * a mira e as animações acompanharem. Os pés ficam onde estavam. Sem mudança possível, devolve null.
+ */
+export function resized(token, step, grid) {
+  const big = Math.max(token.width, token.height);
+  const next = Math.min(Math.max(9, big), Math.max(.5, (Math.round(big * 2) + step) / 2));
+  if (next === big) return null;
+  const side = v => Math.max(.5, Math.round(v * next / big * 2) / 2);
+  const width = side(token.width), height = side(token.height);
+  return { width, height, x: Math.round(token.x + (token.width - width) * grid / 2), y: Math.round(token.y + (token.height - height) * grid) };
+}
+
 export function frameStage() {
   if (!managed(canvas.scene, 'arena') && !managed(canvas.scene, 'camp')) return;
   const { x, y, width, height } = canvas.dimensions.sceneRect;

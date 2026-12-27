@@ -3,11 +3,16 @@
  * Todos em cena ficam em quadrados no alto (.cv-q, lado --q). Só quem fala aparece grande (.cv-fala), e a caixa nasce dessa pessoa (.cv-caixa). As cores são as da mesa (tones, em layout.mjs); cada estilo tem um bloco próprio no fim.
  * O cenário de cada tema é a própria imagem tratada (cenario.mjs): aqui só entra a luz da paleta.
  */
-#osc-conversa { position: absolute; inset: 0; z-index: 10; overflow: hidden; pointer-events: auto; background: var(--lq-k); color: #fff; user-select: none; --cv-ft: 'OSC Jersey'; --cv-fx: 'OSC VT'; --cv-leg: color-mix(in srgb, var(--lq-p) 55%, #fff); }
+#osc-conversa { position: absolute; inset: 0; z-index: 10; overflow: hidden; pointer-events: auto; background: radial-gradient(130% 100% at 50% 100%, color-mix(in srgb, var(--lq-b) 42%, var(--lq-k)), var(--lq-k)); color: #fff; user-select: none; --cv-ft: 'OSC Jersey'; --cv-fx: 'OSC VT'; --cv-leg: color-mix(in srgb, var(--lq-p) 55%, #fff); }
 #osc-conversa[hidden], #osc-conversa [hidden] { display: none !important; }
+/* o fundo em degradê só aparece enquanto a imagem da cena não chega */
 /* a aba das barras do Foundry e o teste pedido a todos ficam por cima da cena */
 #osc-root[data-mode="conversa"] #lq-st { z-index: 11; }
 #osc-root[data-mode="conversa"]:has(#lq-gr:not([hidden])) #osc-conversa :is(.cv-lado, .cv-caixa, .cv-rod) { visibility: hidden; }
+
+/* o menu do mestre abre acima da barra: não cobre a fala nem os botões, e o mesmo botão o fecha */
+#osc-root[data-mode="conversa"] #lq-hz { margin-bottom: 290px; }
+#osc-root[data-mode="conversa"] #lq-info { top: 112px; right: 830px; scale: .66; transform-origin: 100% 0; }
 
 .cv-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; max-width: none; animation: cv-surge .5s; }
 @keyframes cv-surge { from { opacity: 0; } }
@@ -89,6 +94,7 @@
 [data-papel="live"] .cv-rod { display: none; }
 #osc-conversa .cv-rod button { display: grid; place-items: center; width: auto; height: 38px; min-height: 0; margin: 0; padding: 0 12px; border: 0; border-radius: 0; background: none; box-shadow: none; color: #fff; font: 26px/1 var(--cv-ft); -webkit-text-stroke: 5px var(--lq-k); paint-order: stroke fill; white-space: nowrap; cursor: pointer; }
 #osc-conversa .cv-rod button[data-r] { width: 54px; height: 50px; padding: 0; }
+#osc-conversa .cv-rod button[aria-expanded="true"] { background: var(--lq-p); color: var(--lq-sobre, #0a0716); text-shadow: none; }
 #osc-conversa .cv-rod button:hover { background: var(--lq-b); }
 #osc-conversa .cv-rod button:focus-visible { outline: 3px solid #fff; }
 #osc-conversa .cv-rod .cv-pri { color: color-mix(in srgb, var(--lq-p) 70%, #fff); }

@@ -1,0 +1,26 @@
+/*
+ * Resumo das rodadas (scripts/features/combat/recap.mjs), na coluna da esquerda, acima dos cartões do grupo.
+ * A moldura é a das janelas do estilo (.lq-info em leque-janelas.css). O lugar e a altura vêm de Leque._recap.
+ */
+#lq-re { position: absolute; left: 44px; z-index: 2; width: 540px; pointer-events: none; }
+#lq-st #lq-re .lq-info { gap: 8px; max-height: inherit; padding: 16px 24px 18px; }
+#lq-st.lq-pinceladas #lq-re .lq-info { padding: 26px 44px 30px 42px; }
+#lq-st.lq-olhar #lq-re .lq-info { padding: 20px 40px 24px 62px; }
+#lq-st.lq-colagem #lq-re .lq-info { padding: 26px 32px 30px 34px; }
+#lq-re h4 { flex: none; flex-wrap: nowrap; font-size: 28px; cursor: pointer; }
+#lq-re h4 small { font-size: 25px; }
+#lq-re h4:hover small { text-decoration: underline 2px; text-underline-offset: 4px; }
+#lq-re h5 { margin: 6px 0 2px; border: 0; font: 400 24px/1.1 var(--lq-fx); color: inherit; opacity: .8; }
+#lq-re h5:first-child { margin-top: 0; }
+#lq-re p { margin: 0 0 7px; font-size: 26px; line-height: 1.08; }
+#lq-re p b { font-weight: 400; color: var(--lq-p); }
+#lq-re p small { font: inherit; white-space: nowrap; color: var(--lq-nb); }
+#lq-re p span { display: block; padding-left: 20px; }
+#lq-re p u { text-decoration: none; opacity: .85; }
+#lq-re .lq-erro { opacity: .7; }
+#lq-st.lq-colagem #lq-re p :is(b, small) { color: var(--lq-azul); }
+#lq-re.lq-fechado { width: max-content; }
+#lq-re.lq-fechado h4 { gap: 0 16px; }
+/* o menu do herói abre no mesmo canto */
+#osc-root:has(.osc-ctx) #lq-re, #osc-root[data-lq-classico="1"] #lq-re { visibility: hidden; }
+#osc-root[data-mode="combat"][data-hide-resumo="1"] #lq-re { display: none; }

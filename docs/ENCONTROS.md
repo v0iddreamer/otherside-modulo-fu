@@ -12,6 +12,10 @@ Para perigos e descobertas, consulte o Livro Básico, pp. 106–109 e 264. O mes
 
 Em **Preparar combate**, digite o que os jogadores inventaram e use **Criar monstro**: a busca vira a frase da [Forja](FORJA.md), e a lista volta com heróis, quantidades e a criatura nova marcada. Na proposta de encontro da viagem, a primeira criatura criada toma o lugar do sorteio e as próximas se juntam a ela.
 
+## Tamanho das criaturas
+
+No **Preparar combate**, cada criatura tem **−** e **+**: meio quadrado por clique, de 0,5 a 9, com os pés no lugar. Com o painel recolhido, os botões continuam à mão e a arena fica à vista. O tamanho vale para aquela criatura neste combate; a ficha não muda.
+
 ## Revisar um bioma
 
 Abra **Criaturas** para conferir as fichas do lugar. A lista separa as criaturas na faixa do grupo das demais. A busca só filtra a exibição. Desmarque as fichas que deseja excluir e salve antes de trocar de terreno. O total disponível para sorteio também considera a dificuldade e o custo de cada ficha em soldados.

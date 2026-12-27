@@ -808,6 +808,11 @@ export const Explore = {
     const ct = p ? this.content(p.k) : null;
     return ct?.dg ? { k: p.k, ct, dg: ct.dg } : null;
   },
+  /** Relógios da masmorra aberta, para as oportunidades. */
+  clocks: {
+    list: () => Explore.state().dg?.clocks ?? [],
+    add: (i, n) => Explore._dgAction('dg-clk', { dataset: { v: i, d: n } }),
+  },
   async _dgSave(k, ct, dg) {
     const out = { ...ct, dg };
     await this.setContent(k, out);

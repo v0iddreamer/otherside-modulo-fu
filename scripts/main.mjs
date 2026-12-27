@@ -1,5 +1,6 @@
 import { registerPortraits, initPortraits } from './features/obs/portraits.mjs';
 import { dressAll } from './features/leque/janela.mjs';
+import { lookKey } from './features/leque/layout.mjs';
 import { registerMeter } from './perf.mjs';
 import { registerVisual } from './features/forge/visual-ui.mjs';
 import { NpcGen } from './features/npcs/npc-gen.mjs';
@@ -10,6 +11,10 @@ import { initDurations } from './features/combat/durations.mjs';
 import { initGamble } from './features/combat/gamble.mjs';
 import { initProtect } from './features/combat/protect.mjs';
 import { initGuard } from './features/combat/guard.mjs';
+import { initOpportunity } from './features/combat/opportunity.mjs';
+import { Results } from './features/shell/results.mjs';
+import { initInitiative } from './features/combat/initiative.mjs';
+import { initRecap } from './features/combat/recap.mjs';
 import { initChatEffects } from './features/combat/chat-effects.mjs';
 import { openForge } from './features/forge/ui.mjs';
 import { initStaging,renderPreparation } from './staging.mjs';
@@ -47,7 +52,7 @@ Hooks.once('init', () => {
   registerMeter();
   let view='';
   registerSettings(() => {
-    const key=['enabled','streamMode','lequeStyle','lequeTexture','lequePixel','lequeOlhar','lequeColagem','lequeConstelacao','lequePalette','lequeColors'].map(setting).join('|');
+    const key=[setting('enabled'),setting('streamMode'),lookKey()].join('|');
     if(game.ready && view!==key){
       view=key;
       Explore.refresh(true);
@@ -120,7 +125,10 @@ Hooks.once('ready', () => {
   initGamble();
   initProtect();
   initGuard();
+  initInitiative();
   initChatEffects();
+  initOpportunity(Explore.clocks, Results.opportunity);
+  initRecap(() => Stage.refresh());
   quietTokenlessErrors();
   hideTurnMarker();
   hideFoundryTarget();

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { registerSettings } from '../scripts/settings.mjs';
 import { autoFrame } from '../scripts/art-fit.mjs';
-import { applyLeque } from '../scripts/features/leque/layout.mjs';
+import { applyLeque, currentStyle, currentColors, lookKey } from '../scripts/features/leque/layout.mjs';
 import { explorationView } from '../scripts/features/leque/exploration.mjs';
 import { Shell } from '../scripts/features/shell/shell.mjs';
 
@@ -23,6 +23,29 @@ test('Uma HUD só: não sobra opção de layout, tema ou texto grande das antiga
   registerSettings(() => {});
   for (const k of ['tableLayout', 'combatLayout', 'layout', 'layoutMigrated', 'theme', 'hud2Theme', 'bigText', 'glitch']) assert.equal(keys.has(k), false, k);
   assert.equal(keys.get('lequeStyle').scope, 'world');
+  assert.equal(keys.get('visualProprio').scope, 'user');
+});
+
+test('O visual próprio vale só para o jogador: mestre e live ficam com o da mesa', () => {
+  const data = world({ lequeStyle: 'pinceladas', lequeTexture: 'giz', lequePalette: 'vinho', streamUser: 'cam', visualProprio: { lequeStyle: 'pixel', lequePixel: 'terminal', lequePalette: 'propria', lequeColors: ['#102040', '#ffee00', '#00ffcc'] } });
+  const look = () => [currentStyle().style, currentStyle().variant, currentColors()[1]].join();
+  const mesa = look();
+  assert.match(mesa, /^pinceladas,giz/);
+  game.user = { id: 'cam', isGM: false };
+  assert.equal(look(), mesa);
+  game.user = { id: 'j1', isGM: false };
+  assert.equal(look(), 'pixel,terminal,#ffee00');
+  // com visual próprio, a troca do mestre não redesenha a tela do jogador
+  const key = lookKey();
+  data.lequeStyle = 'colagem';
+  assert.equal(lookKey(), key);
+  data.streamMode = true;
+  assert.equal(look().split(',')[0], 'colagem');
+  data.streamMode = false;
+  for (const bad of [{}, null, { lequeStyle: 'antigo' }]) {
+    data.visualProprio = bad;
+    assert.equal(look().split(',')[0], 'colagem');
+  }
 });
 
 test('Desligar o módulo tira do palco tudo o que o Leque pôs', () => {

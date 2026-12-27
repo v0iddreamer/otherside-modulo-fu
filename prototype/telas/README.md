@@ -12,6 +12,10 @@ NODE_PATH=$(npm root -g) node prototype/telas/verify-leque.cjs [trecho do nome]
 - `verify-conversa.cjs`: cena de conversa com NPCs.
 - `verify-protect.cjs`: Proteger, efeito depois do dano e Guarda com cobertura.
 - `verify-efeitos.cjs`: efeitos do texto do chat no painel, com escolha de quem recebe.
+- `verify-custo.cjs`: gastar recurso no painel, para o jogador e para o mestre.
+- `verify-oportunidade.cjs`: oportunidade do crítico e da falha crítica.
+- `verify-iniciativa.cjs`: teste de Iniciativa, do líder ao resultado, em cada papel.
+- `verify-resumo.cjs`: resumo das rodadas, sigilo e encaixe acima do grupo.
 - `verify-floor.cjs`: pisos e cenários de batalha.
 
 `ART=pasta` usa artes de exemplo de fora do módulo.

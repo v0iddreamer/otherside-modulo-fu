@@ -25,6 +25,7 @@ import { applyHeroColor, pickHeroColor } from './hero-color.mjs';
 import { Sync } from './sync.mjs';
 import { grayCanvas } from './foe-focus.mjs';
 import { GroupCheck } from './group-check.mjs';
+import { initiativeClick } from './features/combat/initiative.mjs';
 import { installPortraitFallback } from './art-fit.mjs';
 import { openFrameEditor } from './frame-editor.mjs';
 import { applyPersonal, pset, openPersonalize } from './personal.mjs';
@@ -749,6 +750,7 @@ export class Stage {
         <span class="osc-wfoot">${bars}${label}${agir}</span></div>`);
     }
     this.#set(this.els.world, out.join(''));
+    Leque._recap(); // as criaturas podem ter chegado ao canto do resumo
     popFoes(popped);
     // vez das criaturas: o mapa fica cinza, menos a criatura da vez e os alvos
     const foeTurn = this.root.dataset.foeturn === '1';
@@ -1075,6 +1077,8 @@ export class Stage {
           return GroupCheck.roll(b.dataset.actor);
         case 'gccancel':
           return GroupCheck.cancel();
+        case 'ini':
+          return await initiativeClick(b.dataset.key, b.dataset.actor);
         case 'battlebg':
           return pickBattleBg(canvas?.scene);
         case 'interlude':

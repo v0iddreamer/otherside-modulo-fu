@@ -36,7 +36,7 @@ for(const visible of [true,false]){
   for(const [k,cfg] of rows){
     const match=new RegExp(`(?:\\b(?:setting|pset)\\(\\s*|settings\\.get\\(MODULE_ID,\\s*)['"]${k}['"]`);
     const readers=sources.filter(([,s])=>match.test(s)).map(([f])=>'`'+f+'`');
-    console.log('| `'+k+'` | '+(cfg.scope==='world'?'Mesa':'Local')+' | '+(cfg.name||'Interno')+' | '+(readers.join(', ')||'Rever acesso indireto')+' |');
+    console.log('| `'+k+'` | '+({world:'Mesa',user:'Jogador'}[cfg.scope]??'Local')+' | '+(cfg.name||'Interno')+' | '+(readers.join(', ')||'Rever acesso indireto')+' |');
   }
   console.log('');
 }

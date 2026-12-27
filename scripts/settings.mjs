@@ -11,6 +11,7 @@ export function registerSettings(onChange) {
   registerLeque(onChange);
   client('cardDouble','Interface · Duplo clique no cartão','Shift + clique abre a ficha. Se escolher Ficha, use AGIR para iniciar o turno.',String,'turn',{choices:{turn:'Iniciar turno',sheet:'Abrir ficha'}});
   world('prepareBattle','Combate · Preparar antes de iniciar','Mantém os jogadores em espera até o mestre liberar a batalha.',Boolean,true);
+  world('initiative','Combate · Teste de Iniciativa','Antes da primeira rodada, o grupo faz o teste de Iniciativa na tela (líder e apoios), e o resultado define o lado que começa. Desligado, o mestre escolhe o lado.',Boolean,true);
   // chave nova: até a 0.23 a Forja antiga vinha desligada (useForge), e esse valor não deve esconder a refeita
   world('forja','Criaturas · Forja de Criaturas','Escreva um monstro e receba a ficha pronta para o combate. Desligada, ela sai dos menus, e as criaturas já feitas continuam funcionando. Recarregue a mesa depois de mudar.',Boolean,true,{requiresReload:true});
   game.settings.register(MODULE_ID,'forjaPalavras',{scope:'world',config:false,type:Object,default:{}});
@@ -19,6 +20,7 @@ export function registerSettings(onChange) {
   client('uiScale', 'Interface · Tamanho da interface', 'Ajuste fino do tamanho, em %.', Number, 100, { range: { min: 70, max: 115, step: 5 } });
   client('chatCombat', 'Interface · Recolher o chat no combate', 'Quando o combate começa, a barra lateral (chat) recolhe; quando ele acaba, abre de novo. O resultado de cada ação aparece na tela com o botão APLICAR.', Boolean, true);
   world('resultPanel', 'Combate · Painel de resultados', 'Permite ao mestre e a quem agiu aplicar dano, cura ou efeitos por alvo sem abrir o chat.', Boolean, true);
+  game.settings.register(MODULE_ID, 'recapOpen', { scope: 'client', config: false, type: Boolean, default: true, onChange });
   world('scanCard', 'Combate · Ficha do inimigo ao Estudar', 'Depois de um Estudar, todos veem um cartão com o que o resultado revelou (PV, afinidades, traços, ataques).', Boolean, true);
   world('tokenLabels', 'Combate · Nome e barra embaixo dos tokens', 'Mostra o nome, a patente e (para o mestre) a barra de vida embaixo de cada criatura no mapa. Desligado por padrão para não quebrar a imersão.', Boolean, false);
   world('heroColors', 'Combate · Cor de cada herói na vez dele', 'Cada herói pode ter uma cor (clique direito no card → Cor do personagem). Na vez dele, a interface toda troca para essa cor; fora dela, volta ao tema da mesa.', Boolean, true);

@@ -6,7 +6,7 @@ import { heroCard } from './hud.mjs';
 const ATTR = { dex: 'DES', ins: 'AST', mig: 'VIG', wlp: 'VON' };
 
 /** Quem este computador pode rolar: o dono; o mestre rola por quem não tem jogador na mesa. */
-function mayRoll(actor) {
+export function mayRoll(actor) {
   if (!game.user.isGM) return actor.isOwner;
   return !game.users.some((u) => u.active && !u.isGM && actor.testUserPermission?.(u, 'OWNER'));
 }

@@ -21,12 +21,21 @@ const url = (path) => new URL(route(`modules/${MODULE_ID}/styles/${path}`), loca
 
 /* ------------------------------------------------------------------ arquivos embutidos */
 const files = new Map();
-const keep = (key, make) => {
-  if (!files.has(key)) files.set(key, make().catch((err) => { files.delete(key); throw err; }));
+const keep = (key, make, retry = 0) => {
+  if (!files.has(key)) files.set(key, make().catch((err) => { setTimeout(() => files.delete(key), retry); throw err; }));
   return files.get(key);
 };
+/** Uma imagem que o servidor nunca responde não pode prender os outros quadros: passado o prazo, conta como ilegível. */
+const LIMIT = 6000;
+export const inTime = (work, what) => {
+  let clock;
+  const late = new Promise((_, fail) => { clock = setTimeout(() => fail(Error(`demorou demais: ${what}`)), LIMIT); });
+  return Promise.race([work, late]).finally(() => clearTimeout(clock));
+};
+/** Arte ilegível não é pedida de novo a cada golpe: só depois de um minuto. */
+const RETRY = 60000;
 const asData = (href) => keep(href, async () => {
-  const answer = await fetch(href);
+  const answer = await fetch(href, { signal: AbortSignal.timeout(LIMIT) });
   if (!answer.ok) throw Error(`${href}: ${answer.status}`);
   const blob = await answer.blob();
   return new Promise((done, fail) => {
@@ -71,7 +80,8 @@ async function cssFor(card) {
 
 /* ------------------------------------------------------------------ arte */
 /** Imagem ou vídeo do herói, pronto para desenhar. Nada: a arte não pôde ser lida (outro site sem permissão). */
-const source = (src) => keep(`arte:${src}`, async () => {
+const source = (src) => keep(`arte:${src}`, () => inTime(readArt(src), src), RETRY);
+async function readArt(src) {
   if (/\.(webm|mp4|m4v)(\?|$)/i.test(src)) {
     const v = Object.assign(document.createElement('video'), { crossOrigin: 'anonymous', muted: true, preload: 'auto', src });
     await new Promise((done, fail) => { v.onloadeddata = done; v.onerror = () => fail(Error(`vídeo ilegível: ${src}`)); });
@@ -80,7 +90,7 @@ const source = (src) => keep(`arte:${src}`, async () => {
   const el = Object.assign(new Image(), { crossOrigin: 'anonymous', src });
   await new Promise((done, fail) => { el.onload = done; el.onerror = () => fail(Error(`imagem ilegível: ${src}`)); });
   return { el, w: el.naturalWidth || 512, h: el.naturalHeight || 512 };
-});
+}
 
 /**
  * Onde a figura está de verdade. A sobra transparente em volta do token não conta.
@@ -192,7 +202,7 @@ function markup(h, theme, look) {
   const face = [acting && 'lq-acao', h.caido && 'lq-caido'];
   if (look.format === 'cartao') {
     const names = ['lq-ob', 'lq-ct', `lq-${style}`, THEMED.has(style) && 'lq-tm', look.side === 'esquerda' && 'lq-esq', ...face].filter(Boolean).join(' ');
-    return `<div class="${names}" data-lq-tx="${esc(theme.textura)}" ${variant} style="${vars}"><div class="lq-furo"></div><div class="lq-fundo"></div><div class="lq-foto"></div>
+    return `<div class="${names}" data-lq-tx="${esc(theme.textura)}" ${variant} style="${vars}"><div class="lq-chapa"><i></i><i></i></div><div class="lq-fundo"></div><div class="lq-furo"><i></i><i></i><i></i><i></i></div><div class="lq-foto"></div>
       <div class="lq-cab"><b class="lq-nome">${esc(h.nome)}</b>${look.ident && h.identidade ? `<small class="lq-idt">${esc(h.identidade)}</small>` : ''}</div>
       ${states}
       <div class="lq-dados">${row('PV', 'lq-v', h.pv, h.crise)}${look.mp ? row('PM', 'lq-m', h.pm) : ''}${look.extra ? points(h.pi, h.pf) : ''}</div></div>`;
@@ -256,6 +266,9 @@ export async function heroImage(h, theme, look) {
     if (name) name.style.overflow = 'hidden'; // só assim a largura inteira do nome é contada
     if (name && name.scrollWidth > name.clientWidth) name.style.fontSize = `${Math.max(0.55, name.clientWidth / name.scrollWidth) * parseFloat(getComputedStyle(name).fontSize)}px`;
     if (name) name.style.overflow = '';
+    // nome comprido no cartão: sobrando espaço para uma letra só, a Identidade sai
+    const ident = look.format === 'cartao' && card.querySelector('.lq-idt');
+    if (ident && ident.scrollWidth > ident.clientWidth && ident.clientWidth < 60) ident.remove();
     const box = card.querySelector('.lq-foto');
     try {
       const img = document.createElement('img');

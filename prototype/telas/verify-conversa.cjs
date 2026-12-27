@@ -64,6 +64,32 @@ const state = (page) => page.evaluate(() => config.conversa);
   // falas prontas: ficam só com o mestre até serem mostradas
   assert.equal((await state(gm)).npcs[1].falas, undefined, 'a fala guardada não vai para os jogadores');
   assert.equal(await gm.evaluate(() => game.journal[0].ownership.default), 0);
+  // o menu do mestre abre e fecha pelo mesmo botão, por um clique na cena ou ao escolher; nunca cobre a barra nem os botões
+  const menu = () => gm.locator('#lq-hz').isVisible();
+  await gm.click('[data-cv=mesa]');
+  await gm.waitForTimeout(600);
+  assert.equal(await menu(), true);
+  assert.equal(await gm.evaluate(() => {
+    const boxes = (q) => [...document.querySelectorAll(q)].map((n) => n.getBoundingClientRect());
+    return boxes('.lq-cmd').some((m) => boxes('.cv-rod button, .cv-tit b, .cv-frase > *, .cv-q').some((o) => m.left < o.right - 4 && o.left < m.right - 4 && m.top < o.bottom - 4 && o.top < m.bottom - 4));
+  }), false, 'menu do mestre por cima de outra peça');
+  await shot(gm, 'menu-mestre');
+  await gm.click('[data-cv=mesa]');
+  await gm.waitForTimeout(150);
+  assert.equal(await menu(), false);
+  await gm.click('[data-cv=mesa]');
+  await gm.waitForTimeout(150);
+  await gm.mouse.click(900, 420);
+  await gm.waitForTimeout(150);
+  assert.equal(await menu(), false, 'um clique na cena guarda o menu');
+  await gm.click('[data-cv=mesa]');
+  await gm.waitForTimeout(400);
+  await gm.click('.lq-cmd[data-act=personal]');
+  await gm.waitForTimeout(400);
+  assert.equal(await menu(), false, 'escolher guarda o menu');
+  assert.equal(await gm.locator('.osc-pz').isVisible(), true, 'Aparência abre por cima da conversa');
+  await shot(gm, 'aparencia');
+  await gm.evaluate(() => document.querySelector('.osc-pz').remove());
   await gm.click('[data-cv=falas]');
   assert.equal(await gm.locator('.cv-linha-fala').count(), 2);
   await gm.click('.cv-linha-fala >> nth=1 >> [data-f=mudar]');
@@ -135,6 +161,23 @@ const state = (page) => page.evaluate(() => config.conversa);
   assert.equal(await pl.locator('#osc-conversa').isVisible(), false, 'o combate tem a tela dele');
   assert.deepEqual(pl.errors, []);
   await pl.close();
+
+  // conexão ruim: o retrato demora, o fundo falha na primeira vez; ninguém recarrega a página e tudo chega
+  const slow = await mesa.table(table, { role: 'jogador' });
+  let tries = 0;
+  let sent = 0;
+  await slow.route('**/art/abominacao.png*', async (r) => {
+    sent++; await new Promise((ok) => setTimeout(ok, 7000)); await r.continue(); });
+  await slow.route('**/art/campo.jpg*', (r) => (tries++ ? r.continue() : r.abort()));
+  await mesa.talk(slow, { npcs: [{ ...NPCS[0], img: '/art/abominacao.png' }], alvo: 'n1' });
+  const front = () => slow.locator('.cv-fala img').getAttribute('src');
+  await slow.waitForTimeout(5000);
+  assert.match(await front(), /^data:/, 'enquanto não chega, um personagem desenhado');
+  await slow.waitForTimeout(4000);
+  assert.match(await front(), /^blob:/, 'a imagem entra quando chega');
+  assert.equal(sent, 1, 'a imagem é baixada uma vez só');
+  assert.ok(tries > 1 && await slow.locator('.cv-fundo .cv-img').count() > 0, 'o fundo é pedido de novo');
+  await slow.close();
 
   // live: espelho limpo
   const live = await mesa.table(table, { role: 'transmissao' });

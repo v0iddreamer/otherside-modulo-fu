@@ -4,7 +4,7 @@ A HUD do módulo. Criaturas no alto à esquerda, grupo embaixo à esquerda, retr
 
 ## Estilos
 
-Em Aparência, o mestre escolhe para toda a mesa: Pinceladas (tinta seca, nanquim, aquarela, giz ou spray), Pixel, Olhar, Colagem e Constelação, com onze paletas prontas e uma própria. Cada estilo tem variações de material:
+Em Aparência, o mestre escolhe para toda a mesa e cada jogador pode trocar só na própria tela (veja Visual de cada jogador): Pinceladas (tinta seca, nanquim, aquarela, giz ou spray), Pixel, Olhar, Colagem e Constelação, com onze paletas prontas e uma própria. Cada estilo tem variações de material:
 
 - Pinceladas, textura: tinta seca, nanquim, aquarela, giz, spray.
 - Pixel: 16 bits, janela de RPG, portátil, terminal, painel de estação.
@@ -13,6 +13,10 @@ Em Aparência, o mestre escolhe para toda a mesa: Pinceladas (tinta seca, nanqui
 - Constelação, céu: noite, aurora, eclipse, carta antiga, vila na névoa.
 
 A variação vai em `data-lq-var` e mora em `styles/leque-variacoes.css`; os tons de cada paleta saem de `tones()` em `layout.mjs`. As combinações prontas são a lista `SETS` do mesmo arquivo. Variação nova: opção em `layout.mjs`, bloco no CSS e conferência em `verify-leque.cjs`. PV rosa, PM azul e Crise laranja são iguais em todas as paletas; as ferramentas do mestre seguem a paleta da mesa.
+
+## Visual de cada jogador
+
+O botão da paleta, na borda direita, abre a Aparência do jogador: **Igual à mesa** ou **Meu visual**, com as mesmas opções do mestre. A escolha fica em `visualProprio`, setting de escopo `user`: vai na conta do jogador, não no navegador. `read()` em `layout.mjs` é a única porta: devolve o visual próprio para jogador e sempre o da mesa para o mestre e para a live, mesmo que haja um gravado. Os retratos do OBS saem do computador do mestre, então seguem a mesa. A cor de cada herói continua igual em todas as telas.
 
 ## Onde está o código
 
@@ -31,11 +35,17 @@ O computador do mestre desenha cada imagem (`scripts/features/obs/card.mjs`: HTM
 
 Formatos: **Moldura da webcam** (640 por 560, transparente; a faixa de 560 cobre a borda de baixo da moldura e o avatar passa até 80 para o lado), **Cartão do jogador** (980 por 480, com um furo de 600 por 338 para a câmera, que fica atrás dele no OBS) e **Quadro solto** (520 por 600, ou 520 por 800 com o token inteiro).
 
+A chapa do Cartão do jogador (`.lq-chapa`, em `styles/leque-obs.css`) usa o material do estilo e da variação da mesa. O furo da câmera tem posição e tamanho fixos em todos eles: quem já montou a cena no OBS não precisa ajustar nada. Variação nova precisa de chapa, contorno do furo e fundo da foto.
+
 Não voltar à fonte Navegador: o Foundry não deixa páginas de módulo rodarem (.html vira texto; .svg também não abriu no teste real) e o OBS 33 abre arquivo local como `http://absolute/`, de onde o Chromium bloqueia pedidos a localhost. Com o OBS em outro computador, use Abrir em janela e capture a janela.
 
 ## Conferência
 
 `node prototype/telas/verify-leque.cjs` confere encaixe em três tamanhos de tela, sigilo por papel, descanso, prévia e retratos, com o Foundry simulado. Uma palavra depois do comando filtra os testes. Artes de exemplo ficam fora do repositório (`ART=<pasta>`).
+
+## Resumo das rodadas
+
+`scripts/features/combat/recap.mjs` refaz o resumo das três últimas rodadas a partir das mensagens do chat que a pessoa pode ver; `preCreateChatMessage` marca cada uma com o combate e a rodada. Criatura oculta no rastreador vira ??? e sussurro só aparece para quem o recebeu. `Leque._recap` acha o vão entre a lista e o grupo: com criatura da cena no lugar, fica só a aba. A transmissão não mostra o resumo.
 
 ## Banners, janelas e foco (0.11.0)
 
@@ -76,9 +86,11 @@ Tudo do módulo fica abaixo da interface do Foundry: o palco em `--osc-camada` (
 `scripts/features/conversa`, com `styles/leque-conversa.css`.
 
 - `conversa.mjs`: modo da casca (prioridade 45, some durante o combate), palco de 1920 de largura e reações. Todos em cena ficam em quadrados no alto (NPCs à esquerda, jogadores à direita); só o NPC destacado aparece grande, com a caixa saindo dele. Reações são só dos jogadores. O estado fica na configuração de mundo `conversa`, gravada só pelo mestre; encerrar guarda a preparação.
+- O botão MESTRE do rodapé abre as ferramentas da mesa acima da barra (`Leque.tools()`); some ao escolher, ao clicar na cena ou no mesmo botão. A lista da conversa fica em `Shell._tableItems`.
 - `medidas.mjs`: travas de tamanho, só contas (`tools/conversa.test.mjs`). O rosto vem do olhar marcado na ficha; sem ele, é medido na imagem. O ajuste do mestre fica na ficha (flag `conversa`) ou, sem ficha, no próprio NPC da cena.
 - `cenario.mjs`: cada estilo trata a própria imagem de fundo, uma vez, e guarda o resultado parado.
 - `falas.mjs`: falas prontas, guardadas num diário com permissão NENHUMA (flag `lista`). O jogador só recebe a fala quando ela é mostrada: `frase`, `efeito` e `vez` em `conversa`. `vez` muda a cada fala, para repetir a mesma com o efeito de novo.
+- `imagens.mjs`: cada imagem é baixada uma vez, sem limite de tempo e com novas tentativas; depois de 4 s, um personagem desenhado segura o lugar até ela chegar.
 - `movimento.mjs`: entrada e saída do NPC (um gesto por estilo), da barra e dos quadrados, e o gesto de cada efeito. Só deslocamento e opacidade; com movimento reduzido, tudo é imediato.
 - `preparo.mjs`: janela de preparo e ajuste de tamanho. `figuras.mjs`: personagens sem token. `reacoes.mjs`: as reações.
 

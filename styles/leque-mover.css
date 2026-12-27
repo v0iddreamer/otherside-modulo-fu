@@ -8,6 +8,7 @@
 #lq-feitos { translate: var(--mv-feitos, none); }
 #lq-ctr { translate: var(--mv-ctr, none); }
 #lq-zn { translate: var(--mv-zn, none); }
+#lq-re { translate: var(--mv-re, none); }
 #lq-gr { translate: var(--mv-gr, none); }
 #lq-df { translate: var(--mv-df, none); }
 #lq-ok { translate: var(--mv-ok, none); }

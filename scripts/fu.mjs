@@ -75,7 +75,7 @@ export function res(actor) {
 
 const STATUS_PT = {
   shaken: 'ABALADO', dazed: 'CONFUSO', enraged: 'FURIOSO', poisoned: 'ENVENENADO', slow: 'LENTO', weak: 'FRACO',
-  guard: 'GUARDA', provoked: 'PROVOCADO', invisible: 'INVISÍVEL', sleep: 'DORMINDO', flying: 'VOANDO', ko: 'NOCAUTE',
+  guard: 'GUARDA', provoked: 'PROVOCADO', invisible: 'INVISÍVEL', sleep: 'DORMINDO', flying: 'VOANDO', ko: 'NOCAUTE', 'osc-vantagem': '+4 NO TESTE',
 };
 
 /** Condições com ícone (CONFIG.statusEffects do sistema) e nome em português. */
@@ -554,7 +554,7 @@ export function chatTargetActions(msgId) {
       const label = a.textContent.trim().replace(/\s+/g, ' ') || CHAT_TARGET_ACTIONS[action] || tip || action;
       const name = uuid ? (doc?.actor ?? doc)?.name ?? target?.textContent?.trim()?.split('\n')[0] ?? 'Alvo'
         : spend ? 'Custo' : '';
-      out.push({ key, n, action, uuid, label, tip, name, spend, own: !!own, effectId, fields:a.dataset.fields,
+      out.push({ key, n, action, uuid, label, tip, name, spend, payer: a.dataset.actor, resource: a.dataset.resource, own: !!own, effectId, fields:a.dataset.fields,
         result: target?.classList.contains('hit') ? 'hit' : null });
     }
   }

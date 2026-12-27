@@ -17,7 +17,7 @@ import { eyesOf, guessEyes, adjustEyes } from '../leque/eyes.mjs';
 import { currentStyle, currentColors, tones, statusRing, LEQUE_STYLES } from '../leque/layout.mjs';
 import { identityOf, toneOf } from '../leque/hud.mjs';
 import { slug } from '../../explore-travel.mjs';
-import { heroImage, borrowed, size } from './card.mjs';
+import { heroImage, borrowed, inTime, size } from './card.mjs';
 
 /** O OBS compara a data do arquivo em segundos: duas gravações no mesmo segundo esconderiam a última. */
 const EVERY = 1100;
@@ -64,7 +64,7 @@ async function eyes(actor, src) {
   const img = new Image();
   img.src = src;
   try {
-    await img.decode();
+    await inTime(img.decode(), src);
     return await guessEyes(img);
   } catch {
     return { x: 0.5, y: 0.18, h: 0.2 };

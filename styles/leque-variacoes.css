@@ -174,6 +174,7 @@
 #osc-root .lq-colagem .lq-ln.lq-tc p em { color: var(--lq-nb); }
 #osc-root[data-lq-var="manga"] .lq-olhar .lq-cd { overflow: visible; }
 .osc-janela.lq-colagem .lq-prontas button, .osc-janela[data-leque-style="colagem"] .lq-prontas button { padding-inline: .4em; font-size: .78em; }
+.osc-janela[data-lq-var="vila"][data-leque-style="constelacao"][data-layout] .lq-prontas button { padding-inline: .4em; font-size: .8em; }
 /* retratos do OBS sobre papel de carta */
 .lq-ob.lq-constelacao[data-lq-var="carta"], [data-lq-var="carta"] .lq-ob.lq-constelacao { color: var(--lq-tx); }
 :is(.lq-ob.lq-constelacao[data-lq-var="carta"], [data-lq-var="carta"] .lq-ob.lq-constelacao) .lq-ro :is(u, span, b) { color: var(--lq-tx); }
