@@ -69,6 +69,7 @@ function runs(links, together = false) {
 const YOU = /^\W*(you|voc[êe])\b/i;
 const HURT = /suffer|sofre|attacker|enem|inimig/i;
 function receiversOf(f, lead, kind) {
+  if (f.only?.[kind]) return f.only[kind]; // cada efeito com o seu alvo
   if (kind === 'clock' || YOU.test(words(lead))) return f.self ?? [f.actor];
   return (HURT.test(lead) ? f.foes : f.allies) ?? f.targets ?? [];
 }
@@ -149,9 +150,9 @@ export const optionsHtml = (row, i) => `<div class="osc-ap-pick"><div>${row.opti
 
 /** Efeitos que o ProjectFU não tem prontos. */
 const EXTRA = {
-  // Acorde Poderoso: até o próximo turno do Bardo, dois dados iguais no teste de ataque são crítico
+  // Trilha Épica: até o próximo turno do Bardo, dois dados iguais no teste de ataque são crítico
   acorde: (actor, source) => actor.createEmbeddedDocuments('ActiveEffect', [{
-    name: 'Acorde Poderoso', img: 'icons/svg/sound.svg', statuses: ['osc-acorde'], flags: { [MODULE_ID]: { acorde: true }, projectfu: { Source: { name: 'Acorde Poderoso', actorUuid: source?.uuid } } },
+    name: 'Trilha Épica', img: 'icons/svg/sound.svg', statuses: ['osc-acorde'], flags: { [MODULE_ID]: { acorde: true }, projectfu: { Source: { name: 'Trilha Épica', actorUuid: source?.uuid } } },
     system: { duration: { event: 'startOfTurn', tracking: 'source', interval: 1, remaining: 1 } },
   }]),
 };

@@ -32,7 +32,7 @@ function dancer(actor) {
   const last = actor.getFlag?.('projectfu', 'PreviousDance') ?? actor.flags?.projectfu?.PreviousDance ?? null;
   const priceOf = (d) => (last && last !== d.system?.fuid ? 5 : 10);
   const cheap = Math.min(...dances.map(priceOf));
-  const lead = has(actor, 'follow-my-lead', 'siga (?:o )?meu(?:s)? (?:ritmo|passos|exemplo)|follow my lead');
+  const lead = has(actor, 'follow-my-lead', 'me acompanhe|follow my lead');
   return [{
     key: dances[0].id, item: dances[0], name: 'Dançar', cost: `${cheap} PM`, dim: have(actor, 'mp') < cheap, summary: 'Uma vez por turno, sem gastar a ação', desc: 'Uma dança diferente da do turno passado custa 5 PM; as outras, 10.',
     ask: async () => {
@@ -205,17 +205,17 @@ function invoker(actor) {
   if (!item) return [];
   const skill = has(actor, 'invocation', 'invocação|invocation');
   return [{
-    key: item.id, item, skill, name: 'Invocar', cost: '5 PM', dim: have(actor, 'mp') < 5, summary: 'Usa uma nascente da cena', desc: 'Escolha a nascente e a invocação; o efeito cai em uma criatura que você vê.',
+    key: item.id, item, skill, name: 'Invocar', cost: '5 PM', dim: have(actor, 'mp') < 5, summary: 'Usa um manancial da cena', desc: 'Escolha o manancial e a invocação; o efeito cai em uma criatura que você vê.',
     ask: async () => {
       const active = actor.wellspringManager?.activeWellsprings ?? {};
       const open = Object.keys(SPRINGS).filter((k) => active[k] === true);
       const springs = open.length ? open : Object.keys(SPRINGS);
       const powers = POWERS[dataOf(item).level] ?? POWERS.basic;
       const all = springs.flatMap((s) => powers.map((p) => ({ id: `${s}:${p}`, name: `${SPRINGS[s]} · ${dataOf(item)[s]?.[p]?.name ?? p}`, s, p })));
-      const linked = has(actor, 'linked-invocation', 'invocação (?:encadeada|ligada|vinculada)|linked invocation');
+      const linked = has(actor, 'linked-invocation', 'invocações conectadas|invocação encadeada|linked invocation');
       const max = Math.min(levelOf(linked), Math.floor((have(actor, 'mp') - 5) / 10));
       const got = await ask({
-        title: 'Invocar', ok: 'Invocar', width: 600, text: open.length ? '' : 'O mestre não marcou as nascentes desta cena. Escolha uma das duas que ele disse.',
+        title: 'Invocar', ok: 'Invocar', width: 600, text: open.length ? '' : 'O mestre não marcou os mananciais desta cena. Escolha um dos que ele disse.',
         fields: [choose('Invocação', 'i', all), max > 0 && { name: 'mais', label: `${linked.name}: criaturas a mais`, value: '0', options: Array.from({ length: max + 1 }, (_, n) => [n, n ? `+${n} · ${n * 10} PM` : 'Nenhuma']) }].filter(Boolean),
         preview: (v) => { const x = all.find((i) => i.id === v.i); return card(actor, item, dataOf(item)[x.s][x.p].description); },
       });
@@ -223,7 +223,7 @@ function invoker(actor) {
       if (!pick) return null;
       const more = num(got.mais);
       const text = raw(dataOf(item)[pick.s][pick.p].description);
-      const expanded = has(actor, 'wellspring-expansion', 'expansão (?:da|de) nascente|wellspring expansion') && [actor.system?.equipped?.mainHand, actor.system?.equipped?.offHand].some((id) => WIDE.includes(actor.items.get?.(id)?.system?.category?.value));
+      const expanded = has(actor, 'wellspring-expansion', 'expandir manancial|wellspring expansion') && [actor.system?.equipped?.mainHand, actor.system?.equipped?.offHand].some((id) => WIDE.includes(actor.items.get?.(id)?.system?.category?.value));
       // a maldição tem uma versão mais forte: vale uma só
       const hexes = [...text.matchAll(/pfu-[\w-]*hex[\w-]*/g)].map((m) => m[0]);
       const drop = hexes.length > 1 ? hexes.filter((h) => h.endsWith('-wellspring-expansion') !== !!expanded) : [];
@@ -326,7 +326,7 @@ function pilot(actor) {
   const on = (m) => m === own.armor || own.weapons?.includes(m) || own.supports?.includes(m);
   const update = (data) => actor.update({ 'system.vehicle': data });
   const car = own.vehicle;
-  const tech = has(actor, 'compression-tech', 'tecnologia de compressão|compression tech');
+  const tech = has(actor, 'compression-tech', 'compressão tecnológica|tecnologia de compressão|compression tech');
   const free = dataOf(car ?? vehicles[0]).frame === 'exoskeleton';
   const enter = async () => {
     if (!actor.system.vehicle.vehicle) await update(actor.system.vehicle.updateActiveVehicle(vehicles[0]));
@@ -379,7 +379,7 @@ function arcanist(actor) {
   const now = actor.items.get?.(actor.system?.equipped?.arcanum) ?? null;
   const cost = { resource: costOf(skill)?.resource ?? 'mp', amount: num(costOf(skill)?.amount) || 40 };
   if (!now) {
-    const crisis = has(actor, 'emergency-arcanum', 'arcano (?:de emergência|emergencial)|emergency arcanum');
+    const crisis = has(actor, 'emergency-arcanum', 'arcano emergencial|emergency arcanum');
     return [{
       key: arcana[0].id, item: arcana[0], skill, name: 'Invocar arcano', cost: `${cost.amount} PM`, dim: !crisis && have(actor, 'mp') < cost.amount, summary: 'Funde você com um arcano', desc: 'Enquanto durar a fusão, valem os benefícios dele. Dispensar o arcano solta o efeito final.',
       ask: async () => {

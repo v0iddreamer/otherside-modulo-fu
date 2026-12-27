@@ -16,6 +16,7 @@ import { Results } from './features/shell/results.mjs';
 import { initInitiative } from './features/combat/initiative.mjs';
 import { initRecap } from './features/combat/recap.mjs';
 import { initChatEffects } from './features/combat/chat-effects.mjs';
+import { patchBonuses } from './features/classes/bonuses.mjs';
 import { initClasses } from './features/classes/index.mjs';
 import { openForge } from './features/forge/ui.mjs';
 import { initStaging,renderPreparation } from './staging.mjs';
@@ -106,7 +107,9 @@ Hooks.once('init', () => {
 });
 
 Hooks.once('setup', () => {
-  if (!duplicate()) patchFaction();
+  if (duplicate()) return;
+  patchFaction();
+  patchBonuses();
 });
 
 Hooks.once('setup', () => !duplicate() && registerBroadcastSettings(() => Stage.refresh(), markPlayers));

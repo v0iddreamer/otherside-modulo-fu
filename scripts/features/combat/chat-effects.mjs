@@ -70,7 +70,7 @@ export function textEffects(nodes, rows, { main = null, crit = false, skip = () 
       out.set(key, {
         key, pick: true, link: true, chance, kind, status: a.dataset.status ?? null, resource: a.dataset.type,
         label: VERB[kind] + words,
-        ...(kind === 'clock' ? { own: true } : {}), // mexe na ficha de quem usou: não pergunta quem recebe
+        ...(kind === 'clock' ? { clock: true } : {}), // mexe na ficha de quem usou: não pergunta quem recebe
         name: chance ? 'Oportunidade' : clean(box?.closest('fieldset')?.querySelector('legend')?.textContent),
         note: box ? pt(clean(box.textContent)) : '',
       });

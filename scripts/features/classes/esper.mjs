@@ -32,7 +32,7 @@ export function esper(actor) {
   const clock = clockOf(actor, CLOCK);
   const cost = giftCost(actor);
   const list = gifts.filter((i) => !inDamage(i));
-  const discharge = has(actor, 'brainwave-discharge', 'descarga mental|descarga psíquica|brainwave discharge');
+  const discharge = has(actor, 'brainwave-discharge', 'descarga de ondas mentais|descarga mental|brainwave discharge');
   const out = [];
   if (list.length) {
     out.push({

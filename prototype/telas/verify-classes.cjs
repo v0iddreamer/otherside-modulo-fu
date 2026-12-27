@@ -29,7 +29,7 @@ const SYSTEM = `
     return m;
   };
   export const CommonSections = { itemFlavor() {}, description: (s, t) => s.push({ content: t }),
-    expense: (d, a, i, t, f, e) => d.sections.push({ content: '<div><a data-action="applyResourceLoss" data-actor="' + a.uuid + '" data-item="' + i.uuid + '" data-resource="' + e.resource + '" data-amount="' + e.amount + '"><span class="fu-tag">Gastar ' + e.amount + ' ' + e.resource + '</span></a></div>' }) };
+    expense: (d, a, i, t, f, e) => d.sections.push({ content: '<div><a data-action="applyResourceLoss" data-actor="' + a.uuid + '" data-item="' + i.uuid + '" data-resource="' + e.resource + '" data-amount="' + e.amount + '"><span class="fu-tag">Gastar ' + e.amount + ' ' + ({ mp: 'PM', ip: 'PI', hp: 'PV', fp: 'PF' })[e.resource] + '</span></a></div>' }) };
   export const CommonEvents = { calculateExpense() {}, feature() {}, skill() {} };
   export const ResourcePipeline = { calculateExpense: (e) => ({ ...e, traits: [] }),
     processRecovery: (r) => r.t.forEach((a) => window.done.push(a.name + ' +' + r.n + ' ' + r.k)), processLoss: (r) => r.t.forEach((a) => window.done.push(a.name + ' ' + r.n + ' ' + r.k)) };
@@ -56,7 +56,7 @@ const SYSTEM = `
   /** features: { tipo: [[código, nome, dados]] }; skills: [[código, nível]] */
   const run = async (name, { features = {}, skills = [], setup = () => {}, ...opt }, fn) => {
     if (only && !new RegExp(only, 'i').test(name)) return;
-    const p = await mesa.table(lab, { foes: 'grupo', ...opt });
+    const p = await mesa.table(lab, { foes: 'grupo', style: process.env.STYLE || 'pinceladas', ...opt });
     await mesa.dialogs(p);
     await p.route('**/systems/projectfu/**', (r) => r.fulfill({ contentType: 'text/javascript', body: r.request().url().endsWith('/tudo.mjs') ? SYSTEM : "export * from '/systems/projectfu/tudo.mjs';" }));
     try {
@@ -87,7 +87,7 @@ const SYSTEM = `
           i.update = async (c) => { for (const [k, v] of Object.entries(c)) { const m = k.match(/combinations\.(\w+)\.effect/); (i.system.data.combinations[m[1]] ??= {}).effect = v; } };
           a.itemTypes.classFeature.push(i);
         }
-        for (const [fuid, nl] of skills) { const i = put({ id: fuid, uuid: 'Item.' + fuid, name: fuid, type: 'skill', actor: a, parent: a, system: { fuid, level: { value: nl ?? 1 }, description: '' } }); a.itemTypes.skill.push(i); }
+        for (const [fuid, nl, name] of skills) { const i = put({ id: fuid, uuid: 'Item.' + fuid, name: name ?? fuid, type: 'skill', actor: a, parent: a, system: { fuid, level: { value: nl ?? 1 }, description: '' } }); a.itemTypes.skill.push(i); }
         const find = window.fromUuidSync;
         window.fromUuidSync = (u) => find(u) ?? all.get(u) ?? null;
         window.fromUuid = async (u) => fromUuidSync(u);
@@ -130,10 +130,10 @@ const SYSTEM = `
   const shot = async (p, name) => { if (out) await p.screenshot({ path: `${out}/${name}.png` }); };
 
   const BARD = {
-    skills: [['magichant', 3], ['vibrato', 1], ['power-chord', 1]],
+    skills: [['magichant', 3], ['vibrato', 1, 'Vibrato'], ['power-chord', 1]],
     features: {
-      verse: [['verse', 'Cântico', { config: { low: 10, medium: 20, high: 30 } }]],
-      key: [['fogo', 'Chave de Fogo', { damageType: 'fire', status: 'shaken', attribute: 'mig', resource: 'hp' }], ['agua', 'Chave de Água', { damageType: 'ice', status: 'slow', attribute: 'ins', resource: 'mp' }]],
+      verse: [['verse', 'Magicanto', { config: { low: 10, medium: 20, high: 30 } }]],
+      key: [['fogo', 'Escala de Fogo', { damageType: 'fire', status: 'shaken', attribute: 'mig', resource: 'hp' }], ['agua', 'Escala de Água', { damageType: 'ice', status: 'slow', attribute: 'ins', resource: 'mp' }]],
       tone: [
         ['calm-tone', 'Tom Calmo', { description: '<p>Targets Recover: @GAIN[$wlp*2+10 @DATA[key.resource]]</p>' }],
         ['frantic-tone', 'Tom Frenético', { description: '<p>Targets Suffer: @DMG[$wlp*2 @DATA[key.type]]</p>' }],
@@ -149,7 +149,7 @@ const SYSTEM = `
     assert.match((await rows(p)).join('\n'), /3 ALVOS 20 de dano de fogo/i);
     await shot(p, 'bardo-painel');
     await all(p);
-    assert.deepEqual((await done(p)).sort(), ['Diabrete de Ferro -20 fire', 'Gastar 30 mp', 'Guardião de Latão -20 fire', 'Gárgula -20 fire'].sort());
+    assert.deepEqual((await done(p)).sort(), ['Diabrete de Ferro -20 fire', 'Gastar 30 PM', 'Guardião de Latão -20 fire', 'Gárgula -20 fire'].sort());
   });
   await run('Bardo: volume médio cura os aliados, não quem canta, e dá o ataque do Vibrato', BARD, async (p) => {
     await skill(p, 'Cantar verso');
@@ -172,6 +172,16 @@ const SYSTEM = `
     await all(p);
     assert.ok((await done(p)).includes('Sorreio sem shaken'));
   });
+  await run('Bardo: canção-tema dá meia no verso seguinte da mesma escala', { ...BARD, skills: [...BARD.skills, ['theme-song', 1]] }, async (p) => {
+    await p.evaluate(() => { game.actors[0].effects.push({ flags: { 'otherside-modulo-fu': { canto: { type: 'fire' } } }, update: async () => {}, delete: async () => done.push('acabou') }); });
+    await skill(p, 'Cantar verso');
+    await mark(p, 'volume', 'high'); await mark(p, 'tone', 'frantic-tone');
+    assert.match(await p.locator('.osc-cl-previa').innerText(), /15 PM/);
+    await mark(p, 'key', 'agua');
+    assert.match(await p.locator('.osc-cl-previa').innerText(), /30 PM/);
+    await go(p);
+    assert.ok((await done(p)).includes('acabou'));
+  });
   await run('jogador: quem aplica é o mestre', { ...BARD, role: 'jogador' }, async (p) => {
     await skill(p, 'Cantar verso');
     await mark(p, 'volume', 'high'); await mark(p, 'tone', 'frantic-tone');
@@ -179,11 +189,11 @@ const SYSTEM = `
     await all(p);
     const sent = await p.evaluate(() => window.sent.filter((m) => m.t === 'feat'));
     assert.equal(sent.length, 1);
-    assert.deepEqual(await done(p), ['Gastar 30 mp']);
+    assert.deepEqual(await done(p), ['Gastar 30 PM']);
   });
 
   const COOK = {
-    skills: [['cooking', 3], ['made-with-love', 2]],
+    skills: [['cooking', 3], ['made-with-love', 2, 'Feito com Amor']],
     features: {
       cookbook: [['livro', 'Livro de receitas', { combinations: { bitter_salty: { effect: '<p>Cada alvo recupera: @GAIN[40 hp]</p>' }, bitter_sweet: { effect: '' }, salty_sweet: { effect: '<p>Cada alvo sofre: @EFFECT[slow]</p>' } } }]],
       ingredient: [['raiz', 'Raiz', { taste: 'bitter', quantity: 2 }], ['sal', 'Sal grosso', { taste: 'salty', quantity: 1 }], ['mel', 'Mel', { taste: 'sweet', quantity: 1 }]],
@@ -297,13 +307,20 @@ const SYSTEM = `
     await go(p);
     await all(p);
     assert.equal((await done(p)).filter((x) => /\+30 hp/.test(x)).length, 4);
-    assert.ok((await done(p)).includes('Gastar 3 ip'));
+    assert.ok((await done(p)).includes('Gastar 3 PI'));
   });
   await run('Arcanista: funde, depois dispensa', { skills: [['bind-and-summon', 1]], features: { arcanum: [['forja', 'Arcano da Forja', { merge: '<p>You Gain: @EFFECT[pfu-forja]</p>', dismiss: '<p>Targets Suffer: @DMG[30 fire]</p>' }]] } }, async (p) => {
     await skill(p, 'Invocar arcano'); await go(p);
     assert.match((await rows(p)).join('\n'), /pfu-forja/i); await all(p);
     await again(p); await skill(p, 'Dispensar'); await aim(p, 'f0');
     assert.match((await rows(p)).join('\n'), /30 de dano de fogo/i);
+  });
+  await run('Tempo Roubado: cada opção com o seu alvo e o custo certo', { skills: [['stolen-time', 3, 'Tempo Roubado']] }, async (p) => {
+    await skill(p, 'Tempo Roubado');
+    await mark(p, 'lento', 'Actor.f0'); await mark(p, 'dano', 'Actor.f0'); await mark(p, 'turno', 'Actor.h1');
+    await shot(p, 'tempo-roubado');
+    await go(p); await all(p);
+    assert.deepEqual((await done(p)).sort(), ['Gastar 15 PM', 'Guardião de Latão -25 hp', 'Guardião de Latão slow'].sort());
   });
   await run('Mutante: paga um terço dos PV', { features: { therioform: [['lobo', 'Lobo', { description: 'a' }], ['urso', 'Urso', { description: 'b' }]] } }, async (p) => {
     await skill(p, 'terioformas'); await mark(p, 'f', 'lobo'); await mark(p, 'f', 'urso'); await go(p);

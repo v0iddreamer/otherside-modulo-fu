@@ -3,6 +3,8 @@ import { actorKey } from './state/combat.mjs';
 import { canAct, guardOnce } from './features/combat/turns.mjs';
 import { isGamble, bet, fixedTargets, cast } from './features/combat/gamble.mjs';
 import { classAttacks, classEntries } from './features/classes/index.mjs';
+import { afterCast } from './features/classes/free.mjs';
+import { choiceOf } from './features/classes/choices.mjs';
 import { useGuard } from './features/combat/guard.mjs';
 import { candidates, drawPool, drawTargets, resolveSelection } from './features/combat/targets.mjs';
 import { choosePower, permitted, unseen } from './features/forge/powers.mjs';
@@ -661,7 +663,11 @@ export class Stage {
       attackOrSpell: cat === 'attack' || cat === 'spells',
       offensive: FU.isOffensive(it),
       gamble: isGamble(it) ? it : null, // rola antes de mirar
-      run: (targets) => FU.useItem(actor, it, targets),
+      ask: choiceOf(actor, it, (targets) => FU.useItem(actor, it, targets)),
+      run: async (targets) => {
+        await FU.useItem(actor, it, targets);
+        afterCast(actor, it, targets);
+      },
     });
     if (cat === 'attack') {
       const list = FU.attacksOf(actor).map(item);

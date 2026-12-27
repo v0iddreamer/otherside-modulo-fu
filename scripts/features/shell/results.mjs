@@ -137,7 +137,7 @@ export const Results = {
     const extra = allMiss ? [] : textEffects(FU.chatNodes(msg.id), rows, { main, crit, skip }).filter((r) => !(r.chance && gone));
     const payer = payerOf(msg, item);
     const list = [...rows, ...extraCosts(own?.costs, payer), ...featureRows(msg, FU.chatNodes(msg.id), () => this._redraw(msg)), ...extra];
-    return { rows: costRows(list, payer, item, msg.getFlag?.('projectfu', 'Check')?.additionalData?.targets?.length), allMiss };
+    return { rows: costRows(list, payer, own ? null : item, msg.getFlag?.('projectfu', 'Check')?.additionalData?.targets?.length), allMiss };
   },
 
   /** Uma conta do texto ficou pronta: só troca o que está escrito nos botões. */
@@ -224,14 +224,14 @@ export const Results = {
     if (!r || r.done || waits(c.rows, r)) return;
     if (r.feat) return b.dataset.res === 'feat' && this._feature(c, [[r, Number(b.dataset.n ?? 0)]]);
     if (r.choices) return b.dataset.res === 'pay' && this._pay(c, r, Number(b.dataset.n));
-    if (r.pick && !r.own && b.dataset.res === 'apply') {
+    if (r.pick && !r.clock && b.dataset.res === 'apply') {
       r.open = !r.open;
       return this.render();
     }
     // Uma nova rolagem pode ter alterado o alvo enquanto o painel estava aberto.
     const latest = r.link ? { rows: [r] } : FU.chatTargetActions(c.msgId);
     if ((latest.allMiss && !r.spend) || !latest.rows.some(row => row.key === r.key)) return this.close();
-    if (r.own) {
+    if (r.clock) {
       applyText(c.msgId, FU.chatNodes(c.msgId), r.key, [fromUuidSync(c.actor)].filter(Boolean)).catch((err) => fail('relógio', err));
       r.done = true;
       return this._next();
@@ -384,7 +384,7 @@ export const Results = {
           : r.choices
           ? r.choices.length > 1 ? '' : payHtml(r, i)
           : `<button type="button" class="osc-sb is-main" data-res="apply" data-i="${i}" ${r.pick ? `aria-expanded="${!!r.open}" ` : ''}title="${esc(String(r.tip ?? '').replace(/<br\s*\/?\s*>/gi, '\n'))}${r.action === 'applyDamage' ? ' · Shift: ignora resistências' : ''}">${esc(r.label)}</button>`;
-        const name = r.pick && !r.own && !r.name ? 'QUEM RECEBE?' : r.name.toUpperCase();
+        const name = r.pick && !r.clock && !r.name ? 'QUEM RECEBE?' : r.name.toUpperCase();
         return `<div class="osc-ap-row"><span class="osc-ap-name">${esc(name)}</span>${verdict(r.result)}${btn}</div>${r.pick && r.open ? this._choices(c, r, i) : ''}${r.choices?.length > 1 && !r.done ? choiceHtml(r, i) : ''}${r.feat && r.options.length > 1 && !r.done ? optionsHtml(r, i) : ''}${spot ? `<div class="osc-ap-row"><span class="osc-ap-name">NO LUGAR DE ${esc(spot.name.toUpperCase())}</span>${shields(spot)}</div>` : ''}`;
       })
       .concat((c.protect ?? []).filter((p) => !shown.has(p.index)).map((p) => `<div class="osc-ap-row"><span class="osc-ap-name">${esc(p.name.toUpperCase())}</span>${verdict(p.result)}${shields(p)}</div>`))

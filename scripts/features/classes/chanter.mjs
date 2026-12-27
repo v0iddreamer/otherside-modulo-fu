@@ -1,7 +1,8 @@
-/** Bardo: um verso junta volume (custo e alcance), tom (efeito) e chave (tipo, condição, atributo e recuperação). */
+/** Bardo: um verso junta volume (custo e alcance), tom (efeito) e escala (tipo, condição, atributo e recuperação). */
 import { ATTR, COND, DMG, RES, alliesOf, ask, dataOf, dropLines, featuresOf, feature, foesOf, has, have, keepLinks, post, raw, step, SPEND_LINE } from './base.mjs';
 import { num } from '../../util.mjs';
 import { grantFree } from './free.mjs';
+import { follow, mine, playing } from './theme-song.mjs';
 
 const VOLUMES = { low: ['Baixo', 10], medium: ['Médio', 20], high: ['Alto', 30] };
 const REACH = { low: 'você ou outra criatura', medium: 'todos os aliados que ouvem você', high: 'todos os inimigos que ouvem você' };
@@ -47,27 +48,28 @@ export function chanter(actor) {
   const mp = have(actor, 'mp');
   const costs = Object.keys(VOLUMES).map((v) => priceOf(verse, v));
   return [{
-    key: verse.id, item: verse, name: 'Cantar verso', cost: `${Math.min(...costs)} a ${Math.max(...costs)} PM`, dim: mp < Math.min(...costs) / (has(actor, 'theme-song', 'canção tema|canção-tema|música tema') ? 2 : 1),
-    summary: 'Escolha volume, tom e chave', desc: 'O volume diz quem ouve e quanto custa. O tom diz o que o verso faz. A chave diz o tipo de dano, a condição, o atributo ou a recuperação.',
+    key: verse.id, item: verse, name: 'Cantar verso', cost: `${Math.min(...costs)} a ${Math.max(...costs)} PM`, dim: mp < Math.min(...costs) / (playing(actor) ? 2 : 1),
+    summary: 'Escolha volume, tom e escala', desc: 'O volume diz quem ouve e quanto custa. O tom diz o que o verso faz. A escala diz o tipo de dano, a condição, o atributo ou a recuperação.',
     ask: async () => {
       if (!keys.length || !tones.length) {
-        ui.notifications.warn(`${actor.name} precisa de pelo menos uma chave e um tom na ficha.`);
+        ui.notifications.warn(`${actor.name} precisa de pelo menos uma escala e um tom na ficha.`);
         return null;
       }
-      const chord = has(actor, 'power-chord', 'acorde poderoso|power chord');
+      const chord = has(actor, 'power-chord', 'trilha épica|acorde poderoso|power chord');
       const theme = has(actor, 'theme-song', 'canção tema|canção-tema|música tema|theme song');
-      const boosts = [chord && ['chord', 'Acorde Poderoso: dobra o custo'], chord && ['chordfp', 'Acorde Poderoso: 1 PF', have(actor, 'fp') < 1], theme && ['theme', 'Tom da canção-tema: metade do custo']].filter(Boolean);
+      const boosts = [chord && ['chord', 'Trilha Épica: dobra o custo'], chord && ['chordfp', 'Trilha Épica: 1 PF', have(actor, 'fp') < 1], theme && !mine(actor) && ['theme', 'Começar a canção-tema depois deste verso']].filter(Boolean);
+      const song = playing(actor);
+      const find = (list, id) => list.find((i) => i.id === id);
       const price = (v) => {
         const on = v.boost ?? [];
-        return priceOf(verse, v.volume) * (on.includes('chord') ? 2 : 1) / (on.includes('theme') ? 2 : 1);
+        return priceOf(verse, v.volume) * (on.includes('chord') ? 2 : 1) / (song && dataOf(find(keys, v.key)).damageType === song ? 2 : 1);
       };
-      const find = (list, id) => list.find((i) => i.id === id);
       const got = await ask({
         title: 'Cantar verso', ok: 'Cantar',
         fields: [
           { name: 'volume', label: 'Volume', value: 'low', options: Object.entries(VOLUMES).map(([id, [name]]) => [id, `${name} · ${priceOf(verse, id)} PM`]) },
           { name: 'tone', label: 'Tom', value: (find(tones, dataOf(verse).tone?.id) ?? tones[0]).id, options: tones.map((i) => [i.id, i.name]) },
-          { name: 'key', label: 'Chave', value: (find(keys, dataOf(verse).key?.id) ?? keys[0]).id, options: keys.map((i) => [i.id, i.name]) },
+          { name: 'key', label: 'Escala', value: (find(keys, dataOf(verse).key?.id) ?? keys[0]).id, options: keys.map((i) => [i.id, i.name]) },
           boosts.length && { name: 'boost', label: 'Reforço', multi: boosts.length, options: boosts },
         ].filter(Boolean),
         preview: (v) => {
@@ -76,7 +78,7 @@ export function chanter(actor) {
           const badChord = !loud && v.boost?.some((b) => b.startsWith('chord'));
           const twice = v.boost?.includes('chord') && v.boost.includes('chordfp');
           const cost = price(v);
-          const stop = !tone || !key ? 'Escolha um tom e uma chave.' : badChord ? 'O Acorde Poderoso pede volume médio ou alto.' : twice ? 'O Acorde Poderoso se paga uma vez só.' : cost > mp ? `Faltam ${cost - mp} PM.` : '';
+          const stop = !tone || !key ? 'Escolha um tom e uma escala.' : badChord ? 'A Trilha Épica pede volume médio ou alto.' : twice ? 'A Trilha Épica se paga uma vez só.' : cost > mp ? `Faltam ${cost - mp} PM.` : '';
           return { html: `<p><b>${cost} PM</b>, atinge ${REACH[v.volume]}.</p>${tone && key ? `<p>${summary(actor, tone, key)}</p>` : ''}${stop ? `<p><b>${stop}</b></p>` : ''}`, ok: !stop };
         },
       });
@@ -102,10 +104,11 @@ function sing(actor, verse, { volume, tone, key, cost, boost = [] }) {
       data: {
         kind: 'verse', targets: to,
         ...(fuid === 'solemn-tone' && COND[k.status] ? { cure: [{ statuses: [k.status] }] } : {}),
-        ...(chord ? { extra: [{ id: 'acorde', label: 'Acorde Poderoso', to: [actor, ...alliesOf(actor)].map((a) => a.uuid) }] } : {}),
-        ...(boost.includes('chordfp') ? { costs: [{ name: 'Acorde Poderoso', resource: 'fp', amount: 1 }] } : {}),
+        ...(chord ? { extra: [{ id: 'acorde', label: 'Trilha Épica', to: [actor, ...alliesOf(actor)].map((a) => a.uuid) }] } : {}),
+        ...(boost.includes('chordfp') ? { costs: [{ name: 'Trilha Épica', resource: 'fp', amount: 1 }] } : {}),
       },
     });
+    await follow(actor, k.damageType, boost.includes('theme'));
     const vibrato = volume !== 'high' && has(actor, 'vibrato');
     if (vibrato) grantFree(actor, { name: vibrato.name, hrZero: true });
   };

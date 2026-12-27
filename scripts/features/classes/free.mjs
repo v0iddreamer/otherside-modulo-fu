@@ -15,6 +15,13 @@ export function freeAttack(actor) {
   return f && f.turn === turnKey(game.combat) ? f : null;
 }
 
+const IMBUE = [['elemental-weapon', 'arma elemental'], ['dark-weapon', 'arma das trevas'], ['soul-weapon', 'arma espiritual']];
+/** Encantar a própria arma dá um ataque livre com ela na mesma ação. */
+export function afterCast(actor, item, targets) {
+  const own = item.type === 'spell' && IMBUE.some(([fuid, name]) => item.system?.fuid === fuid || String(item.name).trim().toLowerCase() === name);
+  if (own && targets?.some((a) => a.uuid === actor.uuid)) grantFree(actor, { name: item.name, hrZero: false });
+}
+
 /** Rola uma arma pela rotina do sistema e só devolve quando a mensagem saiu. */
 export function strike(actor, item, targets, { hrZero = false } = {}) {
   const { Checks, CheckConfiguration } = game.projectfu;
