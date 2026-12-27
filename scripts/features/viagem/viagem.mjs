@@ -23,7 +23,7 @@ import { TravelEvents } from '../travel-events/travel-events.mjs';
 import { Janela } from '../leque/janela.mjs';
 import { Mapa } from './mapa.mjs';
 import { ENCONTROS, ACHADOS, CONVERSAS } from './encontros.mjs';
-import { MESA, RAIO, RELOGIO, LARGURA, apurar, proximoGuia, sortear, gastar, encher, abrir, cobrir, faixa, trecho, dias, etapa, posicao, faltam, resumo, converter } from './regras.mjs';
+import { MESA, RAIO, RELOGIO, LARGURA, saidas, apurar, proximoGuia, sortear, gastar, encher, abrir, cobrir, faixa, trecho, etapa, posicao, faltam, resumo, converter } from './regras.mjs';
 import { rolar, lerTeste } from './teste.mjs';
 import { caminho, escreverEncontro } from './preparo.mjs';
 
@@ -101,7 +101,7 @@ export const jornada = {
       case 'votar': return t.stage === 'escolha' && this._votantes().includes(u) ? this._votar(t, u, v) : null;
       case 'partir': return gm && t.stage === 'escolha' ? this._partir(t, v) : null;
       case 'rolar': return guia && t.stage === 'dia' ? this._rolar(t) : null;
-      case 'investigar': return guia && t.stage === 'noite' ? this._rolar({ ...t, look: 1 }) : null;
+      case 'investigar': return guia && t.stage === 'noite' && faltam(t.legs, t.leg, t.back) ? this._rolar({ ...t, look: 1 }) : null;
       case 'seguir': return guia && parada ? this._seguir(t) : null;
       case 'acampar': return guia && parada ? this._acampar() : null;
       case 'conversar': return guia && parada && !t.talk ? this._conversar(t) : null;
@@ -136,14 +136,9 @@ export const jornada = {
   },
 
   /* ------------------------------------------------------------------ partida */
-  /** Caminhos que saem de onde o grupo está. O que termina aqui serve para voltar. */
-  _rotasDaqui(st = this.state()) {
-    return st.paths.flatMap((p) => {
-      const n = dias(p).length;
-      if (!n) return [];
-      if (!st.pos || longe(p.pts[0], st.pos) <= PERTO) return [{ path: p, back: false }];
-      return longe(p.pts.at(-1), st.pos) <= PERTO ? [{ path: p, back: true }] : [];
-    });
+  /** Caminhos que passam por onde o grupo está: seguir em frente ou voltar, mesmo que ele tenha parado no meio. */
+  _rotasDaqui(st = this.state(), mult = 1) {
+    return st.paths.flatMap((p) => saidas(p, st.pos, PERTO, mult)).map((r) => ({ ...r, name: r.key === r.path.id ? r.path.name : `Voltar a ${r.path.from || 'onde saíram'}` }));
   },
   async _chamar() {
     const st = this.state();
@@ -152,24 +147,25 @@ export const jornada = {
     const t = nova();
     const open = abrir(st.open, rotas.flatMap(({ path }) => [path.pts[0], path.pts.at(-1)].map((p) => [p.x, p.y, RAIO.lugar])));
     await this.save({ trip: t, open, pos: st.pos ?? { x: rotas[0].path.pts[0].x, y: rotas[0].path.pts[0].y } });
-    if (rotas.length === 1) await this._partir(this.state().trip, rotas[0].path.id);
+    if (rotas.length === 1) await this._partir(this.state().trip, rotas[0].key);
   },
   async _votar(t, u, p) {
     const eram = t.votes.find((x) => x.u === u);
     const votes = t.votes.filter((x) => x.u !== u);
-    if (eram?.p !== p && this._rotasDaqui().some((r) => r.path.id === p)) votes.push({ u, p });
+    if (eram?.p !== p && this._rotasDaqui().some((r) => r.key === p)) votes.push({ u, p });
     const { vence } = apurar(votes, this._votantes());
     if (vence) return this._partir({ ...t, votes }, vence);
     return this._trip(t, { votes });
   },
-  async _partir(t, pathId) {
+  async _partir(t, key) {
     const st = this.state();
-    const r = this._rotasDaqui(st).find((x) => x.path.id === pathId);
-    if (!r) return;
     const { mult } = transport(travelMods(this.heroes()), st.transport).current;
-    const legs = dias(r.path, mult);
+    const r = this._rotasDaqui(st, mult).find((x) => x.key === key);
+    if (!r) return;
     const rumo = r.back ? r.path.from : r.path.to;
-    await this._trip(t, { stage: 'dia', path: pathId, back: r.back, legs, mult, leg: r.back ? legs.length : 0, guide: this._guiaSeguinte('') });
+    // quem parte depois de um dia inteiro de estrada sai na manhã seguinte
+    if (this.elapsed() % DIA >= PARADA) await this._amanhece();
+    await this._trip(t, { stage: 'dia', path: r.path.id, back: r.back, legs: r.legs, mult, leg: r.leg, guide: this._guiaSeguinte('') });
     await this._log(`Partida · ${r.path.name} rumo a ${rumo}`);
   },
   _guiaSeguinte(atual) {
@@ -236,10 +232,13 @@ export const jornada = {
       return this._revelar({ ...t, look: 0 });
     }
     const chegou = !faltam(t.legs, t.leg, t.back);
-    await this._trip(t, { stage: chegou ? 'dia' : 'noite', talk: '' }, resto);
-    if (chegou) return this._chegar(this.state().trip);
+    // o último dia ainda pode ser refeito: a chegada espera quem tem Cartografia
+    const espera = chegou && t.roll.carto && this.heroes().some((h) => buffs(h).some((b) => b.key === 'map'));
+    await this._trip(t, { stage: chegou && !espera ? 'dia' : 'noite', talk: '' }, resto);
+    if (chegou && !espera) return this._chegar(this.state().trip);
   },
   async _seguir(t) {
+    if (!faltam(t.legs, t.leg, t.back)) return this._chegar(t);
     await this._amanhece();
     return this._trip(t, { stage: 'dia', talk: '', guide: this._guiaSeguinte(t.guide) });
   },
@@ -381,10 +380,15 @@ export const jornada = {
   },
   /** Um teste chegou ao chat. */
   _contar(t, r) {
-    const rolls = [...t.scene.rolls.filter((x) => x.actor !== r.actor), { actor: r.actor, papel: r.papel, total: r.total, ok: r.ok, bond: r.bond }];
+    const antes = t.scene.rolls.find((x) => x.actor === r.actor);
+    const feita = { actor: r.actor, papel: r.papel, total: r.total, ok: r.ok, bond: r.bond };
+    const rolls = [...t.scene.rolls.filter((x) => x !== antes), feita];
     if (r.papel === 'lider') return this._naCena(t, { rolls, res: r.ok ? 'passou' : 'falhou' });
     if (r.papel !== 'relogio') return this._naCena(t, { rolls });
-    const cheio = Math.min(RELOGIO, t.scene.cheio + encher(r.total, t.scene.nd, r.ok));
+    // Laço ou rolagem refeita manda outra mensagem: sai o que o mesmo herói tinha enchido e entra o novo
+    const sem = Math.max(0, t.scene.cheio - (antes?.partes ?? 0));
+    const cheio = Math.min(RELOGIO, sem + encher(r.total, t.scene.nd, r.ok));
+    feita.partes = cheio - sem;
     const todos = this.heroes().every((h) => rolls.some((x) => x.actor === h.id));
     return this._naCena(t, { rolls, cheio, res: cheio >= RELOGIO ? 'passou' : todos ? 'falhou' : '' });
   },

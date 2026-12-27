@@ -733,7 +733,7 @@ export const Explore = {
     const log = [...st.log, { d: Math.floor(next / (24 * HOUR)) + 1, p: Math.floor((next % (24 * HOUR)) / (6 * HOUR)), txt: 'O grupo descansou' }].slice(-40);
     // acampar no meio da jornada fecha o dia: o próximo guia já pode rolar
     const t = st.trip;
-    const segue = t && ['noite', 'achado'].includes(t.stage) && scene.id === canvas.scene?.id;
+    const segue = t && ['noite', 'achado'].includes(t.stage); // o descanso termina com a cena do acampamento aberta
     await this.save({ carto: false, log, ...(segue ? { trip: { ...t, stage: 'dia', talk: '', guide: this._guiaSeguinte(t.guide) } } : {}) }, scene);
   },
 

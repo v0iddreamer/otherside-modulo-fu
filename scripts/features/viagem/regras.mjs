@@ -47,8 +47,12 @@ export function curva(pts) {
 /** O pedaço da estrada entre dois pontos do caminho, em qualquer sentido. */
 export const trecho = (pts, de, ate) => curva(pts).slice(Math.min(de, ate) * PASSOS, Math.max(de, ate) * PASSOS + 1);
 
-/** Dias de viagem do caminho. Montaria ou veículo (mult 2 ou 3) junta marcas: vale a maior ameaça de cada dia. */
-export function dias(path, mult = 1) {
+/**
+ * Dias de viagem do caminho. Montaria ou veículo (mult 2 ou 3) junta marcas: vale a maior ameaça de cada dia.
+ * corte: ponto onde o grupo está, para nenhum dia passar por cima dele.
+ */
+export function dias(path, mult = 1, corte = 0) {
+  if (corte) return [...dias({ pts: path.pts.map((p, i) => (i > corte ? {} : p)) }, mult), ...dias({ pts: path.pts.map((p, i) => (i <= corte ? {} : p)) }, mult)];
   const marcas = path.pts.flatMap((p, i) => (p.d ? [{ i, ...p.d }] : []));
   const n = Math.max(1, Math.round(mult));
   const out = [];
@@ -68,6 +72,18 @@ export function etapa(path, legs, leg, back) {
   return leg < legs.length ? { de: at, para: legs[leg].i, ...soDia(legs[leg]), leg: leg + 1 } : null;
 }
 const soDia = ({ die, terrain }) => ({ die, terrain });
+/**
+ * Por onde o grupo pode andar neste caminho, a partir de pos: do começo, do fim ou de qualquer marca em que parou.
+ * Cada saída é { key, path, back, legs, leg, falta }. Sem pos, o grupo ainda não saiu: vale o começo.
+ */
+export function saidas(path, pos, perto, mult = 1) {
+  const pontos = path.pts.flatMap((p, i) => (!i || p.d ? [{ i, longe: pos ? Math.hypot(p.x - pos.x, p.y - pos.y) : i }] : []));
+  const [aqui] = pontos.filter((p) => (pos ? p.longe <= perto : !p.i)).sort((a, b) => a.longe - b.longe);
+  if (!aqui) return [];
+  const legs = dias(path, mult, aqui.i);
+  const leg = legs.filter((l) => l.i <= aqui.i).length;
+  return [false, true].map((back) => ({ key: back && leg < legs.length ? `${path.id}:volta` : path.id, path, back, legs, leg, falta: faltam(legs, leg, back) })).filter((r) => r.falta);
+}
 /** Onde o grupo está. */
 export const posicao = (path, legs, leg) => {
   const p = path.pts[leg ? legs[leg - 1].i : 0];

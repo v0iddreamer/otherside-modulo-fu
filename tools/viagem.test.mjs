@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { Explore } from '../scripts/explore.mjs';
 import { MODULE_ID } from '../scripts/util.mjs';
 import { ENCONTROS, ACHADOS } from '../scripts/features/viagem/encontros.mjs';
-import { curva, trecho, dias, etapa, posicao, faltam, apurar, proximoGuia, sortear, gastar, encher, abrir, cobrir, faixa, visivel, converter, resumo, GRUPOS } from '../scripts/features/viagem/regras.mjs';
+import { curva, trecho, dias, etapa, posicao, faltam, apurar, proximoGuia, saidas, sortear, gastar, encher, abrir, cobrir, faixa, visivel, converter, resumo, GRUPOS } from '../scripts/features/viagem/regras.mjs';
 
 const marca = (x, die, terrain = 'bosque', cap = false) => ({ x, y: 300, d: { die, terrain, cap } });
 const estrada = { id: 'mata', name: 'Pela mata', from: 'Raska', to: 'Torre', fromK: '', toK: '', pts: [{ x: 200, y: 300 }, marca(400, 8), { x: 500, y: 250 }, marca(600, 12, 'floresta'), marca(800, 20, 'campo', true)] };
@@ -203,6 +203,10 @@ test('teste em grupo: o líder decide; relógio soma por herói e falha quando t
   await m.x._trip(m.t, { scene: { ...m.t.scene, tam: 2, res: '', rolls: [] } });
   await m.pede('teste', v('Cain', 'relogio', 13, true));
   assert.deepEqual([m.t.scene.cheio, m.t.scene.res], [2, '']);
+  await m.pede('teste', v('Cain', 'relogio', 16, true));
+  assert.equal(m.t.scene.cheio, 3, 'usar Laço ou rolar de novo troca o resultado, não soma outra vez');
+  await m.pede('teste', v('Cain', 'relogio', 13, true));
+  assert.equal(m.t.scene.cheio, 2);
   await m.pede('teste', v('Luna', 'relogio', 5, false));
   assert.deepEqual([m.t.scene.cheio, m.t.scene.res], [2, 'falhou']);
 });
@@ -218,4 +222,51 @@ test('meia-volta retorna pela mesma estrada e o descanso passa a vez ao próximo
   await m.pede('voltar');
   await m.pede('rolar');
   assert.deepEqual([m.t.stage, m.t.found.name], ['chegada', 'Raska']);
+});
+
+test('grupo parado no meio do caminho pode seguir ou voltar dali', async (t) => {
+  assert.deepEqual(saidas(estrada, null, 70).map((r) => [r.key, r.falta]), [['mata', 3]]);
+  assert.deepEqual(saidas(estrada, { x: 800, y: 300 }, 70).map((r) => [r.key, r.back, r.falta]), [['mata', true, 3]]);
+  assert.deepEqual(saidas(estrada, { x: 1200, y: 300 }, 70), []);
+  assert.deepEqual(saidas(estrada, { x: 400, y: 300 }, 70, 3).map((r) => [r.key, r.falta]), [['mata', 1], ['mata:volta', 1]], 'a montaria não pula o ponto de partida');
+  const m = mesa(t, { dados: [3, 3, 3] });
+  await m.pede('chamar');
+  await m.pede('rolar');
+  await m.pede('parar');
+  assert.deepEqual(m.x.state().pos, { x: 400, y: 300 });
+  await m.pede('chamar');
+  assert.equal(m.t.stage, 'escolha');
+  await m.pede('partir', 'mata');
+  assert.deepEqual([m.t.leg, game.time.worldTime], [1, 24 * 3600], 'depois de um dia de estrada, sai na manhã seguinte');
+  await m.pede('rolar');
+  assert.deepEqual([m.t.stage, m.t.leg], ['noite', 2]);
+  await m.pede('parar');
+  await m.pede('chamar');
+  await m.pede('partir', 'mata:volta');
+  await m.pede('rolar');
+  assert.deepEqual([m.t.stage, m.t.back, m.t.leg], ['noite', true, 1]);
+});
+
+test('descanso com o acampamento aberto passa ao próximo guia', async (t) => {
+  const m = mesa(t, { dados: [3] });
+  await m.pede('chamar');
+  await m.pede('rolar');
+  canvas.scene = { id: 'acampamento', getFlag: () => null };
+  await m.x.rest(m.cena);
+  assert.deepEqual([m.x.state(m.cena).trip.stage, m.x.state(m.cena).trip.guide], ['dia', 'Luna']);
+});
+
+test('no último dia, quem tem Cartografia ainda pode refazer a rolagem antes da chegada', async (t) => {
+  const curto = { ...structuredClone(estrada), pts: estrada.pts.slice(0, 2) };
+  const m = mesa(t, { dados: [3, 4], explore: { paths: [curto] } });
+  let mapa = [{ key: 'map' }];
+  m.herois[1].getFlag = () => mapa;
+  m.herois[1].setFlag = async (_s, _k, v) => { mapa = v; };
+  await m.pede('chamar');
+  await m.pede('rolar');
+  assert.equal(m.t.stage, 'noite');
+  await m.pede('investigar');
+  assert.equal(m.t.stage, 'noite', 'no destino não há arredores a investigar');
+  await m.pede('carto', 'Luna', 'u2');
+  assert.deepEqual([m.t.stage, m.t.days.length, mapa.length], ['chegada', 1, 0]);
 });

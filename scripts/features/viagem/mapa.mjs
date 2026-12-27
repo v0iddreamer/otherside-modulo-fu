@@ -175,7 +175,11 @@ export const Mapa = {
     }
     // o dado fica ao lado do grupo, do lado em que couber
     const d = this.els.dado._p;
-    if (d) this.els.dado.classList.toggle('vj-direita', this.x + d.x * k < innerWidth * 0.2);
+    if (d) {
+      const [x, y] = [this.x + d.x * k, this.y + d.y * k];
+      const alto = y < innerHeight * 0.3 && x > innerWidth * 0.5 && x < innerWidth * 0.84; // à esquerda ficam as faixas do alto
+      this.els.dado.classList.toggle('vj-direita', x < innerWidth * 0.2 || alto);
+    }
     const q = Leque.root;
     if (q) for (const c of ['left', 'top', 'width', 'height', 'transform']) this.els.quadro.style[c] = q.style[c];
   },

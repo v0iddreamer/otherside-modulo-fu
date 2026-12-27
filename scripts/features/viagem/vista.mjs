@@ -174,9 +174,9 @@ export const vista = {
     const { conta, votaram, empate } = apurar(t.votes, this._votantes());
     const meu = t.votes.find((v) => v.u === game.user.id)?.p;
     const total = this._votantes().length;
-    const itens = rotas.map(({ path }) => ({ x: gm ? 'vj-partir' : 'vj-voto', v: path.id, label: path.name, small: conta[path.id] ? plural(conta[path.id], 'voto', 'votos') : emDias(dias(path).length), title: meu === path.id ? 'Clique de novo para retirar o voto' : '' }));
-    const origem = rotas[0] && (rotas[0].back ? rotas[0].path.to : rotas[0].path.from);
-    const sel = rotas.findIndex((r) => r.path.id === meu);
+    const itens = rotas.map(({ key, name, falta }) => ({ x: gm ? 'vj-partir' : 'vj-voto', v: key, label: name, small: conta[key] ? plural(conta[key], 'voto', 'votos') : emDias(falta), title: meu === key ? 'Clique de novo para retirar o voto' : '' }));
+    const origem = rotas[0] && (rotas.some((r) => r.key !== r.path.id) ? 'NA ESTRADA' : rotas[0].back ? rotas[0].path.to : rotas[0].path.from);
+    const sel = rotas.findIndex((r) => r.key === meu);
     return {
       top: [origem || 'PARTIDA', 'POR ONDE?', 'Uma votação por jornada'],
       say: empate ? ['EMPATE', gm ? 'VOCÊ' : 'O MESTRE', 'DECIDE'] : gm || live || meu ? ['VOTAÇÃO', `${votaram} DE ${total}`, 'JÁ VOTARAM'] : ['PARA ONDE?', 'VOTE'],
@@ -292,7 +292,8 @@ export const vista = {
   },
   _etapa_noite(S) {
     const { t, gm, aqui, eu, guia, falta } = S;
-    const itens = [
+    // só fica aqui no último dia quem ainda pode refazer a rolagem
+    const itens = !falta ? [{ x: 'vj-seguir', label: 'CHEGAR', small: S.rumo }] : [
       { x: 'vj-seguir', label: 'SEGUIR', small: `${falta === 1 ? 'falta' : 'faltam'} ${emDias(falta)}` },
       { x: 'vj-investigar', label: 'INVESTIGAR', small: 'gasta 1 dia', title: 'Abre a névoa em volta e mostra o que há por perto' },
       { x: 'vj-acampar', label: 'ACAMPAR' },
@@ -360,10 +361,18 @@ export const vista = {
         const agora = t.stage === 'dia' ? (t.back ? t.leg - 1 : t.leg) : t.leg - 1;
         return { pts: p.pts, on: true, feito: t.back ? [at, fim] : [0, at], dias: marcas(t.legs, t.back, (i) => (i === agora ? 'agora' : (t.back ? i >= t.leg : i < t.leg) ? 'ok' : '')) };
       })
-      : (t ? this._rotasDaqui(st) : gm ? st.paths.map((path) => ({ path })) : []).map(({ path: p, back }) => ({ pts: p.pts, on: t?.votes.some((v) => v.u === game.user.id && v.p === p.id), dias: marcas(dias(p), back) }));
+      : this._saidasNoMapa(st, gm).map(({ key, pts, de, legs, back }) => ({ pts, on: t?.votes.some((v) => v.u === game.user.id && v.p === key), dias: marcas(legs, back).map((d) => ({ ...d, i: d.i - de })) }));
     const m = this.modo;
     if (m?.t === 'rota' && m.pts.length) rotas.push({ pts: m.pts, on: true, rascunho: true, dias: m.pts.flatMap((p, i) => (p.d ? [i] : [])).map((i, n) => ({ i, n: n + 1 })) });
     return rotas;
+  },
+  /** Antes da partida: cada saída com o pedaço de estrada dela. Sem votação aberta, o mestre vê todos os caminhos inteiros. */
+  _saidasNoMapa(st, gm) {
+    if (!st.trip) return gm ? st.paths.map((path) => ({ key: path.id, name: path.name, path, pts: path.pts, de: 0, legs: dias(path), back: false })) : [];
+    return this._rotasDaqui(st).map((r) => {
+      const at = r.leg ? r.legs[r.leg - 1].i : 0;
+      return r.back ? { ...r, pts: r.path.pts.slice(0, at + 1), de: 0, legs: r.legs.slice(0, r.leg) } : { ...r, pts: r.path.pts.slice(at), de: at, legs: r.legs.slice(r.leg) };
+    });
   },
   _placasDoMapa(st, gm) {
     const t = st.trip;
@@ -380,19 +389,18 @@ export const vista = {
       for (const p of st.places) { out.push({ id: p.k, x: p.x, y: p.y, t: p.name, cls: 'lu', pino: true }); ja.push(p); }
       for (const s of st.signs) out.push({ id: `s-${s.k}`, x: s.x, y: s.y, t: s.t, s: 'algo nos arredores', cls: 'es', pino: true });
     }
-    const rotas = t?.path ? st.paths.filter((p) => p.id === t.path) : t ? this._rotasDaqui(st).map((r) => r.path) : gm ? st.paths : [];
-    for (const p of rotas) {
+    const rotas = t?.path ? st.paths.filter((p) => p.id === t.path).map((path) => ({ path })) : this._saidasNoMapa(st, gm);
+    for (const { path: p, key, name, pts, legs: ds } of rotas) {
       for (const [nome, q] of [[p.from, p.pts[0]], [p.to, p.pts.at(-1)]]) {
         if (!nome || !livre(q)) continue;
         out.push({ id: `${p.id}-${nome}`, x: q.x, y: q.y, t: nome, cls: 'lu' });
         ja.push(q);
       }
       if (t?.path) continue;
-      const ds = dias(p);
-      const meu = t?.votes.some((v) => v.u === game.user.id && v.p === p.id);
+      const meu = t?.votes.some((v) => v.u === game.user.id && v.p === key);
       // um lugar por trecho possível: o mapa escolhe o que menos cobre as outras placas
-      const onde = p.pts.slice(1).map((q, i) => ({ x: (q.x + p.pts[i].x) / 2, y: (q.y + p.pts[i].y) / 2 }));
-      out.push({ id: `rota-${p.id}`, onde: onde.sort((a, b) => longe(a, meioDe(p.pts)) - longe(b, meioDe(p.pts))), t: p.name, s: `${emDias(ds.length)} · ${ameacas(ds)}`, cls: meu ? 'on' : '', x_: t ? (gm ? 'vj-partir' : 'vj-voto') : 'vj-rota', v: p.id });
+      const onde = pts.slice(1).map((q, i) => ({ x: (q.x + pts[i].x) / 2, y: (q.y + pts[i].y) / 2 }));
+      out.push({ id: `rota-${key}`, onde: onde.sort((a, b) => longe(a, meioDe(pts)) - longe(b, meioDe(pts))), t: name, s: `${emDias(ds.length)} · ${ameacas(ds)}`, cls: meu ? 'on' : '', x_: t ? (gm ? 'vj-partir' : 'vj-voto') : 'vj-rota', v: key });
     }
     return out;
   },
