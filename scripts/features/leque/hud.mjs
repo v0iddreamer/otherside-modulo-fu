@@ -68,6 +68,9 @@ const calm = (s) => {
 };
 const isPixel = () => currentStyle().style === 'pixel';
 const natural = (s) => (isPixel() ? calm(String(s ?? '')) : String(s ?? ''));
+/** Nome de gente e de lugar, que o painel do golpe manda em maiúsculas. */
+const SMALL = /^(de|da|do|das|dos|e|com|a|o|em)$/;
+const named = (s) => calm(s).replace(/\p{L}+/gu, (w, at) => (at && !SMALL.test(w) ? w.charAt(0).toLocaleUpperCase('pt-BR') + w.slice(1) : w));
 const upper = (s) => (isPixel() ? calm(String(s ?? '')) : String(s ?? '').toLocaleUpperCase('pt-BR'));
 /** A Identidade da ficha, a frase que define o personagem; sem ela, Tema e Origem. */
 export function identityOf(actor) {
@@ -502,6 +505,17 @@ export const Leque = {
     ctr.style.transform = this._besideFan(at);
   },
 
+  /** O painel do golpe vem com tudo em maiúsculas: no Pixel ele acompanha as outras peças. */
+  _calmPanel() {
+    const panel = isPixel() && this.host?.querySelector('.osc-ap:not([hidden])');
+    if (!panel) return;
+    const walk = document.createTreeWalker(panel, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) {
+      const { data, parentElement: el } = walk.currentNode;
+      if (/\p{Lu}{2}/u.test(data)) walk.currentNode.data = el.matches('.osc-ap-name') && !data.endsWith('?') ? named(data) : calm(data);
+    }
+  },
+
   /** Texto comprido na janela do meio chegaria ao leque: ela encolhe até terminar acima dele ou antes dele. */
   _besideFan(left) {
     const { ctr, fan, gr } = this.els;
@@ -591,6 +605,7 @@ export const Leque = {
 
   /** Desenha comandos e opções. Passar o mouse não chega aqui: só move o que já existe. */
   _draw() {
+    this._calmPanel();
     const fan = this._fan;
     if (!fan) return;
     const s = this._cur();
@@ -787,7 +802,9 @@ export const Leque = {
     const count = open ? seen : fan.so ? 1 : items.length;
     const h = LIST.head + (open ? LIST.row + LIST.gap : 0) + count * LIST.row + end + (open ? LIST.foot : LIST.pad);
     const right = Math.min(fan.gm ? LIST.rightGm : LIST.right, Math.max(LIST.rightGm, this._listRoom() - w));
-    const top = 1080 / unit - (fan.so ? LIST.bottomSo : LIST.bottom) - h;
+    // depois da jogada os botões ficam embaixo da janela, às vezes em duas linhas
+    const under = fan.so ? Math.max(LIST.bottomSo, this.els.ok.offsetHeight / LIST.dot + LIST.bottom + 9) : LIST.bottom;
+    const top = 1080 / unit - under - h;
     const lit = !open && !fan.so && this._lit !== null && items[this._lit] ? this._lit : null;
     const put = (el, y) => {
       el.style.setProperty('--lq-ke', Math.min(1, (w - 18) / need(el)).toFixed(3));
