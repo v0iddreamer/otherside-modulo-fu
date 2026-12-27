@@ -1,6 +1,7 @@
 import { Janela } from './features/leque/janela.mjs';
 import { actorKey } from './state/combat.mjs';
 import { canAct, guardOnce } from './features/combat/turns.mjs';
+import { useGuard } from './features/combat/guard.mjs';
 import { candidates, drawPool, drawTargets, resolveSelection } from './features/combat/targets.mjs';
 import { choosePower, permitted, unseen } from './features/forge/powers.mjs';
 import { openMigration } from './core/migration.mjs';
@@ -143,6 +144,13 @@ export class Stage {
     Hooks.on('createChatMessage', (msg) => setTimeout(() => this.#attackFx(msg), 80));
     Hooks.on('createChatMessage', (msg) => this.#rememberTargets(msg));
     Hooks.on('createChatMessage', (msg) => this.#recordAction(msg));
+    // Proteger troca o alvo na mensagem que já está no chat
+    Hooks.on('updateChatMessage', (msg, change) => {
+      if (!change.flags?.[MODULE_ID]?.protectedBy) return;
+      this.#rememberTargets(msg);
+      this.#lastAct = null;
+      this.#recordAction(msg);
+    });
     Hooks.on('createActiveEffect', (effect) => this.#support(effect));
     Sync.init(() => this.refresh());
     Hooks.on('preUpdateActor', (actor) => this.#remember(actor));
@@ -1126,7 +1134,7 @@ export class Stage {
           return this.refresh();
         case 'guard': {
           const hero = combat?.combatants.get(this.selectedId);
-          if (hero) await guardOnce(combat, hero, FU.basicAction);
+          if (hero) await useGuard(combat, hero, b.dataset.key);
           this.openCat = null;
           return this.refresh();
         }

@@ -7,6 +7,8 @@ import { registerMigration, openMigration } from './core/migration.mjs';
 import { openRoster } from './features/forge/roster.mjs';
 import { initForge } from './features/forge/automation.mjs';
 import { initDurations } from './features/combat/durations.mjs';
+import { initProtect } from './features/combat/protect.mjs';
+import { initGuard } from './features/combat/guard.mjs';
 import { openForge } from './features/forge/ui.mjs';
 import { initStaging,renderPreparation } from './staging.mjs';
 import { initBattleStats, renderReview } from './battle-stats.mjs';
@@ -113,6 +115,8 @@ Hooks.once('ready', () => {
   patchTargets();
   initForge();
   initDurations();
+  initProtect();
+  initGuard();
   quietTokenlessErrors();
   hideTurnMarker();
   hideFoundryTarget();

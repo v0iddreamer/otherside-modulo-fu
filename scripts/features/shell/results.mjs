@@ -5,19 +5,44 @@
  * (a regra continua toda no sistema). O chat pode ficar recolhido no combate.
  *
  * Quem vê: o mestre e quem fez a ação (autor da mensagem). Some sozinho depois de aplicado ou em 40 s.
+ * Quem tem o poder Proteger vê o golpe que ameaça um aliado, só com o botão PROTEGER.
+ * Condição e efeito do golpe esperam o dano: o botão deles só abre depois.
  */
-import { esc, setting, streamOn, visibleAction } from '../../util.mjs';
+import { MODULE_ID, esc, setting, streamOn, visibleAction } from '../../util.mjs';
 import * as FU from '../../fu.mjs';
+import { protectable, askProtect } from '../combat/protect.mjs';
+import { damageDone, landed } from '../combat/hits.mjs';
 import { fail } from '../../core/log.mjs';
 import { Leque } from '../leque/hud.mjs';
 import { Mover } from '../leque/mover.mjs';
 
 const TTL = 40000;
 
+/** Dano antes do efeito, alvo por alvo, na ordem do chat. */
+function ordered(rows) {
+  const spots = [...new Set(rows.map((r) => `${r.uuid ?? ''}#${r.n}`))];
+  const place = (r) => spots.indexOf(`${r.uuid ?? ''}#${r.n}`) * 2 + (r.action === 'applyDamage' ? 0 : 1);
+  return [...rows].sort((a, b) => place(a) - place(b));
+}
+/** O dano deste alvo que ainda falta aplicar. */
+const waits = (rows, r) => r.action === 'applyEffect' && rows.some((d) => d.action === 'applyDamage' && d.uuid === r.uuid && d.n === r.n && !d.done);
+/** Dano aplicado pelo chat ou em outro computador também conta como feito. */
+function settle(rows, msgId) {
+  for (const [uuid, times] of damageDone(msgId)) {
+    const mine = rows.filter((r) => r.action === 'applyDamage' && r.uuid === uuid);
+    for (let left = times - mine.filter((r) => r.done).length; left > 0; left--) {
+      const next = mine.find((r) => !r.done);
+      if (next) next.done = true;
+    }
+  }
+  return rows;
+}
+
 export const Results = {
   root: null,
-  cur: null, // { msgId, title, total, crit, fumble, rows:[{action, uuid, label, name, result, done}], t }
+  cur: null, // { msgId, title, total, crit, fumble, rows:[{action, uuid, n, label, name, result, done}], protect:[{index, uuid, name, by}], t }
   _timer: 0,
+  _again: '', // mensagem com alvo trocado por Proteger
   _dismissed: new Set(),
 
   init(parent) {
@@ -39,25 +64,38 @@ export const Results = {
     });
     // o FU liga os botões dele quando desenha a mensagem: lemos depois disso
     Hooks.on('renderChatMessageHTML', (msg) => setTimeout(() => this._read(msg), 0));
+    Hooks.on('createChatMessage', (msg) => {
+      const hit = this.cur && landed(msg);
+      if (hit && hit.msg.id === this.cur?.msgId) this._read(hit.msg);
+    });
+    // alguém tomou o lugar do alvo: o painel volta com o alvo novo, mesmo já fechado
+    Hooks.on('updateChatMessage', (msg, change) => {
+      if (!change.flags?.[MODULE_ID]?.protectedBy) return;
+      this._dismissed.delete(msg.id);
+      this._again = msg.id;
+      setTimeout(() => this._read(msg), 150);
+    });
     Hooks.on('deleteCombat', () => this.close());
   },
 
   _mine(msg) {
-    if (streamOn() || !visibleAction(msg)) return false;
     if (game.user.isGM) return true;
     return msg.author?.id === game.user.id || msg.user?.id === game.user.id;
   },
 
   _read(msg) {
     if (setting('enabled') === false || setting('resultPanel') === false) return;
-    if (!msg?.id || !this._mine(msg)) return;
-    if (Date.now() - (msg.timestamp ?? Date.now()) > 15000) return; // mensagens antigas redesenhadas
+    if (!msg?.id || streamOn() || !visibleAction(msg)) return;
+    const open = this.cur?.msgId === msg.id || this._again === msg.id;
+    if (!open && Date.now() - (msg.timestamp ?? Date.now()) > 15000) return; // mensagens antigas redesenhadas
     if (this._dismissed.has(msg.id)) return;
     if (msg.timestamp && this.cur?.t > msg.timestamp && this.cur.msgId !== msg.id) return;
-    const { rows, allMiss } = FU.chatTargetActions(msg.id);
+    const mine = this._mine(msg);
+    const { rows, allMiss } = mine ? FU.chatTargetActions(msg.id) : { rows: [], allMiss: false };
     const check = msg.getFlag?.('projectfu', 'Check');
-    if (allMiss || check?.fumble) return this.close();
-    if (!rows.length) return;
+    if (allMiss || check?.fumble) return open || mine ? this.close() : undefined;
+    const protect = protectable(msg);
+    if (!rows.length && !protect.length) return open ? this.close() : undefined;
     const itemUuid = msg.getFlag?.('projectfu', 'Item');
     const item = itemUuid ? fromUuidSync(itemUuid) : null;
     const who = msg.speaker?.alias ?? item?.parent?.name ?? '';
@@ -69,9 +107,11 @@ export const Results = {
       total: Number.isFinite(Number(check?.result)) ? Number(check.result) : null,
       crit: !!check?.critical,
       fumble: !!check?.fumble,
-      rows: rows.map((r) => ({ ...r, done: !!prev?.rows.find((p) => p.key === r.key)?.done })),
+      rows: settle(ordered(rows).map((r) => ({ ...r, done: !!prev?.rows.find((p) => p.key === r.key)?.done })), msg.id),
+      protect,
       t: msg.timestamp ?? Date.now(),
     };
+    if (rows.length && this.cur.rows.every((r) => r.done)) return this.close();
     this.render();
   },
 
@@ -86,14 +126,24 @@ export const Results = {
       return;
     }
     const i = Number(b.dataset.i);
+    if (b.dataset.res === 'protect') {
+      const spot = c.protect.find((p) => p.index === i);
+      // um clique só: a resposta redesenha o painel
+      c.protect = [];
+      this.render();
+      if (spot) askProtect(c.msgId, spot, b.dataset.by);
+      return;
+    }
     const r = c.rows[i];
-    if (!r || r.done) return;
+    if (!r || r.done || waits(c.rows, r)) return;
     // Uma nova rolagem pode ter alterado o alvo enquanto o painel estava aberto.
     const latest = FU.chatTargetActions(c.msgId);
     if (latest.allMiss || !latest.rows.some(row => row.key === r.key)) return this.close();
     const ok = FU.runChatTargetAction(c.msgId, r.key, ev);
     if (!ok) return ui.notifications?.warn('Otherside: não achei o botão no chat. Abra o chat e aplique por lá.');
     r.done = true;
+    // depois do dano, já não dá para tomar o lugar deste alvo
+    if (r.action === 'applyDamage') c.protect = c.protect?.filter((p) => r.uuid && p.uuid !== r.uuid);
     if (c.rows.every((x) => x.done)) return this.close();
     this.render();
   },
@@ -122,18 +172,25 @@ export const Results = {
     }
     this._timer = setTimeout(() => this.close(), TTL);
     const costs = [];
+    const verdict = (result) => (result === 'hit' ? '<b class="is-hit">ACERTO</b>' : result === 'miss' ? '<b class="is-miss">ERROU</b>' : '');
+    const shields = (p) => p.by.map((g) => `<button type="button" class="osc-sb" data-res="protect" data-i="${p.index}" data-by="${esc(g.uuid)}" title="${esc(`${g.name} toma o lugar de ${p.name}. O ataque passa a valer contra a defesa de ${g.name}.`)}">PROTEGER${game.user.isGM || p.by.length > 1 ? `: ${esc(g.name.toUpperCase())}` : ''}</button>`).join('');
+    const shown = new Set();
     const rows = c.rows
       .map((r, i) => {
-        const res = r.result === 'hit' ? '<b class="is-hit">ACERTO</b>' : r.result === 'miss' ? '<b class="is-miss">ERROU</b>' : '';
+        const spot = r.done ? null : c.protect?.find((p) => p.uuid === r.uuid && !shown.has(p.index));
+        if (spot) shown.add(spot.index);
         const btn = r.done
           ? '<span class="osc-ap-done">✓ ENVIADO</span>'
+          : waits(c.rows, r)
+          ? `<span class="osc-ap-wait" title="O efeito entra depois do dano, em quem o recebeu">${esc(r.label)}: APÓS O DANO</span>`
           : `<button type="button" class="osc-sb is-main" data-res="apply" data-i="${i}" title="${esc(String(r.tip ?? '').replace(/<br\s*\/?\s*>/gi, '\n'))}${r.action === 'applyDamage' ? ' · Shift: ignora resistências' : ''}">${esc(r.label)}</button>`;
         if (r.spend) {
           if (!r.done) costs.push(btn);
           return '';
         }
-        return `<div class="osc-ap-row"><span class="osc-ap-name">${esc(r.name.toUpperCase())}</span>${res}${btn}</div>`;
+        return `<div class="osc-ap-row"><span class="osc-ap-name">${esc(r.name.toUpperCase())}</span>${verdict(r.result)}${btn}</div>${spot ? `<div class="osc-ap-row"><span class="osc-ap-name">NO LUGAR DE ${esc(spot.name.toUpperCase())}</span>${shields(spot)}</div>` : ''}`;
       })
+      .concat((c.protect ?? []).filter((p) => !shown.has(p.index)).map((p) => `<div class="osc-ap-row"><span class="osc-ap-name">${esc(p.name.toUpperCase())}</span>${verdict(p.result)}${shields(p)}</div>`))
       .join('');
     el.hidden = false;
     // quem agiu já está em cena: aqui só o golpe, o total e o que falta aplicar

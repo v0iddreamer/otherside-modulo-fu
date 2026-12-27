@@ -5,6 +5,7 @@ import { inCrisis, targetData, HAZARD_STATUS } from '../../fu.mjs';
 import { members as combatants } from '../../state/combat.mjs';
 import { receita, temPeca, golpe } from './receita.mjs';
 import { isActiveGM } from '../../core/bus.mjs';
+import { landed, checkOf, dealsDamage } from '../combat/hits.mjs';
 
 /** O alvo se encaixa no bônus do Caçador: ferido, com alguma condição ou já tendo agido nesta rodada. */
 function exposed(target, against, combat) {
@@ -141,12 +142,53 @@ async function blockHealing(target, combat) {
   ]);
 }
 
+/** O que o golpe deixa em quem ele acertou, além do dano: condições, cura bloqueada e recursos perdidos. */
+async function aftermath(combat, a, item, target) {
+  const effects = autoEffects(item);
+  if (effects.length) await afflict(target, effects, a, item);
+  const r = receita(a),
+    slot = golpe(a, item);
+  if (!ATTACKS.includes(item.type) || target === a) return;
+  if (slot === 1 && r.pecas.includes('forteSabota') && r.impede === 'cura') await blockHealing(target, combat);
+  if (slot !== 0) return;
+  if (r.cond) await afflict(target, [r.cond], a, item);
+  for (const [key, amount] of Object.entries(r.tira ?? {})) {
+    const had = target.system.resources[key]?.value;
+    if (had > 0) await target.update({ [`system.resources.${key}.value`]: Math.max(0, had - amount) });
+  }
+}
+
+/** Golpes sem dano valem na hora. Guarda o que cada um deixou, para desfazer se alguém tomar o lugar do alvo. */
+const left = new Map();
+async function afflictNow(msg, combat, a, item, target) {
+  const before = new Set(Array.from(target.effects ?? [], (e) => e.id));
+  await aftermath(combat, a, item, target);
+  if (!msg.id) return;
+  if (left.size > 40) left.delete(left.keys().next().value);
+  left.set(`${msg.id}/${target.uuid}`, Array.from(target.effects ?? []).filter((e) => !before.has(e.id)).map((e) => e.id));
+}
+/** Proteger: o efeito que já tinha entrado sai de quem foi protegido e passa a quem protegeu, se o golpe o acerta. */
+export async function moveEffects({ msg, from, to }, combat, resolve) {
+  const c = checkOf(msg);
+  const item = c?.itemUuid && resolve(c.itemUuid);
+  const list = members(combat);
+  const a = list.find((x) => x.uuid === c?.actorUuid);
+  const [saved, guardian] = [from, to].map((id) => list.find((x) => x.uuid === id));
+  if (!combat?.started || !item || !a || !saved || !guardian || dealsDamage(c)) return;
+  const key = `${msg.id}/${from}`;
+  if (!left.has(key)) return;
+  const ids = left.get(key).filter((id) => Array.from(saved.effects ?? []).some((e) => e.id === id));
+  left.delete(key);
+  if (ids.length) await saved.deleteEmbeddedDocuments('ActiveEffect', ids);
+  if (c.type === 'display' || c.additionalData.targets.some((t) => t.uuid === to && t.result === 'hit')) await afflictNow(msg, combat, a, item, guardian);
+}
+
 const isMelee = (item, ad) => item.system.type?.value === 'melee' || !!ad.traits?.includes?.('melee');
 const baits = new Set();
 export async function react(msg, combat, resolve) {
-  const f = msg.flags?.projectfu,
+  const f = msg.flags?.projectfu ?? {},
     list = members(combat);
-  if (!f || !combat?.started) return;
+  if (!combat?.started) return;
   const c = f.Check;
   const find = (id) => list.find((a) => a.uuid === id);
   const free = async (a, enemy) => {
@@ -177,14 +219,21 @@ export async function react(msg, combat, resolve) {
     const enemy = find(f.Source.actorUuid);
     if (f.Damage > 0 && a && enemy && enemy !== a && receita(a)?.chefe === 'contra' && !baits.has(f.Source.checkId)) await free(a, enemy);
   }
+  // condição e efeito entram depois do dano, em quem o recebeu (mesmo que o dano tenha dado zero)
+  const blow = landed(msg);
+  if (blow) {
+    const a = find(blow.check.actorUuid);
+    const item = resolve(blow.check.itemUuid);
+    if (a && item?.actor?.uuid === a.uuid) await aftermath(combat, a, item, blow.actor);
+    return;
+  }
   if (!['accuracy', 'magic', 'display'].includes(c?.type) || !c.itemUuid || (c.type !== 'display' && !Number.isFinite(c.result))) return;
   if (c.additionalData?.othersideBait && c.id) baits.add(c.id);
   const a = find(c.actorUuid);
   if (!a || (!msg.author?.isGM && !a.testUserPermission?.(msg.author, 'OWNER'))) return;
   const item = resolve(c.itemUuid);
   if (!item || item.actor?.uuid !== a.uuid) return;
-  const effects = autoEffects(item);
-  if (effects.length) for (const t of receivers(c, a, item, combat, find)) await afflict(t, effects, a, item);
+  if (!dealsDamage(c)) for (const t of receivers(c, a, item, combat, find)) await afflictNow(msg, combat, a, item, t);
   if (c.type === 'display') return finisher(combat, a, item);
   if (c.type !== 'accuracy') return;
   await resolveBasic(combat,a,item,c);
@@ -199,14 +248,6 @@ export async function react(msg, combat, resolve) {
   for (const t of ad?.targets ?? []) {
     const target = find(t.uuid);
     if (!target || target === a) continue;
-    if (t.result === 'hit' && slot === 1 && r.pecas.includes('forteSabota') && r.impede === 'cura') await blockHealing(target, combat);
-    if (t.result === 'hit' && slot === 0) {
-      if (r.cond) await afflict(target, [r.cond], a, item);
-      for (const [key, amount] of Object.entries(r.tira ?? {})) {
-        const had = target.system.resources[key]?.value;
-        if (had > 0) await target.update({ [`system.resources.${key}.value`]: Math.max(0, had - amount) });
-      }
-    }
     if (t.result === 'hit' && temPeca(target, 'espinhos') && isMelee(item, ad)) await strike(target, [a], 'physical', receita(target).nivel >= 30 ? 10 : 5, 'Espinhos');
     if (!temPeca(target, 'isca') || ad.othersideBait) continue;
 
@@ -241,6 +282,9 @@ export function initForge() {
   Hooks.on('createChatMessage', (msg) => {
     if (isActiveGM() && setting('enabled') !== false)
       serial(()=>react(msg,game.combat,(uuid)=>fromUuidSync(uuid)));
+  });
+  Hooks.on(`${MODULE_ID}.protect`, (move) => {
+    if (setting('enabled') !== false) serial(() => moveEffects(move, game.combat, (uuid) => fromUuidSync(uuid)));
   });
   queue();
 }

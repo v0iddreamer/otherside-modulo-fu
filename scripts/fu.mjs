@@ -142,6 +142,12 @@ export function skillsOf(actor) {
   return [...(t.skill ?? []), ...(t.heroic ?? []), ...(t.miscAbility ?? [])].sort(sortByName);
 }
 
+/** Um poder que o herói tem (NP 1 ou mais), pelo código do sistema ou pelo nome. */
+export function skillNamed(actor, fuid, name) {
+  return Array.from(actor?.items ?? []).find((i) => ['skill', 'heroic', 'miscAbility'].includes(i.type)
+    && (i.system?.fuid === fuid || name.test(String(i.name).trim())) && (i.type !== 'skill' || num(i.system?.level?.value) > 0)) ?? null;
+}
+
 export function consumablesOf(actor) {
   return [...(actor?.itemTypes?.consumable ?? [])].sort(sortByName);
 }
@@ -460,6 +466,8 @@ export const emotionPt = (v) => Object.values(BOND_PAIRS).flat().find(([k]) => k
 export function bondsOf(actor) {
   return (actor?.system?.bonds ?? []).map((b) => ({ name: b.name ?? '', admInf: b.admInf ?? '', loyMis: b.loyMis ?? '', affHat: b.affHat ?? '', bonus: b.bonus ?? null }));
 }
+/** A maior força de Laço do herói. */
+export const topBond = (actor) => Math.max(0, ...Array.from(actor?.system?.bonds ?? [], (b) => num(b.strength)));
 export async function writeBonds(actor, bonds) {
   await actor.update({ 'system.bonds': bonds.slice(0, BOND_MAX) });
 }
@@ -504,6 +512,17 @@ function buttonKey(a) {
   return JSON.stringify([d.action,d.id,d.fields,d.actor,d.item,d.resource,d.amount]);
 }
 
+/** [botão, chave, vez]. Quem protege um aliado e já era alvo aparece duas vezes, com dois botões iguais. */
+function keyed(node) {
+  const times = new Map();
+  return chatButtons(node).map((a) => {
+    const base = buttonKey(a);
+    const n = times.get(base) ?? 0;
+    times.set(base, n + 1);
+    return [a, n ? `${base}#${n}` : base, n];
+  });
+}
+
 export function chatTargetActions(msgId) {
   const out = [], seen = new Set();
   let miss = false, other = false;
@@ -512,10 +531,9 @@ export function chatTargetActions(msgId) {
       if (target.classList.contains('miss')) miss = true;
       else other = true;
     }
-    for (const a of chatButtons(node)) {
+    for (const [a, key, n] of keyed(node)) {
       const { action, id: uuid, tooltip: tip = '' } = a.dataset;
       if (action === 'targetSingle') continue; // ping no mapa, sem efeito a aplicar
-      const key = buttonKey(a);
       if (seen.has(key)) continue;
       seen.add(key);
       const target = uuid && a.closest('.flexrow')?.querySelector('.target');
@@ -525,7 +543,7 @@ export function chatTargetActions(msgId) {
       const label = a.textContent.trim().replace(/\s+/g, ' ') || CHAT_TARGET_ACTIONS[action] || tip || action;
       const name = uuid ? (doc?.actor ?? doc)?.name ?? target?.textContent?.trim()?.split('\n')[0] ?? 'Alvo'
         : spend ? 'Custo' : 'Seleção do Foundry';
-      out.push({ key, action, uuid, label, tip, name, spend, fields:a.dataset.fields,
+      out.push({ key, n, action, uuid, label, tip, name, spend, fields:a.dataset.fields,
         result: target?.classList.contains('hit') ? 'hit' : null });
     }
   }
@@ -538,7 +556,7 @@ export function chatTargetActions(msgId) {
 // Encaminha ao mesmo controle autorizado no chat, sem duplicar regras do ProjectFU.
 export function runChatTargetAction(msgId, key, ev) {
   for (const node of chatNodes(msgId)) {
-    const a = chatButtons(node).find(button => buttonKey(button) === key);
+    const a = keyed(node).find(([, k]) => k === key)?.[0];
     if (!a) continue;
     const { shiftKey, ctrlKey, altKey, metaKey } = ev;
     a.dispatchEvent(new MouseEvent('click', { bubbles:true, cancelable:true, shiftKey, ctrlKey, altKey, metaKey }));

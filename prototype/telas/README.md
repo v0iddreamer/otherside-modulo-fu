@@ -10,6 +10,7 @@ NODE_PATH=$(npm root -g) node prototype/telas/verify-leque.cjs [trecho do nome]
 - `verify-leque.cjs`: encaixe das peças nas cinco artes, papéis, sigilo, resultado, Aparência, cut-ins e retratos do OBS.
 - `verify-menus.cjs`: menus que não se cobrem e que o mestre move.
 - `verify-conversa.cjs`: cena de conversa com NPCs.
+- `verify-protect.cjs`: Proteger, efeito depois do dano e Guarda com cobertura.
 - `verify-floor.cjs`: pisos e cenários de batalha.
 
 `ART=pasta` usa artes de exemplo de fora do módulo.
