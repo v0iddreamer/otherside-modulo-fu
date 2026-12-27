@@ -249,3 +249,7 @@
 /* quadro com o avatar à esquerda: o vão da câmera muda de lado */
 :is(.lq-ob.lq-constelacao[data-lq-var="noite"], [data-lq-var="noite"] .lq-ob.lq-constelacao).lq-ct.lq-esq .lq-chapa { clip-path: polygon(evenodd, 0 0, 980px 0, 980px 480px, 0 480px, 0 0, 366px 64px, 366px 398px, 962px 398px, 962px 64px, 366px 64px); }
 :is(.lq-ob.lq-constelacao[data-lq-var="noite"], [data-lq-var="noite"] .lq-ob.lq-constelacao) .lq-ro .lq-bx { margin-right: 10px; }
+/* a janela do dano: nome, resultado e botão na mesma linha; a frase do alto termina antes dela */
+#osc-root[data-lq-var="noite"][data-leque-style="constelacao"][data-layout] .osc-ap :is(.osc-ap-row > *, .osc-ap-row button) { font-size: 23px !important; }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao #lq-ac span { padding-inline: 30px; font-size: 32px; }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao #lq-ac .lq-q { font-size: 38px; }

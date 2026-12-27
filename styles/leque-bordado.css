@@ -208,6 +208,9 @@
 #osc-root[data-lq-var="linho"] #lq-st.lq-bordado :is(#lq-ds, #lq-ok) :is(b, span) { padding-inline: 42px; }
 :is(.lq-ob.lq-bordado[data-lq-var="linho"], [data-lq-var="linho"] .lq-ob.lq-bordado).lq-ct.lq-esq .lq-chapa { clip-path: polygon(evenodd, 0 0, 980px 0, 980px 480px, 0 480px, 0 0, 366px 64px, 366px 398px, 962px 398px, 962px 64px, 366px 64px); }
 :is(.lq-ob.lq-bordado[data-lq-var="linho"], [data-lq-var="linho"] .lq-ob.lq-bordado) .lq-ro .lq-bx { margin-right: 10px; }
+#osc-root[data-lq-var="linho"][data-leque-style="bordado"][data-layout] .osc-ap :is(.osc-ap-row > *, .osc-ap-row button) { font-size: 23px !important; }
+#osc-root[data-lq-var="linho"] #lq-st.lq-bordado #lq-ac span { padding-inline: 30px; font-size: 32px; }
+#osc-root[data-lq-var="linho"] #lq-st.lq-bordado #lq-ac .lq-q { font-size: 38px; }
 
 /* ---- linha: as letras grandes são bordadas ---- */
 #osc-root[data-lq-var="linho"] #lq-st.lq-bordado { --pt: var(--pt-creme); --pf: #b8ae98; --pt-creme: url("leque/bordado-ponto-creme.webp"); --pt-terra: url("leque/bordado-ponto-terra.webp"); --pt-rosa: url("leque/bordado-ponto-rosa.webp"); --pt-ouro: url("leque/bordado-ponto-ouro.webp"); --pt-tinta: url("leque/bordado-ponto-tinta.webp"); --pt-azul: url("leque/bordado-ponto-azul.webp"); --pt-laranja: url("leque/bordado-ponto-laranja.webp"); --pt-cinza: url("leque/bordado-ponto-cinza.webp"); --pt-vazio: url("leque/bordado-ponto-vazio.webp"); }
@@ -302,3 +305,7 @@
 /* sete criaturas ou mais: retalhos mais baixos, para o menu do herói caber embaixo */
 #osc-root[data-lq-var="linho"] #lq-st.lq-bordado #lq-cri:has(.lq-ln:nth-child(7)):not(.lq-muitas) .lq-ln:not(.lq-tc) { padding-block: 9px 10px; }
 #osc-root[data-lq-var="linho"] #lq-st.lq-bordado #lq-cri:has(.lq-ln:nth-child(7)):not(.lq-muitas) .lq-ln:not(.lq-tc) :is(small, q) { top: 14px; }
+#osc-root[data-lq-var="linho"][data-leque-style="bordado"][data-layout] .osc-ap.osc-ap .osc-ap-row.osc-ap-row > * { font-size: 28px !important; }
+#osc-root[data-lq-var="linho"][data-leque-style="bordado"][data-layout] .osc-ap.osc-ap .osc-ap-row.osc-ap-row button { font-size: 27px !important; }
+#osc-root[data-lq-var="linho"] #lq-st.lq-bordado #lq-ac span { padding-inline: 28px; font-size: 35px; }
+#osc-root[data-lq-var="linho"] #lq-st.lq-bordado #lq-ac .lq-q { font-size: 42px; }
