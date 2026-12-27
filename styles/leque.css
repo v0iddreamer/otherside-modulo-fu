@@ -711,6 +711,8 @@ body.osc-limpo :is(#ui-left, #ui-right, #ui-top, #ui-bottom, #sidebar, #scene-co
 #osc-root[data-layout="leque"] .osc-z4 :is(details, .osc-xenc-row, .osc-xnpc) { border-color: var(--lq-sup2); }
 #osc-root[data-layout="leque"] .osc-z4 .osc-il-gm { margin: 0; padding: 0; border: 0; }
 #osc-root[data-layout="leque"] .osc-z4 :is(.osc-xev-sub, .osc-xev-note, label, small, li, td, p, .osc-scan-traits, .osc-scan-list, .osc-scan-more) { font-size: 26px !important; line-height: 1.15 !important; }
+/* o ciano destas duas linhas some sobre papel claro (Colagem): usam a cor do texto da ficha */
+#osc-root[data-layout="leque"] .osc-z4 :is(.osc-scan-kick, .osc-scan-more) { color: inherit !important; }
 #osc-root[data-layout="leque"] :is(.osc-z2, .osc-z4) :where(div, span, summary, small, output) { font-size: 26px; }
 #osc-root[data-layout="leque"] :is( .osc-scan-attr, .osc-scan-aff) { border-radius: var(--lq-raio); background: var(--lq-sup2); }
 #osc-root[data-layout="leque"] .osc-scan-card { width: 620px; padding: 0; background: none; }

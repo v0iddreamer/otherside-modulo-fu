@@ -96,16 +96,16 @@ function show(actors, result, who) {
   layer?.remove();
   layer = document.createElement('div');
   layer.className = 'osc-scan osc-z4';
-  // Varredura Rápida estuda todos os inimigos: três fichas por vez
-  const pages = Math.ceil(actors.length / 3);
+  // Varredura Rápida estuda todos os inimigos: uma ficha por vez, porque lado a lado as afinidades saem da borda
+  const pages = actors.length;
   let page = 0;
-  const cards = () => actors.slice(page * 3, page * 3 + 3).map((a) => studyCard(a, result)).join('');
+  const cards = () => studyCard(actors[page], result);
   layer.innerHTML = `<div class="osc-scan-head"><span>${esc((who ?? '').toUpperCase())} ESTUDOU</span>${pages > 1 ? `<button type="button" class="osc-scan-x osc-scan-next" title="Outras criaturas">1/${pages} ▸</button>` : ''}<button type="button" class="osc-scan-x" title="Fechar">✕</button></div>
     <div class="osc-scan-cards">${cards()}</div>`;
   root.appendChild(layer);
   Shell.center('scan', layer, true);
   sfx('scan');
-  const wait = () => { clearTimeout(timer); timer = setTimeout(close, lv >= 2 ? 14000 : 8000); };
+  const wait = () => { clearTimeout(timer); timer = setTimeout(close, (lv >= 2 ? 14000 : 8000) + (pages > 1 ? 10000 : 0)); };
   layer.querySelector('.osc-scan-x:not(.osc-scan-next)').addEventListener('click', () => close());
   layer.querySelector('.osc-scan-next')?.addEventListener('click', (ev) => {
     page = (page + 1) % pages;
