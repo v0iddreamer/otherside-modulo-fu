@@ -56,7 +56,7 @@ const SYSTEM = `
   /** features: { tipo: [[código, nome, dados]] }; skills: [[código, nível]] */
   const run = async (name, { features = {}, skills = [], setup = () => {}, ...opt }, fn) => {
     if (only && !new RegExp(only, 'i').test(name)) return;
-    const p = await mesa.table(lab, { foes: 'grupo', style: process.env.STYLE || 'pinceladas', ...opt });
+    const p = await mesa.table(lab, { foes: 'grupo', style: process.env.STYLE || 'pinceladas', variant: process.env.VARIANT, ...opt });
     await mesa.dialogs(p);
     await p.route('**/systems/projectfu/**', (r) => r.fulfill({ contentType: 'text/javascript', body: r.request().url().endsWith('/tudo.mjs') ? SYSTEM : "export * from '/systems/projectfu/tudo.mjs';" }));
     try {

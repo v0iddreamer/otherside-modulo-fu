@@ -248,6 +248,9 @@
 .osc-janela[data-layout="leque"][data-leque-style="pixel"] .lq-estilos .j-op > span[data-op] { color: var(--tx); font: 400 1em/1 'OSC Jersey' !important; height: 3em; }
 .osc-janela[data-layout="leque"][data-leque-style="pixel"] .j-op > span { clip-path: none; border: 0 solid; border-image: var(--pj-placa) var(--s-placa) fill / calc(var(--s-placa) * var(--px)) round; image-rendering: pixelated; background: none; clip-path: none; }
 .osc-janela[data-layout="leque"][data-leque-style="pixel"] .j-op :checked + span { color: var(--marca); background: none; border: 0 solid; border-image: var(--pj-escolha) var(--s-placa) fill / calc(var(--s-placa) * var(--px)) round; image-rendering: pixelated; background: none; clip-path: none; }
+/* na Serpente a placa escolhida é mais escura que as outras: um fio claro diz qual está marcada */
+.osc-janela[data-layout="leque"][data-leque-style="pixel"][data-lq-var="serpente"] .j-op :checked + span { box-shadow: 0 0 0 var(--px) var(--ouro, #f0b541); }
+.osc-janela[data-layout="leque"][data-leque-style="pixel"] .osc-cl { font-size: 1.3em; gap: .7em; }
 
 /* ---- conversa ---- */
 #osc-conversa[data-leque-style="pixel"] { --cv-ft: 'OSC Jersey'; --cv-fx: 'OSC Jersey'; --cv-leg: var(--cinza); --cv-corte: var(--tx); }
