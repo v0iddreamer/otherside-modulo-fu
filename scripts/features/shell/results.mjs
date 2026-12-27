@@ -136,7 +136,7 @@ export const Results = {
     const skip = own ? (a) => !owner(a) : undefined;
     const extra = allMiss ? [] : textEffects(FU.chatNodes(msg.id), rows, { main, crit, skip }).filter((r) => !(r.chance && gone));
     const payer = payerOf(msg, item);
-    const list = [...rows, ...extraCosts(own?.costs, payer), ...featureRows(msg, FU.chatNodes(msg.id), () => this._redraw(msg)), ...extra];
+    const list = [...rows, ...extraCosts(msg.flags?.[MODULE_ID]?.feature?.costs, payer), ...featureRows(msg, FU.chatNodes(msg.id), () => this._redraw(msg)), ...extra];
     return { rows: costRows(list, payer, own ? null : item, msg.getFlag?.('projectfu', 'Check')?.additionalData?.targets?.length), allMiss };
   },
 
@@ -165,7 +165,7 @@ export const Results = {
     const protect = protectable(msg);
     if (!rows.length && !protect.length && !opp && !react.length) return open ? this.close() : undefined;
     // aviso de uma regra (Absorver PM, Muralha) não tira da tela o dano que ainda falta aplicar
-    if (!check && this.cur && this.cur.msgId !== msg.id && this.cur.rows.some((r) => !r.done && !r.link)) {
+    if (!check && this.cur && this.cur.msgId !== msg.id && this.cur.rows.some((r) => !r.done && (!r.link || r.feat))) {
       if (!this._wait.includes(msg.id)) this._wait.push(msg.id);
       return;
     }
@@ -194,7 +194,7 @@ export const Results = {
       targets: (check?.additionalData?.targets ?? []).map((t) => t.uuid),
       t: msg.timestamp ?? Date.now(),
     };
-    if (!opp && !react.length && rows.length && this.cur.rows.every((r) => r.done)) return this.close();
+    if (!opp && !react.some((r) => !r.soft) && rows.length && this.cur.rows.every((r) => r.done)) return this.close();
     this.render();
   },
 
@@ -269,8 +269,8 @@ export const Results = {
     this.render();
     try {
       const used = await react(pick);
-      // a infusão refaz o cartão do ataque: este aqui já não vale
-      if (used && pick.key === 'infusion') {
+      // a infusão e outras refazem o cartão do ataque: este aqui já não vale
+      if (used && pick.remake) {
         this._dismissed.add(c.msgId);
         this._wait = this._wait.filter((id) => id !== c.msgId);
         if (this.cur?.msgId === c.msgId) this.close();
@@ -286,7 +286,7 @@ export const Results = {
   /** Fecha quando não falta nada; senão, redesenha. */
   _next() {
     if (!this.cur) return;
-    if (!this.cur.opp && !this.cur.react?.length && this.cur.rows.every((x) => x.done)) return this.close();
+    if (!this.cur.opp && !this.cur.react?.some((r) => !r.soft) && this.cur.rows.every((x) => x.done)) return this.close();
     this.render();
   },
 

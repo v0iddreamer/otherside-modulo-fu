@@ -9,7 +9,7 @@ const { amount, curesIn, keepLinks, said } = await import('../scripts/features/c
 const { verseText } = await import('../scripts/features/classes/chanter.mjs');
 const { openChoices, pairKey, pairs } = await import('../scripts/features/classes/gourmet.mjs');
 const { byLevel, mixTarget, seedPlan } = await import('../scripts/features/classes/others.mjs');
-const { allowed } = await import('../scripts/features/classes/bonuses.mjs');
+const { allowed, swapDice } = await import('../scripts/features/classes/bonuses.mjs');
 const { infusionsOf } = await import('../scripts/features/classes/reactions.mjs');
 
 const hero = { uuid: 'h', type: 'character', system: { level: { value: 32 }, attributes: { wlp: { current: 10 } } } };
@@ -70,4 +70,12 @@ test('bônus de poder só com o equipamento que o livro pede', () => {
   assert.equal(allowed(who({ armor: 'placas' }), change('bullet-time')), false);
   assert.equal(allowed(who({ armor: 'placas' }), change('bullet-time', 'system.derived.init.value')), true);
   assert.equal(allowed(who({}), change('outro')), true);
+});
+
+test('troca de dado: só o menor, e só quando o novo é maior', () => {
+  const hero2 = { items: [{ type: 'skill', name: 'Psicocinese', system: { fuid: 'psychokinesis', level: { value: 1 } } }], system: { attributes: { dex: { current: 8 }, mig: { current: 6 }, wlp: { current: 10 }, ins: { current: 12 } } } };
+  const roll = (type, primary, secondary) => { const c = { type, primary, secondary }; swapDice(c, hero2, { type: 'weapon' }); return `${c.primary}+${c.secondary}`; };
+  assert.equal(roll('accuracy', 'dex', 'mig'), 'dex+wlp');
+  assert.equal(roll('accuracy', 'ins', 'ins'), 'ins+ins');
+  assert.equal(roll('magic', 'dex', 'mig'), 'dex+mig');
 });

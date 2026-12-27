@@ -5,7 +5,9 @@
 import { wrap } from '../../core/patches.mjs';
 import { turnKey } from '../../state/combat.mjs';
 import { checkOf, dealsDamage } from '../combat/hits.mjs';
-import { COND, has } from './base.mjs';
+import { COND, clockOf, has } from './base.mjs';
+import { num } from '../../util.mjs';
+import { fail } from '../../core/log.mjs';
 
 const WEAPONS = ['weapon', 'customWeapon'];
 const held = (actor, slot) => Array.from(actor.items ?? []).find((i) => i.id === actor.system?.equipped?.[slot]) ?? null;
@@ -49,7 +51,38 @@ function attacksThisTurn(actor) {
 }
 const swings = { turn: null, ids: new Set() };
 
+/** Trocar um dos dados do teste: só quando o novo é maior que o menor dos dois. */
+const SWAPS = [
+  ['accuracy', 'psychokinesis', 'psicocinese|psychokinesis', 'wlp'], ['accuracy', 'knowledge-is-power', 'conhecimento é poder|knowledge is power', 'ins'],
+  ['accuracy', 'strong-grip', 'pulso firme|strong grip', 'mig', (item) => item?.type === 'classFeature'], ['magic', 'fitcast', 'conjuração maromba|fitcast', 'mig'],
+];
+export function swapDice(check, actor, item) {
+  const die = (k) => num(actor.system?.attributes?.[k]?.current);
+  const best = SWAPS.filter(([type, fuid, names, , fits]) => type === check.type && (fits?.(item) ?? true) && has(actor, fuid, names)).map(([, , , to]) => to).sort((a, b) => die(b) - die(a))[0];
+  if (!best || !check.primary || !check.secondary) return;
+  const low = die(check.primary) < die(check.secondary) ? 'primary' : 'secondary';
+  if (die(best) > die(check[low])) check[low] = best;
+}
+
+/** Pontos ganhos ao atacar: Ímpeto (arremesso) e Bravura (luta), sem armadura marcial nem escudo. */
+const POINTS = [['swirling-swarm', 'enxame rodopiante|swirling swarm', 'ranged', 'thrown'], ['rising-tide', 'maré crescente|rising tide', 'melee', 'brawling']];
+async function gainPoints(actor, item) {
+  if (['mainHand', 'offHand'].some((s) => isShield(held(actor, s))) || value(held(actor, 'armor')?.system?.isMartial)) return;
+  for (const [fuid, names, reach, category] of POINTS) {
+    if (value(item?.system?.type) !== reach || value(item.system.category) !== category || !has(actor, fuid, names) || !clockOf(actor, fuid)) continue;
+    await actor.updateProgress(fuid, 1);
+  }
+}
+
+const counted = new Set(); // testes que já deram ponto
 export function initBonuses() {
+  Hooks.on('createChatMessage', (msg) => {
+    const check = checkOf(msg);
+    if (check?.type !== 'accuracy' || msg.author?.id !== game.user.id || !game.combat?.started || counted.has(check.id)) return;
+    counted.add(check.id);
+    const actor = fromUuidSync(check.actorUuid);
+    if (actor?.isOwner) gainPoints(actor.actor ?? actor, fromUuidSync(check.itemUuid)).catch((err) => fail('pontos do ataque', err));
+  });
   Hooks.on('createChatMessage', (msg) => {
     const check = checkOf(msg);
     const turn = turnKey(game.combat);
@@ -59,6 +92,7 @@ export function initBonuses() {
   });
   Hooks.on('projectfu.prepareCheck', (check, actor, item, register) => {
     if (!actor) return;
+    swapDice(check, actor, item);
     // o sistema soma Adversidade só na Precisão; o livro pede em todo teste
     if (!['accuracy', 'display'].includes(check.type) && has(actor, 'adversity', 'adversidade|adversity')) {
       const n = Object.keys(COND).filter((s) => actor.statuses?.has?.(s)).length;

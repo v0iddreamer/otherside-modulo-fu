@@ -13,6 +13,8 @@ import { initGarden, others, vehicleWeapons } from './others.mjs';
 import { freeEntries } from './free.mjs';
 import { initThemeSong } from './theme-song.mjs';
 import { initBonuses } from './bonuses.mjs';
+import { initCommand, twiceEntries } from './command.mjs';
+import { initExtra } from './extra.mjs';
 import { fail } from '../../core/log.mjs';
 
 const CLASSES = [chanter, gourmet, esper, ...others];
@@ -22,7 +24,7 @@ const TAKEN = {
   chanter: [['magichant', 'magicanto|magichant'], ['vibrato'], ['theme-song', 'canção tema|canção-tema|música tema|theme song']],
   gourmet: [['cooking', 'culinária|cozinhar|cooking'], ['made-with-love', 'feito com amor|made with love'], ['salt-and-pepper', 'sal e pimenta|salt and pepper']],
   esper: [['psychic-gifts', 'dons psíquicos|psychic gifts'], ['psychic-field', 'campo psíquico|psychic field'], ['brainwave-discharge', 'descarga de ondas mentais|descarga mental|brainwave discharge']],
-  dancer: [['dance', 'dança|dance'], ['follow-my-lead', 'me acompanhe|follow my lead']],
+  dancer: [['dance', 'dança|dance'], ['follow-my-lead', 'me acompanhe|follow my lead'], ['showstopper', 'espetáculo|showstopper']],
   symbolist: [['symbolism', 'simbolismo|symbolism'], ['ofuda-mastery', 'maestria (?:em|de) ofuda|ofuda mastery']],
   floralist: [['chloromancy', 'cloromancia|chloromancy'], ['graft', 'enxerto|enxertar|graft']],
   invoker: [['invocation', 'invocação|invocation'], ['linked-invocation', 'invocações conectadas|invocação encadeada|linked invocation'], ['wellspring-expansion', 'expandir manancial|wellspring expansion']],
@@ -59,7 +61,7 @@ export function classEntries(actor) {
 }
 
 /** Ataques que uma característica acrescenta: o ataque livre e as armas do veículo. */
-export const classAttacks = (actor, attacks) => [...freeEntries(actor, attacks), ...vehicleWeapons(actor).map((x) => ({ cat: 'attack', img: x.item.img, cost: '', dim: false, ...x }))];
+export const classAttacks = (actor, attacks) => [...freeEntries(actor, attacks), ...[...twiceEntries(actor), ...vehicleWeapons(actor)].map((x) => ({ cat: 'attack', img: x.item.img, cost: '', dim: false, ...x }))];
 
 export function initClasses() {
   initFeatureFlags();
@@ -69,4 +71,6 @@ export function initClasses() {
   initGarden();
   initBonuses();
   initThemeSong();
+  initExtra();
+  initCommand();
 }

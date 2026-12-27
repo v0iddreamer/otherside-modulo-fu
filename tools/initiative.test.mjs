@@ -163,3 +163,11 @@ test('Câmera Lenta soma Esquiva e Tempo Roubado, uma vez só', () => {
   assert.equal(initOf(who(computed(), items.slice(1))), -2);
   assert.equal(initOf(who({ value: 3 }, items)), 3, 'se o sistema já somou, não soma de novo');
 });
+
+test('tecnosfera Rápida: +2 no que está equipado, sem somar duas vezes', () => {
+  const sphere = { system: { fuid: 'quick-hoplosphere' } };
+  const who = (worn, bonus) => ({ system: { equipped: { armor: worn }, derived: { init: { value: 1 + bonus, bonus } } }, _source: { system: { derived: { init: { bonus: 0 } } } }, items: [{ id: 'armadura', items: [sphere] }] });
+  assert.equal(initOf(who('armadura', 0)), 3);
+  assert.equal(initOf(who('armadura', 2)), 3);
+  assert.equal(initOf(who(null, 0)), 1);
+});

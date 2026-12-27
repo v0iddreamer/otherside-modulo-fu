@@ -37,6 +37,7 @@ const SYSTEM = `
   export class FUChatBuilder { constructor(a, i) { Object.assign(this, { a, i }); } withFlags(f) { this.f = f; return this; } withData(d) { this.d = d; return this; } withRolls() { return this; }
     async create() { this.d.postRenderActions.forEach((f) => f()); return say(this.a, this.i, this.f, this.d.sections.map((s) => s.content).join('')); } }
   export class InlineSourceInfo { static fromChatMessage() { return { resolveActor: () => game.actors[0] }; } static fromInstance() { return {}; } }
+  export const Effects = { getEffectData: async (id) => ({ name: id }), applyEffect: async (a, d) => window.done.push(a.name + ' ' + d.name) };
   export const InlineHelper = {};
   export class ExpressionContext { static fromSourceInfo() { return { withCheck() {} }; } }
   export const Expressions = { evaluateAsync: async (v) => eval(String(v).replace(/&step\\((.*?),.*?\\)/g, '$1').replace(/\\$dex/g, 8).replace(/\\$wlp/g, 10).replace(/floor/g, 'Math.floor').replace(/\\$cl/g, 12)) };
@@ -456,6 +457,104 @@ const SYSTEM = `
     assert.match((await rows(p)).join('\n'), /20 PM/);
     await p.locator('[data-res="feat"]').first().click(); await p.waitForTimeout(250);
     assert.ok((await done(p)).includes('Sorreio +20 mp'));
+  });
+
+  // ataques fora da vez, respostas a golpes e escolhas no acerto
+  const ARMS = () => {
+    window.arm = (a, id, name, category, type) => {
+      const i = { id, uuid: 'Item.' + id, name, type: 'weapon', actor: a, parent: a, img: '', effects: [], system: { fuid: id, category: { value: category }, type: { value: type } } };
+      a.items = Object.assign(Array.from(a.items ?? []).filter((x) => x.type !== 'weapon'), { get: (k) => a.items.find((x) => x.id === k) });
+      a.items.push(i); a.itemTypes.weapon = [i]; a.itemTypes.basic = []; a.system.equipped = { mainHand: id };
+      const find = window.fromUuidSync; window.fromUuidSync = (u) => (u === i.uuid ? i : find(u));
+      return i;
+    };
+    game.projectfu.CheckConfiguration = { initHrZero: () => () => {}, configure: () => ({ modifyDamage() {} }) };
+    game.projectfu.Checks.accuracyCheck = async (actor, item) => {
+      const check = { id: 'x' + Math.random(), type: 'accuracy', result: 12, actorUuid: actor.uuid, itemUuid: item.uuid, modifiers: [], primary: 'dex', secondary: 'mig', additionalData: { damage: { type: 'physical' } } };
+      const late = []; Hooks.callAll('projectfu.prepareCheck', check, actor, item, (fn) => late.push(fn)); late.forEach((fn) => fn());
+      const { recentTargets } = await import('/scripts/fu.mjs');
+      check.additionalData.targets = recentTargets(actor, item).map((t) => ({ uuid: t.uuid, name: t.name, result: 'hit' }));
+      window.done.push(`${actor.name} ataca ${check.additionalData.targets.map((t) => t.name)} com ${item.name} +${check.modifiers.reduce((n, m) => n + m.value, 0)}${check.additionalData.hrZero ? ' RA0' : ''} ${check.primary}+${check.secondary}`);
+      return (await import('/systems/projectfu/tudo.mjs')).say(actor, item, { projectfu: { Item: item.uuid, Check: check } }, '');
+    };
+    /** Golpe de `from` em `to`, com o resultado e a arma dados. */
+    window.blow = async (from, to, item, result, more = {}) => {
+      const sys = await import('/systems/projectfu/tudo.mjs');
+      const row = `<div class="targets"><span class="flexrow"><span class="target hit"><div>${to.name}</div><span class="endcap"><span class="hit">x</span></span></span><a data-action="applyDamage" data-id="${to.uuid}" data-fields="e30="><span class="fu-tag">Aplicar Dano</span></a></span></div>`;
+      const m = sys.say(from, item, { projectfu: { Item: item.uuid, Check: { id: 'k', type: 'accuracy', result, actorUuid: from.uuid, itemUuid: item.uuid, additionalData: { damage: { type: 'fire' }, targets: [{ uuid: to.uuid, name: to.name, result: more.verdict ?? 'hit' }] } } } }, more.verdict === 'miss' ? row.replace('target hit', 'target miss') : row);
+      m.content = row;
+    };
+    window.hurt = async (from, to, item) => (await import('/systems/projectfu/tudo.mjs')).say(to, item, { projectfu: { Damage: 5, Source: { actorUuid: from.uuid, itemUuid: item.uuid, name: item.name } } }, 'dano');
+  };
+  const react = async (p, label) => { await p.locator('[data-res="react"]', { hasText: new RegExp(label, 'i') }).first().click(); await p.waitForTimeout(350); };
+  const hit = (p, body) => p.evaluate(`(async () => { const a = game.actors[0], ally = game.actors[1], foe = mesa.cs.find((c) => c.id === 'cf0').actor; ${body} })()`).then(() => p.waitForTimeout(350));
+
+  await run('Comandante: Carga de Cavalaria dá o ataque ao aliado, com bônus e sem Resultado Alto', { skills: [['charging-cavalry', 3, 'Carga de Cavalaria'], ['crushing-chariot', 1, 'Carruagem Devastadora']], setup: ARMS }, async (p) => {
+    await hit(p, "arm(ally, 'lanca', 'Lança', 'spear', 'melee');");
+    await skill(p, 'Carga de Cavalaria');
+    await aim(p, 'h1');
+    assert.match(await p.locator('.osc-cl').first().innerText(), /\+3 no teste, dano sem o Resultado Alto/);
+    await shot(p, 'cavalaria');
+    await p.locator('input[name="alvo"]').first().check({ force: true });
+    await p.locator('button[data-action="ok"]').first().click(); await p.waitForTimeout(300);
+    assert.ok((await done(p)).some((x) => /^Sorreio ataca Guardião de Latão com Lança \+3 RA0/.test(x)), JSON.stringify(await done(p)));
+  });
+  await run('Aceleração: marca o aliado e pergunta no fim do turno dele', { setup: () => {} }, async (p) => {
+    await p.evaluate(ARMS);
+    await p.evaluate(spell('acceleration', 'Aceleração'));
+    await hit(p, "arm(ally, 'lanca', 'Lança', 'spear', 'melee'); ally.effects = []; ally.createEmbeddedDocuments = async (_, l) => l.forEach((e) => { e.uuid = 'Efeito.1'; e.update = async (c) => { e.flags['otherside-modulo-fu'].haste = Object.values(c)[0]; done.push('usos ' + Object.values(c)[0]); }; e.delete = async () => { ally.effects = []; done.push('acabou'); }; ally.effects.push(e); const f = window.fromUuidSync; window.fromUuidSync = (u) => (u === e.uuid ? e : f(u)); });");
+    await magic(p, 'Aceleração'); await aim(p, 'h1');
+    for (const want of ['usos 1', 'acabou']) {
+      await hit(p, "Hooks.callAll('projectfu.events.combat', { type: 'FU.EndOfTurn', actor: ally }, () => {});");
+      await p.locator('input[name="alvo"]').first().check({ force: true });
+      await go(p);
+      assert.ok((await done(p)).includes(want), JSON.stringify(await done(p)));
+    }
+  });
+  await run('Contra-ataque: só com resultado par, contra quem atacou', { skills: [['counterattack', 1, 'Contra-ataque']], setup: ARMS }, async (p) => {
+    await hit(p, "arm(a, 'faca', 'Faca', 'dagger', 'melee'); window.claw = arm(foe, 'garra', 'Garra', 'brawling', 'melee'); await blow(foe, a, claw, 11, { verdict: 'miss' });");
+    assert.equal(await p.locator('[data-res="react"]').count(), 0);
+    await hit(p, "await blow(foe, a, claw, 12, { verdict: 'miss' });");
+    await shot(p, 'contra-ataque');
+    await react(p, 'contra-ataque'); await go(p);
+    assert.ok((await done(p)).some((x) => /^Cain ataca Guardião de Latão com Faca \+0 RA0/.test(x)), JSON.stringify(await done(p)));
+  });
+  await run('Fogo Cruzado: paga 5 mais o resultado e o golpe erra', { skills: [['crossfire', 1, 'Fogo Cruzado'], ['bullet-break', 1, 'Tiroteio']], setup: ARMS }, async (p) => {
+    await hit(p, "arm(a, 'pistola', 'Pistola', 'firearm', 'ranged'); await blow(foe, ally, arm(foe, 'arco', 'Arco', 'bow', 'ranged'), 12);");
+    await react(p, 'fogo cruzado · 17 PM'); await shot(p, 'fogo-cruzado');
+    assert.equal(await p.evaluate(() => game.messages[0].flags.projectfu.Check.additionalData.targets[0].result), 'miss');
+    await go(p);
+    assert.ok((await done(p)).some((x) => /com Pistola .*RA0/.test(x)), JSON.stringify(await done(p)));
+  });
+  await run('Quebra-Ossos: troca o dano por uma condição', { skills: [['bone-crusher', 2, 'Quebra-Ossos']], setup: ARMS }, async (p) => {
+    await hit(p, "game.projectfu.Checks.modifyCheck = async (id, fn) => { const c = game.messages.at(-1).flags.projectfu.Check; await fn(c); done.push('dano ' + (c.additionalData.damage ? 'sim' : 'não')); }; await blow(a, foe, arm(a, 'maca', 'Maça', 'heavy', 'melee'), 14);");
+    await react(p, 'quebra-ossos'); await mark(p, 'o', 'dazed'); await shot(p, 'quebra-ossos'); await go(p);
+    assert.ok((await done(p)).includes('dano não'));
+    await p.locator('[data-res="feat"]').first().click(); await p.waitForTimeout(250);
+    assert.ok((await done(p)).includes('Guardião de Latão dazed'));
+  });
+  await run('Imbatível: uma vez por cena, 0 PV vira 1', { skills: [['unbreakable', 1, 'Imbatível'], ['ecdysis', 1, 'Ecdise']], setup: ARMS }, async (p) => {
+    await hit(p, "game.combat.id ??= 'b'; window.claw = arm(foe, 'garra', 'Garra', 'brawling', 'melee'); await blow(foe, a, claw, 13); a.system.resources.hp.value = 0; await hurt(foe, a, claw);");
+    await shot(p, 'imbativel');
+    await react(p, 'imbatível');
+    assert.equal(await p.evaluate(() => game.actors[0].system.resources.hp.value), 1);
+    await hit(p, "await blow(foe, a, claw, 13); a.system.resources.hp.value = 0; await hurt(foe, a, claw);");
+    assert.equal(await p.locator('[data-res="react"]', { hasText: /imbatível/i }).count(), 0);
+  });
+  await run('Dançarino: Espetáculo faz as danças em ordem, sem PM', { skills: [['showstopper', 1, 'Espetáculo']], features: { dance: [['lion-dance', 'Dança do Leão', { description: '<p>Você recebe: @GAIN[5 hp]</p>', duration: 'instant' }], ['peacock-dance', 'Dança do Pavão', { description: '<p>O alvo sofre: @EFFECT[shaken]</p>', duration: 'instant' }]] }, setup: () => { game.actors[0].system.resources.fp = { value: 2 }; } }, async (p) => {
+    await skill(p, 'Espetáculo');
+    await mark(p, 'd1', 'peacock-dance'); await shot(p, 'espetaculo'); await go(p);
+    await p.locator('input[name="a"]').first().check({ force: true }); await go(p);
+    await p.waitForTimeout(300);
+    const said = await p.evaluate(() => window.said.join('\n'));
+    assert.match(said, /Gastar 1 PF/); assert.match(said, /GAIN\[5 hp\][\s\S]*EFFECT\[shaken\]/); assert.doesNotMatch(said, /PM/);
+  });
+  await run('Matemágica: todos com aquele dado, pelo dobro', { skills: [['mathemagic', 1, 'Matemágica']] }, async (p) => {
+    await p.evaluate(spell('raio', 'Raio').replace("rule: 'multiple', max: 5", "rule: 'single'"));
+    await magic(p, 'Raio'); await mark(p, 'modo', 'conta'); await mark(p, 'attr', 'wlp'); await mark(p, 'dado', '10');
+    await shot(p, 'matematica'); await go(p);
+    assert.match((await done(p)).join('\n'), /Raio: .*Cain/);
+    assert.match((await rows(p)).join('\n'), /Matemágica.*10 PM/i);
   });
 
   await lab.close();

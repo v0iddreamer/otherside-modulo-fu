@@ -1,6 +1,7 @@
 /** Poderes comuns em que a regra manda escolher antes de mirar: Tempo Roubado, Cometa e Vulcão. */
-import { alliesOf, ask, foesOf, have, levelOf, partyOf, post } from './base.mjs';
-import { esc } from '../../util.mjs';
+import { ATTR, alliesOf, ask, feature, foesOf, has, have, levelOf, partyOf, post, withFeature } from './base.mjs';
+import { costOf, targetRule } from '../../fu.mjs';
+import { esc, num } from '../../util.mjs';
 
 const everyone = (actor) => [...foesOf(actor), ...partyOf(actor)];
 const slow = (a) => !!a.statuses?.has?.('slow');
@@ -53,11 +54,38 @@ const oneOrAll = (actor, item, run) => async () => {
   return got.modo === 'todos' ? { target: { rule: 'none', max: 0 }, fixed: foes, run } : { target: { rule: 'single', max: 1 }, offensive: true, run };
 };
 
+/** Matemágica: o feitiço de uma criatura pega todas as que têm aquele dado naquele atributo, pelo dobro do custo. */
+const mathemagic = (actor, item, run, skill) => async () => {
+  const all = everyone(actor);
+  const price = num(costOf(item)?.amount);
+  const fits = (v) => all.filter((a) => num(a.system?.attributes?.[v.attr]?.current) === Number(v.dado));
+  const poor = have(actor, 'mp') < price * 2;
+  const got = await ask({
+    title: item.name, width: 600,
+    fields: [
+      { name: 'modo', label: 'Alvos', value: 'um', options: [['um', 'Uma criatura'], ['conta', `${skill.name}: todas com o mesmo dado (${price * 2} PM)`, poor]] },
+      { name: 'attr', label: 'Atributo', value: 'dex', options: Object.entries(ATTR) }, { name: 'dado', label: 'Dado', value: '8', options: [6, 8, 10, 12].map((n) => [n, `d${n}`]) },
+    ],
+    preview: (v) => {
+      if (v.modo === 'um') return { html: '<p>O alvo vem na próxima tela.</p>', ok: true };
+      const list = fits(v);
+      return { html: `<p><b>${price * 2} PM</b>. ${list.length ? `Atinge ${list.map((a) => esc(a.name)).join(', ')}, aliados inclusive.` : 'Ninguém em cena tem esse dado.'}</p>`, ok: list.length > 0 };
+    },
+  });
+  if (!got) return null;
+  if (got.modo === 'um') return { run };
+  const targets = fits(got);
+  const costs = [{ name: skill.name, resource: 'mp', amount: price, note: 'O custo do feitiço dobra.' }];
+  return { target: { rule: 'none', max: 0 }, fixed: targets, cost: `${price * 2} PM`, run: () => withFeature(item, feature(actor, targets, { bare: true, costs }), () => run(targets)) };
+};
+
 /** A escolha de antes da mira deste item, ou nada. */
 export function choiceOf(actor, item, run) {
   const fuid = item.system?.fuid;
   const is = (code, names) => fuid === code || new RegExp(`^(${names})$`, 'i').test(String(item.name).trim());
   if (item.type === 'skill' && is('stolen-time', 'tempo roubado|stolen time')) return stolenTime(actor, item);
   if (item.type === 'spell' && (is('comet', 'cometa|comet') || is('volcano', 'vulcão|volcano'))) return oneOrAll(actor, item, run);
+  const math = item.type === 'spell' && targetRule(item).rule === 'single' && num(costOf(item)?.amount) > 0 && has(actor, 'mathemagic', 'matemágica|mathemagic');
+  if (math) return mathemagic(actor, item, run, math);
   return null;
 }

@@ -13,7 +13,8 @@ import { amountOf, anchors, applyText, kindOf, linkKey, owner } from '../combat/
 import { COND, DMG, RES } from './base.mjs';
 
 const own = (msg) => msg?.flags?.[MODULE_ID] ?? {};
-export const featureOf = (msg) => own(msg).feature ?? null;
+/** bare: só leva um custo a mais; os efeitos seguem pelo caminho comum. */
+export const featureOf = (msg) => { const f = own(msg).feature; return f && !f.bare ? f : null; };
 const actorAt = (uuid) => { const d = uuid ? fromUuidSync(uuid) : null; return d?.actor ?? d; };
 const words = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
 

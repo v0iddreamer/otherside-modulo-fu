@@ -21,9 +21,16 @@ const MARK = 'othersideInitiative';
 const SUPPORT = 10;
 
 /* ------------------------------------------------------------------ regra */
+/** Tecnosfera Rápida encaixada no que está equipado: +2, se o ProjectFU ainda não somou no bônus da ficha. */
+function quick(actor, init) {
+  const worn = new Set(['mainHand', 'offHand', 'armor', 'phantom'].map((s) => actor?.system?.equipped?.[s]).filter(Boolean));
+  const on = Array.from(actor?.items ?? []).some((i) => worn.has(i.id) && Array.from(i.items ?? []).some((s) => s.system?.fuid === 'quick-hoplosphere' || /^(hoplosfera|tecnosfera)?\s*r[áa]pida$|^quick hoplosphere$/i.test(String(s.name).trim())));
+  return on && num(init?.bonus) - num(actor._source?.system?.derived?.init?.bonus) < 2 ? 2 : 0;
+}
+
 export function initOf(actor) {
   const init = actor?.system?.derived?.init;
-  const base = num(init?.value);
+  const base = num(init?.value) + quick(actor, init);
   // Câmera Lenta soma antes de o ProjectFU calcular a Iniciativa, e a conta dele apaga a soma: sobra o cálculo (get) puro
   if (!skillNamed(actor, 'bullet-time', /^(bullet time|c[âa]mera lenta)$/i) || !Object.getOwnPropertyDescriptor(init, 'value')?.get) return base;
   const nl = (fuid, name) => num(skillNamed(actor, fuid, name)?.system?.level?.value);

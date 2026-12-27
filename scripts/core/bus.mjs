@@ -14,6 +14,8 @@
  *   opp / opp-no gastar uma oportunidade / recusa que devolve a escolha (features/combat/opportunity.mjs)
  *   feat         aplicar o efeito de uma característica de classe (features/classes/rows.mjs)
  *   react        dom ou outra resposta a um golpe (features/classes/reactions.mjs)
+ *   extra        ação livre fora do turno, na tela de quem joga com o personagem (features/classes/extra.mjs)
+ *   haste        marcar quem recebeu Aceleração (features/classes/extra.mjs)
  *   ilreq        pedido de jogador no Interlúdio (features/interlude)
  *   inilead      um jogador se oferece para liderar a Iniciativa (features/combat/initiative.mjs)
  *   cvreage      reação de um herói ou NPC na cena de conversa (features/conversa)

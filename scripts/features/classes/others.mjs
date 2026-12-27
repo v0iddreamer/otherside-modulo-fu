@@ -3,8 +3,10 @@ import { COND, alliesOf, ask, clockOf, curesIn, dataOf, dropLines, feature, feat
 import { esc, num } from '../../util.mjs';
 import { costOf, useItem } from '../../fu.mjs';
 import { strike } from './free.mjs';
+import { afterDismiss, afterPlant, noteSummon } from './command.mjs';
 import { isActiveGM } from '../../core/bus.mjs';
 import { fail } from '../../core/log.mjs';
+import { afflict } from '../forge/powers.mjs';
 
 const ONE = { rule: 'single', max: 1 };
 const SELF = { rule: 'self', max: 0 };
@@ -26,9 +28,60 @@ const DANCES = {
   'lion-dance': { target: SELF, cure: [{ statuses: Object.keys(COND), one: true }] },
 };
 
+/**
+ * Espetáculo: no começo do turno, 1 PF por até três danças diferentes, na ordem escolhida e sem PM. Depois, nenhuma
+ * dança até o fim do próximo turno (o efeito do sistema marca esse prazo).
+ */
+function showstopper(actor, dances) {
+  const skill = has(actor, 'showstopper', 'espetáculo|showstopper');
+  if (!skill || !game.combat?.started) return [];
+  const armor = actor.items.get?.(actor.system?.equipped?.armor)?.system?.isMartial;
+  const why = (armor?.value ?? armor) === true ? 'Não vale com armadura marcial' : have(actor, 'fp') < 1 ? 'Falta 1 Ponto de Fabula' : '';
+  const nth = ['Primeira', 'Segunda', 'Terceira'].slice(0, dances.length);
+  return [{
+    key: skill.id, item: skill, name: skill.name, cost: '1 PF', dim: !!why, summary: why || 'No começo do turno: até três danças de graça', desc: plain(skill.system.description),
+    ask: async () => {
+      if (why) return void ui.notifications.warn(`${skill.name}: ${why.toLowerCase()}.`);
+      const got = await ask({
+        title: skill.name, ok: 'Dançar', width: 620, text: 'Danças diferentes, nesta ordem, sem gastar PM.',
+        fields: nth.map((label, i) => ({ name: `d${i}`, label, value: dances[i].id, options: [...(i ? [['', 'Nenhuma']] : []), ...dances.map((d) => [d.id, d.name])] })),
+        preview: (v) => { const ids = nth.map((_, i) => v[`d${i}`]).filter(Boolean); const twin = new Set(ids).size < ids.length; return { html: twin ? '<p><b>Não repita a mesma dança.</b></p>' : `<p><b>1 PF</b>, ${ids.length} ${ids.length > 1 ? 'danças' : 'dança'}. Depois, sem dançar até o fim do seu próximo turno.</p>`, ok: !twin }; },
+      });
+      if (!got) return null;
+      const steps = [];
+      for (const dance of nth.map((_, i) => dances.find((d) => d.id === got[`d${i}`])).filter(Boolean)) {
+        const rule = ruleFor(dance);
+        let targets = [actor];
+        if (rule.target !== SELF) {
+          const units = rule.offensive ? foesOf(actor) : [...alliesOf(actor), ...foesOf(actor)];
+          if (!units.length) continue;
+          const aim = await ask({ title: dance.name, ok: 'Continuar', text: rule.needs ? `Na hora da dança, o alvo precisa estar ${COND[rule.needs]}.` : '', fields: [{ name: 'a', label: 'Alvo', multi: rule.target.max || 99, value: units.length === 1 ? [units[0].uuid] : [], options: units.map((a) => [a.uuid, a.name]) }], preview: (v) => ({ html: '', ok: v.a.length > 0 }) });
+          if (!aim) return null;
+          targets = units.filter((a) => aim.a.includes(a.uuid));
+        }
+        steps.push({ dance, rule, targets });
+      }
+      if (!steps.length) return null;
+      const run = async () => {
+        await afflict(actor, ['pfu-showstopper'], actor, skill);
+        await post({ actor, item: skill, targets: [actor], skill: true, cost: { resource: 'fp', amount: 1 }, text: `<p>${esc(actor.name)} dança: ${steps.map((s) => esc(s.dance.name)).join(', ')}.</p>` });
+        for (const { dance, rule, targets } of steps) await post({ actor, item: dance, targets: rule.withSelf ? [actor, ...targets] : targets, trait: 'dance', text: raw(dataOf(dance).description), data: danceData(dance, rule) });
+      };
+      return { target: { rule: 'none', max: 0 }, fixed: [actor], run };
+    },
+  }];
+}
+/** A regra de alvo de uma dança: a da tabela ou o que o texto dela diz. */
+const ruleFor = (dance) => DANCES[dance.system?.fuid] ?? { target: /@/.test(raw(dataOf(dance).description)) && !/(you|você)\s+(gain|recover|recebe|ganha|recupera)/i.test(plain(dataOf(dance).description)) ? ANY : SELF };
+/** A Hidra só recupera quando a pessoa sofre dano (reactions.mjs). */
+const danceData = (dance, rule) => ({ ...(dance.system?.fuid === 'hydra-dance' ? { drop: ['gain'] } : {}), ...(rule.cure ? { cure: rule.cure } : {}) });
+/** Depois do Espetáculo ninguém dança até o fim do próximo turno. */
+const resting = (actor) => Array.from(actor.effects ?? []).some((e) => !e.disabled && e.system?.fuid === 'pfu-showstopper');
+
 function dancer(actor) {
   const dances = featuresOf(actor, 'dance');
   if (!dances.length) return [];
+  if (resting(actor)) return [{ key: dances[0].id, item: dances[0], name: 'Dançar', cost: '', dim: true, summary: 'Depois do Espetáculo, sem dançar até o fim do seu próximo turno', run: () => ui.notifications.warn('Depois do Espetáculo, sem dançar até o fim do seu próximo turno.') }];
   const last = actor.getFlag?.('projectfu', 'PreviousDance') ?? actor.flags?.projectfu?.PreviousDance ?? null;
   const priceOf = (d) => (last && last !== d.system?.fuid ? 5 : 10);
   const cheap = Math.min(...dances.map(priceOf));
@@ -44,22 +97,21 @@ function dancer(actor) {
       });
       const dance = dances.find((i) => i.id === got?.d);
       if (!dance) return null;
-      const rule = DANCES[dance.system?.fuid] ?? { target: /@/.test(raw(dataOf(dance).description)) && !/(you|você)\s+(gain|recover|recebe|ganha|recupera)/i.test(plain(dataOf(dance).description)) ? ANY : SELF };
+      const rule = ruleFor(dance);
       const pair = got.par ? fromUuidSync(got.par) : null;
       return {
         name: dance.name, cost: `${priceOf(dance)} PM`, summary: about(actor, dance), target: rule.target, offensive: !!rule.offensive,
         run: async (targets) => {
           const bad = rule.needs && targets.find((a) => !a.statuses?.has?.(rule.needs));
           if (bad) return void ui.notifications.warn(`${dance.name}: ${bad.name} precisa estar ${COND[rule.needs]}.`);
-          const later = dance.system?.fuid === 'hydra-dance' ? { drop: ['gain'] } : {}; // só recupera quando sofrer dano (reactions.mjs)
           await cast(actor, dance, rule.withSelf ? [actor, ...targets.filter((a) => a !== actor)] : targets, {
-            ...later, ...(rule.cure ? { cure: rule.cure } : {}),
+            ...danceData(dance, rule),
             ...(pair ? { self: [actor.uuid, pair.uuid], costs: [{ name: lead.name, resource: 'mp', amount: 10 }] } : {}),
           }, () => dance.roll());
         },
       };
     },
-  }];
+  }, ...showstopper(actor, dances)];
 }
 
 /* ------------------------------------------------------------------ Simbolista */
@@ -133,6 +185,7 @@ function floralist(actor) {
     await withFeature(seed, feature(actor, [actor], cost ? { costs: [{ name: skill?.name ?? 'Plantar', resource: 'mp', amount: cost }] } : {}), () => actor.system.floralist.togglePlantedMagiseed(seed));
     const text = seedText(seed, num(clockOf(actor, 'garden')?.current));
     if (text && !/end of your turn|fim do seu turno/i.test(plain(text))) await useSeed(actor, seed);
+    if (cost) await afterPlant(actor); // o Enxerto não paga e não conta
   };
   const pickSeed = (title, cost, skip) => async () => {
     const list = seeds.filter((s) => s !== skip);
@@ -391,19 +444,21 @@ function arcanist(actor) {
           // na fusão só vale o que o arcanista recebe na hora; o resto é usado depois
           const text = dropLines(dataOf(item).merge, /^(you spend|voc[êe] (?:gasta|paga)|targets? |enem|cada alvo|alvo)/i);
           await post({ actor, item: skill ?? item, flavor: item, targets: [actor], cost, trait: 'arcanum-summon', text });
+          noteSummon(actor);
         };
         return { name: item.name, target: { rule: 'none', max: 0 }, fixed: [actor], run };
       },
     }];
   }
-  const use = (text, trait, before) => async (targets) => {
+  const use = (text, trait, before, after) => async (targets) => {
     await before?.();
     await post({ actor, item: skill ?? now, flavor: now, targets, trait, text });
+    await after?.();
   };
   const links = (t) => /@(DMG|GAIN|LOSS|EFFECT|TYPE)\[/.test(raw(t));
   const out = [{
     key: now.id, item: now, skill, name: `Dispensar ${now.name}`, cost: '', summary: 'Encerra a fusão e solta o efeito final', desc: about(actor, now, dataOf(now).dismiss),
-    target: links(dataOf(now).dismiss) ? ANY : { rule: 'none', max: 0 }, offensive: /@DMG/.test(raw(dataOf(now).dismiss)), run: use(dataOf(now).dismiss, 'arcanum-dismiss', () => actor.update({ 'system.equipped.arcanum': null })),
+    target: links(dataOf(now).dismiss) ? ANY : { rule: 'none', max: 0 }, offensive: /@DMG/.test(raw(dataOf(now).dismiss)), run: use(dataOf(now).dismiss, 'arcanum-dismiss', () => actor.update({ 'system.equipped.arcanum': null }), () => afterDismiss(actor)),
   }];
   if (dataOf(now).enablePulse && plain(dataOf(now).pulse)) out.push({ key: `${now.id}:pulso`, item: now, name: `Pulso de ${now.name}`, cost: '', summary: 'Sem encerrar a fusão', desc: about(actor, now, dataOf(now).pulse), target: ANY, offensive: /@DMG/.test(raw(dataOf(now).pulse)), run: use(dataOf(now).pulse, 'arcanum-pulse') });
   if (/@(DMG|GAIN)\[/.test(raw(dataOf(now).merge))) out.push({ key: `${now.id}:poder`, item: now, name: `Poder de ${now.name}`, cost: '', summary: 'O que a fusão deixa usar', desc: about(actor, now, dataOf(now).merge), target: ANY, run: use(dropLines(dataOf(now).merge, /^(you gain|voc[êe] (?:recebe|ganha))\s*:/i)) });

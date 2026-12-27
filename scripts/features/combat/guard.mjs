@@ -3,6 +3,7 @@
  * Resistir (Withstand, LB 201) para quem não cobre ninguém e Guarda-costas (Bodyguard, LB 203) para quem cobre.
  */
 import { afterCover } from '../classes/reactions.mjs';
+import { afterAlone } from '../classes/command.mjs';
 import { MODULE_ID, num, warn } from '../../util.mjs';
 import { Bus, isActiveGM } from '../../core/bus.mjs';
 import { members, activeCombatant, outOfFight } from '../../state/combat.mjs';
@@ -69,8 +70,8 @@ export function useGuard(combat, c, key) {
   return guardOnce(combat, c, async (actor, kind) => {
     await basicAction(actor, kind);
     if (!hasGuard(actor)) return;
-    if (DICE[key]) return resist(actor, key);
-    if (key === 'solo') return;
+    if (DICE[key]) await resist(actor, key);
+    if (DICE[key] || key === 'solo') return afterAlone(actor);
     // a ficha do aliado é de outro jogador: quem grava é o mestre
     const ally = combat.combatants.get(key);
     if (game.user.isGM) await cover(combat, c, ally);

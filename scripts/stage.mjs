@@ -5,6 +5,8 @@ import { isGamble, bet, fixedTargets, cast } from './features/combat/gamble.mjs'
 import { classAttacks, classEntries } from './features/classes/index.mjs';
 import { afterCast } from './features/classes/free.mjs';
 import { choiceOf } from './features/classes/choices.mjs';
+import { specialOf } from './features/classes/command.mjs';
+import { afterHaste } from './features/classes/extra.mjs';
 import { useGuard } from './features/combat/guard.mjs';
 import { candidates, drawPool, drawTargets, resolveSelection } from './features/combat/targets.mjs';
 import { choosePower, permitted, unseen } from './features/forge/powers.mjs';
@@ -667,7 +669,9 @@ export class Stage {
       run: async (targets) => {
         await FU.useItem(actor, it, targets);
         afterCast(actor, it, targets);
+        afterHaste(actor, it, targets);
       },
+      ...(cat === 'skills' ? specialOf(actor, it) : null),
     });
     if (cat === 'attack') {
       const list = FU.attacksOf(actor).map(item);
