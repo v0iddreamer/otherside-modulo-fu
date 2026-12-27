@@ -645,6 +645,19 @@ const SYSTEM = `
     assert.match(await p.evaluate(() => window.said.join()), /EFFECT\[slow\][\s\S]*Gastar 20 PM|Gastar 20 PM[\s\S]*EFFECT\[slow\]/);
   });
 
+  await run('Varredura Rápida: com mais de três criaturas, as fichas viram páginas', {}, async (p) => {
+    await p.evaluate(async () => {
+      const { initScan } = await import('/scripts/scan.mjs'); initScan();
+      const foes = mesa.cs.filter((c) => c.id.startsWith('cf')).map((c) => c.actor);
+      Hooks.callAll('projectfu.events.study', { actor: game.actors[0], result: 16, targets: [...foes, foes[0]].map((actor) => ({ actor })) });
+    });
+    await p.waitForTimeout(500); await shot(p, 'varredura-paginas');
+    const cards = () => p.locator('.osc-scan-card').count();
+    assert.equal(await cards(), 3);
+    await p.click('.osc-scan-next');
+    assert.equal(await cards(), 1);
+  });
+
   await lab.close();
   process.exit(failed ? 1 : 0);
 })();
