@@ -95,7 +95,7 @@ const point = (kind, value) => `<svg class="lq-${kind}" viewBox="0 0 24 24" fill
 export const points = (ip, fp) => `<div class="lq-ro lq-x">${ip === null ? '' : point('pi', ip)}${point('pf', fp)}</div>`;
 
 /** Condições de um herói: até `named` com o nome por extenso; mais que isso, só os ícones, para caberem todas. */
-const GOOD = /^(guard|cover|flying|aura|barrier|regen|reflect|focus|haste|swiftness)$|-up$/;
+const GOOD = /^(guard|cover|osc-vantagem|flying|aura|barrier|regen|reflect|focus|haste|swiftness)$|-up$/;
 export const conditions = (list, named = 1, ring = statusRing()) => list.map(({ id, label, img }) => {
   const short = label.slice(0, 3);
   const long = list.length <= named;

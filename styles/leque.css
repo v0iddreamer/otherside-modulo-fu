@@ -919,3 +919,10 @@ body.osc-leque-aberto :is(#chat-notifications, .chat-notifications) { translate:
 .lq-pinceladas .lq-ln.lq-tc:before { right: -52px; }
 /* tira alta (diário, moradores): borda de tamanho fixo e miolo liso, para a textura não passar pelo texto */
 :root:not([data-lq-tx="aquarela"]) .lq-pinceladas:not([data-lq-tx="aquarela"]) .lq-ln:not(.lq-tc):before { mask: linear-gradient(#000, #000) 20px 50% / calc(100% - 104px) calc(100% - 28px) no-repeat; -webkit-mask-box-image: var(--lq-m-linha) 30 160 30 40 fill / 18px 90px 18px 24px stretch; }
+
+/* oportunidade do crítico e da falha crítica */
+#osc-root[data-layout="leque"] .osc-op .osc-ap-name { color: var(--lq-acento); }
+#osc-root[data-layout="leque"] .osc-ap-pick .osc-op-text { color: var(--lq-txt); font-size: 25px; }
+#osc-root[data-layout="leque"] .osc-op-ask { display: grid; gap: 6px; color: var(--lq-txt2); font-size: 23px; }
+#osc-root[data-layout="leque"] .osc-op-ask input { box-sizing: border-box; width: 100%; height: auto; min-height: 46px; padding: 5px 12px; border: 3px solid var(--lq-txt2); border-radius: var(--lq-raio); background: var(--lq-sup2); color: var(--lq-txt); font: 400 26px/1.1 var(--lq-fx); }
+#osc-root[data-layout="leque"] .osc-op-done { align-items: center; }

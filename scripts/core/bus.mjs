@@ -11,6 +11,7 @@
  *   xvote xcount xclear xevent xtravel xclose xpan   Modo Exploração (explore.mjs)
  *   protect      tomar o lugar do alvo de um golpe (features/combat/protect.mjs)
  *   cover        dar cobertura a um aliado ao usar Guarda (features/combat/guard.mjs)
+ *   opp / opp-no gastar uma oportunidade / recusa que devolve a escolha (features/combat/opportunity.mjs)
  *   ilreq        pedido de jogador no Interlúdio (features/interlude)
  *   cvreage      reação de um herói ou NPC na cena de conversa (features/conversa)
  *   ilscroll     o mestre rolou a lista do descanso: a live acompanha (features/leque/hud.mjs)

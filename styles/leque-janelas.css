@@ -118,3 +118,4 @@
 
 /* enquanto o encontro é preparado, só o painel dele: o menu do mestre volta com o combate liberado */
 body.osc-preparando #osc-root[data-layout="leque"] #lq-st { display: none !important; }
+#osc-root[data-layout="leque"] .osc-ap:has(.osc-op + .osc-ap-pick) { max-height: 860px; }
