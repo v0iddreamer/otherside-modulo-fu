@@ -1266,7 +1266,7 @@ export class Stage {
     if (!hero) return;
     const x = this.#entries(hero.actor, this.openCat).find((y) => y.key === key);
     if (!x) return;
-    if (x.dim) ui.notifications.warn('Recurso insuficiente (o FU ainda vai confirmar).');
+    if (x.dim) ui.notifications.warn(x.why || 'Recurso insuficiente (o FU ainda vai confirmar).');
     if (this.#aims(x)) return this.#beginUse(combat, hero, x);
     return this.#inspect(hero, this.openCat, x);
   }
@@ -1304,11 +1304,23 @@ export class Stage {
     this.refresh();
   }
 
+  static #asking = false;
+  /** Uma janela de escolha por vez: o segundo clique no mesmo botão não abre outra. */
+  static async #askOnce(open) {
+    if (this.#asking) return null;
+    this.#asking = true;
+    try {
+      return await open();
+    } finally {
+      this.#asking = false;
+    }
+  }
+
   /** Característica com escolhas (verso, receita, dança): pergunta antes, e a resposta diz o que mirar. */
   static async #choose(combat, who, x, gm) {
     const turn = FU.turnKey(combat);
     if (!canAct(combat, who, turn)) return;
-    const choice = await x.ask();
+    const choice = await this.#askOnce(x.ask);
     if (!choice || !canAct(combat, who, turn)) return this.refresh();
     return this.#beginUse(combat, who, { ...x, ask: null, ...choice }, { gm });
   }
@@ -1317,7 +1329,7 @@ export class Stage {
   static async #gamble(combat, who, x, gm) {
     const item = x.gamble;
     const turn = FU.turnKey(combat);
-    const plan = await bet(combat, who.actor, item);
+    const plan = await this.#askOnce(() => bet(combat, who.actor, item));
     if (!plan || !canAct(combat, who, turn)) return this.refresh();
     const entry = {
       ...x, gamble: null, target: plan.target, offensive: plan.kind === 'damage', cost: `${plan.faces.length * 10} PM`,

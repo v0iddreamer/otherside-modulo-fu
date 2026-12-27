@@ -114,6 +114,28 @@ test('fim do conflito limpa os efeitos por turno, menos de quem luta em outro co
   assert.equal(bia.effects.size, 1);
 });
 
+test('fim do conflito tira também os efeitos de cena; condição que dura até descansar e modelo de item ficam (LB 77)', async () => {
+  const m = mesa();
+  const ana = m.actor('ana');
+  initDurations();
+  m.effect(ana, 'barrier', { event: 'endOfScene' });
+  m.effect(ana, 'slow', { event: 'rest' });
+  const modelo = m.effect(ana, 'modelo', { event: 'endOfScene' }, { parent: { effects: new Map() } });
+  m.hooks.deleteCombat[0](m.combat);
+  await new Promise((r) => setTimeout(r));
+  assert.deepEqual([...ana.effects.values()].map((e) => e.name), ['slow']);
+  assert.equal(modelo.deleted, 0);
+});
+
+test('apagar um combate que não começou não mexe nos efeitos de cena', async () => {
+  const m = mesa();
+  const ana = m.actor('ana');
+  m.combat.started = false;
+  m.effect(ana, 'barrier', { event: 'endOfScene' });
+  await removeAll(m.combat);
+  assert.equal(ana.effects.size, 1);
+});
+
 test('cobertura sem origem ganha quem está no turno; a origem já escrita não muda', () => {
   const m = mesa();
   const [ana, bia] = [m.actor('ana'), m.actor('bia')];

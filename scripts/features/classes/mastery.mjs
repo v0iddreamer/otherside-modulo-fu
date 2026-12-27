@@ -10,7 +10,7 @@ import { members, turnKey } from '../../state/combat.mjs';
 import { costOf, spellsOf, targetRule, useItem } from '../../fu.mjs';
 import { isGamble } from '../combat/gamble.mjs';
 import { checkOf, landed } from '../combat/hits.mjs';
-import { ask, foesOf, has, have, isFeature, load, partyOf, plain, post } from './base.mjs';
+import { ask, foesOf, has, have, isFeature, load, partyOf, post } from './base.mjs';
 import { act, afterHaste, arcaneArmed, categoryOf, rangeOf, tell, withRoll } from './extra.mjs';
 import { afterCast } from './free.mjs';
 

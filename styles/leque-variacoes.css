@@ -211,7 +211,11 @@
 [data-lq-var="veu"][data-leque-style="olhar"] .cv-forma i:nth-child(1) { display: none; }
 [data-lq-var="veu"][data-leque-style="olhar"] .cv-caixa .cv-forma i:nth-child(2) { inset: -44px -90px -30px -70px; clip-path: none; background: var(--v-fita) 0 100%/1300px 70px repeat-x, linear-gradient(180deg, color-mix(in srgb, var(--lq-b) 36%, var(--lq-k)), var(--lq-k)); -webkit-mask-box-image: url("leque/nevoa-folha.webp") 70 fill / 70px stretch; }
 [data-lq-var="veu"][data-leque-style="olhar"] :is(.cv-tit b, .cv-lugar b, .cv-q b) { font-weight: 700; }
-[data-lq-var="veu"][data-leque-style="olhar"] :is(.cv-tit b, .cv-lugar b) { transform: none; clip-path: none; -webkit-mask: var(--v-tira); mask: var(--v-tira); padding-inline: 70px; }
+[data-lq-var="veu"][data-leque-style="olhar"] :is(.cv-tit b, .cv-lugar b) { position: relative; isolation: isolate; transform: none; clip-path: none; background: none; padding-inline: 70px; }
+[data-lq-var="veu"][data-leque-style="olhar"] .cv-tit b { --v-placa: var(--lq-p); }
+[data-lq-var="veu"][data-leque-style="olhar"] .cv-lugar b { --v-placa: var(--lq-fio, #fff); }
+/* só a faixa se desfaz na ponta: o nome fica inteiro, por mais comprido que seja */
+[data-lq-var="veu"][data-leque-style="olhar"] :is(.cv-tit b, .cv-lugar b)::before { content: ''; position: absolute; inset: 0 -7%; z-index: -1; background: var(--v-placa); -webkit-mask: var(--v-tira); mask: var(--v-tira); }
 [data-lq-var="veu"][data-leque-style="olhar"] .cv-q b { transform: translateX(-50%); }
 [data-lq-var="veu"][data-leque-style="olhar"] :is(.cv-sq::before, .cv-rosto) { clip-path: none; }
 

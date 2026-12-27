@@ -1,5 +1,5 @@
 /** As outras classes com características próprias: Dançarino, Simbolista, Florista, Invocador, Inventor, Piloto, Arcanista e Mutante. */
-import { COND, alliesOf, ask, clockOf, curesIn, dataOf, dropLines, feature, featuresOf, foesOf, has, have, levelOf, partyOf, plain, post, raw, said, step, windows, withFeature } from './base.mjs';
+import { COND, alliesOf, ask, clockOf, curesIn, dataOf, dropLines, feature, featuresOf, foesOf, has, have, levelOf, markUsed, partyOf, plain, post, raw, said, step, usedNow, windows, withFeature } from './base.mjs';
 import { esc, num } from '../../util.mjs';
 import { costOf, useItem } from '../../fu.mjs';
 import { turnKey } from '../../state/combat.mjs';
@@ -38,7 +38,7 @@ function showstopper(actor, dances) {
   const skill = has(actor, 'showstopper', 'espetáculo|showstopper');
   if (!skill || !game.combat?.started) return [];
   const armor = actor.items.get?.(actor.system?.equipped?.armor)?.system?.isMartial;
-  const why = (armor?.value ?? armor) === true ? 'Não vale com armadura marcial' : have(actor, 'fp') < 1 ? 'Falta 1 Ponto de Fabula' : '';
+  const why = (armor?.value ?? armor) === true ? 'Não vale com armadura marcial' : usedNow(actor, 'dance') ? 'Você já dançou neste turno' : have(actor, 'fp') < 1 ? 'Falta 1 Ponto de Fabula' : '';
   const nth = ['Primeira', 'Segunda', 'Terceira'].slice(0, dances.length);
   return [{
     key: skill.id, item: skill, name: skill.name, cost: '1 PF', dim: !!why, summary: why || 'No começo do turno: até três danças de graça', desc: plain(skill.system.description),
@@ -66,6 +66,7 @@ function showstopper(actor, dances) {
       if (!steps.length) return null;
       const run = async () => {
         await afflict(actor, ['pfu-showstopper'], actor, skill);
+        await markUsed(actor, 'dance');
         await post({ actor, item: skill, targets: [actor], skill: true, cost: { resource: 'fp', amount: 1 }, text: `<p>${esc(actor.name)} dança: ${steps.map((s) => esc(s.dance.name)).join(', ')}.</p>` });
         for (const { dance, rule, targets } of steps) await post({ actor, item: dance, targets: rule.withSelf ? [actor, ...targets] : targets, trait: 'dance', text: raw(dataOf(dance).description), data: danceData(dance, rule) });
       };
@@ -84,6 +85,7 @@ function dancer(actor) {
   const dances = featuresOf(actor, 'dance');
   if (!dances.length) return [];
   if (resting(actor)) return [{ key: dances[0].id, item: dances[0], name: 'Dançar', cost: '', dim: true, summary: 'Depois do Espetáculo, sem dançar até o fim do seu próximo turno', run: () => ui.notifications.warn('Depois do Espetáculo, sem dançar até o fim do seu próximo turno.') }];
+  if (usedNow(actor, 'dance')) return [{ key: dances[0].id, item: dances[0], name: 'Dançar', cost: '', dim: true, why: 'Você já dançou neste turno.', summary: 'Uma vez por turno: você já dançou', ask: async () => null }, ...showstopper(actor, dances)];
   const last = actor.getFlag?.('projectfu', 'PreviousDance') ?? actor.flags?.projectfu?.PreviousDance ?? null;
   const priceOf = (d) => (last && last !== d.system?.fuid ? 5 : 10);
   const cheap = Math.min(...dances.map(priceOf));
@@ -110,6 +112,7 @@ function dancer(actor) {
             ...danceData(dance, rule),
             ...(pair ? { self: [actor.uuid, pair.uuid], costs: [{ name: lead.name, resource: 'mp', amount: 10 }] } : {}),
           }, () => dance.roll());
+          await markUsed(actor, 'dance');
         },
       };
     },
@@ -264,6 +267,7 @@ export async function uproot(actor, seed = planted(actor), filled = num(clockOf(
 }
 
 export function initGarden() {
+  Hooks.on('deleteCombat', () => mixed.clear());
   Hooks.on('projectfu.events.combat', (event, register) => {
     // só o computador que passa o turno recebe este evento
     const actor = event.type === 'FU.EndOfTurn' ? event.actor : null;
@@ -336,6 +340,14 @@ export function byLevel(actor, text) {
   return `<p>Cada alvo sofre: ${step(actor, ...all)}</p>`;
 }
 
+/** Mistura já rolada neste turno: fechar a janela ou voltar da mira não dá outra rolagem. Sai quando a poção é criada. */
+const mixed = new Map();
+const mixSlot = (actor, item) => `${game.combat?.id}|${actor.uuid}|${item.id}`;
+function pendingMix(actor, item) {
+  const mix = mixed.get(mixSlot(actor, item));
+  return mix && mix.turn === turnKey(game.combat) ? mix : null;
+}
+
 function tinkerer(actor) {
   const skill = has(actor, 'gadgets', 'engenhocas|invenções|gadgets');
   const alchemy = featuresOf(actor, 'alchemy')[0];
@@ -347,19 +359,26 @@ function tinkerer(actor) {
     const priceOf = (r) => num(conf(r).cost) || 3 + ranks.indexOf(r);
     const diceOf = (r) => num(conf(r).dice) || 2 + ranks.indexOf(r);
     out.push({
-      key: alchemy.id, item: alchemy, name: alchemy.name, cost: `${priceOf('basic')} PI`, dim: have(actor, 'ip') < priceOf('basic'), summary: 'Rola d20 e divide entre alvo e efeito', desc: 'Role os d20 da mistura, ponha um em alvo e outro em efeito. Só então a poção sai.',
+      key: alchemy.id, item: alchemy, name: alchemy.name, cost: `${priceOf('basic')} PI`, dim: have(actor, 'ip') < priceOf('basic'), summary: pendingMix(actor, alchemy) ? `Dados deste turno: ${pendingMix(actor, alchemy).faces.join(', ')}` : 'Rola d20 e divide entre alvo e efeito', desc: 'Role os d20 da mistura, ponha um em alvo e outro em efeito. Só então a poção sai.',
       ask: async () => {
-        const got = await ask({ title: alchemy.name, ok: 'Misturar', fields: [{ name: 'r', label: 'Mistura', value: 'basic', options: ranks.map((r) => [r, `${RANKS[r]} · ${diceOf(r)}d20 · ${priceOf(r)} PI`, have(actor, 'ip') < priceOf(r)]) }] });
+        const kept = pendingMix(actor, alchemy);
+        const got = kept ? { r: kept.r } : await ask({ title: alchemy.name, ok: 'Misturar', fields: [{ name: 'r', label: 'Mistura', value: 'basic', options: ranks.map((r) => [r, `${RANKS[r]} · ${diceOf(r)}d20 · ${priceOf(r)} PI`, have(actor, 'ip') < priceOf(r)]) }] });
         if (!got) return null;
         const table = dataOf(alchemy).config?.effectRollTable ?? await fromUuid(EFFECT_TABLE);
-        const roll = await new Roll(`${diceOf(got.r)}d20`).evaluate();
-        await roll.toMessage({ speaker: ChatMessage.getSpeaker({ actor }), flavor: `${esc(alchemy.name)}: mistura ${RANKS[got.r].toLowerCase()}. Um dado vai para o alvo e outro para o efeito.` });
-        const faces = roll.dice[0].results.map((r) => r.result);
+        let faces = kept?.faces;
+        if (!faces) {
+          const slot = mixSlot(actor, alchemy);
+          const turn = turnKey(game.combat);
+          const roll = await new Roll(`${diceOf(got.r)}d20`).evaluate();
+          faces = roll.dice[0].results.map((r) => r.result);
+          mixed.set(slot, { turn, r: got.r, faces });
+          await roll.toMessage({ speaker: ChatMessage.getSpeaker({ actor }), flavor: `${esc(alchemy.name)}: mistura ${RANKS[got.r].toLowerCase()}. Um dado vai para o alvo e outro para o efeito.` });
+        }
         const always = Array.from(dataOf(alchemy).config?.alwaysAvailableEffects ?? []);
         const secret = has(actor, 'great-cauldrons-secret', "segredo do grande caldeirão|great cauldron's secret");
         const say = (f) => said(actor, byLevel(actor, rowText(table, f)));
         const pickDice = {
-          title: `${alchemy.name}: ${faces.join(', ')}`, ok: 'Criar', width: 620,
+          title: `${alchemy.name}: ${faces.join(', ')}`, ok: 'Criar', width: 620, text: 'Se você voltar agora, estes dados continuam valendo até o fim do turno.',
           fields: [
             { name: 'alvo', label: 'Dado do alvo', value: '0', options: faces.flatMap((f, i) => [[String(i), `${f} · ${mixTarget(f)[0]}`]]).concat(secret ? [['s13', `13 · ${mixTarget(13)[0]}`], ['s17', `17 · ${mixTarget(17)[0]}`]] : []) },
             { name: 'efeito', label: 'Dado do efeito', value: '1', options: faces.map((f, i) => [String(i), String(f)]).concat(always.map((t, i) => [`a${i}`, plain(t).slice(0, 60)])) },
@@ -370,14 +389,16 @@ function tinkerer(actor) {
             return { html: `<p>${esc(text)}</p>${same ? '<p><b>Os dois não podem ser o mesmo dado.</b></p>' : ''}`, ok: !same };
           },
         };
-        // os dados já rolaram: fechar a janela não dá outra rolagem, só pergunta de novo uma vez
-        const dice = await ask(pickDice) ?? await ask(pickDice);
+        const dice = await ask(pickDice);
         const pay = { resource: 'ip', amount: priceOf(got.r) };
         if (!dice) return null;
         const aim = mixTarget(dice.alvo.startsWith('s') ? Number(dice.alvo.slice(1)) : faces[Number(dice.alvo)])[1];
         const text = dice.efeito.startsWith('a') ? raw(always[Number(dice.efeito.slice(1))]) : byLevel(actor, rowText(table, faces[Number(dice.efeito)]));
         const cure = !/@/.test(text) && curesIn(text);
-        const run = (targets) => post({ actor, item: alchemy, targets, cost: pay, text: `<p>${text.replace(/^<p>|<\/p>$/g, '')}</p>`, tags: [`Mistura ${RANKS[got.r].toLowerCase()}`], data: cure ? { cure: [{ statuses: cure }] } : {} });
+        const run = async (targets) => {
+          await post({ actor, item: alchemy, targets, cost: pay, text: `<p>${text.replace(/^<p>|<\/p>$/g, '')}</p>`, tags: [`Mistura ${RANKS[got.r].toLowerCase()}`], data: cure ? { cure: [{ statuses: cure }] } : {} });
+          mixed.delete(mixSlot(actor, alchemy));
+        };
         const fixed = { grupo: partyOf, inimigos: foesOf }[aim]?.(actor);
         return { name: alchemy.name, cost: `${pay.amount} PI`, summary: plain(text), offensive: aim.startsWith('inimigo'), run, target: fixed ? { rule: 'none', max: 0 } : ONE, ...(fixed ? { fixed } : {}) };
       },
