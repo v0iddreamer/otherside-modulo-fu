@@ -7,6 +7,7 @@ import { MODULE_ID, esc, num, setting, streamOn } from '../../util.mjs';
 import * as FU from '../../fu.mjs';
 import { actorKey } from '../../state/combat.mjs';
 import { powerControls, permitted, locked, charged, actionSpent, mustCharge, reactions, unseen } from '../forge/powers.mjs';
+import { guardChoices } from '../combat/guard.mjs';
 import { nextMove } from '../forge/rotina.mjs';
 import { Leque, heroCard, hitBand, line, bar, percent } from './hud.mjs';
 
@@ -38,7 +39,7 @@ function about(x) {
 function option(actor, x, { act, tag = '' }) {
   return {
     act, cat: x.cat, key: x.key, label: x.name, el: x.el, no: x.dim, why: missing(actor, x),
-    small: tag || x.cost || (x.tag ? x.tag.toLowerCase() : ''), ...about(x), button: aims(x) ? 'ESCOLHER ALVO' : 'USAR',
+    small: tag || x.cost || (x.tag ? x.tag.toLowerCase() : ''), ...about(x), button: x.gamble ? 'APOSTAR' : aims(x) ? 'ESCOLHER ALVO' : 'USAR',
   };
 }
 
@@ -199,7 +200,8 @@ function heroTurn(S, hero, view) {
     const item = { act: 'cat', cat, label: CMDS[cat], small, dim: !!all?.length && !usable, title: all?.length && !usable ? 'Sem recurso para usar agora' : '' };
     if (S.openCat !== cat) return item;
     item.options = cat === 'guard'
-      ? [{ act: 'guard', label: 'GUARDA', small: guarded ? 'ativa' : '', off: guarded, text: guarded ? 'Já está em guarda.' : 'Resiste a todo dano até o próximo turno.', button: 'USAR' }]
+      ? guarded ? [{ act: 'guard', label: 'GUARDA', small: 'ativa', off: true, text: 'Já está em guarda.' }]
+        : guardChoices(S.combat, hero).map((x) => ({ act: 'guard', button: 'USAR', ...x }))
       : all.length ? all.map((x) => option(a, x, { act: 'use' })) : [none(EMPTY[cat])];
     return item;
   });

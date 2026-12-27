@@ -142,6 +142,12 @@ export function skillsOf(actor) {
   return [...(t.skill ?? []), ...(t.heroic ?? []), ...(t.miscAbility ?? [])].sort(sortByName);
 }
 
+/** Um poder que o herói tem (NP 1 ou mais), pelo código do sistema ou pelo nome. */
+export function skillNamed(actor, fuid, name) {
+  return Array.from(actor?.items ?? []).find((i) => ['skill', 'heroic', 'miscAbility'].includes(i.type)
+    && (i.system?.fuid === fuid || name.test(String(i.name).trim())) && (i.type !== 'skill' || num(i.system?.level?.value) > 0)) ?? null;
+}
+
 export function consumablesOf(actor) {
   return [...(actor?.itemTypes?.consumable ?? [])].sort(sortByName);
 }
@@ -460,6 +466,8 @@ export const emotionPt = (v) => Object.values(BOND_PAIRS).flat().find(([k]) => k
 export function bondsOf(actor) {
   return (actor?.system?.bonds ?? []).map((b) => ({ name: b.name ?? '', admInf: b.admInf ?? '', loyMis: b.loyMis ?? '', affHat: b.affHat ?? '', bonus: b.bonus ?? null }));
 }
+/** A maior força de Laço do herói. */
+export const topBond = (actor) => Math.max(0, ...Array.from(actor?.system?.bonds ?? [], (b) => num(b.strength)));
 export async function writeBonds(actor, bonds) {
   await actor.update({ 'system.bonds': bonds.slice(0, BOND_MAX) });
 }
@@ -480,10 +488,10 @@ export const isVillain = (actor) => actor?.type === 'npc' && !!actor.system?.vil
 // não refaz essa regra: o painel de resultado só aperta o mesmo botão que está no chat. Fonte conferida:
 // projectfu 5.0 templates/chat/partials/chat-actions.hbs (a[data-action][data-id=<uuid do alvo>]) e
 // module/pipelines/damage-pipeline.mjs (ouvinte em renderChatMessageHTML).
-export const CHAT_TARGET_ACTIONS = { applyDamage: 'APLICAR DANO', updateResource: 'APLICAR', applyEffect: 'APLICAR EFEITO' };
+export const CHAT_TARGET_ACTIONS = { applyDamage: 'APLICAR DANO', updateResource: 'APLICAR', applyEffect: 'APLICAR EFEITO', clearEffect: 'CURAR CONDIÇÕES' };
 
 /** Elementos de chat (log e avisos) já desenhados para esta mensagem. */
-function chatNodes(msgId) {
+export function chatNodes(msgId) {
   return [...document.querySelectorAll(`[data-message-id="${CSS.escape(String(msgId))}"]`)].filter((n) => n.isConnected);
 }
 
@@ -499,9 +507,29 @@ function chatButtons(node) {
     getComputedStyle(a).display !== 'none');
 }
 
+/** Campos de um botão do FU (StringUtils.toBase64 do sistema). */
+export function unpackFields(fields) {
+  try {
+    return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(fields), c => c.charCodeAt(0))));
+  } catch {
+    return null;
+  }
+}
+
 function buttonKey(a) {
   const d = a.dataset;
-  return JSON.stringify([d.action,d.id,d.fields,d.actor,d.item,d.resource,d.amount]);
+  return JSON.stringify([d.action,d.id,d.fields,d.actor,d.item,d.resource,d.amount,d.actorId,d.effectId]);
+}
+
+/** [botão, chave, vez]. Quem protege um aliado e já era alvo aparece duas vezes, com dois botões iguais. */
+function keyed(node) {
+  const times = new Map();
+  return chatButtons(node).map((a) => {
+    const base = buttonKey(a);
+    const n = times.get(base) ?? 0;
+    times.set(base, n + 1);
+    return [a, n ? `${base}#${n}` : base, n];
+  });
 }
 
 export function chatTargetActions(msgId) {
@@ -512,36 +540,55 @@ export function chatTargetActions(msgId) {
       if (target.classList.contains('miss')) miss = true;
       else other = true;
     }
-    for (const a of chatButtons(node)) {
-      const { action, id: uuid, tooltip: tip = '' } = a.dataset;
+    for (const [a, key, n] of keyed(node)) {
+      const { action, tooltip: tip = '', effectId } = a.dataset;
+      // actorId manda no id: é o botão de quem agiu (Agonia, Consumir), que não depende de acertar o alvo
+      const own = a.dataset.actorId, uuid = own || a.dataset.id;
       if (action === 'targetSingle') continue; // ping no mapa, sem efeito a aplicar
-      const key = buttonKey(a);
       if (seen.has(key)) continue;
       seen.add(key);
-      const target = uuid && a.closest('.flexrow')?.querySelector('.target');
+      const target = uuid && !own ? a.closest('.flexrow')?.querySelector('.target') : null;
       if (target?.classList.contains('miss')) continue;
       const doc = uuid ? fromUuidSync(uuid) : null;
       const spend = action === 'applyResourceLoss';
       const label = a.textContent.trim().replace(/\s+/g, ' ') || CHAT_TARGET_ACTIONS[action] || tip || action;
       const name = uuid ? (doc?.actor ?? doc)?.name ?? target?.textContent?.trim()?.split('\n')[0] ?? 'Alvo'
-        : spend ? 'Custo' : 'Seleção do Foundry';
-      out.push({ key, action, uuid, label, tip, name, spend, fields:a.dataset.fields,
+        : spend ? 'Custo' : '';
+      out.push({ key, n, action, uuid, label, tip, name, spend, own: !!own, effectId, fields:a.dataset.fields,
         result: target?.classList.contains('hit') ? 'hit' : null });
     }
   }
-  // A ação global do FU opera na seleção atual, que pode incluir quem esquivou.
-  const rows = out.filter(r => r.uuid || r.spend || (!miss &&
-    !out.some(t => t.uuid && t.action === r.action && t.fields === r.fields)));
+  const same = (a, b) => a.action === b.action && a.fields === b.fields && a.effectId === b.effectId;
+  const hurts = out.some(r => r.action === 'applyDamage');
+  const rows = [];
+  for (const r of out) {
+    if (r.spend || r.own) { rows.push(r); continue; }
+    const gain = r.action === 'updateResource' && num(unpackFields(r.fields)?.amount) > 0;
+    // cura junto de um ataque (Gambito da Dama) vai para um aliado escolhido, não para o inimigo mirado
+    const elsewhere = hurts && gain && out.some(t => !t.uuid && same(t, r));
+    if (r.uuid) { if (!elsewhere) rows.push(r); continue; }
+    if (!elsewhere && out.some(t => t.uuid && same(t, r))) continue;
+    // sem alvo certo, o painel pergunta quem recebe: o FU só usaria o token selecionado, e herói pode não ter token
+    const kind = r.action === 'updateResource' ? (gain ? 'gain' : 'loss') : r.action === 'applyDamage' ? 'damage' : 'effect';
+    const status = globalThis.CONFIG?.statusEffects?.some?.(e => e.id === r.effectId) ? r.effectId : null;
+    rows.push(CHAT_TARGET_ACTIONS[r.action] || r.action === 'oscEndSpells' ? { ...r, pick: true, kind: r.action === 'clearEffect' ? 'gain' : kind, status } : r);
+  }
   return { rows, allMiss: miss && !other };
 }
 
 // Encaminha ao mesmo controle autorizado no chat, sem duplicar regras do ProjectFU.
-export function runChatTargetAction(msgId, key, ev) {
+export function runChatTargetAction(msgId, key, ev, toUuid = null) {
   for (const node of chatNodes(msgId)) {
-    const a = chatButtons(node).find(button => buttonKey(button) === key);
+    const a = keyed(node).find(([, k]) => k === key)?.[0];
     if (!a) continue;
     const { shiftKey, ctrlKey, altKey, metaKey } = ev;
-    a.dispatchEvent(new MouseEvent('click', { bubbles:true, cancelable:true, shiftKey, ctrlKey, altKey, metaKey }));
+    const press = () => a.dispatchEvent(new MouseEvent('click', { bubbles:true, cancelable:true, shiftKey, ctrlKey, altKey, metaKey }));
+    if (!toUuid) press();
+    else {
+      // o ProjectFU lê o alvo do botão no instante do clique; depois o botão volta a ser o que era
+      a.dataset.id = a.dataset.actorId = toUuid;
+      try { press(); } finally { delete a.dataset.id; delete a.dataset.actorId; }
+    }
     return true;
   }
   return false;

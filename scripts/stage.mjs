@@ -1,6 +1,8 @@
 import { Janela } from './features/leque/janela.mjs';
 import { actorKey } from './state/combat.mjs';
 import { canAct, guardOnce } from './features/combat/turns.mjs';
+import { isGamble, bet, fixedTargets, cast } from './features/combat/gamble.mjs';
+import { useGuard } from './features/combat/guard.mjs';
 import { candidates, drawPool, drawTargets, resolveSelection } from './features/combat/targets.mjs';
 import { choosePower, permitted, unseen } from './features/forge/powers.mjs';
 import { openMigration } from './core/migration.mjs';
@@ -45,7 +47,7 @@ function plain(html, max = 240) {
   if (!html) return '';
   const d = document.createElement('div');
   d.innerHTML = String(html);
-  const t = (d.textContent ?? '').replace(/@UUID\[[^\]]+\]\{([^}]+)\}/gi, '$1').replace(/\s+/g, ' ').trim();
+  const t = (d.textContent ?? '').replace(/@UUID\[[^\]]+\]\{([^}]+)\}/gi, '$1').replace(/@Embed\[[^\]]*\](\{[^}]*\})?/gi, '').replace(/\s+/g, ' ').trim();
   return t.length > max ? `${t.slice(0, max - 1)}…` : t;
 }
 
@@ -143,6 +145,13 @@ export class Stage {
     Hooks.on('createChatMessage', (msg) => setTimeout(() => this.#attackFx(msg), 80));
     Hooks.on('createChatMessage', (msg) => this.#rememberTargets(msg));
     Hooks.on('createChatMessage', (msg) => this.#recordAction(msg));
+    // Proteger troca o alvo na mensagem que já está no chat
+    Hooks.on('updateChatMessage', (msg, change) => {
+      if (!change.flags?.[MODULE_ID]?.protectedBy) return;
+      this.#rememberTargets(msg);
+      this.#lastAct = null;
+      this.#recordAction(msg);
+    });
     Hooks.on('createActiveEffect', (effect) => this.#support(effect));
     Sync.init(() => this.refresh());
     Hooks.on('preUpdateActor', (actor) => this.#remember(actor));
@@ -642,6 +651,7 @@ export class Stage {
       melee: it.system?.type?.value==='melee',
       attackOrSpell: cat === 'attack' || cat === 'spells',
       offensive: FU.isOffensive(it),
+      gamble: isGamble(it) ? it : null, // rola antes de mirar
       run: (targets) => FU.useItem(actor, it, targets),
     });
     if (cat === 'attack') return FU.attacksOf(actor).map(item);
@@ -1126,7 +1136,7 @@ export class Stage {
           return this.refresh();
         case 'guard': {
           const hero = combat?.combatants.get(this.selectedId);
-          if (hero) await guardOnce(combat, hero, FU.basicAction);
+          if (hero) await useGuard(combat, hero, b.dataset.key);
           this.openCat = null;
           return this.refresh();
         }
@@ -1241,6 +1251,7 @@ export class Stage {
   /** Começa a usar uma entrada: escolhe alvos (se precisar) e executa. */
   static #beginUse(combat, who, x, { gm = false } = {}) {
     const a = who.actor;
+    if (x.gamble) return this.#gamble(combat, who, x, gm);
     const rule = x.target?.rule ?? 'none';
     if (rule === 'none') return this.#run(combat, who, x, null);
     if (rule === 'self') return this.#run(combat, who, x, [a]);
@@ -1256,6 +1267,21 @@ export class Stage {
     // A intenção só ordena os grupos. A seleção manual sempre oferece ambos.
     this.preview = null;
     this.refresh();
+  }
+
+  /** Apostar (LB p.192): rola antes de mirar; o dado escolhido diz quem é atingido. */
+  static async #gamble(combat, who, x, gm) {
+    const item = x.gamble;
+    const turn = FU.turnKey(combat);
+    const plan = await bet(combat, who.actor, item);
+    if (!plan || !canAct(combat, who, turn)) return this.refresh();
+    const entry = {
+      ...x, gamble: null, target: plan.target, offensive: plan.kind === 'damage', cost: `${plan.faces.length * 10} PM`,
+      name: `${x.name} · ${plan.face}`, summary: plan.text,
+      run: (targets) => cast(combat, who.actor, item, plan, () => FU.useItem(who.actor, item, targets)),
+    };
+    const fixed = fixedTargets(combat, who.actor, plan);
+    return fixed ? this.#run(combat, who, entry, fixed) : this.#beginUse(combat, who, entry, { gm });
   }
 
   static #toggle(key) {

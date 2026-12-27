@@ -797,6 +797,11 @@ body.osc-limpo :is(#ui-left, #ui-right, #ui-top, #ui-bottom, #sidebar, #scene-co
 #osc-root[data-layout="leque"] .osc-ap :is(.is-hit, .is-miss) { color: var(--lq-acento); font-size: 28px; }
 #osc-root[data-layout="leque"] .osc-ap .is-miss { color: var(--lq-txt2); }
 #osc-root[data-layout="leque"] .osc-ap-foot { display: flex; justify-content: flex-end; gap: 8px; margin: 0; padding: 8px 0 0; }
+#osc-root[data-layout="leque"] .osc-ap-pick { display: flex; flex-direction: column; gap: 8px; padding: 2px 0 12px; }
+#osc-root[data-layout="leque"] .osc-ap-pick > div { display: flex; flex-wrap: wrap; gap: 8px; }
+#osc-root[data-layout="leque"] .osc-ap-pick p { margin: 0; color: var(--lq-txt2); font-size: 23px; }
+#osc-root[data-layout="leque"] .osc-ap-pick button { width: auto; }
+#osc-root[data-layout="leque"] .osc-ap-pick button:disabled { opacity: .6; cursor: default; }
 #osc-root[data-layout="leque"] .osc-ap-foot .osc-ap-link { padding: 4px 12px; background: none; color: var(--lq-txt2); font-size: 25px; text-decoration: underline; text-underline-offset: 4px; }
 
 /* menus, preparação e fim do combate */
