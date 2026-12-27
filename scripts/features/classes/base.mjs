@@ -3,7 +3,7 @@
  * da mesa e mandar ao chat pelas rotinas do ProjectFU, com os alvos escolhidos na HUD. Quem aplica é o painel (rows.mjs).
  */
 import { MODULE_ID, esc, num } from '../../util.mjs';
-import { isHero, members, outOfFight } from '../../state/combat.mjs';
+import { isHero, members, outOfFight, turnKey } from '../../state/combat.mjs';
 import { DMG_TYPES_PT as DMG, HAZARD_STATUS as COND, res, skillNamed, targetData } from '../../fu.mjs';
 import { Janela } from '../leque/janela.mjs';
 
@@ -29,6 +29,14 @@ export const clockOf = (actor, id) => actor?.resolveProgress?.(id) ?? null;
 export const step = (actor, a, b, c) => { const n = num(actor?.system?.level?.value); return n >= 40 ? c : n >= 20 ? b : a; };
 /** Quanto o personagem tem, como a mesa lê. */
 export const have = (actor, kind) => { const r = res(actor); return kind === 'fp' ? num(r.fp) : num(r[kind]?.value); };
+
+/** O que só vale uma vez por turno ou por cena fica anotado na ficha: vale em todos os computadores e depois de recarregar. */
+const sceneKey = () => (game.combat?.started ? game.combat.id : null);
+export const usedNow = (actor, what, per = 'turn') => { const key = per === 'turn' ? turnKey(game.combat) : sceneKey(); return !!key && actor.getFlag?.(MODULE_ID, `once-${what}`) === key; };
+export async function markUsed(actor, what, per = 'turn') {
+  const key = per === 'turn' ? turnKey(game.combat) : sceneKey();
+  if (key) await actor.setFlag(MODULE_ID, `once-${what}`, key);
+}
 
 /* ------------------------------------------------------------------ mesa */
 

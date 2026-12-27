@@ -1,5 +1,5 @@
 /**
- * Fim dos efeitos por turno (LB 71 e 77): Guarda, cobertura e outros que duram até o início ou o fim de um turno.
+ * Fim dos efeitos (LB 71 e 77): os que duram até o início ou o fim de um turno, como a Guarda, e os que duram a cena.
  *
  * O ProjectFU conta a duração, mas de fábrica só avisa no chat que o efeito venceu e espera alguém apagar
  * ("Remove Expired Active Effects" vem desligada). Ligar aquela opção não serve: ela também apaga efeitos-modelo
@@ -29,10 +29,10 @@ function systemRemoves() {
   }
 }
 
-/** Efeitos por turno aplicados no ator. Num item, só os que o sistema marcou como aplicados; o resto é modelo. */
-function timed(actor) {
+/** Efeitos por turno aplicados no ator (scene: também os de cena). Num item, só os que o sistema marcou como aplicados; o resto é modelo. */
+function timed(actor, scene = false) {
   return Array.from(actor?.temporaryEffects ?? []).filter((e) =>
-    EVENTS[e.system?.duration?.event]
+    (EVENTS[e.system?.duration?.event] || (scene && e.system?.duration?.event === 'endOfScene'))
     && !MANAGED.some((id) => e.statuses?.has(id))
     && (e.parent === actor || flag(e, 'Temporary')));
 }
@@ -75,10 +75,10 @@ export function removeOwnedBy(combat, gone) {
   return remove(everyone.flatMap((a) => timed(a).filter((e) => owner(e, a) === gone.uuid)));
 }
 
-/** LB 77: no fim do conflito acabam todos, menos os de quem está em outro combate em andamento. */
+/** LB 77: no fim do conflito acabam os por turno e os de cena, menos os de quem está em outro combate em andamento. */
 export function removeAll(combat) {
   const busy = new Set(Array.from(game.combats ?? []).filter((b) => b !== combat && b.started).flatMap((b) => members(b).map((c) => c.actor.uuid)));
-  return remove(actorsOf(members(combat).map((c) => c.actor)).filter((a) => !busy.has(a.uuid)).flatMap(timed));
+  return remove(actorsOf(members(combat).map((c) => c.actor)).filter((a) => !busy.has(a.uuid)).flatMap((a) => timed(a, combat.started)));
 }
 
 /**

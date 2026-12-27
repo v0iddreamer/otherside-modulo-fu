@@ -409,7 +409,7 @@ export const Conversa = {
     caixa.className = ['cv-caixa', mute && 'cv-muda', !target && 'cv-narra', !words && 'cv-so'].filter(Boolean).join(' ');
     caixa.style.left = `${(target ? from : (width - wide) / 2).toFixed(0)}px`;
     tit.hidden = !target;
-    if (target && set(tit, `<b>${style === 'colagem' ? target.name.split(' ').map((w) => `<span>${letters(w)}</span>`).join(' ') : esc(target.name)}</b>`)) shrink(tit.firstChild, wide * 0.7);
+    if (target && set(tit, `<b>${style === 'colagem' ? target.name.split(' ').map((w) => `<span>${letters(w)}</span>`).join(' ') : esc(target.name)}</b>`)) shrink(tit.firstChild, wide * (parseFloat(getComputedStyle(tit).getPropertyValue('--cv-nome')) || 0.7)); // cada visual diz quanto da barra o nome pode ocupar
     const said = `${s.vez}|${target?.id ?? ''}|${s.frase}`;
     const fresh = !typing && !!s.frase && this._said !== said;
     if (fresh) frase._h = null; // a mesma frase, dita de novo, se escreve de novo

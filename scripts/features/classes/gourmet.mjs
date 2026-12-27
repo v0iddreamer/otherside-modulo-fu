@@ -2,7 +2,7 @@
  * Gourmet: dois ou três ingredientes viram uma iguaria, e cada par de sabores dá um efeito do livro de receitas.
  * Par que nunca foi combinado é decidido na hora (1d12 e a escolha da regra) e fica escrito na ficha.
  */
-import { ATTR, COND, DMG, SYS, alliesOf, ask, curesIn, dataOf, featuresOf, feature, has, have, levelOf, plain, said, withFeature } from './base.mjs';
+import { ATTR, COND, DMG, SYS, alliesOf, ask, curesIn, dataOf, featuresOf, feature, has, have, levelOf, markUsed, plain, said, usedNow, withFeature } from './base.mjs';
 import { esc, num } from '../../util.mjs';
 import { strike } from './free.mjs';
 import { checkOf } from '../combat/hits.mjs';
@@ -98,7 +98,8 @@ async function cook(actor, book, pantry) {
   const feast = has(actor, 'all-you-can-eat', 'rodízio|coma à vontade|all you can eat');
   const love = has(actor, 'made-with-love', 'feito com amor|made with love');
   const salt = has(actor, 'salt-and-pepper', 'sal e pimenta|salt and pepper');
-  const slots = feast ? 4 : 3;
+  const feasted = !!feast && usedNow(actor, 'feast', 'scene');
+  const slots = feast && !feasted ? 4 : 3;
   const arms = attacksOf(actor).filter((i) => i.type !== 'basic' || i.system?.fuid);
   // cada unidade é uma ficha: dois iguais podem entrar na mesma receita
   const units = pantry.flatMap((i) => Array.from({ length: Math.min(slots, num(dataOf(i).quantity)) }, (_, n) => ({ id: `${i.id}#${n}`, item: i, taste: dataOf(i).taste })));
@@ -112,7 +113,7 @@ async function cook(actor, book, pantry) {
   const maxLove = Math.min(levelOf(love), Math.floor(have(actor, 'mp') / 10), alliesOf(actor).length);
   const got = await ask({
     title: 'Cozinhar', ok: 'Servir', width: 600,
-    text: `Escolha de 2 a ${slots} ingredientes${feast ? '. Quatro só uma vez por cena, pelo Rodízio' : ''}.`,
+    text: `Escolha de 2 a ${slots} ingredientes${feasted ? '. O Rodízio desta cena já foi usado' : feast ? '. Quatro só uma vez por cena, pelo Rodízio' : ''}.`,
     fields: [
       { name: 'itens', label: 'Ingredientes', multi: slots, options: units.map((u) => [u.id, `${u.item.name} · ${tasteName(actor, u.taste)}`]) },
       salt && have(actor, 'ip') >= 2 && { name: 'troca', label: 'Sal e Pimenta: trocar o sabor do último (2 PI)', value: 'nao', options: [['nao', 'Não trocar'], ...ORDER.map((t) => [t, tasteName(actor, t)])] },
@@ -181,6 +182,7 @@ export function initGourmet() {
 async function serve({ actor, book, used, effects, costs }, targets) {
   const cure = effects.filter((e) => !/@(EFFECT|GAIN|DMG|TYPE)\[/.test(e.effect)).map((e) => curesIn(e.effect)).filter(Boolean)
     .map((statuses) => ({ statuses, one: statuses.length > 1 })); // a ficha ainda lista todas: escolhe no painel
+  if (used.length > 3) await markUsed(actor, 'feast', 'scene');
   const spent = new Map();
   for (const u of used) spent.set(u.item, (spent.get(u.item) ?? 0) + 1);
   if (targets.length) {

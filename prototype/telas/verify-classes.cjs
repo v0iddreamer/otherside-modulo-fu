@@ -328,6 +328,54 @@ const SYSTEM = `
     assert.match((await rows(p)).join('\n'), /TRANSFERÊNCIA VITAL · 10 PM/i);
   });
 
+  await run('dois cliques no mesmo poder abrem uma janela só', BARD, async (p) => {
+    await p.click('[data-act="cat"][data-cat="skills"]'); await p.waitForTimeout(150);
+    await p.locator('[data-act="use"]', { hasText: /Cantar verso/i }).first().evaluate((e) => { e.click(); e.click(); });
+    await p.waitForTimeout(400);
+    assert.equal(await p.locator('dialog').count(), 1);
+    await p.click('dialog button[data-action="cancel"]'); await p.waitForTimeout(200);
+    if (!await p.locator('[data-act="use"]').count()) await p.click('[data-act="cat"][data-cat="skills"]');
+    await p.locator('[data-act="use"]', { hasText: /Cantar verso/i }).first().click(); await p.waitForTimeout(300);
+    assert.equal(await p.locator('dialog').count(), 1, 'depois de voltar, a janela abre de novo');
+  });
+  await run('Dançarino: uma dança por turno', { skills: [['dance', 2]], features: { dance: [['angel-dance', 'Dança do Anjo', { duration: 'instant', description: '<p>You recover: @GAIN[10 hp]</p>' }]] } }, async (p) => {
+    await skill(p, 'Dançar'); await go(p); await p.waitForTimeout(300);
+    const cantou = await p.evaluate(() => window.said.length);
+    assert.equal(cantou, 1);
+    await again(p); await skill(p, 'Dançar');
+    await shot(p, 'dancar-uma-vez');
+    assert.equal(await p.locator('dialog').count(), 0);
+    assert.match(await p.evaluate(() => JSON.stringify(window.notes)), /já dançou neste turno/i);
+    assert.equal(await p.evaluate(() => window.said.length), 1);
+    // no turno seguinte vale de novo
+    await p.evaluate(() => { game.combat.round += 1; });
+    assert.equal(await p.evaluate(async () => (await import('/scripts/features/classes/base.mjs')).usedNow(game.actors[0], 'dance')), false);
+  });
+  await run('Alquimia: voltar da janela guarda os dados do turno', { skills: [['gadgets', 1]], setup: () => {
+    window.rolls = 0;
+    window.Roll = class { async evaluate() { window.rolls += 1; this.dice = [{ results: [{ result: 14 }, { result: 8 }] }]; return this; } async toMessage() {} };
+    window.fromUuid = async () => ({ getResultsForRoll: () => [{ description: '<p>Each target recovers: @GAIN[30 hp]</p>' }] });
+  }, features: { alchemy: [['alq', 'Alquimia', { rank: 'basic', config: {} }]] } }, async (p) => {
+    await skill(p, 'Alquimia'); await go(p);
+    for (let i = 0; i < 2; i++) {
+      await p.click('dialog button[data-action="cancel"]'); await p.waitForTimeout(200);
+      if (!await p.locator('[data-act="use"]').count()) await p.click('[data-act="cat"][data-cat="skills"]');
+      if (!i) await shot(p, 'alquimia-guardada-lista');
+      await p.locator('[data-act="use"]', { hasText: /Alquimia/i }).first().click(); await p.waitForTimeout(250);
+    }
+    await shot(p, 'alquimia-guardada');
+    assert.match(await p.locator('dialog').innerText(), /14, 8/);
+    assert.equal(await p.evaluate(() => window.rolls), 1);
+  });
+  await run('Gourmet: Rodízio com quatro ingredientes só uma vez por cena', { ...COOK, skills: [...COOK.skills, ['all-you-can-eat', 1, 'Rodízio']] }, async (p) => {
+    const max = async () => { if (!await p.locator('[data-act="use"]').count()) await p.click('[data-act="cat"][data-cat="skills"]'); await p.waitForTimeout(150); await p.locator('[data-act="use"]', { hasText: /Cozinhar/i }).first().click(); await p.waitForTimeout(250); for (const v of ['raiz#0', 'raiz#1', 'sal#0', 'mel#0']) await p.locator(`input[name="itens"][value="${v}"]`).check({ force: true, timeout: 500 }).catch(() => {}); return p.locator('input[name="itens"]:checked').count(); };
+    assert.equal(await max(), 4);
+    await p.click('dialog button[data-action="cancel"]'); await p.waitForTimeout(200);
+    await p.evaluate(async () => { await game.actors[0].setFlag('otherside-modulo-fu', 'once-feast', game.combat.id); mesa.Stage.refresh(); });
+    assert.equal(await max(), 3);
+    await shot(p, 'rodizio-usado');
+    assert.match(await p.locator('dialog').innerText(), /já foi usado/i);
+  });
   await run('Dançarino: a segunda dança diferente custa 5 e a escolha é uma só', { skills: [['dance', 2]], setup: () => { mesa.flags.h0 = { PreviousDance: 'unicorn-dance' }; }, features: { dance: [['angel-dance', 'Dança do Anjo', { duration: 'nextTurn', description: '<p>You Gain: @EFFECT[pfu-angel-a] or @EFFECT[pfu-angel-b]</p>' }], ['banshee-dance', 'Dança da Banshee', { duration: 'instant', description: '<p>Target Suffers: @EFFECT[shaken]</p>' }]] } }, async (p) => {
     await skill(p, 'Dançar');
     assert.match(await p.locator('.osc-cl-previa').innerText(), /5 PM/);
