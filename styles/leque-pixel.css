@@ -228,6 +228,7 @@
 #osc-root[data-layout="leque"][data-leque-style="pixel"] .osc-ap.osc-ap .osc-ap-row.osc-ap-row button { font: 400 37px/1 'OSC Jersey' !important; }
 #osc-root[data-layout="leque"][data-leque-style="pixel"] .osc-ap button:not(.osc-ap-row *) { font: 400 28px/1 'OSC Jersey' !important; }
 #osc-root[data-layout="leque"][data-leque-style="pixel"] .osc-ap .osc-ap-crit { color: var(--ou); font: 400 37px/1 'OSC Jersey' !important; }
+#osc-root[data-layout="leque"][data-leque-style="pixel"] .osc-ap button { text-transform: none !important; }
 #osc-root[data-layout="leque"][data-leque-style="pixel"] .osc-ap .osc-ap-link { color: var(--cinza) !important; }
 #osc-root[data-layout="leque"][data-leque-style="pixel"] .osc-ap .is-miss { color: var(--ap) !important; }
 #osc-root[data-layout="leque"][data-leque-style="pixel"] .osc-z4 { margin-left: 84px !important; }
