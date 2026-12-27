@@ -34,22 +34,6 @@ function brushArt({ s, lo, n }) {
   return strokes(12, 'lq-kk') + strokes(0, '', '<i class="lq-tx"></i>');
 }
 
-/* ------------------------------------------------------------------ Pixel */
-const TOWER = 'M0 400h120v-40h120v-40h160v40h60v60h40v80h24v160h16v220h-24v120h-40v80H0z';
-const MIST = new URL('../../../styles/leque/pixel-nevoa.webp', import.meta.url).href;
-/** Painel de estação: a parede do saguão atrás do retrato, com o mapa da linha riscado nela. */
-const WALL = 'M0 250H470L640 420V1080H0z';
-const RAILS = 'M-20 900H180L300 780V520L420 400M-20 660H90L210 540V250M300 780L520 1000V1090';
-const STOPS = [[60, 900], [180, 900], [300, 700], [300, 560], [90, 660], [210, 420], [400, 880], [520, 1000]];
-const stationArt = () => svg(`<defs><pattern id="lq-ep" width="96" height="60" patternUnits="userSpaceOnUse"><path d="M0 0H96M0 30H96M24 0V30M72 30V60" stroke="#000" stroke-opacity=".42" stroke-width="3"/></pattern><linearGradient id="lq-eg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--lq-e1)"/><stop offset="1" stop-color="var(--lq-e2)"/></linearGradient></defs>
-  <path d="${WALL}" fill="var(--lq-k)" transform="translate(14 12)"/><path d="${WALL}" fill="url(#lq-eg)"/><path d="${WALL}" fill="url(#lq-ep)"/>
-  <path d="${RAILS}" fill="none" stroke="var(--lq-k)" stroke-width="22"/><path d="${RAILS}" fill="none" stroke="var(--lq-mo)" stroke-width="10"/>
-  ${STOPS.map(([x, y], i) => `<rect x="${x - 13}" y="${y - 13}" width="26" height="26" fill="${i === 3 ? 'var(--lq-p)' : 'var(--lq-k)'}" stroke="var(--lq-mo)" stroke-width="6"/>`).join('')}
-  <path d="M0 250H470L640 420V1080" fill="none" stroke="var(--lq-mo)" stroke-width="8"/>`);
-const pixelArt = ({ variant }) => (variant === 'estacao' ? stationArt() : svg(`<defs><pattern id="lq-pt" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="8" cy="8" r="4.2" fill="#0a0716"/></pattern><linearGradient id="lq-mg" x1="0" y1="1" x2=".7" y2="0"><stop offset=".1" stop-color="#fff"/><stop offset=".7" stop-color="#000"/></linearGradient><mask id="lq-mk"><rect width="1100" height="1080" fill="url(#lq-mg)"/></mask><clipPath id="lq-cx"><path d="${TOWER}"/></clipPath></defs>
-  <path d="${TOWER}" fill="#0a0716" transform="translate(16 12)"/><path d="${TOWER}" fill="none" stroke="var(--lq-mo)" stroke-width="20"/><path d="${TOWER}" fill="none" style="stroke:var(--lq-p)" stroke-width="8"/>
-  <g clip-path="url(#lq-cx)"><rect width="1100" height="1080" style="fill:var(--lq-b)"/><image href="${MIST}" width="1100" height="1080" preserveAspectRatio="none" opacity=".4"/><rect width="1100" height="1080" fill="url(#lq-pt)" mask="url(#lq-mk)" opacity=".75"/></g>`));
-
 /* ------------------------------------------------------------------ Constelação */
 const GOLD = 'var(--lq-or)';
 /** Cada comando pende de uma estrela; as estrelas formam uma linha só, em ziguezague leve. */
@@ -134,11 +118,10 @@ export const STYLES = {
     pr: (i, h) => [...polar(BRUSH, 1238, -16 + i * 3.8 + (i < h ? -1 : i > h ? 1 : 0)), i === h ? 1.36 : 1.04],
     art: brushArt,
   },
+  /** Lista reta dentro de uma janela só (Leque._placeList): a janela, a moita atrás do retrato e a cabeça da serpente. */
   pixel: {
-    wide: 11, dx: 25, gap: 34, shift: 0, ds: 60, dsGm: 60,
-    pc: (i, s) => [[392, 440, 470, 480, 480, 494, 508][i] + (i === s ? 16 : 0), 404 + i * 92, 0, i === s ? 1.16 : 1],
-    pr: (i, h) => [850 + [0, 22, 30, 24, 14, 4][i % 6], 446 + i * 88, 0, i === h ? 1.12 : 1],
-    art: pixelArt,
+    list: true,
+    art: () => '<i class="lq-moita"></i><i class="lq-jan"></i><i class="lq-cabeca"></i><i class="lq-hera"></i>',
   },
   olhar: {
     wide: 11, dx: 0, gap: 34, shift: 0, ds: 0, dsGm: 0, eye: true,
@@ -229,6 +212,20 @@ const GLYPHS = {
 const mark = (x) => GLYPHS[x.end ? 'end' : { ADICIONAR: 'roster', AJUSTES: 'tune', DESLOCAMENTO: 'move', 'ROLAR VIAGEM': 'roll' }[x.label] ?? x.cat ?? x.x ?? x.act] ?? '';
 /** Símbolo pequeno ao lado do comando. */
 export const glyph = (x) => (mark(x) ? `<svg class="lq-gl" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="${mark(x)}"/></svg>` : '');
+/** Ícones desenhados na grade do Pixel, na ordem em que estão em styles/leque/pixel-icones.webp. */
+const SPRITES = ['attack', 'skills', 'spells', 'items', 'guard', 'actions', 'roll', 'rest', 'period', 'exploremap', 'conversa', 'tune', 'roster', 'bolt', 'ice', 'fire', 'dark', 'light', 'poison', 'air', 'earth', 'physical'];
+const SAME = { gmguard: 'guard', move: 'actions', interlude: 'rest', 'te-rest': 'rest', 'dg-rest': 'rest', 'ruin-camp': 'rest', ini: 'roll', gcroll: 'roll' };
+const spriteOf = (x) => {
+  const key = { ADICIONAR: 'roster', AJUSTES: 'tune', DESLOCAMENTO: 'move', 'ROLAR VIAGEM': 'roll' }[x.label] ?? x.cat ?? x.x ?? x.act;
+  return SPRITES.indexOf(SAME[key] ?? key);
+};
+const spriteHtml = (i) => `<i class="lq-px" style="--i:${i}"></i>`;
+/** Ícones dos comandos do Pixel: ou todos têm o seu, ou a lista fica só com os nomes, para os textos não desalinharem. */
+export function spritesFor(items) {
+  const all = items.filter((x) => !x.end);
+  return all.length && all.every((x) => spriteOf(x) >= 0) ? items.map((x) => (x.end ? '' : spriteHtml(spriteOf(x)))) : items.map(() => '');
+}
+
 /** Símbolo grande no lugar do retrato: as ferramentas da mesa não têm personagem. */
 export const emblem = () => `<div class="lq-emb"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 5l5 5 5-8 5 8 5-5-2 13H4zM4 20h16v3H4z"/></svg></div>`;
 
@@ -244,7 +241,8 @@ const ICONS = {
   earth: ['#d9a566', 'M2 21 9 6l4 8 3-5 6 12z'],
   physical: ['#e8e4f5', 'M20 2l2 2L10 16l3 3-2 2-3-3-4 4-2-2 4-4-3-3 2-2 3 3z'],
 };
-export function element(type) {
+export function element(type, pixel = false) {
   const it = ICONS[type];
+  if (it && pixel) return { color: it[0], html: spriteHtml(SPRITES.indexOf(type)) };
   return it ? { color: it[0], html: `<span class="lq-ic" style="--lq-e:${it[0]}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="${it[1]}"/></svg></span>` } : null;
 }

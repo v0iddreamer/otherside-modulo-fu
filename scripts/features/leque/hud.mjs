@@ -22,9 +22,10 @@ import { Bus } from '../../core/bus.mjs';
 import { res, inCrisis, statusIcons, artOf } from '../../fu.mjs';
 import { fitAll, frameAttr, FLAG_FRAME_LEQUE } from '../../art-fit.mjs';
 import { colorOf } from '../../hero-color.mjs';
-import { STYLES, THEMED, layoutOf, letters, element, glyph, emblem } from './styles.mjs';
+import { STYLES, THEMED, layoutOf, letters, element, glyph, spritesFor, emblem } from './styles.mjs';
 import { currentStyle, statusRing, readable, outlineFor, inkOn } from './layout.mjs';
 import { eyes, eyesOf, fitEyes } from './eyes.mjs';
+import { outline } from './contorno.mjs';
 import { Mover } from './mover.mjs';
 
 /** Medidas do desenho: o palco tem 1920 de largura e escala por igual. */
@@ -58,7 +59,16 @@ export const lequeOn = () => setting('enabled') !== false;
 const attrs = (o) => DATA.filter((k) => o?.[k] !== undefined && o[k] !== null).map((k) => ` data-${k}="${esc(o[k])}"`).join('');
 const press = (o) => `${attrs(o)} role="button" tabindex="0"`;
 const cls = (...list) => list.filter(Boolean).join(' ');
-const upper = (s) => String(s ?? '').toLocaleUpperCase('pt-BR');
+/** O Pixel escreve em caixa normal: na letra dele, maiúsculas seguidas viram um bloco. Siglas e o que já veio em caixa normal ficam. */
+const ACRONYM = /^(PV|PM|PI|PF|PU|DES|AST|VIG|VON|EXP|NV|HEX|DEF|FU|OBS|[IVX]+|[A-Z]?\d.*)$/;
+const calm = (s) => {
+  if (/\p{Ll}/u.test(s)) return s;
+  const text = s.split(/(\s+)/).map((w) => (ACRONYM.test(w) ? w : w.toLocaleLowerCase('pt-BR'))).join('');
+  return text.replace(/^[^\p{L}\p{N}]*\p{L}/u, (c) => c.toLocaleUpperCase('pt-BR'));
+};
+const isPixel = () => currentStyle().style === 'pixel';
+const natural = (s) => (isPixel() ? calm(String(s ?? '')) : String(s ?? ''));
+const upper = (s) => (isPixel() ? calm(String(s ?? '')) : String(s ?? '').toLocaleUpperCase('pt-BR'));
 /** A Identidade da ficha, a frase que define o personagem; sem ela, Tema e Origem. */
 export function identityOf(actor) {
   const r = actor.system?.resources ?? {};
@@ -83,7 +93,7 @@ export function bar(pct, kind = '', blocks = 10) {
 export function line(o) {
   const c = cls('lq-ln', o.big && 'lq-tc', o.on && 'lq-al', o.ko && 'lq-ko', o.veil && 'lq-veu', o.pick && 'lq-pick', o.act && 'lq-clica', o.rank && `lq-rk-${o.rank}`);
   return `<div class="${c}"${o.unit ? ` data-unit="${esc(o.unit)}"` : ''}${o.act || o.x || o.il ? press(o) : ''}${o.title ? ` title="${esc(o.title)}"` : ''}>
-    <b class="lq-nome">${esc(upper(o.name))}</b>${o.mark ? `<q>${esc(o.mark)}</q>` : o.note ? `<small>${esc(o.note)}</small>` : ''}${o.html ?? ''}</div>`;
+    <b class="lq-nome">${esc(upper(o.name))}</b>${o.mark ? `<q>${esc(o.mark)}</q>` : o.note ? `<small>${esc(natural(o.note))}</small>` : ''}${o.html ?? ''}</div>`;
 }
 
 /** Marcadores de um relógio. */
@@ -104,7 +114,7 @@ const GOOD = /^(guard|cover|osc-vantagem|flying|aura|barrier|regen|reflect|focus
 export const conditions = (list, named = 1, ring = statusRing()) => list.map(({ id, label, img }) => {
   const short = label.slice(0, 3);
   const long = list.length <= named;
-  return `<span class="${cls('lq-cn', `lq-an-${ring.fx}`, !long && img && 'lq-so')}" style="--lq-an:${GOOD.test(id) ? ring.good : ring.bad}" title="${esc(label)}">${img ? `<img src="${esc(img)}" alt="${long ? '' : esc(short)}">` : long ? '' : `<b>${esc(short)}</b>`}${long ? esc(label) : ''}</span>`;
+  return `<span class="${cls('lq-cn', `lq-an-${ring.fx}`, !long && img && 'lq-so')}" style="--lq-an:${GOOD.test(id) ? ring.good : ring.bad}" title="${esc(label)}">${img ? `<img src="${esc(img)}" alt="${long ? '' : esc(short)}">` : long ? '' : `<b>${esc(short)}</b>`}${long ? esc(natural(label)) : ''}</span>`;
 }).join('');
 
 /** Cartão de um herói do grupo. */
@@ -123,13 +133,16 @@ export function heroCard(actor, o = {}) {
     ? `<div class="lq-ro lq-v"><span>EXP</span>${bar(percent({ value: o.xp.value, max: o.xp.max }), 'lq-xp')}<u>${o.xp.value}<s>/${o.xp.max}</s></u></div><p>Nível ${o.xp.level}</p>`
     : `${row('PV', 'lq-v', r.hp)}${row('PM', 'lq-m', r.mp)}${points(r.ip.max ? r.ip.value : null, r.fp)}${conds.length ? `<strong class="lq-conds">${conditions(conds)}</strong>` : ''}`;
   return `<div class="${cls('lq-cd', o.on && 'lq-on', o.aim && 'lq-mira', (o.off || ko) && 'lq-off', crisis && 'lq-cz', ko && 'lq-ko', o.pick && 'lq-pick', identity && 'lq-ci')}"${tone ? ` style="--lq-p:${tone};--lq-borda:${outlineFor(tone)}"` : ''}${attrs(o)} data-id="${esc(o.id ?? actor.id)}" data-actor="${esc(actor.id)}" role="button" tabindex="0" title="${esc(title)}">
-    <div class="lq-ey">${eyes(actor, o.art)}</div><b class="lq-nome">${esc(actor.name)}</b>${identity ? `<small class="lq-idt">${esc(identity)}</small>` : ''}${tag ? `<em class="${alarm ? 'lq-cr' : o.good ? 'lq-ok' : ''}"${o.tagAct ? attrs(o.tagAct) : ''}>${esc(tag)}</em>` : ''}${body}</div>`;
+    <div class="lq-ey">${eyes(actor, o.art)}</div><b class="lq-nome">${esc(actor.name)}</b>${identity ? `<small class="lq-idt">${esc(identity)}</small>` : ''}${tag ? `<em class="${cls(alarm ? 'lq-cr' : o.good && 'lq-ok', tag.length > 9 && 'lq-longa')}"${o.tagAct ? attrs(o.tagAct) : ''}>${esc(natural(tag))}</em>` : ''}${body}</div>`;
 }
 
 /** Faixa grande do herói atingido por uma criatura. */
 export function hitBand(actor, { id, art, result = '', big = false, crit = false }) {
-  return `<div class="${cls('lq-dq', !big && 'lq-es', crit && 'lq-crit')}" data-cid="${esc(id)}"><div class="lq-ey">${eyes(actor, art)}</div><b>${esc(actor.name)}</b><u>${esc(result)}</u></div>`;
+  return `<div class="${cls('lq-dq', !big && 'lq-es', crit && 'lq-crit')}" data-cid="${esc(id)}"><div class="lq-ey">${eyes(actor, art)}</div><b>${esc(actor.name)}</b><u>${esc(natural(result))}</u></div>`;
 }
+
+/** Lista do Pixel, em pontos da grade: um ponto vale 3 px no quadro de 1920. */
+const LIST = { dot: 3, row: 16, head: 20, gap: 4, pad: 8, foot: 31, w: 150, max: 236, right: 134, rightGm: 9, bottom: 8, bottomSo: 36, away: 12 };
 
 /** Mais de sete comandos não cabem no leque: os que sobram viram opções de "MAIS". */
 function fold(items) {
@@ -171,6 +184,8 @@ export const Leque = {
   /** Herói que o mestre assumiu nesta vez, mesmo com o jogador na mesa. */
   takeOver: null,
   _fan: null,
+  /** Comando sob o mouse, no Pixel. */
+  _lit: null,
   /** Comando aberto em cada leque: chave → { i, open, hot, from }. */
   _state: new Map(),
   _modes: null,
@@ -199,9 +214,11 @@ export const Leque = {
     const hover = (ev) => {
       const rib = ev.target.closest?.('.lq-rib');
       if (rib) this._hover(Number(rib.dataset.i));
+      else if (this.style?.list) this._over(ev.target.closest?.('.lq-cmd')?.dataset.i);
     };
     root.addEventListener('pointerover', hover);
     root.addEventListener('focusin', hover);
+    root.addEventListener('pointerleave', () => this._over());
     // lista de opções longa: a roda do mouse anda uma opção por vez
     root.addEventListener('wheel', (ev) => {
       if (!ev.target.closest?.('.lq-rib, #lq-ds, #lq-mais')) return;
@@ -487,15 +504,17 @@ export const Leque = {
 
   /** Texto comprido na janela do meio chegaria ao leque: ela encolhe até terminar acima dele ou antes dele. */
   _besideFan(left) {
-    const { ctr, fan } = this.els;
+    const { ctr, fan, gr } = this.els;
     if (!this._fan || this._fan.so) return 'none';
     const { top: y0, left: x0 } = this.root.getBoundingClientRect();
     const boxes = [...fan.querySelectorAll('.lq-cmd')].map((el) => el.getBoundingClientRect()).filter((b) => b.width);
     if (!boxes.length) return 'none';
     const top = (Math.min(...boxes.map((b) => b.top)) - y0) / this.scale - CTR_EDGE / 2;
     const side = (Math.min(...boxes.map((b) => b.left)) - x0) / this.scale - CTR_EDGE;
-    const k = Math.max((top - ctr.offsetTop) / ctr.offsetHeight, (side - left) / ctr.offsetWidth);
-    return k < 1 ? `scale(${Math.max(CTR_MIN, k).toFixed(3)})` : 'none';
+    let k = Math.max((top - ctr.offsetTop) / ctr.offsetHeight, (side - left) / ctr.offsetWidth);
+    // no Pixel as peças do meio são mais altas: elas param antes dos cartões do grupo
+    if (this.style.list && gr.children.length) k = Math.min(k, (this.root.offsetHeight - gr.offsetHeight * this._groupScale - CTR_EDGE - ctr.offsetTop) / ctr.offsetHeight);
+    return k < 1 ? `scale(${Math.max(this.style.list ? CTR_MIN - 0.08 : CTR_MIN, k).toFixed(3)})` : 'none';
   },
 
   /** O que cada um já fez no descanso, no mesmo formato da frase do alto. Uma linha por herói; a nova entra deslizando. */
@@ -551,11 +570,12 @@ export const Leque = {
     const art = a ? fan.art ?? artOf(a) : '';
     const face = a && eyesOf(a);
     const img = a && !this.style.eye ? `<img class="lq-arte" src="${esc(art)}"${frameAttr(a, FLAG_FRAME_LEQUE)}${face ? ` data-rosto="${face.x},${face.y},${face.h}"` : ''} alt="">` : '';
-    const shown = img || (own ? emblem() : '');
+    const shown = (img || (own ? emblem() : '')) + (img && this.style.list ? '<!--contorno-->' : '');
     if (hero._h !== shown) {
       hero.innerHTML = shown;
       hero._h = shown;
-      fitAll(hero, '.lq-arte', PORTRAIT_FIT);
+      if (this.style.list) for (const el of hero.querySelectorAll('.lq-arte')) outline(el, PORTRAIT_FIT);
+      else fitAll(hero, '.lq-arte', PORTRAIT_FIT);
     }
     const identity = a ? identityOf(a) : '';
     const plate = a ? `<div class="lq-plV" data-id="${esc(fan.id ?? a.id)}" data-actor="${esc(a.id)}"><small>${esc(fan.small ?? 'Vez de')}</small><b class="lq-nome">${esc(upper(a.name))}</b>${identity ? `<i>${esc(identity)}</i>` : ''}</div>`
@@ -584,10 +604,11 @@ export const Leque = {
     s.from = clamp(s.from, 0, Math.max(0, subs.length - MAX_RIBS));
     const paper = this.style.paper;
     const ribs = subs.map((x, i) => {
-      const el = element(x.el);
+      const el = element(x.el, this.style.list);
       return `<span class="${cls('lq-rib', x.no && 'lq-no', x.on && 'lq-esc', el && 'lq-el')}" data-i="${i}"${x.off ? '' : press(x)}>${el?.html ?? ''}<b>${esc(upper(x.label))}</b>${x.small ? `<small>${esc(upper(x.small))}</small>` : ''}</span>`;
     }).join('');
-    const cmds = fan.items.map((x, i) => `<div class="${cls('lq-cmd', x.end && 'lq-end', x.dim && 'lq-fraco')}" data-i="${i}"${x.subs || x.off ? ' role="button" tabindex="0"' : press(x)}${x.title ? ` title="${esc(x.title)}"` : ''}>${fan.gm && this.style === STYLES.pinceladas ? glyph(x) : ''}<b>${paper ? letters(upper(x.label)) : esc(upper(x.label))}</b>${x.small ? `<small>${esc(upper(x.small))}</small>` : ''}</div>`).join('');
+    const icons = this.style.list ? spritesFor(fan.items) : [];
+    const cmds = fan.items.map((x, i) => `<div class="${cls('lq-cmd', x.end && 'lq-end', x.dim && 'lq-fraco')}" data-i="${i}"${x.subs || x.off ? ' role="button" tabindex="0"' : press(x)}${x.title ? ` title="${esc(x.title)}"` : ''}>${fan.gm && this.style === STYLES.pinceladas ? glyph(x) : ''}${icons[i] ?? ''}<b>${paper ? letters(upper(x.label)) : esc(upper(x.label))}</b>${x.small ? `<small>${esc(upper(x.small))}</small>` : ''}${this.style.list && (x.subs || x.more) ? '<i class="lq-seta"></i>' : ''}</div>`).join('');
     const el = this.els.fan;
     const opened = this._shown !== `${fan.key}|${s.i}` || !this.root.classList.contains('lq-open');
     if (el._h !== ribs + cmds) {
@@ -608,7 +629,7 @@ export const Leque = {
   _drawArt() {
     const fan = this._fan;
     const n = fan.items.length;
-    const lo = firstSlot(n, this.style);
+    const lo = this.style.list ? 0 : firstSlot(n, this.style);
     const { texture, variant } = currentStyle();
     const s = this._cur();
     const html = fan.gm && this.style.eye ? '' : this.style.art({ s: s.i + lo, lo, n, texture, variant, eye: this._eye, order: fan.order ?? 0 });
@@ -640,6 +661,7 @@ export const Leque = {
     const fan = this._fan;
     const st = this.style;
     if (!fan || !st) return;
+    if (st.list) return this._placeList(jump, closed);
     const s = this._cur();
     const items = fan.items;
     const subs = items[s.i]?.subs ?? [];
@@ -722,6 +744,88 @@ export const Leque = {
     this._inform(about, Math.min(...edges.map(([y]) => y - 60)), open ? { top: top - pager, right: zero[0] + st.shift + push } : null);
   },
 
+  /** Pontos livres da borda direita até o último cartão do grupo: janela larga anda para cima do retrato, não dos cartões. */
+  _listRoom() {
+    const end = this.els.gr.lastElementChild;
+    if (!end) return LIST.max * 2;
+    return (this.root.offsetWidth - this.els.gr.offsetLeft - (end.offsetLeft + end.offsetWidth) * this._groupScale) / LIST.dot - LIST.away;
+  },
+
+  /** Comando sob o mouse no Pixel: a linha acende e a serpente olha para ela, sem escolher nada. */
+  _over(i) {
+    const at = i === undefined ? null : Number(i);
+    if (!this.style?.list || this._lit === at) return;
+    this._lit = at;
+    this._place();
+  },
+
+  /**
+   * Pixel: comandos em lista reta dentro de uma janela só. Com um comando aberto, as opções tomam o lugar dos outros.
+   * Tudo aqui é contado em pontos da grade (--px no CSS), de baixo para cima, para nada cair entre dois pontos.
+   */
+  _placeList(jump, closed, least = 0) {
+    const fan = this._fan;
+    const { fan: box, hz } = this.els;
+    const s = this._cur();
+    const items = fan.items;
+    const subs = items[s.i]?.subs ?? [];
+    const open = s.open && subs.length > 0 && !fan.so;
+    const seen = Math.min(subs.length, MAX_RIBS);
+    const pager = open && subs.length > MAX_RIBS;
+    const unit = LIST.dot / this._zoom();
+    this.root.classList.toggle('lq-open', open);
+    this.root.classList.toggle('lq-solo', open);
+    box.classList.toggle('lq-ja', jump);
+    const cmds = [...box.querySelectorAll('.lq-cmd')];
+    const ribs = [...box.querySelectorAll('.lq-rib')];
+    // a janela alarga para o nome mais comprido que está à vista; o que ainda não couber encolhe a letra
+    const need = (el) => ([...el.children].reduce((sum, c) => sum + c.offsetWidth, 0) + 26 * unit) / unit / (parseFloat(el.style.getPropertyValue('--lq-ke')) || 1);
+    const rows = open ? [cmds[s.i], ...ribs] : fan.so ? [cmds[s.i]] : cmds;
+    const wide = Math.max(...rows.filter(Boolean).map(need), open ? least - 18 : 0);
+    const w = clamp(Math.ceil(wide) + 18, LIST.w, LIST.max);
+    const end = !open && !fan.so && items.length > 1 && items.at(-1).end ? LIST.gap : 0;
+    const count = open ? seen : fan.so ? 1 : items.length;
+    const h = LIST.head + (open ? LIST.row + LIST.gap : 0) + count * LIST.row + end + (open ? LIST.foot : LIST.pad);
+    const right = Math.min(fan.gm ? LIST.rightGm : LIST.right, Math.max(LIST.rightGm, this._listRoom() - w));
+    const top = 1080 / unit - (fan.so ? LIST.bottomSo : LIST.bottom) - h;
+    const lit = !open && !fan.so && this._lit !== null && items[this._lit] ? this._lit : null;
+    const put = (el, y) => {
+      el.style.setProperty('--lq-ke', Math.min(1, (w - 18) / need(el)).toFixed(3));
+      el.style.transform = `translate(calc(var(--px) * ${-(right + 9)}), calc(var(--px) * ${y.toFixed(2)}))`;
+    };
+    let mark = null;
+    cmds.forEach((el, i) => {
+      const on = lit === null ? i === s.i && (open || !fan.quiet) : i === lit;
+      el.classList.toggle('lq-on', on);
+      el.classList.toggle('lq-sh', open && i !== s.i);
+      const y = top + LIST.head + (open || fan.so ? 0 : i * LIST.row + (items[i].end ? end : 0));
+      put(el, y);
+      if (on) mark = y;
+    });
+    const first = top + LIST.head + LIST.row + LIST.gap;
+    ribs.forEach((el, i) => {
+      const at = i - s.from;
+      const shown = open && at >= 0 && at < seen && !closed;
+      const hot = i === s.hot;
+      el.classList.toggle('lq-hot', hot);
+      el.style.opacity = shown ? 1 : 0;
+      el.style.visibility = shown ? 'visible' : 'hidden';
+      const y = first + clamp(at, 0, Math.max(0, seen - 1)) * LIST.row;
+      put(el, y);
+      if (open && hot) mark = y;
+    });
+    for (const [k, v] of Object.entries({ x: right, y: top, w, h, l: (open ? 0 : count) * LIST.row, m: mark ?? top + LIST.head })) hz.style.setProperty(`--j${k}`, typeof v === 'number' ? v.toFixed(2) : v);
+    this.root.style.setProperty('--jh', (h + LIST.bottom).toFixed(2));
+    this.root.style.setProperty('--jr', (right + w).toFixed(2));
+    hz.classList.toggle('lq-semvez', mark === null);
+    const spot = (x, y) => `translate(calc(var(--px) * ${-x}), calc(var(--px) * ${y.toFixed(2)}))`;
+    this._describe(open ? subs[s.hot] : null, null, subs.length, s, 0, [], [spot(right + 10, first + seen * LIST.row + 5), spot(right + 10, top + LIST.head)]);
+    // os botões da opção também precisam caber na janela
+    const keys = open ? this.els.ds.offsetWidth / unit + 20 : 0;
+    if (keys > w && !least) return this._placeList(jump, closed, Math.min(LIST.max, Math.ceil(keys)));
+    this._inform(open ? subs[s.hot] : fan.so ? items[s.i] : null, (top - LIST.head) * unit, pager || open ? { top: (top - LIST.head) * unit, right: (right + w) * unit } : null);
+  },
+
   /** Escala do leque (a mesma de #lq-hz no CSS). */
   _zoom() {
     return this._fan.gm ? 0.62 : 0.7;
@@ -756,19 +860,21 @@ export const Leque = {
   },
 
   /** O botão da opção em foco, embaixo da última. */
-  _describe(x, last, total, s, top, edges) {
+  _describe(x, last, total, s, top, edges, spots = null) {
     const { ds, mais } = this.els;
     ds.style.display = x ? '' : 'none';
     const more = x && total > MAX_RIBS;
     mais.style.display = more ? '' : 'none';
     if (!x) return;
     const st = this.style;
-    const inset = this._fan.gm ? st.dsGm : this.root.dataset.cena === 'combat' ? st.dsFight ?? st.ds : st.ds;
-    // os botões não encostam nos comandos que estão na mesma altura
-    const y = last[1] + 52;
-    const wall = Math.max(0, ...edges.filter(([c]) => c > y - 45 && c < y + 95).map(([, w]) => w));
-    const at = `translate(${(-Math.max(last[0] - inset, wall ? wall + 24 : 0)).toFixed(1)}px,${y.toFixed(1)}px)`;
-    ds.style.transform = at;
+    if (spots) ds.style.transform = spots[0];
+    else {
+      const inset = this._fan.gm ? st.dsGm : this.root.dataset.cena === 'combat' ? st.dsFight ?? st.ds : st.ds;
+      // os botões não encostam nos comandos que estão na mesma altura
+      const y = last[1] + 52;
+      const wall = Math.max(0, ...edges.filter(([c]) => c > y - 45 && c < y + 95).map(([, w]) => w));
+      ds.style.transform = `translate(${(-Math.max(last[0] - inset, wall ? wall + 24 : 0)).toFixed(1)}px,${y.toFixed(1)}px)`;
+    }
     const [go, back] = ds.children;
     const point = (el, o) => {
       for (const k of DATA) {
@@ -789,7 +895,7 @@ export const Leque = {
         mais.innerHTML = html;
         mais._h = html;
       }
-      mais.style.transform = `translate(${(-last[0]).toFixed(1)}px,${(top - (st === STYLES.pinceladas ? 185 : 110)).toFixed(1)}px)`;
+      mais.style.transform = spots?.[1] ?? `translate(${(-last[0]).toFixed(1)}px,${(top - (st === STYLES.pinceladas ? 185 : 110)).toFixed(1)}px)`;
     }
   },
 

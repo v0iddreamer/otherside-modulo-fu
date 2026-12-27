@@ -7,7 +7,7 @@ A HUD do módulo. Criaturas no alto à esquerda, grupo embaixo à esquerda, retr
 Em Aparência, o mestre escolhe para toda a mesa e cada jogador pode trocar só na própria tela (veja Visual de cada jogador): Pinceladas (tinta seca, nanquim, aquarela, giz ou spray), Pixel, Olhar, Colagem e Constelação, com onze paletas prontas e uma própria. Cada estilo tem variações de material:
 
 - Pinceladas, textura: tinta seca, nanquim, aquarela, giz, spray.
-- Pixel: 16 bits, janela de RPG, portátil, terminal, painel de estação.
+- Pixel, material: névoa, serpente, couro e frascos, ruína com hera.
 - Olhar: lâmina, mangá, aço, raio, véu branco.
 - Colagem, papel: creme, caderno, jornal, kraft, papel preto.
 - Constelação, céu: noite, aurora, eclipse, carta antiga, vila na névoa.
@@ -23,9 +23,10 @@ O botão da paleta, na borda direita, abre a Aparência do jogador: **Igual à m
 - `scripts/features/leque/hud.mjs`: monta as peças na tela a partir de uma descrição da cena; `styles.mjs`: forma do leque em cada estilo; `layout.mjs`: opções da mesa; `eyes.mjs`: recorte do olhar.
 - `combat.mjs`, `check.mjs`, `exploration.mjs`, `rest.mjs`: descrevem combate, testes, viagem, masmorra, cidade e descanso. Regras e gravações continuam nos módulos de sempre.
 - `styles/leque.css`; máscaras e molduras em `styles/leque/`.
-- Fontes acrescentadas, todas com licença OFL: Alfa Slab One, Barlow Condensed, Philosopher, Grenze Gotisch, IM Fell English (e SC) e Libre Caslon Text.
+- Fontes acrescentadas, todas com licença OFL: Alfa Slab One, Barlow Condensed, Philosopher, Grenze Gotisch, IM Fell English (e SC), Libre Caslon Text e Jersey 20.
 - Céu Noite da Constelação (atlas de estrelas): `styles/leque-atlas.css`, texturas `styles/leque/atlas-*.webp` e a forma `ATLAS` em `styles.mjs`. As cores são do tema: a paleta da mesa não as muda. Cada categoria de criatura tem a própria barra (classe `lq-rk-*` na linha da lista). As figuras de constelação são de Johan Meuris, do [Stellarium](https://github.com/Stellarium/stellarium), sob a [Licença Arte Livre](https://artlibre.org/licence/lal/pt/); as texturas `atlas-*` que as usam seguem a mesma licença.
 - Bordado (ponto-cruz sobre retalhos de tecido): `styles/leque-bordado.css`, texturas `styles/leque/bordado-*.webp` e a forma `bordado` em `styles.mjs`. A letra grande é a Jersey 10 recortando uma imagem de pontos (`background-clip: text`): cada ponto da letra mede 1/18,667 do tamanho da fonte, por isso `background-size` vai em `em`. As cores são do tema. `--lq-ke` é a escala da peça; a folga ao lado do texto divide por ela.
+- Pixel: `styles/leque-pixel.css`, texturas `styles/leque/pixel-*.webp` e a forma `pixel` em `styles.mjs`. Tudo mede em pontos de uma grade de 640 por 360 (`--px`). Os comandos ficam numa janela só, posicionada por `_placeList()` em `hud.mjs`, no lugar do leque. Cada variação é um material com moldura, cartões, barras e plaquinhas próprios; as cores são do material e a paleta da mesa não as muda. O contorno em degraus do retrato sai de `contorno.mjs`. Os textos em maiúsculas viram caixa normal (`calm()`), menos as siglas.
 - Olhar, variação Lâmina (tinta cortada à goiva): `styles/leque-olhar.css` e a forma `CUT` em `styles.mjs`. Cada peça são duas imagens, o papel com os cortes (`olhar-*.webp`) e a silhueta (`olhar-*-m.webp`, usada como máscara); a tinta é a cor da paleta, então as paletas da mesa valem aqui.
 
 ## Sigilo

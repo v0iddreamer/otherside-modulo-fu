@@ -30,7 +30,6 @@
 .lq-ob .lq-st .lq-cn.lq-so { padding: 0; }
 .lq-ob .lq-st .lq-cn:not(:has(img)) { padding-left: 12px; }
 .lq-ob .lq-st .lq-cn b { font: inherit; }
-.lq-ob.lq-pixel .lq-st .lq-cn, .lq-ob.lq-pixel .lq-st .lq-cn img { border-radius: 0; }
 .lq-ob:is(.lq-constelacao, .lq-bordado) .lq-st .lq-cn { border-radius: 0; }
 /* os cartões da mesa em dobro: 240 de largura vira 480 */
 .lq-ob .lq-dados { flex: none; box-sizing: border-box; width: 260px; padding: 5px 11px 6px; zoom: 2; background: var(--lq-sup); }
@@ -72,7 +71,6 @@
 .lq-wc .lq-st { left: 10px; right: auto; bottom: 150px; width: 330px; }
 .lq-wc.lq-esq .lq-st { left: auto; right: 10px; justify-content: flex-end; }
 .lq-wc.lq-pinceladas .lq-faixa > i { inset: -10px -8px -8px; background: var(--lq-sup); -webkit-mask: var(--lq-m-carta) 0 0/100% 100%; mask: var(--lq-m-carta) 0 0/100% 100%; }
-.lq-wc.lq-pixel .lq-faixa > i { background: var(--lq-sup); box-shadow: inset 0 0 0 6px var(--lq-p); }
 .lq-wc.lq-olhar .lq-faixa > i { background: linear-gradient(94deg, var(--lq-fiocor) 0 10px, var(--lq-p) 10.5px 16px, var(--lq-sup) 16.5px); }
 .lq-wc:is(.lq-constelacao, .lq-bordado) .lq-faixa > i { background: linear-gradient(var(--lq-p), var(--lq-p)) 0 0/100% 4px no-repeat, linear-gradient(180deg, var(--lq-nv1), var(--lq-nv2)); }
 .lq-wc.lq-colagem .lq-faixa > i { background: var(--lq-trama), linear-gradient(var(--lq-p) 0 7px, #fff 7px 13px, var(--lq-sup) 13px); }
@@ -113,7 +111,6 @@
 /* ---- números por cima da ponta da barra: a tinta passa da largura dela ---- */
 .lq-ob .lq-ro > :is(span:not(.lq-bx), u) { position: relative; z-index: 2; }
 .lq-ob.lq-pinceladas:is(.lq-ct, .lq-wc) .lq-ro .lq-bx { margin: 0 9px 0 2px; }
-.lq-ob.lq-pixel:is(.lq-ct, .lq-wc) .lq-ro .lq-bx { margin-right: 5px; }
 .lq-ob.lq-olhar:is(.lq-ct, .lq-wc) .lq-ro .lq-bx { margin-right: 13px; }
 
 /*
@@ -137,29 +134,6 @@
 .lq-ct.lq-pinceladas .lq-fundo { left: 628px; width: 346px; top: 48px; height: 360px; background: var(--lq-m-grao) 0 0/600px 360px, linear-gradient(200deg, var(--lq-p), var(--lq-b) 62%, color-mix(in srgb, var(--lq-b) 50%, var(--lq-k))); background-blend-mode: soft-light; -webkit-mask: var(--lq-m-olho) 0 0/100% 100%; mask: var(--lq-m-olho) 0 0/100% 100%; }
 .lq-ct.lq-pinceladas.lq-acao .lq-nome { color: #fff; }
 
-/* Pixel: painel de cantos em degrau, com a moldura de duas cores das barras */
-.lq-ct.lq-pixel { --painel: conic-gradient(#ffffff0d 25%, #0000 0 50%, #ffffff0d 0 75%, #0000 0) 0 0/16px 16px, linear-gradient(170deg, color-mix(in srgb, var(--lq-b) 48%, var(--lq-pn)), var(--lq-pn) 70%); --degrau: polygon(0 16px, 8px 16px, 8px 8px, 16px 8px, 16px 0, calc(100% - 16px) 0, calc(100% - 16px) 8px, calc(100% - 8px) 8px, calc(100% - 8px) 16px, 100% 16px, 100% calc(100% - 16px), calc(100% - 8px) calc(100% - 16px), calc(100% - 8px) calc(100% - 8px), calc(100% - 16px) calc(100% - 8px), calc(100% - 16px) 100%, 16px 100%, 16px calc(100% - 8px), 8px calc(100% - 8px), 8px calc(100% - 16px), 0 calc(100% - 16px)); --risco: 5px; }
-.lq-ct.lq-pixel .lq-chapa i { clip-path: var(--degrau); background: linear-gradient(var(--lq-mo), var(--lq-mo2)); }
-.lq-ct.lq-pixel .lq-chapa i:last-child { inset: var(--risco); background: var(--painel); }
-.lq-ct.lq-pixel .lq-furo { box-shadow: 0 0 0 4px var(--lq-k), 0 0 0 8px var(--lq-p); }
-.lq-ct.lq-pixel .lq-fundo { background: conic-gradient(#0000 25%, #0003 0 50%, #0000 0 75%, #0003 0) 0 0/16px 16px, linear-gradient(var(--lq-p) -40%, var(--lq-b) 45%, var(--lq-pn)); box-shadow: inset 0 0 0 4px var(--lq-mo2); }
-.lq-ct.lq-pixel[data-lq-var="janela"] { --painel: var(--v-pixel); --risco: 6px; }
-.lq-ct.lq-pixel[data-lq-var="janela"] .lq-chapa i { clip-path: none; border-radius: 18px; background: #fff; }
-.lq-ct.lq-pixel[data-lq-var="janela"] .lq-chapa i:last-child { border-radius: 12px; background: var(--painel); }
-.lq-ct.lq-pixel[data-lq-var="janela"] .lq-furo { box-shadow: 0 0 0 5px #fff; }
-.lq-ct.lq-pixel[data-lq-var="janela"] .lq-fundo { border-radius: 10px; box-shadow: none; background: linear-gradient(var(--lq-p) -60%, var(--lq-b) 40%, #05040c); }
-.lq-ct.lq-pixel:is([data-lq-var="portatil"], [data-lq-var="terminal"], [data-lq-var="estacao"]) { --painel: var(--v-tela); --degrau: none; }
-.lq-ct.lq-pixel[data-lq-var="portatil"] .lq-furo { box-shadow: 0 0 0 4px var(--lq-k), 0 0 0 8px var(--lq-nb); }
-.lq-ct.lq-pixel[data-lq-var="portatil"] .lq-fundo { background: var(--v-matriz), linear-gradient(color-mix(in srgb, var(--lq-nb) 75%, var(--lq-k)), color-mix(in srgb, var(--lq-nb) 25%, var(--lq-k))); }
-.lq-ct.lq-pixel[data-lq-var="terminal"] { --risco: 3px; }
-.lq-ct.lq-pixel[data-lq-var="terminal"] .lq-furo { box-shadow: 0 0 0 3px var(--lq-nb); }
-.lq-ct.lq-pixel[data-lq-var="terminal"] .lq-nome { color: var(--lq-nb); font-family: 'OSC VT'; }
-.lq-ct.lq-pixel[data-lq-var="terminal"] .lq-nome::before { content: '> '; white-space: pre; opacity: .7; }
-.lq-ct.lq-pixel[data-lq-var="terminal"] .lq-fundo { background: repeating-linear-gradient(0deg, color-mix(in srgb, var(--lq-nb) 30%, #0000) 0 2px, #0000 2px 6px), linear-gradient(color-mix(in srgb, var(--lq-nb) 34%, var(--lq-k)), var(--lq-k)); box-shadow: inset 0 0 0 3px var(--lq-nb); }
-.lq-ct.lq-pixel[data-lq-var="estacao"] .lq-chapa i:last-child { background: radial-gradient(circle at 8px 8px, var(--lq-mo) 3px, #0000 3.5px) 0 0/calc(100% - 16px) calc(100% - 16px), var(--painel); }
-.lq-ct.lq-pixel[data-lq-var="estacao"] .lq-furo { box-shadow: 0 0 0 4px #05080a, 0 0 0 8px var(--lq-mo); }
-.lq-ct.lq-pixel[data-lq-var="estacao"] .lq-nome { padding: 0 12px; font-family: 'OSC Mono'; font-size: 40px; line-height: 44px; color: var(--v-letra); background: var(--v-placa), #0b1013; }
-.lq-ct.lq-pixel[data-lq-var="estacao"].lq-acao .lq-nome { color: var(--lq-p); }
 
 /* Olhar: lâmina escura cortada na diagonal, com o fio claro das barras */
 .lq-ct.lq-olhar { --painel: linear-gradient(112deg, #0000 62%, color-mix(in srgb, var(--lq-b) 80%, #0000) 62.2% 74%, #0000 74.2%), linear-gradient(100deg, color-mix(in srgb, var(--lq-b) 55%, var(--lq-k)), var(--lq-k) 60%); --corte: polygon(0 5px, 100% 0, calc(100% - 9px) 100%, 5px calc(100% - 5px)); }

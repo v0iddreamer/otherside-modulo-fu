@@ -125,24 +125,7 @@
 [data-leque-style="pinceladas"] .cv-po i { border-radius: 60% 40% 55% 45%/50% 60% 40% 50%; }
 
 /* ==== Pixel ==== */
-#osc-conversa[data-leque-style="pixel"] { --cv-leg: var(--lq-mo); --cv-px: polygon(0 12px, 6px 12px, 6px 6px, 12px 6px, 12px 0, calc(100% - 12px) 0, calc(100% - 12px) 6px, calc(100% - 6px) 6px, calc(100% - 6px) 12px, 100% 12px, 100% calc(100% - 12px), calc(100% - 6px) calc(100% - 12px), calc(100% - 6px) calc(100% - 6px), calc(100% - 12px) calc(100% - 6px), calc(100% - 12px) 100%, 12px 100%, 12px calc(100% - 6px), 6px calc(100% - 6px), 6px calc(100% - 12px), 0 calc(100% - 12px)); }
 [data-leque-style="pixel"] canvas.cv-img { image-rendering: pixelated; }
-[data-leque-style="pixel"] .cv-caixa i { clip-path: var(--cv-px); }
-[data-leque-style="pixel"] .cv-forma i:nth-child(1) { inset: -8px; background: var(--lq-k); }
-[data-leque-style="pixel"] .cv-forma i:nth-child(2) { inset: 0; background: var(--lq-mo); }
-[data-leque-style="pixel"] .cv-forma i:nth-child(3) { inset: 8px; background: radial-gradient(#0000004d 2.5px, #0000 3px) 0 0/12px 12px, linear-gradient(170deg, color-mix(in srgb, var(--lq-b) 70%, var(--lq-k)), var(--lq-k) 90%); }
-[data-leque-style="pixel"] .cv-caixa:not(.cv-narra) .cv-forma i:nth-child(4) { right: -72px; top: 28px; width: 80px; height: 60px; background: var(--lq-mo); clip-path: polygon(0 0, 100% 0, 100% 12px, 80% 12px, 80% 24px, 60% 24px, 60% 36px, 40% 36px, 40% 48px, 20% 48px, 20% 60px, 0 60px); }
-[data-leque-style="pixel"][data-lq-var="janela"] .cv-forma i:nth-child(-n + 3) { clip-path: none; border-radius: 22px; }
-[data-leque-style="pixel"]:is([data-lq-var="portatil"], [data-lq-var="terminal"]) .cv-forma i:nth-child(-n + 3) { clip-path: none; }
-[data-leque-style="pixel"]:is([data-lq-var="portatil"], [data-lq-var="terminal"]) .cv-forma i:nth-child(3) { background: var(--v-tela); }
-[data-leque-style="pixel"] .cv-tit b { -webkit-text-stroke: 14px var(--lq-k); paint-order: stroke fill; filter: drop-shadow(0 8px 0 var(--lq-p)); }
-[data-leque-style="pixel"] .cv-lugar b { padding: 8px 26px 10px; background: var(--lq-k); clip-path: var(--cv-px); }
-[data-leque-style="pixel"] .cv-lugar::before { content: ''; position: absolute; inset: -4px; background: var(--lq-mo); clip-path: var(--cv-px); z-index: -1; }
-[data-leque-style="pixel"] .cv-q { --cv-aro: var(--lq-mo); }
-[data-leque-style="pixel"] .cv-q.cv-on { --cv-aro: var(--lq-p); }
-[data-leque-style="pixel"] :is(.cv-sq::before, .cv-rosto) { clip-path: var(--cv-px); }
-[data-leque-style="pixel"] .cv-bal { padding-bottom: 22px; filter: drop-shadow(6px 0 0 var(--lq-k)) drop-shadow(-6px 0 0 var(--lq-k)) drop-shadow(0 6px 0 var(--lq-k)) drop-shadow(0 -6px 0 var(--lq-k)); }
-[data-leque-style="pixel"] .cv-bal::before { background: #fff; clip-path: polygon(0 12px, 12px 12px, 12px 0, 146px 0, 146px 12px, 158px 12px, 158px 104px, 146px 104px, 146px 116px, 52px 116px, 52px 128px, 40px 128px, 40px 142px, 28px 142px, 28px 116px, 12px 116px, 12px 104px, 0 104px); }
 :is([data-leque-style="pixel"], [data-leque-style="olhar"], [data-leque-style="colagem"]) .cv-bal .cv-rx { color: var(--cor2); }
 [data-leque-style="pixel"] :is(.cv-bal, .cv-bal .cv-rx) { animation-timing-function: steps(4); }
 

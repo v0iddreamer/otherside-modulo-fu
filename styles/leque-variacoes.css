@@ -5,7 +5,6 @@
 :root { --lq-moldp: #ff9c86; --lq-moldp2: #8f8ac0; --lq-moldc: #ffe0a0; --lq-z0: #3441a0; --lq-z1: #1b2566; --lq-z2: #0d1444; --lq-z3: #080c2c; --lq-z4: #050720; --lq-sobre: #fff; --lq-nada: linear-gradient(#0000, #0000); --lq-ceu1: url("leque/ceu-1.svg"); --lq-ceu2: url("leque/ceu-2.svg"); --lq-ceu3: url("leque/ceu-3.svg"); --lq-ceu4: url("leque/ceu-4.svg"); --lq-ceu5: url("leque/ceu-5.svg"); --lq-ceu6: url("leque/ceu-6.svg"); --lq-ceu7: url("leque/ceu-7.svg"); --lq-ceu8: url("leque/ceu-8.svg"); --lq-ceu9: url("leque/ceu-9.svg"); --lq-ceu10: url("leque/ceu-10.svg"); --lq-ceu11: url("leque/ceu-11.svg"); }
 
 /* ---- o que cada estilo usa: o padrão, ou o que a variação trouxer (--v-…) ---- */
-:is(.lq-pixel, [data-leque-style="pixel"]) { --lq-mo: var(--v-mo, var(--lq-moldp)); --lq-mo2: var(--v-mo2, var(--lq-moldp2)); }
 :is(.lq-olhar, [data-leque-style="olhar"]) { --lq-fio: var(--v-fio, #fff); --lq-fiocor: var(--v-fiocor, #fff); }
 :is(.lq-colagem, [data-leque-style="colagem"]) {
   --lq-pp: var(--v-pp, #f3e9d2); --lq-pp2: var(--v-pp2, #e2d5b8); --lq-claro: var(--v-claro, #f3e9d2); --lq-rasgo: var(--v-rasgo, #fff);
@@ -19,59 +18,6 @@
 }
 .lq-constelacao :is(.lq-cmd, .lq-rib, .lq-plV) { color: var(--lq-tx); }
 .lq-constelacao .lq-ln.lq-tc :is(b, small, p) { color: #fff; }
-
-/* ==== Pixel · Janela de RPG: painel em degradê, moldura branca redonda e seta no comando ==== */
-[data-lq-var="janela"] { --v-mo: #fff; --v-mo2: color-mix(in srgb, var(--lq-b) 35%, #d9defa); --v-pixel: linear-gradient(172deg, color-mix(in srgb, var(--lq-b) 90%, #fff), color-mix(in srgb, var(--lq-b) 42%, #05040c)); }
-[data-lq-var="janela"] .lq-pixel :is(.lq-ln, .lq-ln.lq-tc, .lq-cd, .lq-sa, #lq-ctr, #lq-res, #lq-fx)::before { clip-path: none; border-radius: 14px; background: var(--v-pixel); }
-[data-lq-var="janela"] .lq-pixel .lq-ln:not(.lq-tc)::before { border-radius: 0 0 14px 14px; }
-[data-lq-var="janela"] .lq-pixel .lq-ln:is(.lq-hv, .lq-al)::before { background: var(--lq-b); }
-[data-lq-var="janela"] .lq-pixel :is(.lq-cmd, .lq-rib)::before { clip-path: none; border-radius: 18px; }
-[data-lq-var="janela"] .lq-pixel :is(.lq-cmd, .lq-rib)::after { clip-path: none; border-radius: 12px; background: var(--v-pixel); }
-[data-lq-var="janela"] .lq-pixel .lq-cmd.lq-on { color: var(--lq-p); padding-left: 24px; }
-[data-lq-var="janela"] .lq-pixel .lq-cmd.lq-on b::before { content: ''; display: inline-block; width: 26px; height: 32px; margin-right: 14px; background: #fff; clip-path: polygon(0 0, 100% 50%, 0 100%); }
-[data-lq-var="janela"] .lq-pixel .lq-cmd.lq-on::after { background: linear-gradient(172deg, color-mix(in srgb, var(--lq-b) 40%, #05040c), #05040c); }
-[data-lq-var="janela"] .lq-pixel .lq-rib.lq-hot::after { background: #fff; }
-[data-lq-var="janela"] .lq-pixel .lq-ey { border-radius: 10px 10px 0 0; }
-[data-lq-var="janela"] .lq-pixel :is(#lq-fx span, #lq-res button) { clip-path: none; border-radius: 9px; }
-
-/* ==== Pixel · Portátil: tela de matriz de pontos, cantos retos e uma cor só ==== */
-[data-lq-var="portatil"] { --v-mo: var(--lq-nb); --v-mo2: color-mix(in srgb, var(--lq-nb) 50%, var(--lq-k)); --v-matriz: linear-gradient(#0000 3px, #0000004d 3px) 0 0/4px 4px, linear-gradient(90deg, #0000 3px, #0000004d 3px) 0 0/4px 4px; --v-tela: var(--v-matriz), color-mix(in srgb, var(--lq-nb) 17%, var(--lq-k)); }
-[data-lq-var="portatil"] .lq-pixel :is(.lq-ln, .lq-ln.lq-tc, .lq-cd, .lq-sa, #lq-ctr, #lq-res, #lq-fx)::before { clip-path: none; background: var(--v-tela); }
-[data-lq-var="portatil"] .lq-pixel .lq-ln:is(.lq-hv, .lq-al)::before { background: var(--v-matriz), var(--lq-b); }
-[data-lq-var="portatil"] .lq-pixel :is(.lq-cmd, .lq-rib)::before { clip-path: none; }
-[data-lq-var="portatil"] .lq-pixel :is(.lq-cmd, .lq-rib)::after { clip-path: none; background: var(--v-tela); }
-[data-lq-var="portatil"] .lq-pixel .lq-cmd { color: var(--lq-nb); }
-[data-lq-var="portatil"] .lq-pixel :is(.lq-cmd.lq-on, .lq-rib.lq-hot) { color: var(--lq-k); }
-[data-lq-var="portatil"] .lq-pixel :is(.lq-cmd.lq-on, .lq-rib.lq-hot)::after { background: var(--v-matriz), var(--lq-nb); }
-[data-lq-var="portatil"] .lq-pixel .lq-rib.lq-hot small { color: var(--lq-k); }
-[data-lq-var="portatil"] .lq-pixel :is(#lq-fx span, #lq-res button) { clip-path: none; }
-[data-lq-var="portatil"] .lq-pixel .lq-ey::after { content: ''; position: absolute; inset: 0; background: var(--v-matriz); opacity: .5; }
-
-/* ==== Pixel · Terminal: linha fina, varredura e letra de máquina ==== */
-[data-lq-var="terminal"] { --v-mo: var(--lq-nb); --v-mo2: color-mix(in srgb, var(--lq-nb) 55%, var(--lq-k)); --v-tela: repeating-linear-gradient(0deg, color-mix(in srgb, var(--lq-nb) 9%, #0000) 0 2px, #0000 2px 6px), color-mix(in srgb, var(--lq-nb) 5%, var(--lq-k)); }
-[data-lq-var="terminal"] .lq-pixel :is(#lq-cri, #lq-fx, #lq-ctr, #lq-res, .lq-sa, .lq-dq, .lq-cd):not(.lq-on) { filter: drop-shadow(2px 0 0 var(--lq-mo)) drop-shadow(-2px 0 0 var(--lq-mo)) drop-shadow(0 2px 0 var(--lq-mo)) drop-shadow(0 -2px 0 var(--lq-mo)); }
-[data-lq-var="terminal"] .lq-pixel :is(.lq-ln, .lq-ln.lq-tc, .lq-cd, .lq-sa, #lq-ctr, #lq-res, #lq-fx)::before { clip-path: none; background: var(--v-tela); }
-[data-lq-var="terminal"] .lq-pixel .lq-ln:is(.lq-hv, .lq-al)::before { background: var(--lq-b); }
-[data-lq-var="terminal"] .lq-pixel .lq-cmd, [data-lq-var="terminal"] .lq-pixel .lq-rib { font-family: 'OSC VT'; padding: 0 30px 4px 22px; color: var(--lq-nb); }
-[data-lq-var="terminal"] .lq-pixel :is(.lq-cmd, .lq-rib) small { font-family: 'OSC VT'; color: inherit; opacity: .8; }
-[data-lq-var="terminal"] .lq-pixel :is(.lq-cmd, .lq-rib)::before { inset: -2px; clip-path: none; }
-[data-lq-var="terminal"] .lq-pixel :is(.lq-cmd, .lq-rib)::after { clip-path: none; background: var(--v-tela); }
-[data-lq-var="terminal"] .lq-pixel .lq-cmd b::before { content: '> '; white-space: pre; opacity: .7; }
-[data-lq-var="terminal"] .lq-pixel :is(.lq-cmd.lq-on, .lq-rib.lq-hot) { color: var(--lq-k); }
-[data-lq-var="terminal"] .lq-pixel :is(.lq-cmd.lq-on, .lq-rib.lq-hot)::after { background: var(--lq-nb); }
-[data-lq-var="terminal"] .lq-pixel .lq-cmd.lq-end { color: var(--lq-p); }
-[data-lq-var="terminal"] .lq-pixel .lq-cmd.lq-end.lq-on { color: var(--lq-k); }
-[data-lq-var="terminal"] .lq-pixel :is(.lq-ln, .lq-cd) .lq-nome { color: var(--lq-nb); font-family: 'OSC VT'; }
-[data-lq-var="terminal"] .lq-pixel :is(#lq-fx span, #lq-res button) { clip-path: none; }
-
-/* a sala atual da masmorra continua na cor de destaque */
-:is([data-lq-var="portatil"], [data-lq-var="terminal"], [data-lq-var="estacao"]) .lq-pixel .lq-sa.lq-cur::before { background: var(--lq-p); }
-
-/* as janelas do Pixel vestem a mesma moldura */
-:is(#osc-root[data-lq-var="janela"][data-leque-style="pixel"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-lq-var="janela"][data-leque-style="pixel"]:not(.waiting), .osc-janela[data-lq-var="janela"][data-leque-style="pixel"][data-layout]) { clip-path: none; border: 5px solid #fff; border-radius: 16px; background: var(--v-pixel); }
-[data-lq-var="janela"][data-leque-style="pixel"] { --lq-sup2: color-mix(in srgb, var(--lq-b) 45%, #05040c); }
-:is(#osc-root:is([data-lq-var="portatil"], [data-lq-var="terminal"])[data-leque-style="pixel"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep:is([data-lq-var="portatil"], [data-lq-var="terminal"])[data-leque-style="pixel"]:not(.waiting), .osc-janela:is([data-lq-var="portatil"], [data-lq-var="terminal"])[data-leque-style="pixel"][data-layout]) { clip-path: none; background: var(--v-tela); }
-:is(#osc-root[data-lq-var="terminal"][data-leque-style="pixel"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-lq-var="terminal"][data-leque-style="pixel"]:not(.waiting), .osc-janela[data-lq-var="terminal"][data-leque-style="pixel"][data-layout]) { border-width: 2px; }
 
 /* ==== Olhar · Mangá: tinta preta sobre papel branco, com retícula ==== */
 [data-lq-var="manga"] { --v-ret: radial-gradient(circle, var(--lq-k) 1.6px, #0000 2.1px) 0 0/8px 8px; }
@@ -197,33 +143,6 @@
 [data-lq-var="vila"] .lq-constelacao .lq-ln::before { -webkit-mask: linear-gradient(90deg, #000 78%, #0000); mask: linear-gradient(90deg, #000 78%, #0000); background: linear-gradient(var(--lq-or), var(--lq-or)) 18px 0/2px 100% no-repeat, var(--v-veu) 40px 100%/700px 60px repeat-x, linear-gradient(90deg, var(--lq-nv2), var(--lq-nv)); }
 [data-lq-var="vila"] .lq-constelacao .lq-ln.lq-tc::before { background: linear-gradient(var(--lq-or), var(--lq-or)) 18px 50px/2px 100% no-repeat, linear-gradient(90deg, var(--lq-or) 60%, #0000) 0 100%/100% 2px no-repeat, var(--v-veu) 0 100%/900px 90px repeat-x, linear-gradient(90deg, var(--lq-nv), var(--lq-nv1)); }
 
-/* ==== Pixel · Painel de estação: placas que viram, letra por letra, e chapa gasta ==== */
-[data-lq-var="estacao"] {
-  --v-mo: color-mix(in srgb, var(--lq-moldp) 80%, #1a2226); --v-mo2: color-mix(in srgb, var(--lq-moldp) 48%, #0b1114); --lq-k: #0a0f12;
-  --lq-e1: color-mix(in srgb, var(--lq-b) 52%, #0b1114); --lq-e2: color-mix(in srgb, var(--lq-b) 16%, #0b1114);
-  --v-placa: linear-gradient(#ffffff17 0 calc(50% - 1px), #0007 calc(50% - 1px) calc(50% + 1px), #0000 calc(50% + 1px));
-  --v-letra: #f1ead2;
-  --v-tela: radial-gradient(ellipse 34% 60% at 100% 100%, #8a4a2438, #0000), radial-gradient(ellipse 26% 70% at 0 0, #8a4a242b, #0000), linear-gradient(180deg, #172227, #0c1316);
-}
-[data-lq-var="estacao"] .lq-pixel :is(#lq-cri, #lq-fx, #lq-ctr, #lq-res, .lq-sa, .lq-dq, .lq-cd):not(.lq-on) { filter: drop-shadow(2px 0 0 var(--lq-mo)) drop-shadow(-2px 0 0 var(--lq-mo)) drop-shadow(0 2px 0 var(--lq-mo)) drop-shadow(0 -2px 0 var(--lq-mo)); }
-[data-lq-var="estacao"] .lq-pixel :is(.lq-ln, .lq-ln.lq-tc, .lq-cd, .lq-sa, #lq-ctr, #lq-res, #lq-fx)::before { clip-path: none; background: var(--v-tela); }
-[data-lq-var="estacao"] .lq-pixel .lq-ln:is(.lq-hv, .lq-al)::before { background: var(--lq-b); }
-[data-lq-var="estacao"] .lq-pixel :is(.lq-cmd, .lq-rib) { height: 76px; padding: 0 18px 0 44px; }
-[data-lq-var="estacao"] .lq-pixel :is(.lq-cmd, .lq-rib)::before { inset: 0; clip-path: none; background: linear-gradient(#ffffff30, #0000) 0 0/100% 4px no-repeat, linear-gradient(#0000, #0009) 0 100%/100% 5px no-repeat, radial-gradient(ellipse 40% 90% at 100% 100%, #8a4a2459, #0000), var(--v-mo2); }
-[data-lq-var="estacao"] .lq-pixel :is(.lq-cmd, .lq-rib)::after { inset: 29px auto auto 14px; z-index: 0; width: 18px; height: 18px; clip-path: none; background: #0a0f12; }
-[data-lq-var="estacao"] .lq-pixel :is(.lq-cmd, .lq-rib) b { --f: calc(1ch + 8px); --v-cor: #0b1013; position: relative; font: 400 48px/58px 'OSC Mono'; letter-spacing: 8px !important; padding-left: 4px; margin-right: -4px; color: var(--v-letra); background: var(--v-placa), repeating-linear-gradient(90deg, var(--v-cor) 0 calc(var(--f) - 3px), #0000 0 var(--f)); }
-[data-lq-var="estacao"] .lq-pixel :is(.lq-cmd, .lq-rib) small { font: 400 32px/1 'OSC Mono'; color: var(--v-letra); }
-[data-lq-var="estacao"] .lq-pixel :is(.lq-cmd.lq-on, .lq-rib.lq-hot) b { --v-cor: var(--lq-p); --v-placa: linear-gradient(#ffffff40 0 50%, #00000024 50%); color: var(--lq-k); }
-[data-lq-var="estacao"] .lq-pixel :is(.lq-cmd.lq-on, .lq-rib.lq-hot)::after { background: var(--lq-p); box-shadow: 0 0 14px var(--lq-p); }
-[data-lq-var="estacao"] .lq-pixel :is(.lq-cmd.lq-on, .lq-rib.lq-hot) small { color: var(--lq-p); }
-[data-lq-var="estacao"] .lq-pixel .lq-cmd.lq-end { height: 60px; }
-[data-lq-var="estacao"] .lq-pixel .lq-cmd.lq-end::after { top: 21px; }
-[data-lq-var="estacao"] .lq-pixel .lq-cmd.lq-end b { font-size: 34px; line-height: 44px; color: var(--lq-nb); }
-[data-lq-var="estacao"] .lq-pixel .lq-cmd.lq-end.lq-on b { color: var(--lq-k); }
-[data-lq-var="estacao"] .lq-pixel :is(.lq-ln, .lq-cd) .lq-nome { font-family: 'OSC Mono'; color: var(--v-letra); }
-[data-lq-var="estacao"] .lq-pixel :is(#lq-fx span, #lq-res button) { clip-path: none; }
-:is(#osc-root[data-lq-var="estacao"][data-leque-style="pixel"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-lq-var="estacao"][data-leque-style="pixel"]:not(.waiting), .osc-janela[data-lq-var="estacao"][data-leque-style="pixel"][data-layout]) { clip-path: none; border-width: 3px; background: var(--v-tela); }
-
 /* ==== Olhar · Véu branco: azul muito escuro com as bordas comidas pela névoa ==== */
 [data-lq-var="veu"] {
   --v-tira: url("leque/nevoa-tira.webp") 0 0/100% 100%; --v-folhan: url("leque/nevoa-folha.webp") 0 0/100% 100%; --v-fita: url("leque/nevoa-fita.webp");
@@ -275,8 +194,6 @@
 /* banners dos três: o corte do estilo dá lugar ao material da variação */
 [data-lq-var="vila"] .lq-bn.lq-constelacao .lq-b2 { background: var(--v-veu) 0 100%/1400px 260px repeat-x; opacity: 1; }
 [data-lq-var="vila"] .lq-bn.lq-constelacao .lq-bn-faixa .lq-b3 { display: none; }
-[data-lq-var="estacao"] .lq-bn.lq-pixel .lq-bn-faixa .lq-b3 { background: linear-gradient(#0000 calc(50% - 2px), #000a calc(50% - 2px) calc(50% + 2px), #0000 calc(50% + 2px)), radial-gradient(ellipse 40% 90% at 100% 100%, #8a4a2466, #0000), repeating-linear-gradient(90deg, #0000 0 117px, #05080a 117px 120px), linear-gradient(#22323a, #10191d); }
-[data-lq-var="estacao"] .lq-bn.lq-pixel .lq-bn-txt b { font-family: 'OSC Mono'; color: var(--v-letra); }
 [data-lq-var="veu"] .lq-bn.lq-olhar .lq-bn-faixa i { clip-path: none; }
 [data-lq-var="veu"] .lq-bn.lq-olhar .lq-bn-faixa :is(.lq-b1, .lq-b2) { display: none; }
 [data-lq-var="veu"] .lq-bn.lq-olhar .lq-bn-faixa .lq-b3, [data-lq-var="veu"] .lq-bn.lq-olhar.is-foe .lq-bn-faixa .lq-b3 { inset: 0 -6%; background: var(--v-fita) 0 100%/1700px 60% repeat-x, linear-gradient(90deg, var(--lq-k), color-mix(in srgb, var(--lq-b) 70%, var(--lq-k))); -webkit-mask: var(--v-tira); mask: var(--v-tira); }
@@ -290,9 +207,6 @@
 /* a cena de conversa dos três */
 #osc-conversa[data-lq-var="vila"][data-leque-style="constelacao"] { --cv-ft: 'LQ Fell'; --cv-estrela: var(--v-janela); }
 [data-lq-var="vila"][data-leque-style="constelacao"] .cv-forma i:nth-child(1) { background: linear-gradient(90deg, #0000, var(--lq-or) 14%, var(--lq-or) 86%, #0000) 0 0/100% 2px no-repeat, var(--v-veu) 0 100%/1200px 60px repeat-x, linear-gradient(var(--lq-nv1), var(--lq-nv) 45%, var(--lq-nv2)); }
-[data-lq-var="estacao"][data-leque-style="pixel"] .cv-forma i:nth-child(-n + 3) { clip-path: none; }
-[data-lq-var="estacao"][data-leque-style="pixel"] .cv-forma i:nth-child(2) { inset: 4px; }
-[data-lq-var="estacao"][data-leque-style="pixel"] .cv-forma i:nth-child(3) { background: var(--v-tela); }
 #osc-conversa[data-lq-var="veu"][data-leque-style="olhar"] { --cv-ft: 'OSC Cinzel'; --cv-fx: 'LQ Philo'; }
 [data-lq-var="veu"][data-leque-style="olhar"] .cv-forma i:nth-child(1) { display: none; }
 [data-lq-var="veu"][data-leque-style="olhar"] .cv-caixa .cv-forma i:nth-child(2) { inset: -44px -90px -30px -70px; clip-path: none; background: var(--v-fita) 0 100%/1300px 70px repeat-x, linear-gradient(180deg, color-mix(in srgb, var(--lq-b) 36%, var(--lq-k)), var(--lq-k)); -webkit-mask-box-image: url("leque/nevoa-folha.webp") 70 fill / 70px stretch; }
@@ -304,9 +218,7 @@
 /* o comando escolhido entra com uma falha curta, uma vez só: a luz pisca, a placa vira, o véu passa */
 @media (prefers-reduced-motion: no-preference) {
   [data-lq-var="vila"] .lq-constelacao .lq-cmd.lq-on::before { animation: lq-falha-luz .28s steps(1) backwards; }
-  [data-lq-var="estacao"] .lq-pixel :is(.lq-cmd.lq-on, .lq-rib.lq-hot) b { animation: lq-falha-placa .2s steps(3) backwards; }
   [data-lq-var="veu"] .lq-olhar .lq-cmd.lq-on::before { animation: lq-falha-veu .3s ease-out backwards; }
 }
 @keyframes lq-falha-luz { 0% { opacity: .35; } 30% { opacity: 1; } 50% { opacity: .55; } 70% { opacity: 1; } }
-@keyframes lq-falha-placa { 0% { transform: scaleY(.15); } 60% { transform: scaleY(1.08); } }
 @keyframes lq-falha-veu { 0% { opacity: 0; transform: translateX(46px); } }

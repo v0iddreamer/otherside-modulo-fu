@@ -203,6 +203,7 @@ function heroTurn(S, hero, view) {
     const usable = all?.filter((x) => !x.dim).length;
     const small = { items: r.ip.max ? `PI ${r.ip.value}` : '', guard: guarded ? '✓' : '', actions: '' }[cat] ?? (all.length ? (usable < all.length ? `${usable}/${all.length}` : `${all.length}`) : '');
     const item = { act: 'cat', cat, label: CMDS[cat], small, dim: !!all?.length && !usable, title: all?.length && !usable ? 'Sem recurso para usar agora' : '' };
+    item.more = cat === 'guard' ? !guarded : !!all.length;
     if (S.openCat !== cat) return item;
     item.options = cat === 'guard'
       ? guarded ? [{ act: 'guard', label: 'GUARDA', small: 'ativa', off: true, text: 'Já está em guarda.' }]
@@ -216,7 +217,7 @@ function heroTurn(S, hero, view) {
 
 /** O comando aberto vem do palco: abrir e fechar passam por ele. */
 function setOpen(fan, items, at, back, rest = 0) {
-  fan.items = items.map(({ options, ...x }, i) => (i === at ? { ...x, subs: options ?? [] } : x));
+  fan.items = items.map(({ options, ...x }, i) => (i === at ? { ...x, subs: options ?? [] } : { more: !!options?.length, ...x }));
   fan.sel = at >= 0 ? at : rest;
   fan.open = at >= 0;
   fan.back = back;

@@ -1,0 +1,336 @@
+/*
+ * Pixel: HUD de JRPG desenhada ponto por ponto numa grade de 640 x 360 (--px: um ponto, 3 px no quadro de 1920).
+ * Quatro materiais, no atributo data-lq-var: nevoa, serpente, couro e ruina. Cada um traz a moldura das janelas e dos cartões,
+ * as barras e as plaquinhas em styles/leque/pixel-*.webp; as cores são do material e não mudam com a paleta.
+ * --pj-*: a imagem; --s-*: quantos pontos de borda ela tem; --o-*: quantos pontos passam para fora da peça.
+ */
+@font-face { font-family: 'OSC Jersey 20'; src: url("../fonts/Jersey20.woff2"); }
+:where([data-leque-style="pixel"], .lq-ob.lq-pixel, .lq-bn.lq-pixel) { --tx: #fdf6e6; --ou: #f0b948; --ap: #7d8a88; --cinza: #b8c2bd; --so: #0b1214; }
+:is([data-leque-style="pixel"], .lq-ob.lq-pixel, .lq-bn.lq-pixel) { --px: 3px; --lq-nb: var(--ou) !important; --lq-borda: #0b1214 !important; --lq-sobre: #0b1214 !important; --lq-mo: var(--ou); --lq-mo2: var(--ap); --lq-ft: 'OSC Jersey'; --lq-fx: 'OSC Jersey'; --lq-lin: var(--ou); --lq-sup: var(--fundo); --lq-sup2: var(--campo); --lq-txt: var(--tx); --lq-txt2: var(--cinza); --lq-acento: var(--ou); --lq-raio: 0; --moita: url("leque/pixel-moita.webp"); --folha: url("leque/pixel-fundo.webp"); }
+#lq-st.lq-pixel, .lq-ob.lq-pixel, .lq-bn.lq-pixel { --lq-p: var(--ou) !important; }
+:is([data-leque-style="pixel"], .lq-ob.lq-pixel, .lq-bn.lq-pixel) { --lq-p: var(--ou) !important; --lq-k: var(--so) !important; --lq-b: var(--campo) !important; --lq-pn: var(--fundo) !important; --lq-k2: var(--campo) !important; --lq-bm: var(--campo) !important; }
+[data-lq-var="nevoa"] { --fundo: #1b2a2c; --campo: #2c4447; --marca: #fdf6e6; --miolo: #0000; --r: stretch; --pj-janela: url("leque/pixel-nevoa-janela.webp"); --s-janela: 23; --o-janela: 3; --pj-cartao: url("leque/pixel-nevoa-cartao.webp"); --s-cartao: 2; --o-cartao: 0; --pj-vez: url("leque/pixel-nevoa-cartao-vez.webp"); --pj-chefe: url("leque/pixel-nevoa-chefe.webp"); --s-chefe: 2; --o-chefe: 0; --pj-placa: url("leque/pixel-nevoa-placa.webp"); --pj-escolha: url("leque/pixel-nevoa-escolha.webp"); --s-placa: 4; --barras: url("leque/pixel-nevoa-barras.webp"); --h-chefe: 5; --h-elite: 4; --h-soldado: 2; --h-pv: 2; --h-pm: 2; }
+[data-lq-var="serpente"] { --fundo: #12252a; --campo: #1f474c; --marca: #fdf6e6; --miolo: #11232a; --r: round; --pj-janela: url("leque/pixel-serpente-janela.webp"); --s-janela: 24; --o-janela: 10; --pj-cartao: url("leque/pixel-serpente-cartao.webp"); --s-cartao: 8; --o-cartao: 1; --pj-vez: url("leque/pixel-serpente-cartao-vez.webp"); --pj-chefe: url("leque/pixel-serpente-chefe.webp"); --s-chefe: 17; --o-chefe: 7; --pj-placa: url("leque/pixel-serpente-placa.webp"); --pj-escolha: url("leque/pixel-serpente-escolha.webp"); --s-placa: 4; --barras: url("leque/pixel-serpente-barras.webp"); --h-chefe: 7; --h-elite: 5; --h-soldado: 3; --h-pv: 4; --h-pm: 3; }
+[data-lq-var="couro"] { --fundo: #3c2117; --campo: #6b3d28; --marca: #3a1d12; --miolo: #5a3322; --r: round; --ap: #c9a27c; --cinza: #dcc3a2; --so: #20110d; --pj-janela: url("leque/pixel-couro-janela.webp"); --s-janela: 14; --o-janela: 1; --pj-cartao: url("leque/pixel-couro-cartao.webp"); --s-cartao: 8; --o-cartao: 0; --pj-vez: url("leque/pixel-couro-cartao-vez.webp"); --pj-chefe: url("leque/pixel-couro-chefe.webp"); --s-chefe: 12; --o-chefe: 1; --pj-placa: url("leque/pixel-couro-placa.webp"); --pj-escolha: url("leque/pixel-couro-escolha.webp"); --s-placa: 6; --barras: url("leque/pixel-couro-barras.webp"); --h-chefe: 9; --h-elite: 5; --h-soldado: 5; --h-pv: 5; --h-pm: 5; }
+[data-lq-var="ruina"] { --fundo: #1d1f1b; --campo: #4a4a3a; --marca: #fdf6e6; --miolo: #1d1f1b; --r: round; --ap: #a9ab93; --cinza: #cfccb2; --so: #17150f; --pj-janela: url("leque/pixel-ruina-janela.webp"); --s-janela: 20; --o-janela: 4; --pj-cartao: url("leque/pixel-ruina-cartao.webp"); --s-cartao: 12; --o-cartao: 1; --pj-vez: url("leque/pixel-ruina-cartao-vez.webp"); --pj-chefe: url("leque/pixel-ruina-chefe.webp"); --s-chefe: 13; --o-chefe: 2; --pj-placa: url("leque/pixel-ruina-placa.webp"); --pj-escolha: url("leque/pixel-ruina-escolha.webp"); --s-placa: 4; --barras: url("leque/pixel-ruina-barras.webp"); --h-chefe: 7; --h-elite: 4; --h-soldado: 3; --h-pv: 4; --h-pm: 3; }
+
+/* ---- a janela dos comandos: medidas em pontos vindas de Leque._placeList (--jx, --jy, --jw, --jh e --jm, a linha em foco) ---- */
+#lq-st.lq-pixel { --t: 56px; color: var(--tx); font-family: 'OSC Jersey'; }
+#lq-st.lq-pixel #lq-hz { --px: calc(3px / .7); --t: 80px; }
+#lq-st.lq-pixel.lq-m-mestre { --lq-mx: 0px; }
+#lq-st.lq-pixel.lq-m-mestre #lq-hz { --px: calc(3px / .62); --t: 90.3px; }
+#lq-st.lq-pixel #lq-art { inset: 0; z-index: 2; transform: none; display: block; pointer-events: none; }
+#lq-st.lq-pixel #lq-hz > #lq-hero { z-index: 1; filter: none; }
+#lq-st.lq-pixel #lq-hero.lq-liso { filter: drop-shadow(8px 0 0 var(--tx)) drop-shadow(-8px 0 0 var(--tx)) drop-shadow(0 -8px 0 var(--tx)) drop-shadow(4px 4px 0 var(--so)); }
+#lq-st.lq-pixel .lq-contorno { position: absolute; image-rendering: pixelated; }
+#lq-st.lq-pixel #lq-art i { position: absolute; image-rendering: pixelated; }
+#lq-st.lq-pixel #lq-hz::before { content: ''; position: absolute; right: 0; bottom: 0; z-index: 0; width: calc(var(--px) * 240); height: calc(var(--px) * 220); background: var(--moita) 100% 100%/calc(var(--px) * 240) calc(var(--px) * 220) no-repeat; image-rendering: pixelated; }
+#lq-st.lq-pixel.lq-m-mestre #lq-hz::before { display: none; }
+#lq-st.lq-pixel .lq-moita { display: none; }
+#lq-st.lq-pixel .lq-jan { right: calc(var(--jx) * var(--px)); top: calc(var(--jy) * var(--px)); width: calc(var(--jw) * var(--px)); height: calc(var(--jh) * var(--px)); border: 0 solid; border-image: var(--pj-janela) var(--s-janela) fill / calc(var(--s-janela) * var(--px)) / calc(var(--o-janela) * var(--px)) var(--r); image-rendering: pixelated; background: linear-gradient(var(--miolo), var(--miolo)) center/calc(100% - 6px * 3) calc(100% - 6px * 3) no-repeat; }
+#lq-st.lq-pixel .lq-cabeca { display: none; }
+#lq-st.lq-pixel .lq-hera { display: none; }
+#lq-st.lq-pixel :is(.lq-cmd, .lq-rib) { display: flex; align-items: center; box-sizing: border-box; width: calc((var(--jw) - 18) * var(--px)); height: calc(var(--px) * 16); padding: 0 calc(var(--px) * 6); background: none; color: var(--tx); font: 400 calc(var(--t) * var(--lq-ke, 1))/1 'OSC Jersey' !important; text-shadow: var(--px) var(--px) 0 var(--so), 0 var(--px) 0 var(--so); transition: none; pointer-events: auto; }
+#lq-st.lq-pixel :is(.lq-cmd, .lq-rib)::before { display: none; content: ''; position: absolute; inset: 0; z-index: -1; border: 0 solid; border-image: var(--pj-escolha) var(--s-placa) fill / calc(var(--s-placa) * var(--px)) round; image-rendering: pixelated; background: none; clip-path: none; }
+#lq-st.lq-pixel :is(.lq-cmd, .lq-rib) b { font: inherit; padding-bottom: calc(var(--px) * .6); }
+#lq-st.lq-pixel :is(.lq-cmd, .lq-rib) small { margin-left: auto; padding: 0 0 calc(var(--px) * .6) calc(var(--px) * 8); color: var(--ou); font: inherit; opacity: 1; }
+#lq-st.lq-pixel .lq-rib.lq-el small::after { content: ' PM'; font-size: 1em; }
+#lq-st.lq-pixel :is(.lq-cmd, .lq-rib) .lq-px { flex: none; width: calc(var(--px) * 11); height: calc(var(--px) * 11); margin-right: calc(var(--px) * 4); background: url("leque/pixel-icones.webp") calc(var(--i) * -12 * var(--px)) 0/calc(var(--px) * 264) calc(var(--px) * 12) no-repeat; image-rendering: pixelated; }
+#lq-st.lq-pixel .lq-rib .lq-ic { display: contents; }
+#lq-st.lq-pixel .lq-seta { flex: none; width: calc(var(--px) * 3); height: calc(var(--px) * 5); margin-left: calc(var(--px) * 5); background: url("leque/pixel-seta.webp") 0 0/100% 100%; image-rendering: pixelated; }
+#lq-st.lq-pixel .lq-cmd:not(:has(small)) .lq-seta { margin-left: auto; }
+#lq-st.lq-pixel .lq-cmd.lq-end { color: var(--ap); }
+#lq-st.lq-pixel .lq-cmd.lq-fraco { opacity: 1; color: var(--ap); }
+#lq-st.lq-pixel .lq-cmd.lq-on, #lq-st.lq-pixel .lq-rib.lq-hot { color: var(--marca); }
+#lq-st.lq-pixel .lq-cmd.lq-on::before, #lq-st.lq-pixel .lq-rib.lq-hot::before { display: block; }
+#lq-st.lq-pixel .lq-rib.lq-no { opacity: 1; color: var(--ap); }
+#lq-st.lq-pixel .lq-rib.lq-no small { color: var(--ap); }
+#lq-st.lq-pixel.lq-solo .lq-cmd.lq-sh { opacity: 0; visibility: hidden; }
+#lq-st.lq-pixel.lq-open .lq-cmd.lq-on { color: var(--ou); }
+#lq-st.lq-pixel.lq-open .lq-cmd.lq-on::before { display: none; }
+#lq-st.lq-pixel.lq-open .lq-cmd.lq-on::after { content: ''; position: absolute; left: calc(var(--px) * 6); right: calc(var(--px) * 6); bottom: calc(var(--px) * -2); height: calc(var(--px) * 1); background: var(--ap); opacity: .6; }
+#lq-st.lq-pixel.lq-open .lq-cmd.lq-on .lq-seta { display: none; }
+#lq-st.lq-pixel #lq-ds { display: flex; gap: calc(var(--px) * 5); pointer-events: auto; }
+#lq-st.lq-pixel #lq-ds :is(b, span) { padding: calc(var(--px) * 3) calc(var(--px) * 8) calc(var(--px) * 4); font: 400 var(--t)/calc(var(--px) * 11) 'OSC Jersey'; color: var(--marca); text-shadow: var(--px) var(--px) 0 var(--so), 0 var(--px) 0 var(--so); border: 0 solid; border-image: var(--pj-escolha) var(--s-placa) fill / calc(var(--s-placa) * var(--px)) round; image-rendering: pixelated; background: none; clip-path: none; }
+#lq-st.lq-pixel #lq-ds span { color: var(--tx); border: 0 solid; border-image: var(--pj-placa) var(--s-placa) fill / calc(var(--s-placa) * var(--px)) round; image-rendering: pixelated; background: none; clip-path: none; }
+#lq-st.lq-pixel :is(#lq-ds span, #lq-aba > div) { text-transform: lowercase; }
+#lq-st.lq-pixel :is(#lq-ds span, #lq-aba > div)::first-letter { text-transform: uppercase; }
+#lq-st.lq-pixel #lq-mais { z-index: 41; gap: calc(var(--px) * 3); font: 400 var(--t)/calc(var(--px) * 16) 'OSC Jersey'; pointer-events: auto; padding-right: calc(var(--px) * 6); }
+#lq-st.lq-pixel #lq-mais b { padding: 0; background: none; font: inherit; color: var(--cinza); }
+#lq-st.lq-pixel #lq-mais i { width: calc(var(--px) * 11); height: calc(var(--px) * 11); background: none; color: var(--ou); font: 400 calc(var(--px) * 9)/1 'OSC Chakra'; cursor: pointer; }
+/* a plaquinha com o nome fica pendurada no alto da janela */
+#lq-st.lq-pixel #lq-pl { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+#lq-st.lq-pixel .lq-plV { left: auto; top: calc((var(--jy) - 9) * var(--px)); right: calc((var(--jx) + var(--jw) - 10 - 74) * var(--px)); box-sizing: border-box; width: calc(var(--px) * 74); height: calc(var(--px) * 20); padding: calc(var(--px) * 2) calc(var(--px) * 6) 0; transform: none; color: var(--tx); text-align: center; border: 0 solid; border-image: var(--pj-placa) var(--s-placa) fill / calc(var(--s-placa) * var(--px)) round; image-rendering: pixelated; background: none; clip-path: none; }
+#lq-st.lq-pixel .lq-plV :is(small, i) { display: none; }
+#lq-st.lq-pixel .lq-plV b { display: block; font: 400 var(--t)/calc(var(--px) * 14) 'OSC Jersey'; color: var(--tx); text-shadow: var(--px) var(--px) 0 var(--so), 0 var(--px) 0 var(--so); overflow: clip; overflow-clip-margin: calc(var(--px) * 2); white-space: nowrap; }
+
+/* ---- barras: a vazia embaixo, a cheia recortada no valor; cada categoria e cada recurso tem a sua ---- */
+#lq-st.lq-pixel .lq-bx { --b0: 6; --b1: 7; --h: var(--h-pv); position: relative; height: calc(var(--h) * var(--px)); filter: none; }
+#lq-st.lq-pixel .lq-bx.lq-cr { --b1: 8; }
+#lq-st.lq-pixel .lq-bx.lq-m { --b0: 9; --b1: 10; --h: var(--h-pm); }
+#lq-st.lq-pixel .lq-bx.lq-xp { --b1: 11; }
+#lq-st.lq-pixel .lq-bx::before { content: ''; position: absolute; inset: calc(var(--px) * -1) 0 calc(var(--px) * -4) calc(var(--px) * -1); background: var(--barras) 0 calc((var(--b0) * -12 - 1) * var(--px))/calc(var(--px) * 300) calc(var(--px) * 144) no-repeat; clip-path: inset(0 0 calc(100% - (var(--h) + 2 + var(--regua, 0)) * var(--px)) 0); image-rendering: pixelated; }
+#lq-st.lq-pixel .lq-bx i { position: absolute; inset: 0; width: auto; background: var(--barras) calc(var(--px) * -1) calc((var(--b1) * -12 - 2) * var(--px))/calc(var(--px) * 300) calc(var(--px) * 144) no-repeat; clip-path: inset(0 calc(100% - var(--lq-v)) 0 0); image-rendering: pixelated; }
+#lq-st.lq-pixel .lq-bx::after { content: ''; position: absolute; top: 0; bottom: 0; left: calc(var(--lq-v) - var(--px)); width: calc(var(--px) * 1); background: #fff8; }
+#lq-st.lq-pixel .lq-bx.lq-zero::after { display: none; }
+#lq-st.lq-pixel .lq-bx > span { display: none; }
+[data-lq-var="couro"] #lq-st.lq-pixel .lq-bx > span { display: block; position: absolute; inset: calc(var(--px) * -1) calc(var(--px) * -3) calc(var(--px) * -1) auto; width: calc(var(--px) * 5); background: url("leque/pixel-rolha.webp") 0 0/100% 100%; image-rendering: pixelated; }
+[data-lq-var="couro"] #lq-st.lq-pixel .lq-bx > span s { display: none; }
+#lq-st.lq-pixel .lq-ln.lq-tc .lq-bx { --regua: 3; }
+#lq-st.lq-pixel .lq-ln .lq-bx, #lq-st.lq-pixel .lq-ln.lq-rk-elite .lq-bx { --b0: 2; --b1: 3; --h: var(--h-elite); }
+#lq-st.lq-pixel .lq-ln.lq-rk-soldier .lq-bx { --b0: 4; --b1: 5; --h: var(--h-soldado); }
+#lq-st.lq-pixel .lq-ln.lq-tc .lq-bx { --b0: 0; --b1: 1; --h: var(--h-chefe); }
+
+/* ---- criaturas ---- */
+#lq-st.lq-pixel #lq-cri { left: 24px; top: 24px; width: 648px; filter: none; }
+#lq-st.lq-pixel .lq-ln { box-sizing: border-box; width: 600px; margin: 0 0 calc(var(--px) * 4); padding: calc(var(--px) * 5) calc(var(--px) * 11) calc(var(--px) * 6); isolation: isolate; }
+#lq-st.lq-pixel .lq-ln::before { inset: 0; clip-path: none; border: 0 solid; border-image: var(--pj-cartao) var(--s-cartao) fill / calc(var(--s-cartao) * var(--px)) / calc(var(--o-cartao) * var(--px)) var(--r); image-rendering: pixelated; background: linear-gradient(var(--miolo), var(--miolo)) center/calc(100% - 6px * 3) calc(100% - 6px * 3) no-repeat; }
+#lq-st.lq-pixel .lq-ln :is(b, small) { font: 400 56px/calc(var(--px) * 12) 'OSC Jersey'; text-shadow: var(--px) var(--px) 0 var(--so), 0 var(--px) 0 var(--so); }
+#lq-st.lq-pixel .lq-ln b { display: block; padding-right: 160px; color: var(--tx); }
+#lq-st.lq-pixel .lq-ln small { position: absolute; top: calc(var(--px) * 5); right: calc(var(--px) * 11); color: var(--ou); }
+#lq-st.lq-pixel .lq-ln .lq-bx { margin: calc(var(--px) * 2) 0 0; }
+#lq-st.lq-pixel .lq-ln p { font: 400 37px/calc(var(--px) * 11) 'OSC Jersey'; color: var(--cinza); }
+#lq-st.lq-pixel .lq-ln p em { color: var(--ou); }
+#lq-st.lq-pixel .lq-ln q { top: calc(var(--px) * 3); right: calc(var(--px) * 8); padding: calc(var(--px) * 1) calc(var(--px) * 5) calc(var(--px) * 2); background: none; font: 400 56px/calc(var(--px) * 11) 'OSC Jersey'; color: var(--marca); border: 0 solid; border-image: var(--pj-escolha) var(--s-placa) fill / calc(var(--s-placa) * var(--px)) round; image-rendering: pixelated; background: none; clip-path: none; }
+#lq-st.lq-pixel .lq-ln.lq-tc { width: 648px; padding: calc(var(--px) * 8) calc(var(--px) * 11) calc(var(--px) * 9); margin-bottom: calc(var(--px) * 6); }
+#lq-st.lq-pixel .lq-ln.lq-tc::before { background: none; clip-path: none; border: 0 solid; border-image: var(--pj-chefe) var(--s-chefe) fill / calc(var(--s-chefe) * var(--px)) / calc(var(--o-chefe) * var(--px)) var(--r); image-rendering: pixelated; background: linear-gradient(var(--miolo), var(--miolo)) center/calc(100% - 6px * 3) calc(100% - 6px * 3) no-repeat; }
+#lq-st.lq-pixel .lq-ln.lq-tc small { top: calc(var(--px) * 8); }
+#lq-st.lq-pixel .lq-ln.lq-tc b { font-size: 56px; padding-right: 184px; }
+#lq-st.lq-pixel .lq-ln.lq-tc q { top: calc(var(--px) * 6); font-size: 56px; }
+#lq-st.lq-pixel .lq-ln:is(.lq-al, .lq-hv)::before { filter: brightness(1.35); }
+#lq-st.lq-pixel .lq-ln.lq-al::after { content: ''; position: absolute; right: calc(var(--px) * -14); top: 50%; width: calc(var(--px) * 9); height: calc(var(--px) * 15); margin-top: calc(var(--px) * -7); background: url("leque/pixel-seta.webp") 0 0/100% 100%; transform: scaleX(-1); filter: brightness(1.8) sepia(1) saturate(3); image-rendering: pixelated; }
+#lq-st.lq-pixel .lq-ln.lq-ko .lq-bx { visibility: hidden; }
+#lq-st.lq-pixel .lq-ln.lq-ko b { color: var(--ap); }
+#lq-st.lq-pixel #lq-cri:has(.lq-ln:nth-child(7)) .lq-ln { margin-bottom: calc(var(--px) * 1); }
+#lq-st.lq-pixel #lq-cri:has(.lq-ln:nth-child(7)) .lq-ln:not(.lq-tc) { padding-block: calc(var(--px) * 4) calc(var(--px) * 5); }
+#lq-st.lq-pixel #lq-cri:has(.lq-ln:nth-child(7)) .lq-ln:not(.lq-tc) :is(b, small) { font-size: 42px; line-height: calc(var(--px) * 9); }
+#lq-st.lq-pixel #lq-cri:has(.lq-ln:nth-child(7)) .lq-ln:not(.lq-tc) small { top: calc(var(--px) * 4); }
+#lq-st.lq-pixel .lq-pp { margin-top: calc(var(--px) * 2); }
+#lq-st.lq-pixel .lq-pp i { flex: 1; height: calc(var(--px) * 5); max-width: calc(var(--px) * 14); background: var(--so); box-shadow: 0 0 0 calc(var(--px) * 1) var(--ap); }
+#lq-st.lq-pixel .lq-pp i.lq-ch { background: linear-gradient(#ffe9a8 calc(var(--px) * 1), var(--ou) 0 calc(var(--px) * 4), #9a6b1c 0); }
+
+/* ---- faixa de cima e frase ---- */
+#lq-st.lq-pixel #lq-fx { top: 24px; gap: calc(var(--px) * 10); height: calc(var(--px) * 25); box-sizing: border-box; padding: 0 calc(var(--px) * 12) calc(var(--px) * 1); filter: none; }
+#lq-st.lq-pixel #lq-fx::before { inset: 0; clip-path: none; border: 0 solid; border-image: var(--pj-cartao) var(--s-cartao) fill / calc(var(--s-cartao) * var(--px)) / calc(var(--o-cartao) * var(--px)) var(--r); image-rendering: pixelated; background: linear-gradient(var(--miolo), var(--miolo)) center/calc(100% - 6px * 3) calc(100% - 6px * 3) no-repeat; }
+#lq-st.lq-pixel #lq-fx :is(b, span, small) { padding: 0; background: none; clip-path: none; font: 400 56px/1 'OSC Jersey'; text-shadow: var(--px) var(--px) 0 var(--so), 0 var(--px) 0 var(--so); }
+#lq-st.lq-pixel #lq-fx b { color: var(--ou); }
+#lq-st.lq-pixel #lq-fx span { color: var(--tx); }
+#lq-st.lq-pixel #lq-fx small { color: var(--cinza); }
+#lq-st.lq-pixel #lq-fx i { width: calc(var(--px) * 11); height: calc(var(--px) * 11); border-radius: 0; background: url("leque/pixel-icones.webp") calc(var(--px) * -96) 0/calc(var(--px) * 264) calc(var(--px) * 12) no-repeat; image-rendering: pixelated; }
+#lq-st.lq-pixel #lq-ac { top: 116px; filter: none; gap: calc(var(--px) * 2); }
+#lq-st.lq-pixel :is(#lq-ac, #lq-feitos) span { margin: 0; padding: calc(var(--px) * 3) calc(var(--px) * 8) calc(var(--px) * 4); clip-path: none; font: 400 56px/calc(var(--px) * 11) 'OSC Jersey'; color: var(--tx); text-shadow: var(--px) var(--px) 0 var(--so), 0 var(--px) 0 var(--so); border: 0 solid; border-image: var(--pj-placa) var(--s-placa) fill / calc(var(--s-placa) * var(--px)) round; image-rendering: pixelated; background: none; clip-path: none; }
+#lq-st.lq-pixel :is(#lq-ac, #lq-feitos) .lq-q { color: var(--marca); border: 0 solid; border-image: var(--pj-escolha) var(--s-placa) fill / calc(var(--s-placa) * var(--px)) round; image-rendering: pixelated; background: none; clip-path: none; }
+#lq-st.lq-pixel #lq-feitos span { font-size: 37px; line-height: calc(var(--px) * 8); }
+#lq-st.lq-pixel #lq-feitos p { gap: calc(var(--px) * 2); }
+
+/* ---- grupo ---- */
+#lq-st.lq-pixel #lq-gr { left: 15px; bottom: -3px; gap: calc(var(--px) * 3); z-index: 3; }
+#lq-st.lq-pixel .lq-cd { box-sizing: border-box; width: calc(var(--px) * 82); height: calc(var(--px) * 93); padding: calc(var(--px) * 6) calc(var(--px) * 7) 0; filter: none; }
+#lq-st.lq-pixel .lq-cd::before { inset: 0 0 calc(var(--px) * -6); clip-path: none; border: 0 solid; border-image: var(--pj-cartao) var(--s-cartao) fill / calc(var(--s-cartao) * var(--px)) / calc(var(--o-cartao) * var(--px)) var(--r); image-rendering: pixelated; background: linear-gradient(var(--miolo), var(--miolo)) center/calc(100% - 6px * 3) calc(100% - 6px * 3) no-repeat; }
+#lq-st.lq-pixel .lq-cd.lq-on::before { border-image-source: var(--pj-vez); }
+#lq-st.lq-pixel .lq-ey { height: calc(var(--px) * 23); margin: 0 calc(var(--px) * -1) calc(var(--px) * 2); border: 0; background: var(--folha) 50% 0/calc(var(--px) * 76) calc(var(--px) * 40); image-rendering: pixelated; }
+#lq-st.lq-pixel .lq-ey img { image-rendering: auto; }
+#lq-st.lq-pixel .lq-cd > b { display: block; margin: 0; padding: 0; font: 400 56px/calc(var(--px) * 15) 'OSC Jersey'; height: calc(var(--px) * 15); color: var(--tx); text-shadow: var(--px) var(--px) 0 var(--so), 0 var(--px) 0 var(--so); overflow: clip; overflow-clip-margin: calc(var(--px) * 2); }
+#lq-st.lq-pixel .lq-cd.lq-on > b { color: var(--ou); }
+#lq-st.lq-pixel .lq-cd.lq-off > b { color: var(--ap); }
+#lq-st.lq-pixel .lq-idt { font: 400 28px/calc(var(--px) * 8) 'OSC Jersey'; height: calc(var(--px) * 8); margin: calc(var(--px) * -1) 0 calc(var(--px) * 1); color: var(--cinza); text-shadow: var(--px) var(--px) 0 var(--so), 0 var(--px) 0 var(--so); }
+#lq-st.lq-pixel #lq-gr .lq-cd.lq-ci { height: calc(var(--px) * 101); }
+#lq-st.lq-pixel .lq-cd em { top: calc(var(--px) * 15) !important; right: calc(var(--px) * 7); padding: 0; background: none !important; font: 400 56px/calc(var(--px) * 14) 'OSC Jersey'; color: #c9d2d0; text-shadow: var(--px) 0 0 var(--so), calc(-1 * var(--px)) 0 0 var(--so), 0 calc(-1 * var(--px)) 0 var(--so), 0 var(--px) 0 var(--so), var(--px) var(--px) 0 var(--so); }
+#lq-st.lq-pixel .lq-cd:is(.lq-on, .lq-mira) em, #lq-st.lq-pixel .lq-cd em.lq-ok { color: var(--ou); }
+#lq-st.lq-pixel .lq-cd em.lq-cr { color: #ffa24d !important; }
+#lq-st.lq-pixel .lq-cd em.lq-longa { font-size: 37px; }
+#lq-st.lq-pixel .lq-cd.lq-mira::before { border-image-source: var(--pj-vez); }
+#lq-st.lq-pixel .lq-ro { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 0; height: calc(var(--px) * 15); }
+#lq-st.lq-pixel .lq-ro > span:not(.lq-bx), #lq-st.lq-pixel .lq-ro u { position: relative; z-index: 2; width: auto; font: 400 calc(var(--px) * 18.667)/calc(var(--px) * 11) 'OSC Jersey'; text-shadow: var(--px) var(--px) 0 var(--so), 0 var(--px) 0 var(--so); }
+#lq-st.lq-pixel .lq-ro > span:not(.lq-bx) { color: var(--ou); }
+#lq-st.lq-pixel .lq-ro u { color: var(--tx); text-decoration: none; }
+#lq-st.lq-pixel .lq-ro u s { font: inherit; color: var(--ap); text-decoration: none; }
+#lq-st.lq-pixel .lq-ro .lq-bx { position: absolute; left: 0; right: 0; top: calc(var(--px) * 10); margin: 0; z-index: 1; }
+#lq-st.lq-pixel .lq-ro.lq-x { justify-content: flex-start; gap: calc(var(--px) * 4); }
+#lq-st.lq-pixel .lq-ro.lq-x svg { display: none; }
+#lq-st.lq-pixel .lq-ro.lq-x > span:not(.lq-bx) { color: var(--ap); }
+#lq-st.lq-pixel .lq-ro.lq-x u { width: auto; margin-right: calc(var(--px) * 8); }
+#lq-st.lq-pixel .lq-cd:is(.lq-cz) .lq-ro.lq-v u { color: #ffb35c; }
+#lq-st.lq-pixel .lq-cd.lq-off :is(.lq-bx, .lq-ey) { filter: grayscale(1) brightness(.62); }
+#lq-st.lq-pixel .lq-cd.lq-off .lq-ro :is(u, span) { color: var(--ap); }
+#lq-st.lq-pixel .lq-cd.lq-off .lq-ro.lq-x u { color: var(--tx); }
+#lq-st.lq-pixel .lq-cd p { font: 400 37px/calc(var(--px) * 12) 'OSC Jersey'; color: var(--cinza); }
+#lq-st.lq-pixel .lq-cd .lq-conds { bottom: calc(100% + calc(var(--px) * 1)); font: 400 28px/1 'OSC Jersey'; text-transform: none; }
+#lq-st.lq-pixel .lq-cn, #lq-st.lq-pixel .lq-cn img { border-radius: 0; }
+
+/* ---- janelas do palco: teste, evento, resultado, salas, atingidos ---- */
+#lq-st.lq-pixel :is(#lq-ctr, #lq-res) { filter: none; }
+#lq-st.lq-pixel :is(#lq-ctr, #lq-res)::before { inset: 0; background: none; clip-path: none; border: 0 solid; border-image: var(--pj-janela) var(--s-janela) fill / calc(var(--s-janela) * var(--px)) / calc(var(--o-janela) * var(--px)) var(--r); image-rendering: pixelated; background: linear-gradient(var(--miolo), var(--miolo)) center/calc(100% - 6px * 3) calc(100% - 6px * 3) no-repeat; }
+#lq-st.lq-pixel #lq-ctr { padding: 40px 48px 46px; }
+#lq-st.lq-pixel #lq-ctr h2 { font: 400 102px/.9 'OSC Jersey 20'; color: var(--tx); text-shadow: var(--px) var(--px) 0 var(--so), 0 var(--px) 0 var(--so); }
+#lq-st.lq-pixel #lq-ctr h3 { font: 400 56px/1 'OSC Jersey'; color: var(--ou); text-shadow: var(--px) var(--px) 0 var(--so), 0 var(--px) 0 var(--so); }
+#lq-st.lq-pixel #lq-ctr p { font: 400 42px/1.02 'OSC Jersey'; color: var(--tx); }
+#lq-st.lq-pixel #lq-ctr .lq-rs { font: 400 56px/1 'OSC Jersey'; text-shadow: var(--px) var(--px) 0 var(--so), 0 var(--px) 0 var(--so); }
+#lq-st.lq-pixel #lq-ctr .lq-rs em { color: var(--ou); }
+#lq-st.lq-pixel #lq-ctr .lq-big { font: 400 204px/.8 'OSC Jersey 20'; text-shadow: var(--px) var(--px) 0 var(--so), 0 var(--px) 0 var(--so); }
+#lq-st.lq-pixel .lq-tt div { font: 400 56px/1 'OSC Jersey'; text-shadow: var(--px) var(--px) 0 var(--so), 0 var(--px) 0 var(--so); }
+#lq-st.lq-pixel .lq-tt u { color: var(--cinza); }
+#lq-st.lq-pixel .lq-tt .lq-ok u { color: var(--ou); }
+#lq-st.lq-pixel #lq-res { padding: 36px 42px 38px; font: 400 42px/1 'OSC Jersey'; }
+#lq-st.lq-pixel #lq-res h4 { font: 400 56px/1 'OSC Jersey'; text-shadow: var(--px) var(--px) 0 var(--so), 0 var(--px) 0 var(--so); }
+#lq-st.lq-pixel #lq-res h4 em { font-size: 42px; color: var(--ou); }
+#lq-st.lq-pixel #lq-res s { color: var(--ou); }
+#lq-st.lq-pixel #lq-res p { font: 400 37px/1 'OSC Jersey'; color: var(--cinza); }
+#lq-st.lq-pixel #lq-res button { padding: calc(var(--px) * 2) calc(var(--px) * 8) calc(var(--px) * 4); background: none; clip-path: none; font: 400 42px/calc(var(--px) * 10) 'OSC Jersey'; color: var(--marca); border: 0 solid; border-image: var(--pj-escolha) var(--s-placa) fill / calc(var(--s-placa) * var(--px)) round; image-rendering: pixelated; background: none; clip-path: none; }
+#lq-st.lq-pixel #lq-res p button { font-size: 37px; color: var(--tx); border: 0 solid; border-image: var(--pj-placa) var(--s-placa) fill / calc(var(--s-placa) * var(--px)) round; image-rendering: pixelated; background: none; clip-path: none; }
+#lq-st.lq-pixel .lq-sa { font: 400 56px/1 'OSC Jersey'; color: var(--tx); text-shadow: var(--px) var(--px) 0 var(--so), 0 var(--px) 0 var(--so); filter: none; }
+#lq-st.lq-pixel .lq-sa::before { inset: 0; background: none; clip-path: none; border: 0 solid; border-image: var(--pj-cartao) var(--s-cartao) fill / calc(var(--s-cartao) * var(--px)) / calc(var(--o-cartao) * var(--px)) var(--r); image-rendering: pixelated; background: linear-gradient(var(--miolo), var(--miolo)) center/calc(100% - 6px * 3) calc(100% - 6px * 3) no-repeat; }
+#lq-st.lq-pixel .lq-sa:is(.lq-dn, .lq-cur)::before { border-image-source: var(--pj-vez); }
+#lq-st.lq-pixel .lq-sa.lq-cur { color: var(--ou); transform: none; margin: 0; outline: calc(var(--px) * 1) solid var(--ou); outline-offset: calc(var(--px) * 2); }
+#lq-st.lq-pixel .lq-sa.lq-hd { color: var(--ap); }
+#lq-st.lq-pixel .lq-sa:not(:last-child)::after { height: calc(var(--px) * 3); margin: calc(var(--px) * -1) 0 0 0; width: 22px; background: var(--ou); box-shadow: 0 0 0 calc(var(--px) * 1) var(--so); }
+#lq-st.lq-pixel .lq-dq { filter: none; }
+#lq-st.lq-pixel .lq-dq::before { content: ''; position: absolute; inset: calc(var(--px) * -6); z-index: -1; border: 0 solid; border-image: var(--pj-cartao) var(--s-cartao) fill / calc(var(--s-cartao) * var(--px)) / calc(var(--o-cartao) * var(--px)) var(--r); image-rendering: pixelated; background: linear-gradient(var(--miolo), var(--miolo)) center/calc(100% - 6px * 3) calc(100% - 6px * 3) no-repeat; }
+#lq-st.lq-pixel .lq-dq:not(.lq-es)::before { border-image-source: var(--pj-vez); }
+#lq-st.lq-pixel .lq-dq .lq-ey { height: 100%; margin: 0; background-size: calc(var(--px) * 152) calc(var(--px) * 80); }
+#lq-st.lq-pixel .lq-dq b { left: calc(var(--px) * -3); bottom: calc(var(--px) * -4); padding: calc(var(--px) * 2) calc(var(--px) * 8) calc(var(--px) * 3); font: 400 56px/calc(var(--px) * 12) 'OSC Jersey'; color: var(--tx); -webkit-text-stroke: 0; text-shadow: var(--px) var(--px) 0 var(--so), 0 var(--px) 0 var(--so); border: 0 solid; border-image: var(--pj-placa) var(--s-placa) fill / calc(var(--s-placa) * var(--px)) round; image-rendering: pixelated; background: none; clip-path: none; }
+#lq-st.lq-pixel .lq-dq u, #lq-st.lq-pixel .lq-dq.lq-es u { left: auto; right: calc(var(--px) * -3); top: auto; bottom: calc(var(--px) * -4); padding: calc(var(--px) * 2) calc(var(--px) * 8) calc(var(--px) * 3); font: 400 56px/calc(var(--px) * 12) 'OSC Jersey'; color: var(--marca); -webkit-text-stroke: 0; transform: none; text-shadow: var(--px) var(--px) 0 var(--so), 0 var(--px) 0 var(--so); border: 0 solid; border-image: var(--pj-escolha) var(--s-placa) fill / calc(var(--s-placa) * var(--px)) round; image-rendering: pixelated; background: none; clip-path: none; }
+#lq-st.lq-pixel .lq-num { font: 400 153px/.8 'OSC Jersey 20'; color: var(--tx); -webkit-text-stroke: 0; transform: translate(-50%, -50%); text-shadow: var(--px) 0 0 var(--so), calc(var(--px) * -1) 0 0 var(--so), 0 calc(var(--px) * -1) 0 var(--so), var(--px) var(--px) 0 var(--so), 0 calc(var(--px) * 2) 0 var(--so); }
+#lq-st.lq-pixel #lq-zn { left: 15px; bottom: 318px; padding: calc(var(--px) * 3) calc(var(--px) * 8) calc(var(--px) * 4); font: 400 56px/calc(var(--px) * 11) 'OSC Jersey'; color: var(--ou); -webkit-text-stroke: 0; text-shadow: var(--px) var(--px) 0 var(--so), 0 var(--px) 0 var(--so); border: 0 solid; border-image: var(--pj-placa) var(--s-placa) fill / calc(var(--s-placa) * var(--px)) round; image-rendering: pixelated; background: none; clip-path: none; }
+
+/* ---- confirmar, voltar, abas da borda ---- */
+#lq-st.lq-pixel #lq-ok { filter: none; gap: calc(var(--px) * 4); }
+#lq-st.lq-pixel #lq-ok:not(.lq-alto) { right: 402px; bottom: calc(var(--px) * 8); }
+#lq-st.lq-pixel #lq-ok.lq-alto { right: 402px; bottom: calc((var(--jh) + 18) * 3px); }
+#lq-st.lq-pixel.lq-m-mestre #lq-ok { right: calc(var(--px) * 10); bottom: calc((var(--jh) + 12) * 3px); }
+#lq-st.lq-pixel #lq-ok :is(b, span) { padding: calc(var(--px) * 4) calc(var(--px) * 9) calc(var(--px) * 5); clip-path: none; font: 400 56px/calc(var(--px) * 13) 'OSC Jersey'; color: var(--marca); text-shadow: var(--px) var(--px) 0 var(--so), 0 var(--px) 0 var(--so); border: 0 solid; border-image: var(--pj-escolha) var(--s-placa) fill / calc(var(--s-placa) * var(--px)) round; image-rendering: pixelated; background: none; clip-path: none; }
+#lq-st.lq-pixel #lq-ok span { color: var(--tx); border: 0 solid; border-image: var(--pj-placa) var(--s-placa) fill / calc(var(--s-placa) * var(--px)) round; image-rendering: pixelated; background: none; clip-path: none; }
+#lq-st.lq-pixel #lq-ok .lq-fora { color: var(--ap); filter: brightness(.75); }
+#lq-st.lq-pixel #lq-aba { padding: 0; background: none; clip-path: none; }
+#lq-st.lq-pixel #lq-aba > div { padding: calc(var(--px) * 3) calc(var(--px) * 8) calc(var(--px) * 4); clip-path: none; font: 400 56px/calc(var(--px) * 11) 'OSC Jersey'; color: var(--tx); text-shadow: var(--px) var(--px) 0 var(--so), 0 var(--px) 0 var(--so); border: 0 solid; border-image: var(--pj-placa) var(--s-placa) fill / calc(var(--s-placa) * var(--px)) round; image-rendering: pixelated; background: none; clip-path: none; }
+#lq-st.lq-pixel #lq-aba > .lq-mover { color: var(--marca); border: 0 solid; border-image: var(--pj-escolha) var(--s-placa) fill / calc(var(--s-placa) * var(--px)) round; image-rendering: pixelated; background: none; clip-path: none; }
+#lq-st.lq-pixel .lq-vt { border: calc(var(--px) * 1) solid var(--tx); border-radius: 0; box-shadow: 0 0 0 calc(var(--px) * 1) var(--so); }
+#lq-st.lq-pixel .lq-hx { stroke-linejoin: miter; }
+
+/* ---- o que só um material tem ---- */
+[data-lq-var="nevoa"] #lq-st.lq-pixel .lq-jan::after { content: ''; position: absolute; left: calc(var(--px) * 7); right: calc(var(--px) * 7); top: calc(var(--px) * 18); height: calc((var(--jl) + 4) * var(--px)); background: #111c1f; opacity: min(1, var(--jl)); }
+[data-lq-var="serpente"] #lq-st.lq-pixel .lq-cabeca { display: block; right: calc((var(--jx) + var(--jw) - 10) * var(--px)); top: calc((var(--jm) - 3) * var(--px)); width: calc(var(--px) * 28); height: calc(var(--px) * 18); background: url("leque/pixel-cabeca.webp") 0 0/100% 100%; transform: scaleX(-1); transition: top .12s steps(4); }
+[data-lq-var="couro"] #lq-st.lq-pixel .lq-hera { display: block; right: calc((var(--jx) + var(--jw) - 88) * var(--px)); top: calc((var(--jy) - 8) * var(--px)); width: calc(var(--px) * 18); height: calc(var(--px) * 18); background: url("leque/pixel-fivela.webp") 0 0/100% 100%; }
+[data-lq-var="ruina"] #lq-st.lq-pixel .lq-hera { display: block; right: calc((var(--jx) - 7) * var(--px)); top: calc((var(--jy) - 5) * var(--px)); width: calc(var(--px) * 44); height: calc(var(--px) * 84); background: url("leque/pixel-hera.webp") 0 0/calc(var(--px) * 44) calc(var(--px) * 84) no-repeat; }
+[data-lq-var="ruina"] #lq-st.lq-pixel .lq-cd:nth-child(2n)::after { content: ''; position: absolute; right: calc(var(--px) * -5); top: calc(var(--px) * -5); width: calc(var(--px) * 18); height: calc(var(--px) * 40); background: url("leque/pixel-hera.webp") calc(var(--px) * -26) 0/calc(var(--px) * 44) calc(var(--px) * 84) no-repeat; image-rendering: pixelated; pointer-events: none; }
+[data-lq-var="ruina"] #lq-st.lq-pixel .lq-ln.lq-tc:not(.lq-al)::after { content: ''; position: absolute; right: calc(var(--px) * -7); top: calc(var(--px) * -4); width: calc(var(--px) * 44); height: calc(var(--px) * 34); background: url("leque/pixel-hera.webp") 0 0/calc(var(--px) * 44) calc(var(--px) * 84) no-repeat; image-rendering: pixelated; pointer-events: none; }
+[data-lq-var="couro"] #lq-st.lq-pixel .lq-ey::after { content: ''; position: absolute; inset: 0; border: 0 solid; border-image: url("leque/pixel-cantoneira.webp") 10/calc(var(--px) * 10) stretch; image-rendering: pixelated; }
+[data-lq-var="couro"] #lq-st.lq-pixel:not(.lq-open) .lq-cmd.lq-on, [data-lq-var="couro"] #lq-st.lq-pixel :is(.lq-rib.lq-hot, #lq-ds b, #lq-ok b:not(.lq-fora), #lq-ac .lq-q, #lq-feitos .lq-q, .lq-dq u, .lq-ln q, #lq-res button):not(p *) { text-shadow: calc(var(--px) * 1) calc(var(--px) * 1) 0 #f5dfae; }
+[data-lq-var="couro"] #lq-st.lq-pixel:not(.lq-open) .lq-cmd.lq-on small, [data-lq-var="couro"] #lq-st.lq-pixel .lq-rib.lq-hot small { color: #7a2f1c; }
+[data-lq-var="couro"] #lq-st.lq-pixel #lq-ok .lq-fora { color: #7a5636; text-shadow: none; filter: none; opacity: .8; }
+
+/* ---- janelas ---- */
+:is(#osc-root[data-layout="leque"][data-leque-style="pixel"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-layout="leque"][data-leque-style="pixel"]:not(.waiting)) { padding: 38px 42px 42px; border: 0 solid; border-image: var(--pj-janela) var(--s-janela) fill / calc(var(--s-janela) * var(--px)) / calc(var(--o-janela) * var(--px)) var(--r); image-rendering: pixelated; background: linear-gradient(var(--miolo), var(--miolo)) center/calc(100% - 6px * 3) calc(100% - 6px * 3) no-repeat; }
+:is(#osc-root[data-layout="leque"][data-leque-style="pixel"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-layout="leque"][data-leque-style="pixel"]:not(.waiting)) :is(p, small, span, h2, h3, h4, b, strong, label, button) { letter-spacing: 0; }
+:is(#osc-root[data-layout="leque"][data-leque-style="pixel"] :is(.osc-z4, .osc-ap, .osc-ctx), #osc-prep[data-layout="leque"][data-leque-style="pixel"]:not(.waiting)) button:not(.osc-ap-link) { clip-path: none; color: var(--tx); text-shadow: var(--px) var(--px) 0 var(--so), 0 var(--px) 0 var(--so); border: 0 solid; border-image: var(--pj-placa) var(--s-placa) fill / calc(var(--s-placa) * var(--px)) round; image-rendering: pixelated; background: none; clip-path: none; }
+:is(#osc-root[data-layout="leque"][data-leque-style="pixel"] :is(.osc-z4, .osc-ap, .osc-ctx), #osc-prep[data-layout="leque"][data-leque-style="pixel"]:not(.waiting)) button:not(.osc-ap-link):is(:hover, .hot, .on, .go, .is-main, [data-do="release"]) { color: var(--marca); text-shadow: none; border: 0 solid; border-image: var(--pj-escolha) var(--s-placa) fill / calc(var(--s-placa) * var(--px)) round; image-rendering: pixelated; background: none; clip-path: none; }
+#osc-root[data-layout="leque"][data-leque-style="pixel"] .osc-ap.osc-ap .osc-ap-row.osc-ap-row > * { font: 400 37px/1 'OSC Jersey' !important; }
+#osc-root[data-layout="leque"][data-leque-style="pixel"] .osc-ap.osc-ap .osc-ap-row.osc-ap-row button { font: 400 37px/1 'OSC Jersey' !important; }
+#osc-root[data-layout="leque"][data-leque-style="pixel"] .osc-ap :is(.osc-ap-row > *, button, .osc-ap-crit) { text-transform: lowercase !important; }
+#osc-root[data-layout="leque"][data-leque-style="pixel"] .osc-ap :is(.osc-ap-row > *, button, .osc-ap-crit)::first-letter { text-transform: uppercase; }
+#osc-root[data-layout="leque"][data-leque-style="pixel"] .osc-ap button:not(.osc-ap-row *) { font: 400 28px/1 'OSC Jersey' !important; }
+#osc-root[data-layout="leque"][data-leque-style="pixel"] .osc-ap .osc-ap-crit { color: var(--ou); font: 400 37px/1 'OSC Jersey' !important; }
+#osc-root[data-layout="leque"][data-leque-style="pixel"] .osc-ap .osc-ap-link { color: var(--cinza) !important; }
+#osc-root[data-layout="leque"][data-leque-style="pixel"] .osc-ap .is-miss { color: var(--ap) !important; }
+#osc-root[data-layout="leque"][data-leque-style="pixel"] .osc-z4 { margin-left: 84px !important; }
+#osc-root[data-layout="leque"][data-leque-style="pixel"] .osc-ap-total { -webkit-text-stroke: 0 !important; font-family: 'OSC Jersey 20' !important; }
+#osc-root[data-layout="leque"][data-leque-style="pixel"] .osc-ctx { padding: 26px 30px 30px; }
+#osc-root[data-layout="leque"][data-leque-style="pixel"] .lq-info { font: 400 37px/1.02 'OSC Jersey'; padding: 32px 38px 36px; }
+#osc-root[data-layout="leque"][data-leque-style="pixel"] .lq-info p { font: inherit; }
+#osc-root[data-layout="leque"][data-leque-style="pixel"] .lq-info h4 { font: 400 56px/1 'OSC Jersey'; text-shadow: var(--px) var(--px) 0 var(--so), 0 var(--px) 0 var(--so); }
+#osc-root[data-layout="leque"][data-leque-style="pixel"] .lq-info h4 small { font: inherit; color: var(--ou); }
+#osc-root[data-layout="leque"][data-leque-style="pixel"] #lq-re .lq-info { padding: 26px 32px 30px; font-size: 30px; }
+#osc-root[data-layout="leque"][data-leque-style="pixel"] #lq-re :is(p, h5) { font: 400 30px/1.02 'OSC Jersey'; }
+#osc-root[data-layout="leque"][data-leque-style="pixel"] #lq-re h4 { font-size: 37px; }
+.osc-janela[data-layout="leque"][data-leque-style="pixel"] { --px: calc(2.4px * var(--j, 1)); padding: 1.5em 1.8em 1.8em; border: 0 solid; border-image: var(--pj-janela) var(--s-janela) fill / calc(var(--s-janela) * var(--px)) / calc(var(--o-janela) * var(--px)) var(--r); image-rendering: pixelated; background: linear-gradient(var(--miolo), var(--miolo)) center/calc(100% - 6px * 3) calc(100% - 6px * 3) no-repeat; }
+.osc-janela[data-layout="leque"][data-leque-style="pixel"] button:not(.os-cri > button, .osc-sw) { clip-path: none; border: 0 solid; border-image: var(--pj-placa) var(--s-placa) fill / calc(var(--s-placa) * var(--px)) round; image-rendering: pixelated; background: none; clip-path: none; }
+.osc-janela[data-layout="leque"][data-leque-style="pixel"] button:not(.os-cri > button, .osc-sw):is(:hover, .is-main, [aria-pressed="true"]) { color: var(--marca); border: 0 solid; border-image: var(--pj-escolha) var(--s-placa) fill / calc(var(--s-placa) * var(--px)) round; image-rendering: pixelated; background: none; clip-path: none; }
+.osc-janela[data-layout="leque"][data-leque-style="pixel"] .lq-estilos .j-op > span[data-op] { color: var(--tx); font: 400 1em/1 'OSC Jersey' !important; height: 3em; }
+.osc-janela[data-layout="leque"][data-leque-style="pixel"] .j-op > span { clip-path: none; border: 0 solid; border-image: var(--pj-placa) var(--s-placa) fill / calc(var(--s-placa) * var(--px)) round; image-rendering: pixelated; background: none; clip-path: none; }
+.osc-janela[data-layout="leque"][data-leque-style="pixel"] .j-op :checked + span { color: var(--marca); background: none; border: 0 solid; border-image: var(--pj-escolha) var(--s-placa) fill / calc(var(--s-placa) * var(--px)) round; image-rendering: pixelated; background: none; clip-path: none; }
+
+/* ---- conversa ---- */
+#osc-conversa[data-leque-style="pixel"] { --cv-ft: 'OSC Jersey'; --cv-fx: 'OSC Jersey'; --cv-leg: var(--cinza); --cv-corte: var(--tx); }
+#osc-conversa[data-leque-style="pixel"] .cv-forma i:nth-child(1) { inset: 0; scale: -1 1; border: 0 solid; border-image: var(--pj-janela) var(--s-janela) fill / calc(var(--s-janela) * var(--px)) / calc(var(--o-janela) * var(--px)) var(--r); image-rendering: pixelated; background: linear-gradient(var(--miolo), var(--miolo)) center/calc(100% - 6px * 3) calc(100% - 6px * 3) no-repeat; }
+#osc-conversa[data-leque-style="pixel"] .cv-forma i:nth-child(n+2) { display: none; }
+#osc-conversa[data-leque-style="pixel"] .cv-frase { text-shadow: var(--px) var(--px) 0 var(--so), 0 var(--px) 0 var(--so); }
+#osc-conversa[data-leque-style="pixel"] .cv-tit { bottom: calc(100% - 24px); left: 60px; }
+#osc-conversa[data-leque-style="pixel"] .cv-tit b { padding: calc(var(--px) * 3) calc(var(--px) * 10) calc(var(--px) * 5); font: 400 102px/calc(var(--px) * 26) 'OSC Jersey 20'; color: var(--tx); text-shadow: var(--px) var(--px) 0 var(--so), 0 var(--px) 0 var(--so); border: 0 solid; border-image: var(--pj-placa) var(--s-placa) fill / calc(var(--s-placa) * var(--px)) round; image-rendering: pixelated; background: none; clip-path: none; }
+#osc-conversa[data-leque-style="pixel"] .cv-lugar b { padding: calc(var(--px) * 3) calc(var(--px) * 9) calc(var(--px) * 4); font: 400 56px/calc(var(--px) * 12) 'OSC Jersey'; color: var(--tx); text-shadow: var(--px) var(--px) 0 var(--so), 0 var(--px) 0 var(--so); border: 0 solid; border-image: var(--pj-placa) var(--s-placa) fill / calc(var(--s-placa) * var(--px)) round; image-rendering: pixelated; background: none; clip-path: none; }
+#osc-conversa[data-leque-style="pixel"] .cv-sq::before { inset: calc(var(--px) * -5); background: none; border: 0 solid; border-image: var(--pj-cartao) var(--s-cartao) fill / calc(var(--s-cartao) * var(--px)) / calc(var(--o-cartao) * var(--px)) var(--r); image-rendering: pixelated; background: linear-gradient(var(--miolo), var(--miolo)) center/calc(100% - 6px * 3) calc(100% - 6px * 3) no-repeat; }
+#osc-conversa[data-leque-style="pixel"] .cv-on .cv-sq::before { border-image-source: var(--pj-vez); }
+#osc-conversa[data-leque-style="pixel"] .cv-rosto { background: var(--folha) 0 0/cover; }
+#osc-conversa[data-leque-style="pixel"] .cv-q b { margin-top: calc(var(--px) * 5); font: 400 28px/1.1 'OSC Jersey'; -webkit-text-stroke: 0; text-shadow: var(--px) 0 0 var(--so), calc(var(--px) * -1) 0 0 var(--so), 0 calc(var(--px) * -1) 0 var(--so), var(--px) var(--px) 0 var(--so), 0 calc(var(--px) * 2) 0 var(--so); }
+#osc-conversa[data-leque-style="pixel"] .cv-on b { color: var(--ou); }
+
+/* ---- avisos de tela cheia: a janela do material atravessa a tela, com a moita atrás do personagem ---- */
+.lq-bn.lq-pixel :is(.lq-bn-faixa, .lq-bn-txt) { rotate: none !important; }
+.lq-bn.lq-pixel .lq-bn-faixa { isolation: isolate; left: calc(var(--px) * -30); right: calc(var(--px) * -30); height: calc(var(--px) * 140); margin-top: calc(var(--px) * -70); }
+.lq-bn.lq-pixel .lq-b1 { inset: 0; border: 0 solid; border-image: var(--pj-janela) var(--s-janela) fill / calc(var(--s-janela) * var(--px)) / calc(var(--o-janela) * var(--px)) var(--r); image-rendering: pixelated; background: linear-gradient(var(--miolo), var(--miolo)) center/calc(100% - 6px * 3) calc(100% - 6px * 3) no-repeat; }
+.lq-bn.lq-pixel .lq-b2 { left: auto; right: 0; top: calc(var(--px) * -40); bottom: calc(var(--px) * -40); width: calc(var(--px) * 480); background: var(--moita) 100% 50%/calc(var(--px) * 480) calc(var(--px) * 440) no-repeat; image-rendering: pixelated; z-index: 1; clip-path: inset(calc(var(--px) * 40) 0 calc(var(--px) * 40) 0); }
+.lq-bn.lq-pixel .lq-bn-faixa .lq-b3, .lq-bn.lq-pixel:not(:has(.lq-bn-arte)) .lq-b2 { display: none; }
+.lq-bn.lq-pixel .lq-bn-txt b { font: 400 calc(204px * var(--lq-cabe, 1))/1 'OSC Jersey 20'; color: var(--tx); -webkit-text-stroke: 0; text-shadow: var(--px) 0 0 var(--so), calc(var(--px) * -1) 0 0 var(--so), 0 calc(var(--px) * -1) 0 var(--so), var(--px) var(--px) 0 var(--so), 0 calc(var(--px) * 2) 0 var(--so); }
+.lq-bn.lq-pixel .lq-bn-txt small { margin-bottom: calc(var(--px) * 2); padding: calc(var(--px) * 3) calc(var(--px) * 9) calc(var(--px) * 4); clip-path: none; font: 400 56px/calc(var(--px) * 12) 'OSC Jersey'; color: var(--tx); text-shadow: var(--px) var(--px) 0 var(--so), 0 var(--px) 0 var(--so); border: 0 solid; border-image: var(--pj-placa) var(--s-placa) fill / calc(var(--s-placa) * var(--px)) round; image-rendering: pixelated; background: none; clip-path: none; }
+.lq-bn.lq-pixel .lq-bn-txt p { font: 400 56px/1.05 'OSC Jersey'; color: var(--cinza); -webkit-text-stroke: 0; text-shadow: var(--px) var(--px) 0 var(--so), 0 var(--px) 0 var(--so); }
+.lq-bn.lq-pixel.is-win .lq-bn-txt b { color: var(--ou); }
+.lq-bn.lq-pixel .lq-bn-lista li { border: 0 solid; border-image: var(--pj-cartao) var(--s-cartao) fill / calc(var(--s-cartao) * var(--px)) / calc(var(--o-cartao) * var(--px)) var(--r); image-rendering: pixelated; background: linear-gradient(var(--miolo), var(--miolo)) center/calc(100% - 6px * 3) calc(100% - 6px * 3) no-repeat; font: 400 56px/1 'OSC Jersey'; }
+.lq-bn.lq-pixel .lq-bn-lista small { font: 400 42px/1 'OSC Jersey'; }
+.lq-bn.lq-pixel:is(.lq-bn-short, .lq-bn-skill) .lq-bn-faixa { left: 390px; right: 330px; height: calc(var(--px) * 50); margin-top: calc(var(--px) * -25); }
+.lq-bn.lq-pixel:is(.lq-bn-short, .lq-bn-skill) .lq-b2 { display: none; }
+.lq-bn.lq-pixel:is(.lq-bn-short, .lq-bn-skill) .lq-bn-txt b { font-size: calc(102px * var(--lq-cabe, 1)); }
+.lq-bn.lq-pixel .lq-bn-arte > div { filter: drop-shadow(6px 0 0 var(--tx)) drop-shadow(-6px 0 0 var(--tx)) drop-shadow(0 -6px 0 var(--tx)) drop-shadow(3px 3px 0 var(--so)); }
+.lq-bn.lq-pixel.is-play :is(.lq-b1, .lq-b2, .lq-bn-arte, .lq-bn-txt) { animation-timing-function: steps(9); }
+
+/* ---- retratos do OBS ---- */
+.lq-ob.lq-pixel { color: var(--tx); }
+.lq-ob.lq-pixel .lq-nome { font: 400 37px/1 'OSC Jersey'; color: var(--tx); text-shadow: var(--px) var(--px) 0 var(--so), 0 var(--px) 0 var(--so); }
+.lq-ob.lq-pixel .lq-bx { --b0: 6; --b1: 7; --h: var(--h-pv); position: relative; height: calc(var(--h) * var(--px)); filter: none; }
+.lq-ob.lq-pixel .lq-bx.lq-cr { --b1: 8; }
+.lq-ob.lq-pixel .lq-bx.lq-m { --b0: 9; --b1: 10; --h: var(--h-pm); }
+.lq-ob.lq-pixel .lq-bx.lq-xp { --b1: 11; }
+.lq-ob.lq-pixel .lq-bx::before { content: ''; position: absolute; inset: calc(var(--px) * -1) 0 calc(var(--px) * -4) calc(var(--px) * -1); background: var(--barras) 0 calc((var(--b0) * -12 - 1) * var(--px))/calc(var(--px) * 300) calc(var(--px) * 144) no-repeat; clip-path: inset(0 0 calc(100% - (var(--h) + 2 + var(--regua, 0)) * var(--px)) 0); image-rendering: pixelated; }
+.lq-ob.lq-pixel .lq-bx i { position: absolute; inset: 0; width: auto; background: var(--barras) calc(var(--px) * -1) calc((var(--b1) * -12 - 2) * var(--px))/calc(var(--px) * 300) calc(var(--px) * 144) no-repeat; clip-path: inset(0 calc(100% - var(--lq-v)) 0 0); image-rendering: pixelated; }
+.lq-ob.lq-pixel .lq-bx::after { content: ''; position: absolute; top: 0; bottom: 0; left: calc(var(--lq-v) - var(--px)); width: calc(var(--px) * 1); background: #fff8; }
+.lq-ob.lq-pixel .lq-bx.lq-zero::after { display: none; }
+.lq-ob.lq-pixel .lq-bx > span { display: none; }
+[data-lq-var="couro"].lq-ob.lq-pixel .lq-bx > span { display: block; position: absolute; inset: calc(var(--px) * -1) calc(var(--px) * -3) calc(var(--px) * -1) auto; width: calc(var(--px) * 5); background: url("leque/pixel-rolha.webp") 0 0/100% 100%; image-rendering: pixelated; }
+[data-lq-var="couro"].lq-ob.lq-pixel .lq-bx > span s { display: none; }
+.lq-ob.lq-pixel .lq-ln.lq-tc .lq-bx { --regua: 3; }
+.lq-ob.lq-pixel .lq-dados { --px: 1.5px; }
+.lq-ob.lq-pixel .lq-ro { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 0; height: calc(var(--px) * 15); }
+.lq-ob.lq-pixel .lq-ro > span:not(.lq-bx), .lq-ob.lq-pixel .lq-ro u { position: relative; z-index: 2; width: auto; font: 400 calc(var(--px) * 18.667)/calc(var(--px) * 11) 'OSC Jersey'; text-shadow: var(--px) var(--px) 0 var(--so), 0 var(--px) 0 var(--so); }
+.lq-ob.lq-pixel .lq-ro > span:not(.lq-bx) { color: var(--ou); }
+.lq-ob.lq-pixel .lq-ro u { color: var(--tx); text-decoration: none; }
+.lq-ob.lq-pixel .lq-ro u s { font: inherit; color: var(--ap); text-decoration: none; }
+.lq-ob.lq-pixel .lq-ro .lq-bx { position: absolute; left: 0; right: 0; top: calc(var(--px) * 10); margin: 0; z-index: 1; }
+.lq-ob.lq-pixel .lq-ro.lq-x { justify-content: flex-start; gap: calc(var(--px) * 4); }
+.lq-ob.lq-pixel .lq-ro.lq-x svg { display: none; }
+.lq-ob.lq-pixel .lq-ro.lq-x > span:not(.lq-bx) { color: var(--ap); }
+.lq-ob.lq-pixel .lq-ro.lq-x u { width: auto; margin-right: calc(var(--px) * 8); }
+.lq-ob.lq-pixel .lq-ro { height: 26px; }
+.lq-ob.lq-pixel .lq-ro .lq-bx { height: calc(var(--h) * var(--px)) !important; min-width: 0; margin: 0 !important; }
+.lq-ob.lq-pixel:is(.lq-ct, .lq-wc) .lq-ro { height: calc(var(--px) * 15); }
+.lq-ob.lq-pixel:is(.lq-ct, .lq-wc) .lq-ro.lq-x { flex: none; gap: calc(var(--px) * 2); }
+.lq-ob.lq-pixel:is(.lq-ct, .lq-wc) .lq-ro.lq-x > span { display: inline !important; }
+.lq-ob.lq-pixel:is(.lq-ct, .lq-wc) .lq-ro.lq-x > u { margin-right: calc(var(--px) * 3); }
+.lq-ob.lq-pixel:is(.lq-ct, .lq-wc) .lq-ro.lq-x > u:last-of-type { margin-right: 0; }
+.lq-ob.lq-pixel .lq-st span:not(.lq-cn) { padding: calc(var(--px) * 2) calc(var(--px) * 6) calc(var(--px) * 3); font: 400 37px/calc(var(--px) * 8) 'OSC Jersey'; color: var(--tx); text-shadow: var(--px) var(--px) 0 var(--so), 0 var(--px) 0 var(--so); border: 0 solid; border-image: var(--pj-placa) var(--s-placa) fill / calc(var(--s-placa) * var(--px)) round; image-rendering: pixelated; background: none; clip-path: none; }
+.lq-ob.lq-pixel .lq-st span.lq-ac:not(.lq-cn) { color: var(--marca); text-shadow: none; border: 0 solid; border-image: var(--pj-escolha) var(--s-placa) fill / calc(var(--s-placa) * var(--px)) round; image-rendering: pixelated; background: none; clip-path: none; }
+.lq-ob.lq-pixel .lq-st span.lq-cs:not(.lq-cn) { color: #ffb35c; }
+.lq-ob.lq-pixel .lq-st .lq-cn, .lq-ob.lq-pixel .lq-st .lq-cn img { border-radius: 0; }
+.lq-ob.lq-pixel:not(.lq-wc, .lq-ct) { padding: calc(var(--px) * 5); background: var(--fundo); }
+.lq-ob.lq-pixel:not(.lq-vazado) .lq-foto { border-color: var(--ou); }
+.lq-ob.lq-pixel:not(.lq-wc, .lq-ct, .lq-vazado) .lq-foto { background: var(--folha) 0 0/cover; image-rendering: pixelated; }
+.lq-ob.lq-pixel .lq-foto > img { image-rendering: auto; }
+.lq-ob.lq-pixel:not(.lq-wc, .lq-ct) .lq-dados { background: none; }
+.lq-ob.lq-pixel.lq-ct .lq-nome { font-size: 56px; }
+.lq-ob.lq-pixel.lq-ct .lq-cab { top: 3px; left: 26px; width: 575px; }
+.lq-ob.lq-pixel.lq-ct.lq-esq .lq-cab { left: 374px; }
+.lq-ob.lq-pixel.lq-ct .lq-dados { bottom: 1px; padding: 0 13px; }
+.lq-ob.lq-pixel.lq-wc .lq-dados { padding: 9px 13px 0; }
+.lq-ob.lq-pixel.lq-ct .lq-chapa i:first-child { border: 0 solid; border-image: var(--pj-cartao) var(--s-cartao) fill / calc(var(--s-cartao) * var(--px)) / calc(var(--o-cartao) * var(--px)) var(--r); image-rendering: pixelated; background: linear-gradient(var(--miolo), var(--miolo)) center/calc(100% - 6px * 3) calc(100% - 6px * 3) no-repeat; background: var(--fundo); }
+.lq-ob.lq-pixel.lq-ct .lq-chapa i, .lq-ob.lq-pixel.lq-wc .lq-faixa > i { --px: 2px; }
+.lq-ob.lq-pixel.lq-ct .lq-chapa i:last-child { display: none; }
+.lq-ob.lq-pixel.lq-ct .lq-furo { box-shadow: 0 0 0 3px var(--so), 0 0 0 6px var(--ou), 0 0 0 9px var(--so); }
+.lq-ob.lq-pixel.lq-ct .lq-fundo { background: var(--folha) 0 0/cover; image-rendering: pixelated; }
+.lq-ob.lq-pixel.lq-wc .lq-faixa > i { border: 0 solid; border-image: var(--pj-cartao) var(--s-cartao) fill / calc(var(--s-cartao) * var(--px)) / calc(var(--o-cartao) * var(--px)) var(--r); image-rendering: pixelated; background: linear-gradient(var(--miolo), var(--miolo)) center/calc(100% - 6px * 3) calc(100% - 6px * 3) no-repeat; background: var(--fundo); }

@@ -70,6 +70,7 @@ function wrapped(g, x, y, r, draw) {
 /** Beirada clara da névoa em cada variação; as que não estão aqui usam a moldura da paleta. */
 const RIM = {
   janela: 0xffffff, lamina: 0xffffff, manga: 0xffffff, aco: 0xc6ccdb,
+  nevoa: 0xc3dfb7, serpente: 0xe0b45a, couro: 0xe7c48c, ruina: 0x8fc05a,
   creme: 0xf3e9d2, caderno: 0xf6f8f6, jornal: 0xf0ede5, kraft: 0xcda673, papelpreto: 0x8a81a6,
 };
 /** dark e light: os dois tons da névoa; rim: a luz do mapa na beirada. A Tinta de OtherSide tem tons próprios. */
@@ -77,7 +78,7 @@ function fogTone({ style, variant, base, support, frame }) {
   const night = (a, b) => ({ dark: mixHex(base, 0x070512, a), light: mixHex(base, 0x17123a, b) });
   const shades = {
     pinceladas: night(0.93, 0.76),
-    pixel: frame ? night(0.88, 0.64) : { dark: 0x0b0b2a, light: 0x262659 },
+    pixel: { nevoa: { dark: 0x14292e, light: 0x27575c }, serpente: { dark: 0x0f2126, light: 0x1f474c }, couro: { dark: 0x2a1610, light: 0x5a3322 }, ruina: { dark: 0x17190f, light: 0x3c4030 } }[variant],
     olhar: frame ? night(0.95, 0.8) : { dark: 0x08060f, light: 0x211b33 },
     colagem: frame ? { dark: mixHex(base, 0x221d2e, 0.86), light: mixHex(base, 0x4a4360, 0.8) } : { dark: 0x2a2438, light: 0x443c58 },
     bordado: { dark: 0x222d50, light: 0x2c3a63 },
@@ -86,28 +87,14 @@ function fogTone({ style, variant, base, support, frame }) {
   if (variant === 'eclipse') Object.assign(shades, { dark: 0x060509, light: 0x1d1822 });
   if (variant === 'carta') Object.assign(shades, { dark: 0x3a2716, light: 0x614428 });
   if (variant === 'vila') Object.assign(shades, { dark: 0x46606f, light: 0x8fa5b1, plain: true });
-  if (variant === 'estacao') Object.assign(shades, { dark: 0x070d10, light: 0x16282d });
   if (variant === 'veu') Object.assign(shades, { dark: 0x0a1630, light: 0x2c4470 });
-  const line = ['portatil', 'terminal', 'raio', 'aurora'].includes(variant) ? support : null;
-  const rim = style === 'pinceladas' ? 0xaeb8ff : RIM[variant] ?? line ?? frame ?? (style === 'pixel' ? 0xff9c86 : 0xffe0a0);
+  const line = ['raio', 'aurora'].includes(variant) ? support : null;
+  const rim = style === 'pinceladas' ? 0xaeb8ff : RIM[variant] ?? line ?? frame ?? 0xffe0a0;
   return { ...shades, rim };
 }
 
 /** Traço que só uma variação tem, por cima do material do estilo. */
 const EXTRA = {
-  terminal(g, tone) {
-    g.globalAlpha = 0.16;
-    g.fillStyle = css(tone.rim);
-    for (let y = 0; y < TILE; y += 8) g.fillRect(0, y, TILE, 2);
-  },
-  portatil(g) {
-    g.globalAlpha = 0.45;
-    g.fillStyle = '#000';
-    for (let n = 0; n < TILE; n += 8) {
-      g.fillRect(n, 0, 1.5, TILE);
-      g.fillRect(0, n, TILE, 1.5);
-    }
-  },
   aco(g) {
     g.globalAlpha = 0.09;
     g.fillStyle = '#fff';

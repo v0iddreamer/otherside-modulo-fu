@@ -372,7 +372,7 @@ async function main(){
     await p.waitForSelector('.os-adapta');
     assert.deepEqual(await broken(p,'.os-adapta'),[]);
   });
-  const VARIANTS={pixel:['bits','janela','portatil','terminal','estacao'],olhar:['lamina','manga','aco','raio','veu'],colagem:['creme','caderno','jornal','kraft','papelpreto'],bordado:['linho'],constelacao:['noite','aurora','eclipse','carta','vila']};
+  const VARIANTS={pixel:['nevoa','serpente','couro','ruina'],olhar:['lamina','manga','aco','raio','veu'],colagem:['creme','caderno','jornal','kraft','papelpreto'],bordado:['linho'],constelacao:['noite','aurora','eclipse','carta','vila']};
   for(const [style,list] of Object.entries(VARIANTS))for(const [i,variant] of list.entries())run(`variação ${style} ${variant}`,{style,variant,palette:['cerejeira','abismo','osso','nanquim','veneno'][i],role:'jogador',foes:'grupo'},async p=>{
     const bad=[];
     const look=async name=>{await p.waitForTimeout(450);for(const x of await clashes(p))bad.push(`${name}: ${x}`)};
@@ -430,7 +430,7 @@ async function main(){
   });
   for(const role of ['mestre','transmissao'])run(`visual do jogador não chega: ${role}`,{role},async p=>{
     const look=async()=>(await p.waitForTimeout(80),p.evaluate(()=>document.querySelector('#osc-root').dataset.lequeStyle));
-    await p.evaluate(()=>{config.visualProprio={lequeStyle:'pixel',lequePixel:'terminal',lequePalette:'mata'};mesa.Stage.refresh()});
+    await p.evaluate(()=>{config.visualProprio={lequeStyle:'pixel',lequePixel:'serpente',lequePalette:'mata'};mesa.Stage.refresh()});
     assert.equal(await look(),'pinceladas');
     assert.equal(await p.locator('.lq-visual').count(),0);
   });
@@ -655,7 +655,7 @@ async function main(){
     const i=await createImageBitmap(new Blob([new Uint8Array(b)]));
     const c=new OffscreenCanvas(i.width,i.height).getContext('2d');c.drawImage(i,0,0);
     const d=c.getImageData(0,0,i.width,i.height).data;let clear=0,own=0;
-    for(let k=0;k<d.length;k+=4){if(d[k+3]<250)clear++;if(d[k]>240&&d[k+1]>60&&d[k+1]<100&&d[k+2]>130&&d[k+2]<170)own++}
+    for(let k=0;k<d.length;k+=4){if(d[k+3]<250)clear++;if((d[k]>240&&d[k+1]>60&&d[k+1]<100&&d[k+2]>130&&d[k+2]<170)||(d[k]===226&&d[k+1]===82&&d[k+2]===138))own++}
     return {w:i.width,h:i.height,clear:clear/(d.length/4),pv:own};
   },[...bytes]);
   for(const style of ['pinceladas','pixel','olhar','colagem','constelacao','bordado'])run(`retratos para o OBS ${style}`,{style},async p=>{
@@ -831,7 +831,7 @@ async function main(){
     p.errors=p.errors.filter(e=>!/token do OBS/.test(e));
     srv.close();
   });
-  for(const [style,variants] of Object.entries({pinceladas:['seca','nanquim','aquarela','giz','spray'],pixel:['bits','janela','portatil','terminal','estacao'],olhar:['lamina','manga','aco','raio','veu'],colagem:['creme','papelpreto'],bordado:['linho'],constelacao:['noite','carta','vila']}))run(`OBS: números inteiros e furo livre ${style}`,{style,role:'mestre'},async p=>{
+  for(const [style,variants] of Object.entries({pinceladas:['seca','nanquim','aquarela','giz','spray'],pixel:['nevoa','serpente','couro','ruina'],olhar:['lamina','manga','aco','raio','veu'],colagem:['creme','papelpreto'],bordado:['linho'],constelacao:['noite','carta','vila']}))run(`OBS: números inteiros e furo livre ${style}`,{style,role:'mestre'},async p=>{
     await obsTable(p).then(srv=>srv.close());
     for(const variant of variants)for(const side of ['direita','esquerda']){
       const r=await p.evaluate(async({variant,side})=>{
@@ -845,7 +845,9 @@ async function main(){
         document.body.append=function(...n){add.apply(this,n);const root=n[0].shadowRoot;if(!root)return;
           for(const row of root.querySelectorAll('.lq-ro:not(.lq-x)')){const bar=row.querySelector('.lq-bx'),num=row.querySelector('u');
             const z=num.currentCSSZoom??1,over=Math.max(0,...['::before','::after'].map(x=>-parseFloat(getComputedStyle(bar,x).right)||0));
-            gap=Math.min(gap,(num.getBoundingClientRect().left-bar.getBoundingClientRect().right)/z-over);
+            // no Pixel a barra corre por baixo da linha do número, de ponta a ponta
+            if(root.querySelector('.lq-pixel')){if(bar.getBoundingClientRect().top<num.getBoundingClientRect().top+num.getBoundingClientRect().height*.6)gap=-1}
+            else gap=Math.min(gap,(num.getBoundingClientRect().left-bar.getBoundingClientRect().right)/z-over);
             if(getComputedStyle(num).zIndex!=='2')gap=-99}};
         const blob=await heroImage(h,tema,{format:'cartao',side,mp:true,extra:true,ident:true,style:''});
         delete document.body.append;

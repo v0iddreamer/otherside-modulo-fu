@@ -20,7 +20,7 @@ const palettes = {
 const fields = {
   lequeStyle: ['Estilo',{pinceladas:'Pinceladas',pixel:'Pixel',olhar:'Olhar',colagem:'Colagem',constelacao:'Constelação',bordado:'Bordado'}],
   lequeTexture: ['Textura',{seca:'Seca',nanquim:'Nanquim',aquarela:'Aquarela',giz:'Giz',spray:'Spray'}],
-  lequePixel: ['Variação',{bits:'16 bits',janela:'Janela de RPG',portatil:'Portátil',terminal:'Terminal',estacao:'Painel de estação'}],
+  lequePixel: ['Variação',{nevoa:'Névoa',serpente:'Serpente',couro:'Couro e frascos',ruina:'Ruína com hera'}],
   lequeOlhar: ['Variação',{lamina:'Lâmina',manga:'Mangá',aco:'Aço',raio:'Raio',veu:'Véu branco'}],
   lequeColagem: ['Papel',{creme:'Creme',caderno:'Caderno',jornal:'Jornal',kraft:'Kraft',papelpreto:'Papel preto'}],
   lequeConstelacao: ['Céu',{noite:'Noite',aurora:'Aurora',eclipse:'Eclipse',carta:'Carta antiga',vila:'Vila na névoa'}],
@@ -34,11 +34,11 @@ const VARIANT={pinceladas:'lequeTexture',pixel:'lequePixel',olhar:'lequeOlhar',c
 /** Combinações prontas: um clique acerta estilo, variação e paleta. */
 const SETS=[
   ['OtherSide','pinceladas','seca','tinta'],['Mural','pinceladas','spray','veneno'],['Quadro-negro','pinceladas','giz','abismo'],
-  ['Clássico de RPG','pixel','janela','coroa'],['Portátil','pixel','portatil','mata'],['Sistema','pixel','terminal','noite'],
+  ['Clássico de RPG','pixel','nevoa','coroa'],['Serpente','pixel','serpente','mata'],['Couro e frascos','pixel','couro','deserto'],
   ['Mangá','olhar','manga','nanquim'],['Cavaleiro','olhar','aco','osso'],['Tempestade','olhar','raio','abismo'],
   ['Diário de viagem','colagem','kraft','deserto'],['Caderno','colagem','caderno','cerejeira'],['Manchete','colagem','jornal','osso'],
   ['Aurora','constelacao','aurora','noite'],['Eclipse','constelacao','eclipse','vinho'],['Navegante','constelacao','carta','abismo'],
-  ['Arandu na Névoa','constelacao','vila','neblina'],['Estação Proibida','pixel','estacao','ferrugem'],['Noite Branca','olhar','veu','geada']
+  ['Arandu na Névoa','constelacao','vila','neblina'],['Ruína com hera','pixel','ruina','ferrugem'],['Noite Branca','olhar','veu','geada']
 ];
 const RING='#ffd93b';
 export const LEQUE_STYLES=fields.lequeStyle[1];

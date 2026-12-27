@@ -74,19 +74,6 @@
 .lq-bn.lq-pinceladas .lq-bn-lista li { background: none; }
 .lq-bn.lq-pinceladas .lq-bn-lista li::before { content: ''; position: absolute; inset: -12px -30px; z-index: -1; background: var(--lq-k); -webkit-mask: var(--lq-m-linha) 0 0/100% 100%; mask: var(--lq-m-linha) 0 0/100% 100%; }
 
-/* ------------------------------------------------------------------ Pixel: painel em degraus, andando em passos */
-.lq-bn.lq-pixel { --lq-degrau: polygon(0 32px, 16px 32px, 16px 16px, 32px 16px, 32px 0, calc(100% - 32px) 0, calc(100% - 32px) 16px, calc(100% - 16px) 16px, calc(100% - 16px) 32px, 100% 32px, 100% calc(100% - 32px), calc(100% - 16px) calc(100% - 32px), calc(100% - 16px) calc(100% - 16px), calc(100% - 32px) calc(100% - 16px), calc(100% - 32px) 100%, 32px 100%, 32px calc(100% - 16px), 16px calc(100% - 16px), 16px calc(100% - 32px), 0 calc(100% - 32px)); --lq-ease: steps(7); }
-.lq-bn.lq-pixel :is(.lq-bn-faixa, .lq-bn-txt) { rotate: none !important; }
-.lq-bn.lq-pixel .lq-bn-faixa { left: 40px; right: 40px; height: 440px; margin-top: -220px; }
-.lq-bn.lq-pixel .lq-bn-faixa i { clip-path: var(--lq-degrau); }
-.lq-bn.lq-pixel .lq-b1 { background: var(--lq-k); translate: 18px 18px; }
-.lq-bn.lq-pixel .lq-b2 { background: linear-gradient(var(--lq-mo), var(--lq-mo)); }
-.lq-bn.lq-pixel .lq-bn-faixa .lq-b3 { inset: 12px; background: radial-gradient(#0a0716 5px, #0000 5.6px) 0 0/22px 22px, linear-gradient(90deg, var(--lq-b) 40%, var(--lq-p)); }
-.lq-bn.lq-pixel .lq-bn-txt b { -webkit-text-stroke-width: 24px; }
-.lq-bn.lq-pixel .lq-bn-txt small { background: var(--lq-p); clip-path: polygon(0 8px, 8px 8px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 8px), 0 calc(100% - 8px)); }
-.lq-bn.lq-pixel:is(.lq-bn-short, .lq-bn-skill) .lq-bn-faixa { left: 410px; right: 350px; height: 170px; margin-top: -85px; }
-.lq-bn.lq-pixel .lq-bn-lista li { border: 6px solid var(--lq-mo); }
-.lq-bn.lq-pixel .lq-bn-arte > div { filter: drop-shadow(10px 0 0 #fff) drop-shadow(-10px 0 0 #fff) drop-shadow(14px 14px 0 var(--lq-k)); }
 
 /* ------------------------------------------------------------------ Olhar: lâmina branca e os olhos de quem age */
 .lq-bn.lq-olhar .lq-bn-faixa i { clip-path: polygon(0 18%, 100% 0, 100% 82%, 0 100%); }

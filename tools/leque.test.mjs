@@ -27,14 +27,14 @@ test('Uma HUD só: não sobra opção de layout, tema ou texto grande das antiga
 });
 
 test('O visual próprio vale só para o jogador: mestre e live ficam com o da mesa', () => {
-  const data = world({ lequeStyle: 'pinceladas', lequeTexture: 'giz', lequePalette: 'vinho', streamUser: 'cam', visualProprio: { lequeStyle: 'pixel', lequePixel: 'terminal', lequePalette: 'propria', lequeColors: ['#102040', '#ffee00', '#00ffcc'] } });
+  const data = world({ lequeStyle: 'pinceladas', lequeTexture: 'giz', lequePalette: 'vinho', streamUser: 'cam', visualProprio: { lequeStyle: 'pixel', lequePixel: 'serpente', lequePalette: 'propria', lequeColors: ['#102040', '#ffee00', '#00ffcc'] } });
   const look = () => [currentStyle().style, currentStyle().variant, currentColors()[1]].join();
   const mesa = look();
   assert.match(mesa, /^pinceladas,giz/);
   game.user = { id: 'cam', isGM: false };
   assert.equal(look(), mesa);
   game.user = { id: 'j1', isGM: false };
-  assert.equal(look(), 'pixel,terminal,#ffee00');
+  assert.equal(look(), 'pixel,serpente,#ffee00');
   // com visual próprio, a troca do mestre não redesenha a tela do jogador
   const key = lookKey();
   data.lequeStyle = 'colagem';
