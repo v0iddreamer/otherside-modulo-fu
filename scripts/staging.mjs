@@ -1,6 +1,7 @@
 import { applyLeque } from './features/leque/layout.mjs';
 import { Mover } from './features/leque/mover.mjs';
 import { recoverPreparation, confirmEncounter, cancelEncounter, requireHost, changingEncounter } from './features/encounters/session.mjs';
+import { beginInitiative, decidedFor, rollsInitiative } from './features/combat/initiative.mjs';
 import { openRoster } from './features/forge/roster.mjs';
 import { openForge } from './features/forge/ui.mjs';
 import { MODULE_ID, setting, esc, streamOn, forgeOn, route } from './util.mjs';
@@ -34,8 +35,10 @@ let original, args=[], busy=false, folded=false;
 export function renderPreparation(){
   const state=setting('staging') || {};
   document.getElementById('osc-prep')?.remove();
-  document.body.classList.toggle('osc-preparando',!!state.scene);
-  if(!state.scene) return;
+  // no teste de Iniciativa a arena já aparece para todos
+  const waiting=!!state.scene && !state.open;
+  document.body.classList.toggle('osc-preparando',waiting);
+  if(!waiting) return;
   const panel=document.createElement('section');
   panel.id='osc-prep';
   // a mesma escala da HUD, também numa janela pequena
@@ -88,6 +91,7 @@ export function renderPreparation(){
         else if(action==='release'){
           if(canvas.scene?.id!==state.scene)throw Error('Abra a arena antes de liberar o combate.');
           // o sistema pode perguntar qual lado começa: o painel sai da frente da pergunta
+          if(!combat.started && rollsInitiative(combat))return await beginInitiative(combat);
           if(!combat.started){
             panel.hidden=true;
             try{await original.apply(combat,args);}
@@ -124,11 +128,17 @@ export function initStaging(){
   wrap('prepareBattle',CONFIG.Combat.documentClass.prototype,'startCombat',start=>{
     original=start;
     return async function(...params){
+      if(decidedFor(this)) return start.apply(this,params);
       if(game.user.isGM && !this.started && setting('enabled')!==false && explorationMap(this.scene??canvas.scene)){
         await openRoster(null,this);
         return this;
       }
-      if(!game.user.isGM || this.started || !preparing()) return start.apply(this,params);
+      if(!game.user.isGM || this.started) return start.apply(this,params);
+      if(!preparing()){
+        if(!rollsInitiative(this)) return start.apply(this,params);
+        await beginInitiative(this);
+        return this;
+      }
       requireHost();
       const pending=setting('staging')?.combat;
       if(pending){

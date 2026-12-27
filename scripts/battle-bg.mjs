@@ -66,7 +66,8 @@ export class BattleBg {
     const floor=floorOptions(scene.getFlag(MODULE_ID,FLOOR));
     const src=battleBgOf(scene) || (floor.mode!=='off' && sceneImage(scene));
     const c = game.combat;
-    const staging=game.user.isGM && setting('staging')?.scene===scene.id;
+    const prep=setting('staging');
+    const staging=(game.user.isGM || prep?.open) && prep?.scene===scene.id;
     if (!src || (!c?.started && !staging) || (c?.scene && c.scene.id !== scene.id)) return null;
     return {src,floor,scene};
   }

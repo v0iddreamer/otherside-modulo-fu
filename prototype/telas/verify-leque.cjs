@@ -439,7 +439,7 @@ async function main(){
       for(const x of c.combatants)if(x.token)Object.assign(x.token,{width:1,height:1,texture:{src:x.actor.img}});
       game.combats={get:id=>id===c.id?c:null,[Symbol.iterator]:()=>[c][Symbol.iterator]()};
       window.changed=k=>k==='staging'&&Hooks.callAll('otherside-modulo-fu.staging');
-      config.prepareBattle=true;
+      config.prepareBattle=true;config.initiative=false;
       (await import('/scripts/staging.mjs')).initStaging();
       await c.startCombat();
     });

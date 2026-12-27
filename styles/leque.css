@@ -285,6 +285,8 @@
 .lq-tt u { text-decoration:none; color:#a9a4c8; }
 .lq-tt .lq-ok u { color:var(--lq-nb); }
 .lq-olhar .lq-tt div { font:400 34px/1.1 'LQ Anton'; }
+.lq-ini u { white-space:nowrap; }
+.lq-colagem .lq-ini div { font-size:34px; }
 #lq-sl { position:absolute; left:640px; top:156px; display:flex; align-items:center; gap:22px; z-index:2; }
 .lq-sa { position:relative; width:112px; height:112px; display:grid; place-items:center; font:60px/1 'OSC Jersey'; isolation:isolate; color:#fff; }
 .lq-sa:before { content:''; position:absolute; inset:0; background:var(--lq-k); z-index:-1; }

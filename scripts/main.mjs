@@ -10,6 +10,7 @@ import { initDurations } from './features/combat/durations.mjs';
 import { initGamble } from './features/combat/gamble.mjs';
 import { initProtect } from './features/combat/protect.mjs';
 import { initGuard } from './features/combat/guard.mjs';
+import { initInitiative } from './features/combat/initiative.mjs';
 import { initChatEffects } from './features/combat/chat-effects.mjs';
 import { openForge } from './features/forge/ui.mjs';
 import { initStaging,renderPreparation } from './staging.mjs';
@@ -120,6 +121,7 @@ Hooks.once('ready', () => {
   initGamble();
   initProtect();
   initGuard();
+  initInitiative();
   initChatEffects();
   quietTokenlessErrors();
   hideTurnMarker();
