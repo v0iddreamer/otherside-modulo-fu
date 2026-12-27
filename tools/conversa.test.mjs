@@ -26,6 +26,12 @@ test('chifre fino não conta como cabeça', () => {
   assert.equal(readRows([], { w: 1, h: 1, x0: 0, x1: 0, full: 0 }), null);
 });
 
+test('cabelo espetado que alarga aos poucos: a cabeça medida chega ao rosto', () => {
+  const rows = Array.from({ length: 90 }, (_, i) => ({ y: i + 10, size: Math.min(46, 6 + i * 1.6), mid: 50 }));
+  const [, y, tall] = readRows(rows, { w: 100, h: 100, x0: 16, x1: 95, full: 4000 }).face;
+  assert.ok(tall > 0.38 && y > 0.3, `cabeça ${tall}, centro ${y}`);
+});
+
 test('olhar marcado na ficha manda no centro do rosto', () => {
   const [x, y] = faceOf(box({ face: [0.1, 0.1, 0.1] }), { x: 0.6, y: 0.2, h: 0.1 });
   assert.equal(x, 0.6);

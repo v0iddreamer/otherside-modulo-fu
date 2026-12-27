@@ -79,6 +79,7 @@ Tudo do módulo fica abaixo da interface do Foundry: o palco em `--osc-camada` (
 - `medidas.mjs`: travas de tamanho, só contas (`tools/conversa.test.mjs`). O rosto vem do olhar marcado na ficha; sem ele, é medido na imagem. O ajuste do mestre fica na ficha (flag `conversa`) ou, sem ficha, no próprio NPC da cena.
 - `cenario.mjs`: cada estilo trata a própria imagem de fundo, uma vez, e guarda o resultado parado.
 - `falas.mjs`: falas prontas, guardadas num diário com permissão NENHUMA (flag `lista`). O jogador só recebe a fala quando ela é mostrada: `frase`, `efeito` e `vez` em `conversa`. `vez` muda a cada fala, para repetir a mesma com o efeito de novo.
+- `imagens.mjs`: cada imagem é baixada uma vez, sem limite de tempo e com novas tentativas; depois de 4 s, um personagem desenhado segura o lugar até ela chegar.
 - `movimento.mjs`: entrada e saída do NPC (um gesto por estilo), da barra e dos quadrados, e o gesto de cada efeito. Só deslocamento e opacidade; com movimento reduzido, tudo é imediato.
 - `preparo.mjs`: janela de preparo e ajuste de tamanho. `figuras.mjs`: personagens sem token. `reacoes.mjs`: as reações.
 

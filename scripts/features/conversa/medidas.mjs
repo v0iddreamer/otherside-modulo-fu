@@ -15,8 +15,16 @@ export function readRows(rows, { w, h, x0, x1, full }) {
   const tall = y1 - y0;
   const wide = Math.min(tall * 0.16, Math.max(...rows.map((r) => r.size)) * 0.35);
   const top = Math.min(rows.find((r) => r.size >= wide).y, y0 + tall * 0.4);
-  const band = rows.filter((r) => r.y >= top && r.y <= top + (y1 - top) * 0.16);
-  const head = Math.min(tall * 0.5, Math.max(tall * 0.15, middle(band.map((r) => r.size)) * 1.15));
+  // A cabeça é quase tão alta quanto larga. Cabelo espetado começa estreito: enquanto a figura alarga, a faixa medida desce.
+  // Na dúvida a cabeça sai maior, e o quadrado mostra a mais em vez de cortar o rosto.
+  let band;
+  let head = (y1 - top) * 0.16;
+  for (let n = 0; n < 8; n++) {
+    band = rows.filter((r) => r.y >= top && r.y <= top + head);
+    const next = Math.min(tall * 0.5, Math.max(tall * 0.15, middle(band.map((r) => r.size)) * 1.15));
+    if (n && next <= head * 1.03) break;
+    head = next;
+  }
   return { x0: x0 / w, x1: x1 / w, y0: y0 / h, y1: y1 / h, top: top / h, face: [middle(band.map((r) => r.mid)) / w, (top + head * 0.55) / h, head / h], solid: full / (w * h) > 0.97 };
 }
 
@@ -36,6 +44,7 @@ export function measure(el) {
     let [x0, x1, full] = [w, 0, 0];
     for (let y = 0; y < h; y++) {
       let best = null;
+      let last = null; // mechas separadas por um fio de vazio são a mesma cabeça
       for (let x = 0, from = -1; x <= w; x++) {
         if (x < w && data[(y * w + x) * 4 + 3] >= 24) {
           full++;
@@ -43,7 +52,8 @@ export function measure(el) {
           x1 = Math.max(x1, x + 1);
           if (from < 0) from = x;
         } else if (from >= 0) {
-          if (!best || x - from > best.size) best = { size: x - from, mid: (x + from) / 2 };
+          last = last && from - last.to <= w * 0.05 ? { from: last.from, to: x } : { from, to: x };
+          if (!best || last.to - last.from > best.size) best = { size: last.to - last.from, mid: (last.to + last.from) / 2 };
           from = -1;
         }
       }
