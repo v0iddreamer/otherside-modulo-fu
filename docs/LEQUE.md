@@ -37,6 +37,10 @@ Não voltar à fonte Navegador: o Foundry não deixa páginas de módulo rodarem
 
 `node prototype/telas/verify-leque.cjs` confere encaixe em três tamanhos de tela, sigilo por papel, descanso, prévia e retratos, com o Foundry simulado. Uma palavra depois do comando filtra os testes. Artes de exemplo ficam fora do repositório (`ART=<pasta>`).
 
+## Resumo das rodadas
+
+`scripts/features/combat/recap.mjs` refaz o resumo das três últimas rodadas a partir das mensagens do chat que a pessoa pode ver; `preCreateChatMessage` marca cada uma com o combate e a rodada. Criatura oculta no rastreador vira ??? e sussurro só aparece para quem o recebeu. `Leque._recap` acha o vão entre a lista e o grupo: com criatura da cena no lugar, fica só a aba. A transmissão não mostra o resumo.
+
 ## Banners, janelas e foco (0.11.0)
 
 - Banners: `scripts/features/leque/banners.mjs` e `styles/leque-banners.css`. Só `transform` e `opacity` se mexem.

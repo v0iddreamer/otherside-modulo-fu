@@ -749,6 +749,7 @@ export class Stage {
         <span class="osc-wfoot">${bars}${label}${agir}</span></div>`);
     }
     this.#set(this.els.world, out.join(''));
+    Leque._recap(); // as criaturas podem ter chegado ao canto do resumo
     popFoes(popped);
     // vez das criaturas: o mapa fica cinza, menos a criatura da vez e os alvos
     const foeTurn = this.root.dataset.foeturn === '1';

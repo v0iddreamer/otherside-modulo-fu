@@ -14,6 +14,7 @@ const HIDE = {
   minis: 'Barras das outras criaturas',
   strip: 'Frase do alto (rodada e vez)',
   conds: 'Condições nos cartões',
+  resumo: 'Resumo das rodadas',
   pops: 'Números de dano e cura',
   worldnames: 'Nomes embaixo dos tokens',
 };

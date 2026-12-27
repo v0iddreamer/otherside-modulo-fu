@@ -19,6 +19,7 @@ export function registerSettings(onChange) {
   client('uiScale', 'Interface · Tamanho da interface', 'Ajuste fino do tamanho, em %.', Number, 100, { range: { min: 70, max: 115, step: 5 } });
   client('chatCombat', 'Interface · Recolher o chat no combate', 'Quando o combate começa, a barra lateral (chat) recolhe; quando ele acaba, abre de novo. O resultado de cada ação aparece na tela com o botão APLICAR.', Boolean, true);
   world('resultPanel', 'Combate · Painel de resultados', 'Permite ao mestre e a quem agiu aplicar dano, cura ou efeitos por alvo sem abrir o chat.', Boolean, true);
+  game.settings.register(MODULE_ID, 'recapOpen', { scope: 'client', config: false, type: Boolean, default: true, onChange });
   world('scanCard', 'Combate · Ficha do inimigo ao Estudar', 'Depois de um Estudar, todos veem um cartão com o que o resultado revelou (PV, afinidades, traços, ataques).', Boolean, true);
   world('tokenLabels', 'Combate · Nome e barra embaixo dos tokens', 'Mostra o nome, a patente e (para o mestre) a barra de vida embaixo de cada criatura no mapa. Desligado por padrão para não quebrar a imersão.', Boolean, false);
   world('heroColors', 'Combate · Cor de cada herói na vez dele', 'Cada herói pode ter uma cor (clique direito no card → Cor do personagem). Na vez dele, a interface toda troca para essa cor; fora dela, volta ao tema da mesa.', Boolean, true);

@@ -8,6 +8,7 @@ import * as FU from '../../fu.mjs';
 import { actorKey } from '../../state/combat.mjs';
 import { powerControls, permitted, locked, charged, actionSpent, mustCharge, reactions, unseen } from '../forge/powers.mjs';
 import { guardChoices } from '../combat/guard.mjs';
+import { recapView } from '../combat/recap.mjs';
 import { nextMove } from '../forge/rotina.mjs';
 import { Leque, heroCard, hitBand, line, bar, percent } from './hud.mjs';
 
@@ -296,7 +297,7 @@ export function combatView(S) {
   S.mine = S.commands && !S.canTake;
   const foe = active && !FU.isHero(active) ? active : null;
   const view = {
-    scene: 'combate', list: list(S, foe), group: group(S),
+    scene: 'combate', list: list(S, foe), group: group(S), recap: recapView(combat),
     top: [`RODADA ${num(combat.round)}`, complete ? 'FIM DA RODADA' : foe ? 'VEZ DA CRIATURA' : side === FU.FRIENDLY ? 'VEZ DOS HERÓIS' : side ? 'VEZ DAS CRIATURAS' : ''],
   };
   if (foe) foeTurn(S, foe, view);

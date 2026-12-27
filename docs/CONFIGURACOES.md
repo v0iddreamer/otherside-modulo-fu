@@ -42,7 +42,7 @@ Gerado com `node tools/settings-inventory.mjs`. A leitura direta mostra onde com
 | `streamView` | Mesa | Transmissão · Câmera | `broadcast.mjs` |
 | `streamVolume` | Mesa | Transmissão · Volume | `sfx.mjs` |
 
-## 28 registros internos
+## 29 registros internos
 
 | Chave | Escopo | Função | Leituras em scripts/ |
 |---|---|---|---|
@@ -59,6 +59,7 @@ Gerado com `node tools/settings-inventory.mjs`. A leitura direta mostra onde com
 | `lequeColors` | Mesa | Interno | `features/leque/layout.mjs` |
 | `forjaPalavras` | Mesa | Interno | `features/forge/ui.mjs` |
 | `staging` | Mesa | Interno | `battle-bg.mjs`, `explore.mjs`, `features/encounters/session.mjs`, `features/forge/roster.mjs`, `staging.mjs` |
+| `recapOpen` | Local | Interno | `features/combat/recap.mjs`, `features/leque/hud.mjs` |
 | `personal` | Local | Interno | `personal.mjs` |
 | `gmPersonal` | Mesa | Interno | `features/leque/mover.mjs`, `personal.mjs` |
 | `lequeMoves` | Local | Interno | `personal.mjs` |

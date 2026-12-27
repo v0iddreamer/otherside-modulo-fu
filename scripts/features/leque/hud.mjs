@@ -6,6 +6,7 @@
  *   frase      embaixo da faixa: quem, faz o quê, em quem
  *   grupo      embaixo, à esquerda: um cartão por herói, com o olhar dele
  *   leque      à direita: retrato de quem decide, os comandos à esquerda dele e as opções ao lado
+ *   resumo     entre a lista e o grupo: o que saiu no chat nas últimas rodadas
  *   ficha      acima do leque: o que faz a opção em foco ou a escolhida
  *   centro     evento, sala ou teste em andamento
  *   atingidos  no lugar do leque, quando uma criatura acerta heróis
@@ -16,7 +17,7 @@
  * O visual é da mesa: mestre, jogadores e transmissão veem o mesmo.
  */
 import { pset } from '../../personal.mjs';
-import { esc, setting, clamp, num, streamOn } from '../../util.mjs';
+import { MODULE_ID, esc, setting, clamp, num, streamOn } from '../../util.mjs';
 import { Bus } from '../../core/bus.mjs';
 import { res, inCrisis, statusIcons, artOf } from '../../fu.mjs';
 import { fitAll, frameAttr, FLAG_FRAME_LEQUE } from '../../art-fit.mjs';
@@ -30,7 +31,7 @@ import { Mover } from './mover.mjs';
 const DESIGN_W = 1920;
 const DESIGN_MIN_H = 1000;
 const MIN_W = 1800;
-const PARTS = ['cri', 'fx', 'ac', 'feitos', 'sl', 'ctr', 'zn', 'gr', 'df', 'ok', 'aba', 'gav', 'info'];
+const PARTS = ['cri', 'fx', 'ac', 'feitos', 'sl', 'ctr', 'zn', 'gr', 'df', 'ok', 'aba', 'gav', 'info', 're'];
 const DATA = ['act', 'x', 'il', 'v', 'id', 'cat', 'key', 'actor', 'te', 'd', 'lq'];
 const MAX_ITEMS = 7;
 const MIN_NAME = 25;
@@ -49,6 +50,8 @@ const CTR_MIN = 0.68;
 /** Ficha da opção: menor e maior altura que ela pode ocupar acima do leque. */
 const INFO_MIN = 190;
 const INFO_MAX = 430;
+/** Resumo das rodadas: lado, largura, maior altura, menor altura aberto, altura fechado e folga até os cartões, onde as condições passam da borda. */
+const RECAP = { x: 44, w: 540, max: 330, min: 170, tab: 76, gap: 34 };
 
 export const lequeOn = () => setting('enabled') !== false;
 
@@ -253,6 +256,7 @@ export const Leque = {
 
   _own(what) {
     if (what === 'mover') return Mover.toggle();
+    if (what === 'resumo') return this._toggleRecap();
     if (what === 'mesa') this.toolsOpen = !this.toolsOpen;
     else if (what === 'full') this.full = !this.full;
     else if (what === 'denovo') this.again = this.lastAct;
@@ -379,7 +383,69 @@ export const Leque = {
     this._setFan(fan);
     // frase comprida encolhe para caber até a borda, ou até a ficha da opção
     this._center();
+    this._recap(v.recap);
     Mover.apply();
+  },
+
+  /**
+   * O resumo ocupa o vão entre as criaturas da lista e o grupo, sem cobrir criatura da cena. Sem altura para ler, fica
+   * só a aba, e quem clicar nela abre por cima do cenário. Chamado também quando a câmera anda.
+   */
+  _recap(recap = this._recapNow) {
+    const el = this.els.re;
+    this._recapNow = recap;
+    if (!recap) return this._set('re', '');
+    const { top, left } = this.root.getBoundingClientRect();
+    const h = this.root.offsetHeight;
+    const column = (list) => [...list].map((x) => x.getBoundingClientRect())
+      .filter((b) => b.width && (b.left - left) / this.scale < RECAP.x + RECAP.w && (b.right - left) / this.scale > RECAP.x)
+      .map((b) => [(b.top - top) / this.scale, (b.bottom - top) / this.scale]);
+    /** O vão mais baixo com esta altura. */
+    const gap = (taken, min) => {
+      const gaps = [];
+      let from = 46;
+      for (const [a, b] of [...taken.sort((p, q) => p[0] - q[0]), [h, h]]) {
+        gaps.push({ from, to: a - RECAP.gap });
+        from = Math.max(from, b + 16);
+      }
+      return gaps.findLast((g) => g.to - g.from >= min);
+    };
+    // onde as peças estão agora, contando o que o mestre moveu
+    const pieces = column(this.root.querySelectorAll('#lq-cri > *, #lq-gr > *, #lq-gr .lq-conds > *, #lq-ok > *'));
+    const all = [...pieces, ...column(this.host.querySelectorAll('.osc-wtok:not(.is-ko)'))];
+    const clear = gap(all, RECAP.min);
+    const over = clear ? null : gap(pieces, RECAP.min);
+    const open = recap.open && !!(clear || (over && this._recapOver));
+    const spot = (open && (clear ?? over)) || gap(all, RECAP.tab) || gap(pieces, RECAP.tab);
+    if (!spot) return this._set('re', '');
+    const old = el.querySelector('.lq-info > div');
+    const low = !old || old.scrollTop + old.clientHeight >= old.scrollHeight - 4;
+    const fresh = this._set('re', `<div class="lq-info"><h4 data-lq="resumo" role="button" tabindex="0" aria-expanded="${open}"${clear || over ? '' : ' title="Sem espaço para abrir agora"'}>RESUMO <small>${open ? 'RECOLHER ▾' : 'ABRIR ▴'}</small></h4>${open ? `<div>${recap.html}</div>` : ''}</div>`);
+    const size = `${Math.min(spot.to - spot.from, RECAP.max).toFixed(0)}px`;
+    const grown = el.style.maxHeight !== size;
+    el.className = open ? '' : 'lq-fechado';
+    el.style.bottom = `${(h - spot.to).toFixed(0)}px`;
+    el.style.maxHeight = size;
+    if (!open || !(fresh || grown) || !low) return;
+    // a ação nova aparece, a não ser que a pessoa esteja lendo uma antiga; começa por uma ação inteira, se couber
+    const body = el.querySelector('.lq-info > div');
+    body.style.maxHeight = '';
+    const cut = body.scrollHeight - body.clientHeight;
+    if (cut > 0) {
+      const starts = (sel) => [...body.querySelectorAll(sel)].map((x) => x.offsetTop - body.offsetTop).filter((y) => y >= cut);
+      const whole = starts('h5, p');
+      const lines = whole.length ? whole : starts('p > span');
+      if (lines.length) body.style.maxHeight = `${body.scrollHeight - Math.min(...lines)}px`;
+    }
+    body.scrollTop = body.scrollHeight;
+  },
+
+  /** Recolhe ou abre o resumo. Fechado por causa de uma criatura, o clique vale mais que ela até recolher de novo. */
+  _toggleRecap() {
+    const open = this.els.re.querySelector('h4')?.getAttribute('aria-expanded') !== 'true';
+    this._recapOver = open;
+    if ((setting('recapOpen') !== false) === open) return this._recap();
+    return game.settings.set(MODULE_ID, 'recapOpen', open);
   },
 
   /**
