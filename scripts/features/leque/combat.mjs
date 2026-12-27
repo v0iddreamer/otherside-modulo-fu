@@ -39,8 +39,8 @@ function about(x) {
 /** Uma entrada da ficha como opção do leque. */
 function option(actor, x, { act, tag = '' }) {
   return {
-    act, cat: x.cat, key: x.key, label: x.name, el: x.el, no: x.dim, why: missing(actor, x),
-    small: tag || x.cost || (x.tag ? x.tag.toLowerCase() : ''), ...about(x), button: x.gamble ? 'APOSTAR' : aims(x) ? 'ESCOLHER ALVO' : 'USAR',
+    act, cat: x.cat, key: x.key, label: x.name, el: x.el, no: x.dim, why: (x.dim && x.why) || missing(actor, x),
+    small: tag || x.cost || (x.tag ? x.tag.toLowerCase() : ''), ...about(x), button: x.gamble ? 'APOSTAR' : x.ask ? 'ESCOLHER' : aims(x) ? 'ESCOLHER ALVO' : 'USAR',
   };
 }
 

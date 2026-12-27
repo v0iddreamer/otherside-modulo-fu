@@ -11,8 +11,8 @@ import { unpackFields as unpack } from '../../fu.mjs';
 import { button } from './gamble.mjs';
 
 const SYS = 'projectfu';
-const LINKS = { 'inline-recovery': 'gain', 'inline-loss': 'loss', 'inline-damage': 'damage', 'inline-effect': 'effect', 'inline-weapon': 'weapon' };
-const VERB = { gain: 'Recuperar ', loss: 'Perder ', damage: 'Dano ', effect: '', weapon: 'Arma: ' };
+const LINKS = { 'inline-recovery': 'gain', 'inline-loss': 'loss', 'inline-damage': 'damage', 'inline-effect': 'effect', 'inline-weapon': 'weapon', 'inline-type': 'type', 'inline-clock': 'clock' };
+const VERB = { gain: 'Recuperar ', loss: 'Perder ', damage: 'Dano ', effect: '', weapon: 'Arma: ', type: '', clock: '' };
 const PT = { HP: 'PV', MP: 'PM', IP: 'PI', FP: 'PF', SL: 'NP' };
 const pt = (s) => s.replace(/\b(HP|MP|IP|FP|SL)\b/g, (w) => PT[w]);
 const clean = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
@@ -21,7 +21,7 @@ const load = (path) => import(foundry.utils.getRoute(`systems/${SYS}/module/${pa
 /* ------------------------------------------------------------------ ler a mensagem */
 
 /** Item que mandou o texto: a habilidade lembrada por uma regra, ou o próprio item da mensagem. */
-const owner = (a) => a.closest('.chat-item-text')?.dataset.itemId ?? null;
+export const owner = (a) => a.closest('.chat-item-text')?.dataset.itemId ?? null;
 
 /** O link está numa frase de Oportunidade do livro? Só vale com crítico. */
 function opportunity(a) {
@@ -30,12 +30,16 @@ function opportunity(a) {
   return /opportunity\s*:|oportunidade\s*:/i.test(before);
 }
 
-function linkKey(a) {
+export const kindOf = (a) => LINKS[[...a.classList].find((c) => LINKS[c])];
+export function linkKey(a) {
   const d = a.dataset;
-  const kind = LINKS[[...a.classList].find((c) => LINKS[c])];
-  return JSON.stringify([kind, d.type, d.amount, d.status ?? d.fuid ?? d.effect, d.choices, owner(a)]);
+  const kind = kindOf(a);
+  const what = kind === 'type' ? d.args : kind === 'clock' ? `${d.id} ${d.command} ${d.value}` : d.status ?? d.fuid ?? d.effect;
+  return JSON.stringify([kind, d.type, d.amount, what, d.choices, owner(a)]);
 }
-const anchors = (node) => [...node.querySelectorAll('.message-content a.inline')].filter((a) => [...a.classList].some((c) => LINKS[c]));
+/** Relógio: só o que a habilidade avança ou esvazia na ficha de quem usou; criar um relógio na mesa fica com o mestre. */
+const usable = (a) => kindOf(a) && (kindOf(a) !== 'clock' || ['update', 'reset'].includes(a.dataset.command));
+export const anchors = (node) => [...node.querySelectorAll('.message-content a.inline')].filter(usable);
 
 /** O sistema já tem botão para o mesmo efeito? Então o link do texto é repetido. */
 function repeated(a, kind, rows, main) {
@@ -52,13 +56,13 @@ function repeated(a, kind, rows, main) {
 }
 
 /** Links do texto como linhas do painel. */
-export function textEffects(nodes, rows, { main = null, crit = false } = {}) {
+export function textEffects(nodes, rows, { main = null, crit = false, skip = () => false } = {}) {
   const out = new Map();
   for (const node of nodes) {
     for (const a of anchors(node)) {
-      const kind = LINKS[[...a.classList].find((c) => LINKS[c])];
+      const kind = kindOf(a);
       const key = linkKey(a);
-      if (out.has(key) || repeated(a, kind, rows, main)) continue;
+      if (out.has(key) || skip(a) || repeated(a, kind, rows, main)) continue;
       const chance = opportunity(a);
       if (chance && !crit) continue;
       const box = a.closest('.chat-item-text');
@@ -66,6 +70,7 @@ export function textEffects(nodes, rows, { main = null, crit = false } = {}) {
       out.set(key, {
         key, pick: true, link: true, chance, kind, status: a.dataset.status ?? null, resource: a.dataset.type,
         label: VERB[kind] + words,
+        ...(kind === 'clock' ? { own: true } : {}), // mexe na ficha de quem usou: não pergunta quem recebe
         name: chance ? 'Oportunidade' : clean(box?.closest('fieldset')?.querySelector('legend')?.textContent),
         note: box ? pt(clean(box.textContent)) : '',
       });
@@ -75,6 +80,14 @@ export function textEffects(nodes, rows, { main = null, crit = false } = {}) {
 }
 
 /* ------------------------------------------------------------------ escolher quem recebe */
+
+/** O valor de um link, já contado para quem usa ("40"). Vazio quando a conta depende do alvo ou não fecha. */
+export async function amountOf(msgId, a) {
+  const [{ InlineHelper, InlineSourceInfo }, { ExpressionContext, Expressions }] = await Promise.all([load('helpers/inline-helper'), load('expressions/expressions')]);
+  const message = game.messages.get(msgId);
+  const n = Number(await Expressions.evaluateAsync(a.dataset.amount, ExpressionContext.fromSourceInfo(InlineSourceInfo.fromChatMessage(message) ?? InlineHelper.determineSource(message, a), [])));
+  return Number.isFinite(n) ? Math.abs(Math.floor(n)) : null;
+}
 
 const friendly = (kind) => kind === 'gain' || kind === 'weapon';
 
@@ -129,6 +142,20 @@ export async function applyText(msgId, nodes, key, actors, { shift = false } = {
       // o efeito é copiado: a rotina do sistema altera o objeto que recebe
       await InlineEffects.onDropActor(actor, null, { type: 'InlineEffect', sourceInfo: source, config: read(d.config), effect: read(d.effect), status: d.status });
     }
+    return true;
+  }
+  if (kind === 'type') {
+    const { InlineType } = await load('enrichers/inline-type');
+    for (const actor of actors) await InlineType.onDropActor(actor, null, { dataType: 'InlineType', sourceInfo: source, type: d.type, args: d.args, config: unpack(d.config) ?? undefined });
+    return true;
+  }
+  if (kind === 'clock') {
+    const actor = source.resolveActor() ?? actors[0];
+    const clock = actor?.resolveProgress?.(d.id);
+    if (!clock) return void ui.notifications.warn(`${actor?.name ?? 'A ficha'} não tem o relógio deste efeito.`);
+    if (d.command === 'reset') return void await actor.updateProgress(d.id, -clock.current);
+    const n = Number(await Expressions.evaluateAsync(d.value, ExpressionContext.fromSourceInfo(source, actors)));
+    if (n) await actor.updateProgress(d.id, n);
     return true;
   }
   if (kind === 'weapon') {

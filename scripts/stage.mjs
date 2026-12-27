@@ -2,6 +2,7 @@ import { Janela } from './features/leque/janela.mjs';
 import { actorKey } from './state/combat.mjs';
 import { canAct, guardOnce } from './features/combat/turns.mjs';
 import { isGamble, bet, fixedTargets, cast } from './features/combat/gamble.mjs';
+import { classAttacks, classEntries } from './features/classes/index.mjs';
 import { useGuard } from './features/combat/guard.mjs';
 import { candidates, drawPool, drawTargets, resolveSelection } from './features/combat/targets.mjs';
 import { choosePower, permitted, unseen } from './features/forge/powers.mjs';
@@ -662,8 +663,14 @@ export class Stage {
       gamble: isGamble(it) ? it : null, // rola antes de mirar
       run: (targets) => FU.useItem(actor, it, targets),
     });
-    if (cat === 'attack') return FU.attacksOf(actor).map(item);
-    if (cat === 'skills') return FU.skillsOf(actor).map(item);
+    if (cat === 'attack') {
+      const list = FU.attacksOf(actor).map(item);
+      return [...classAttacks(actor, list), ...list];
+    }
+    if (cat === 'skills') {
+      const own = classEntries(actor);
+      return [...own.list, ...FU.skillsOf(actor).filter((it) => !own.hidden.has(it.id)).map(item)];
+    }
     if (cat === 'spells') return FU.spellsOf(actor).map(item);
     if (cat === 'items') return FU.consumablesOf(actor).map(item);
     if (cat === 'actions') {
@@ -1250,7 +1257,7 @@ export class Stage {
 
   /** A entrada pede alvos? Então a opção clicada já começa a mira. */
   static #aims(x) {
-    return !['none', 'self'].includes(x.target?.rule ?? 'none');
+    return !!x.ask || !['none', 'self'].includes(x.target?.rule ?? 'none');
   }
 
   static #inspect(who, cat, x, gm = false) {
@@ -1262,9 +1269,10 @@ export class Stage {
   /** Começa a usar uma entrada: escolhe alvos (se precisar) e executa. */
   static #beginUse(combat, who, x, { gm = false } = {}) {
     const a = who.actor;
+    if (x.ask) return this.#choose(combat, who, x, gm);
     if (x.gamble) return this.#gamble(combat, who, x, gm);
     const rule = x.target?.rule ?? 'none';
-    if (rule === 'none') return this.#run(combat, who, x, null);
+    if (rule === 'none') return this.#run(combat, who, x, x.fixed ?? null);
     if (rule === 'self') return this.#run(combat, who, x, [a]);
     // escolha começa vazia: alvos marcados de ações anteriores não contam (0.15.0)
     FU.clearTargets();
@@ -1278,6 +1286,15 @@ export class Stage {
     // A intenção só ordena os grupos. A seleção manual sempre oferece ambos.
     this.preview = null;
     this.refresh();
+  }
+
+  /** Característica com escolhas (verso, receita, dança): pergunta antes, e a resposta diz o que mirar. */
+  static async #choose(combat, who, x, gm) {
+    const turn = FU.turnKey(combat);
+    if (!canAct(combat, who, turn)) return;
+    const choice = await x.ask();
+    if (!choice || !canAct(combat, who, turn)) return this.refresh();
+    return this.#beginUse(combat, who, { ...x, ask: null, ...choice }, { gm });
   }
 
   /** Apostar (LB p.192): rola antes de mirar; o dado escolhido diz quem é atingido. */

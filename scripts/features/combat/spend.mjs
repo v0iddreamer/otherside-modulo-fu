@@ -3,10 +3,11 @@
  * (fu.mjs, `spend`). Só há escolha quando o texto da regra deixa quem usa decidir quanto gastar.
  * O Apostar decide o gasto antes da rolagem (gamble.mjs) e chega aqui já com o valor certo.
  */
-import { num } from '../../util.mjs';
+import { esc, num } from '../../util.mjs';
 import { WEAPON_TYPES, res, skillNamed, weaponTargets } from '../../fu.mjs';
 
-const KINDS = { mp: 'PM', ip: 'PI', hp: 'PV' };
+const KINDS = { mp: 'PM', ip: 'PI', hp: 'PV', fp: 'PF' };
+const have = (actor, kind) => (kind === 'fp' ? num(res(actor).fp) : res(actor)[kind].value);
 const load = (path) => import(foundry.utils.getRoute(`systems/projectfu/module/${path}.mjs`));
 
 /** Gasto variável, pelo código do sistema: de quanto em quanto, até onde (nl = nível da habilidade) e o que cada parte compra. */
@@ -64,16 +65,19 @@ export function costRows(rows, payer, item, aimed = 0) {
   return rows;
 }
 
+/** Custos que quem usou escolheu somar antes de mirar (um aliado a mais, trocar um sabor). */
+export const extraCosts = (list, payer) => (payer ? (list ?? []).map((c, i) => ({ ...BLANK, key: `cost:${i}`, payer: payer.uuid, name: c.name, resource: c.resource ?? 'mp', choices: [c.amount], note: c.note ?? c.name })) : []);
+
 /** Um valor só: o mesmo botão dos custos do sistema, na própria linha. */
 export function payHtml(row, i) {
   const [n] = row.choices;
-  return `<button type="button" class="osc-sb is-main" data-res="pay" data-i="${i}" data-n="${n}" title="${row.note}">Gastar ${n} ${KINDS[row.resource]}</button>`;
+  return `<button type="button" class="osc-sb is-main" data-res="pay" data-i="${i}" data-n="${n}" title="${esc(row.note)}">Gastar ${n} ${KINDS[row.resource]}</button>`;
 }
 
 export function choiceHtml(row, i) {
   const actor = fromUuidSync(row.payer);
-  const have = res(actor)[row.resource].value;
-  const chips = row.choices.map((n) => `<button type="button" class="osc-sb" data-res="pay" data-i="${i}" data-n="${n}"${n > have ? ' disabled title="Não tem o bastante"' : ''}>${n} ${KINDS[row.resource]}</button>`);
+  const own = have(actor, row.resource);
+  const chips = row.choices.map((n) => `<button type="button" class="osc-sb" data-res="pay" data-i="${i}" data-n="${n}"${n > own ? ' disabled title="Não tem o bastante"' : ''}>${n} ${KINDS[row.resource]}</button>`);
   return `<div class="osc-ap-pick"><p>${row.note}</p><div>${chips.join('')}</div></div>`;
 }
 
@@ -81,7 +85,7 @@ export function choiceHtml(row, i) {
 export async function pay(row, amount, item) {
   const actor = fromUuidSync(row.payer);
   if (!row.choices?.includes(amount) || !actor?.isOwner) return false;
-  if (res(actor)[row.resource].value < amount) {
+  if (have(actor, row.resource) < amount) {
     ui.notifications.warn(`Otherside: ${actor.name} não tem ${amount} ${KINDS[row.resource]}.`);
     return false;
   }

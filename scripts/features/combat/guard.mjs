@@ -2,6 +2,7 @@
  * Guarda (LB 71): sozinho ou dando cobertura, com os poderes que dependem dessa escolha:
  * Resistir (Withstand, LB 201) para quem não cobre ninguém e Guarda-costas (Bodyguard, LB 203) para quem cobre.
  */
+import { afterCover } from '../classes/reactions.mjs';
 import { MODULE_ID, num, warn } from '../../util.mjs';
 import { Bus, isActiveGM } from '../../core/bus.mjs';
 import { members, activeCombatant, outOfFight } from '../../state/combat.mjs';
@@ -71,9 +72,11 @@ export function useGuard(combat, c, key) {
     if (DICE[key]) return resist(actor, key);
     if (key === 'solo') return;
     // a ficha do aliado é de outro jogador: quem grava é o mestre
-    if (game.user.isGM) return cover(combat, c, combat.combatants.get(key));
-    if (!game.users.activeGM) return ui.notifications.warn('A cobertura precisa do mestre conectado.');
-    Bus.emit('cover', { combat: combat.id, from: c.id, to: key });
+    const ally = combat.combatants.get(key);
+    if (game.user.isGM) await cover(combat, c, ally);
+    else if (!game.users.activeGM) return ui.notifications.warn('A cobertura precisa do mestre conectado.');
+    else Bus.emit('cover', { combat: combat.id, from: c.id, to: key });
+    await afterCover(actor, ally?.actor);
   });
 }
 

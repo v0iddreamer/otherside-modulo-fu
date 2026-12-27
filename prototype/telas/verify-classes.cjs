@@ -1,0 +1,316 @@
+// Características de classe: da lista de HABILIDADE até o efeito aplicado. Uso: node prototype/telas/verify-classes.cjs [pasta dos prints] [filtro]
+const assert = require('node:assert/strict');
+const mesa = require('./leque-mesa.cjs');
+
+/** O pedaço do ProjectFU que as características usam, de mentira: monta a mensagem e anota o que aplicaria. */
+const SYSTEM = `
+  const pack = (v) => btoa(unescape(encodeURIComponent(JSON.stringify(v))));
+  const T = { hp: 'HP', mp: 'MP', ip: 'IP' };
+  export const enrich = (t) => t
+    .replace(/@(GAIN|LOSS)\\[(.*?) (hp|mp|ip)\\]/g, (_, k, n, r) => '<a class="inline ' + (k === 'GAIN' ? 'inline-recovery' : 'inline-loss') + '" data-type="' + r + '" data-amount="' + n + '">' + n + ' ' + T[r] + '</a>')
+    .replace(/@DMG\\[(.*) (\\w+)\\]/g, (_, n, r) => '<a class="inline inline-damage" data-type="' + r + '" data-amount="' + n + '">' + n + ' ' + r + '</a>')
+    .replace(/@EFFECT\\[([\\w-]+)\\]/g, (_, e) => '<a class="inline inline-effect" ' + (e.startsWith('pfu') ? 'data-fuid="' + e + '" data-effect="' + pack({ name: e }) + '"' : 'data-status="' + e + '"') + ' data-config="">' + e + '</a>');
+  let n = 0;
+  export const say = (actor, item, flags, body) => {
+    const id = 'm' + ++n;
+    const m = { id, timestamp: Date.now(), author: { id: game.user.id }, visible: true, isContentVisible: true, speaker: { alias: actor.name }, flags, getFlag: (_, k) => flags.projectfu[k],
+      updateSource: (c) => Object.assign(flags, c.flags),
+      update: async (c) => { for (const [k, v] of Object.entries(c.flags ?? {})) flags[k] = { ...flags[k], ...v }; Hooks.callAll('updateChatMessage', m, c); } };
+    Hooks.callAll('preCreateChatMessage', m);
+    game.messages.push(m);
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;left:-3000px';
+    box.innerHTML = '<li data-message-id="' + id + '"><div class="message-content">' + enrich(body) + '</div></li>';
+    document.body.append(box);
+    window.said.push(body);
+    box.querySelectorAll('a[data-action]').forEach((a) => a.addEventListener('click', () => window.done.push(a.textContent.trim())));
+    Hooks.callAll('renderChatMessageHTML', m, box);
+    Hooks.callAll('createChatMessage', m);
+    return m;
+  };
+  export const CommonSections = { itemFlavor() {}, description: (s, t) => s.push({ content: t }),
+    expense: (d, a, i, t, f, e) => d.sections.push({ content: '<div><a data-action="applyResourceLoss" data-actor="' + a.uuid + '" data-item="' + i.uuid + '" data-resource="' + e.resource + '" data-amount="' + e.amount + '"><span class="fu-tag">Gastar ' + e.amount + ' ' + e.resource + '</span></a></div>' }) };
+  export const CommonEvents = { calculateExpense() {}, feature() {}, skill() {} };
+  export const ResourcePipeline = { calculateExpense: (e) => ({ ...e, traits: [] }),
+    processRecovery: (r) => r.t.forEach((a) => window.done.push(a.name + ' +' + r.n + ' ' + r.k)), processLoss: (r) => r.t.forEach((a) => window.done.push(a.name + ' ' + r.n + ' ' + r.k)) };
+  export class ResourceRequest { constructor(s, t, k, n) { Object.assign(this, { s, t, k, n }); } }
+  export class FUChatBuilder { constructor(a, i) { Object.assign(this, { a, i }); } withFlags(f) { this.f = f; return this; } withData(d) { this.d = d; return this; } withRolls() { return this; }
+    async create() { this.d.postRenderActions.forEach((f) => f()); return say(this.a, this.i, this.f, this.d.sections.map((s) => s.content).join('')); } }
+  export class InlineSourceInfo { static fromChatMessage() { return { resolveActor: () => game.actors[0] }; } static fromInstance() { return {}; } }
+  export const InlineHelper = {};
+  export class ExpressionContext { static fromSourceInfo() { return { withCheck() {} }; } }
+  export const Expressions = { evaluateAsync: async (v) => eval(String(v).replace(/&step\\((.*?),.*?\\)/g, '$1').replace(/\\$dex/g, 8).replace(/\\$wlp/g, 10).replace(/floor/g, 'Math.floor').replace(/\\$cl/g, 12)) };
+  export const InlineEffects = { onDropActor: async (a, _, d) => { if (d.status) a.statuses.add(d.status); window.done.push(a.name + ' ' + (d.status ?? d.effect.name)); } };
+  export const ProgressDataModel = { notifyUpdate() {} };
+  export const CheckConfiguration = { configure: () => ({ setDamage(t, n) { this.d = { type: t, n, addModifiers() {} }; }, getDamage() { return this.d; }, addTraits() {} }) };
+  export const Checks = { constructDisplayCheck: () => ({}) };
+  export class DamageRequest { constructor(s, t, d) { Object.assign(this, { t, d }); } }
+  export const DamagePipeline = { process: async (r) => r.t.forEach((a) => window.done.push(a.name + ' -' + r.d.n + ' ' + r.d.type)) };
+  export const BonusesDataModel = { collectDamageBonuses: () => [] };
+`;
+
+(async () => {
+  const [out, only] = process.argv.slice(2);
+  const lab = await mesa.open();
+  let failed = 0;
+  /** features: { tipo: [[código, nome, dados]] }; skills: [[código, nível]] */
+  const run = async (name, { features = {}, skills = [], setup = () => {}, ...opt }, fn) => {
+    if (only && !new RegExp(only, 'i').test(name)) return;
+    const p = await mesa.table(lab, { foes: 'grupo', ...opt });
+    await mesa.dialogs(p);
+    await p.route('**/systems/projectfu/**', (r) => r.fulfill({ contentType: 'text/javascript', body: r.request().url().endsWith('/tudo.mjs') ? SYSTEM : "export * from '/systems/projectfu/tudo.mjs';" }));
+    try {
+      await p.evaluate(async ({ features, skills }) => {
+        foundry.utils.getRoute = (x) => '/' + x;
+        Object.assign(window, { said: [], done: [] });
+        if (!game.user.isGM) game.users.activeGM = { id: 'gm' };
+        game.messages = Object.assign([], { get: (id) => game.messages.find((m) => m.id === id) });
+        game.i18n = { format: (k) => k, localize: (k) => k };
+        const mods = await Promise.all(['classes/index.mjs', 'combat/guard.mjs'].map((f) => import('/scripts/features/' + f)));
+        mods[0].initClasses();
+        const sys = await import('/systems/projectfu/tudo.mjs');
+        for (const { actor } of mesa.cs) {
+          actor.system.attributes = Object.fromEntries(['dex', 'ins', 'mig', 'wlp'].map((k) => [k, { current: k === 'wlp' ? 10 : 8 }]));
+          actor.system.derived = { def: { value: 10 }, mdef: { value: 10 } };
+          actor.update = async (c) => { for (const [k, v] of Object.entries(c)) { const path = k.split('.'); const last = path.pop(); path.reduce((o, x) => (o[x] ??= {}), actor)[last] = v; } };
+          actor.toggleStatusEffect = async (s, { active }) => { actor.statuses[active ? 'add' : 'delete'](s); done.push(`${actor.name} ${active ? '+' : 'sem'} ${s}`); };
+          actor.createEmbeddedDocuments = async (_, l) => l.forEach((e) => done.push(`${actor.name} ${e.name}`));
+          actor.updateEmbeddedDocuments = async (_, l) => l.forEach((u) => done.push(`${u._id} fica com ${u['system.data.quantity']}`));
+        }
+        const a = game.actors[0];
+        const all = new Map();
+        const put = (i) => { all.set(i.uuid, i); a.items.push(i); return i; };
+        a.items.get = (id) => a.items.find((i) => i.id === id);
+        for (const [type, list] of Object.entries(features)) for (const [fuid, name, data] of list) {
+          const i = put({ id: fuid, uuid: 'Item.' + fuid, name, type: 'classFeature', actor: a, parent: a, effects: [], img: '', system: { fuid, data: { type: 'projectfu.' + type, ...data } } });
+          i.roll = () => sys.say(a, i, { projectfu: { Item: i.uuid } }, data.description ?? '');
+          i.update = async (c) => { for (const [k, v] of Object.entries(c)) { const m = k.match(/combinations\.(\w+)\.effect/); (i.system.data.combinations[m[1]] ??= {}).effect = v; } };
+          a.itemTypes.classFeature.push(i);
+        }
+        for (const [fuid, nl] of skills) { const i = put({ id: fuid, uuid: 'Item.' + fuid, name: fuid, type: 'skill', actor: a, parent: a, system: { fuid, level: { value: nl ?? 1 }, description: '' } }); a.itemTypes.skill.push(i); }
+        const find = window.fromUuidSync;
+        window.fromUuidSync = (u) => find(u) ?? all.get(u) ?? null;
+        window.fromUuid = async (u) => fromUuidSync(u);
+        a.clocks = {};
+        a.resolveProgress = (id) => a.clocks[id] ?? null;
+        a.updateProgress = async (id, n) => { a.clocks[id].current = Math.max(0, Math.min(a.clocks[id].max, a.clocks[id].current + n)); done.push(`${id} ${a.clocks[id].current}`); };
+        a.itemTypes.spell = [];
+        a.system.resources.mp.value = 50;
+        // mensagens que o sistema monta pelas rotinas de teste
+        game.projectfu = { Checks: {
+          display: async (actor, item, cb) => { const c = { additionalData: {} }; cb(c); sys.say(actor, item, { projectfu: { Item: item.uuid } }, (c.additionalData.cooking?.effects ?? []).map((e) => e.effect).join('')); },
+        }, CheckConfiguration: { initHrZero: (v) => v } };
+      }, { features, skills });
+      await p.evaluate(setup);
+      await p.evaluate(async () => { mesa.Stage.selectedId = 'ch0'; await game.combat.startTurn(mesa.cs[0]); });
+      await p.waitForTimeout(200);
+      await fn(p);
+      assert.deepEqual(p.errors, []);
+      console.log('ok', name);
+    } catch (err) {
+      failed++;
+      console.log('FALHOU', name, err.message.slice(0, 400), p.errors, await p.evaluate(() => [window.said, window.notes, window.done].map((x) => JSON.stringify(x))).catch(() => ''));
+      if (out) await p.screenshot({ path: `${out}/falha.png` }).catch(() => {});
+    }
+    await p.close();
+  };
+  const skill = async (p, label) => {
+    await p.click('[data-act="cat"][data-cat="skills"]');
+    await p.waitForTimeout(150);
+    await p.locator('[data-act="use"]', { hasText: new RegExp(label, 'i') }).first().click();
+    await p.waitForTimeout(250);
+  };
+  const again = async (p) => { await p.click('text=/outra ação/i'); await p.waitForTimeout(150); };
+  const mark = (p, name, value) => p.locator(`input[name="${name}"][value="${value}"]`).check({ force: true });
+  const go = async (p) => { await p.click('button[data-action="ok"]'); await p.waitForTimeout(250); };
+  const aim = async (p, ...ids) => { for (const id of ids) await p.evaluate((id) => document.querySelector(`[data-act="toggle"][data-key="${id}"], [data-act="card"][data-id="c${id}"]`).click(), id); await p.click('[data-act="confirm"]'); await p.waitForTimeout(400); };
+  const rows = (p) => p.evaluate(() => [...document.querySelectorAll('.osc-ap-row, .osc-ap-pick')].map((r) => r.innerText.replace(/\s+/g, ' ').trim()));
+  const done = (p) => p.evaluate(() => window.done);
+  const all = async (p) => { await p.click('[data-res="all"]'); await p.waitForTimeout(300); };
+  const shot = async (p, name) => { if (out) await p.screenshot({ path: `${out}/${name}.png` }); };
+
+  const BARD = {
+    skills: [['magichant', 3], ['vibrato', 1], ['power-chord', 1]],
+    features: {
+      verse: [['verse', 'Cântico', { config: { low: 10, medium: 20, high: 30 } }]],
+      key: [['fogo', 'Chave de Fogo', { damageType: 'fire', status: 'shaken', attribute: 'mig', resource: 'hp' }], ['agua', 'Chave de Água', { damageType: 'ice', status: 'slow', attribute: 'ins', resource: 'mp' }]],
+      tone: [
+        ['calm-tone', 'Tom Calmo', { description: '<p>Targets Recover: @GAIN[$wlp*2+10 @DATA[key.resource]]</p>' }],
+        ['frantic-tone', 'Tom Frenético', { description: '<p>Targets Suffer: @DMG[$wlp*2 @DATA[key.type]]</p>' }],
+        ['solemn-tone', 'Tom Solene', { description: '<p>Targets Gain: @EFFECT[pfu-solemn-resist]</p>' }],
+      ],
+    },
+  };
+  await run('Bardo: volume alto fere todos os inimigos sem mirar', BARD, async (p) => {
+    await skill(p, 'Cantar verso');
+    await mark(p, 'volume', 'high'); await mark(p, 'tone', 'frantic-tone');
+    await shot(p, 'bardo-escolha');
+    await go(p);
+    assert.match((await rows(p)).join('\n'), /3 ALVOS 20 de dano de fogo/i);
+    await shot(p, 'bardo-painel');
+    await all(p);
+    assert.deepEqual((await done(p)).sort(), ['Diabrete de Ferro -20 fire', 'Gastar 30 mp', 'Guardião de Latão -20 fire', 'Gárgula -20 fire'].sort());
+  });
+  await run('Bardo: volume médio cura os aliados, não quem canta, e dá o ataque do Vibrato', BARD, async (p) => {
+    await skill(p, 'Cantar verso');
+    await mark(p, 'volume', 'medium'); await mark(p, 'tone', 'calm-tone');
+    await go(p);
+    await all(p);
+    const got = await done(p);
+    assert.equal(got.filter((x) => /\+30 hp/.test(x)).length, 3);
+    assert.ok(!got.some((x) => /^Cain \+/.test(x)));
+    await again(p);
+    await p.click('[data-act="cat"][data-cat="attack"]');
+    await p.waitForTimeout(150);
+    assert.match(await p.locator('[data-act="use"]').first().innerText(), /vibrato/i);
+  });
+  await run('Bardo: tom solene cura a condição da chave num alvo só', BARD, async (p) => {
+    await skill(p, 'Cantar verso');
+    await mark(p, 'tone', 'solemn-tone');
+    await go(p);
+    await aim(p, 'h1');
+    await all(p);
+    assert.ok((await done(p)).includes('Sorreio sem shaken'));
+  });
+  await run('jogador: quem aplica é o mestre', { ...BARD, role: 'jogador' }, async (p) => {
+    await skill(p, 'Cantar verso');
+    await mark(p, 'volume', 'high'); await mark(p, 'tone', 'frantic-tone');
+    await go(p);
+    await all(p);
+    const sent = await p.evaluate(() => window.sent.filter((m) => m.t === 'feat'));
+    assert.equal(sent.length, 1);
+    assert.deepEqual(await done(p), ['Gastar 30 mp']);
+  });
+
+  const COOK = {
+    skills: [['cooking', 3], ['made-with-love', 2]],
+    features: {
+      cookbook: [['livro', 'Livro de receitas', { combinations: { bitter_salty: { effect: '<p>Cada alvo recupera: @GAIN[40 hp]</p>' }, bitter_sweet: { effect: '' }, salty_sweet: { effect: '<p>Cada alvo sofre: @EFFECT[slow]</p>' } } }]],
+      ingredient: [['raiz', 'Raiz', { taste: 'bitter', quantity: 2 }], ['sal', 'Sal grosso', { taste: 'salty', quantity: 1 }], ['mel', 'Mel', { taste: 'sweet', quantity: 1 }]],
+    },
+  };
+  await run('Gourmet: dois ingredientes, dois aliados e o estoque desce', COOK, async (p) => {
+    await skill(p, 'Cozinhar');
+    await mark(p, 'itens', 'raiz#0'); await mark(p, 'itens', 'sal#0'); await mark(p, 'amor', '1');
+    await shot(p, 'gourmet-escolha');
+    await go(p);
+    await aim(p, 'h0', 'h2');
+    await shot(p, 'gourmet-painel');
+    await all(p);
+    assert.deepEqual((await done(p)).filter((x) => /\+40|fica/.test(x)).sort(), ['Cain +40 hp', 'Luna +40 hp', 'raiz fica com 1', 'sal fica com 0'].sort());
+  });
+  await run('Gourmet: receita nova sai no dado e fica escrita', { ...COOK, setup: () => {
+    window.Roll = class { async evaluate() { this.total = 4; return this; } async toMessage() {} };
+  } }, async (p) => {
+    await skill(p, 'Cozinhar');
+    await mark(p, 'itens', 'raiz#0'); await mark(p, 'itens', 'mel#0');
+    await go(p);
+    await p.waitForTimeout(200);
+    const wrote = await p.evaluate(() => game.actors[0].items.get('livro').system.data.combinations.bitter_sweet.effect);
+    assert.match(wrote, /@GAIN/);
+  });
+
+  const MIND = {
+    skills: [['psychic-gifts', 5]],
+    setup: () => { game.actors[0].clocks['brainwave-clock'] = { current: 2, max: 4 }; },
+    features: { psychicGift: [
+      ['psychic-shield', 'Escudo Psíquico', { trigger: '', description: '<p>You Gain: @EFFECT[pfu-psychic-shield]</p>' }],
+      ['psychic-backlash', 'Reação Psíquica', { trigger: '', description: "<p>Target Loses: @LOSS[5+(&cs('brainwave-clock')*5) mp]</p><p>Target Suffers: @EFFECT[dazed] or @EFFECT[shaken]</p>" }],
+    ] },
+  };
+  await run('Psiônico: dom pela lista, com o valor contado antes de o relógio andar', MIND, async (p) => {
+    await skill(p, 'Dons psíquicos');
+    await mark(p, 'dom', 'psychic-backlash');
+    await shot(p, 'psionico-escolha');
+    await go(p);
+    await aim(p, 'f0');
+    const list = (await rows(p)).join('\n');
+    assert.match(list, /Perder 15 PM/i);
+    assert.match(list, /ATORDOADO.*ABALADO/i);
+    await shot(p, 'psionico-painel');
+    assert.ok((await done(p)).includes('brainwave-clock 3'));
+    await p.click('[data-res="feat"] >> text=/atordoado/i');
+    await p.waitForTimeout(200);
+    assert.ok((await done(p)).includes('Guardião de Latão dazed'));
+  });
+  const blow = (p, result) => p.evaluate(async (result) => {
+    const sys = await import('/systems/projectfu/tudo.mjs');
+    const t = game.actors[0];
+    const row = `<div class="targets"><span class="flexrow"><span class="target hit"><div>${t.name}</div><span class="endcap"><span class="hit">x</span></span></span><a data-action="applyDamage" data-id="${t.uuid}" data-fields="e30="><span class="fu-tag">Aplicar Dano</span></a></span></div>`;
+    const m = sys.say(mesa.cs.find((c) => c.id === 'cf0').actor, { uuid: 'Item.golpe' }, { projectfu: { Item: 'Item.golpe', Check: { id: 'k', type: 'accuracy', result, actorUuid: 'Actor.f0', itemUuid: 'Item.golpe', additionalData: { damage: {}, targets: [{ uuid: t.uuid, name: t.name, result: 'hit' }] } } } }, row);
+    m.content = row;
+  }, result).then(() => p.waitForTimeout(300));
+  const USER = { ...MIND, role: 'jogador' };
+  await run('Psiônico: o escudo só aparece quando muda o golpe', USER, async (p) => {
+    await blow(p, 14);
+    assert.doesNotMatch((await rows(p)).join('\n'), /escudo/i);
+    await blow(p, 13);
+    assert.match((await rows(p)).join('\n'), /ESCUDO PSÍQUICO · 10 PM/i);
+    await shot(p, 'psionico-escudo');
+    await p.click('[data-res="react"]');
+    await p.waitForTimeout(300);
+    const sent = await p.evaluate(() => window.sent.filter((m) => m.t === 'react'));
+    assert.equal(sent[0]?.defense, 14);
+  });
+
+  await run('Dançarino: a segunda dança diferente custa 5 e a escolha é uma só', { skills: [['dance', 2]], setup: () => { mesa.flags.h0 = { PreviousDance: 'unicorn-dance' }; }, features: { dance: [['angel-dance', 'Dança do Anjo', { duration: 'nextTurn', description: '<p>You Gain: @EFFECT[pfu-angel-a] or @EFFECT[pfu-angel-b]</p>' }], ['banshee-dance', 'Dança da Banshee', { duration: 'instant', description: '<p>Target Suffers: @EFFECT[shaken]</p>' }]] } }, async (p) => {
+    await skill(p, 'Dançar');
+    assert.match(await p.locator('.osc-cl-previa').innerText(), /5 PM/);
+    await go(p);
+    assert.match((await rows(p)).join('\n'), /pfu-angel-a pfu-angel-b/i);
+  });
+  await run('Simbolista: vários links são uma escolha', { skills: [['symbolism', 1]], features: { symbol: [['elementos', 'Símbolo da Proteção', { description: '<p>You Spend: @LOSS[2 ip]</p><p>Target Gains: @EFFECT[pfu-a], @EFFECT[pfu-b], @EFFECT[pfu-c]</p>' }]] } }, async (p) => {
+    await skill(p, 'Criar símbolo'); await go(p); await aim(p, 'h1');
+    assert.match((await rows(p)).join('\n'), /pfu-a pfu-b pfu-c/i);
+    await p.click('text=pfu-b'); await p.waitForTimeout(200);
+    assert.deepEqual(await done(p), ['Sorreio pfu-b']);
+  });
+  await run('Florista: fim do turno pergunta qual inimigo', { features: { magiseed: [['asfodelo', 'Asfódelo', { effects: [{ start: 1, end: 1, effect: '<p>At the end of your turn, you may choose an enemy you can see.</p><p>Target Suffers: @EFFECT[shaken]</p>' }] }]] }, setup: () => {
+    const a = game.actors[0]; const s = a.items.get('asfodelo');
+    a.clocks.garden = { current: 0, max: 4 };
+    a.system.floralist = { planted: s, garden: {}, togglePlantedMagiseed: async () => {} };
+    s.roll = async () => (await import('/systems/projectfu/tudo.mjs')).say(a, s, { projectfu: { Item: s.uuid } }, s.system.data.effects[0].effect);
+  } }, async (p) => {
+    await p.evaluate(() => Hooks.callAll('projectfu.events.combat', { type: 'FU.EndOfTurn', actor: game.actors[0], actors: [] }, (f) => f()));
+    await p.waitForTimeout(300);
+    assert.match((await rows(p)).join('\n'), /Guardião de Latão.*Gárgula.*Diabrete/i);
+    await p.click('[data-res="feat"] >> text=/gárgula/i'); await p.waitForTimeout(200);
+    assert.deepEqual(await done(p), ['garden 1', 'Gárgula shaken']);
+  });
+  await run('Invocador: escolhe nascente, mira, e a versão fraca some quando há a forte', { skills: [['invocation', 1], ['wellspring-expansion', 1]], setup: () => {
+    const a = game.actors[0]; const i = a.items.get('inv');
+    a.wellspringManager = { activeWellsprings: { fire: true } };
+    a.system.equipped = { mainHand: 'arco' }; a.items.push({ id: 'arco', type: 'weapon', system: { category: { value: 'bow' } } });
+    i.system.data.useInvocation = async (e, k) => (await import('/systems/projectfu/tudo.mjs')).say(a, i, { projectfu: { Item: i.uuid } }, i.system.data[e][k].description);
+  }, features: { invocations: [['inv', 'Invocações', { level: 'basic', fire: { basic: { name: 'Maldição', description: '<p>Target Suffers: @EFFECT[pfu-fire-hex] @EFFECT[pfu-fire-hex-wellspring-expansion]</p>' } } }]] } }, async (p) => {
+    await skill(p, 'Invocar'); await go(p); await aim(p, 'f1');
+    const list = (await rows(p)).join('\n');
+    assert.match(list, /pfu-fire-hex-wellspring-expansion/i); assert.doesNotMatch(list, /hex( |$)/im);
+  });
+  await run('Inventor: rola, divide os dados e atinge o grupo', { skills: [['gadgets', 1]], setup: () => {
+    window.Roll = class { async evaluate() { this.dice = [{ results: [{ result: 14 }, { result: 8 }] }]; return this; } async toMessage() {} };
+    window.fromUuid = async () => ({ getResultsForRoll: () => [{ description: '<p>Each target recovers: @GAIN[30 hp]</p>' }] });
+  }, features: { alchemy: [['alq', 'Alquimia', { rank: 'basic', config: {} }]] } }, async (p) => {
+    await skill(p, 'Alquimia'); await go(p);
+    await p.waitForTimeout(200);
+    await shot(p, 'inventor-dados');
+    await go(p);
+    await all(p);
+    assert.equal((await done(p)).filter((x) => /\+30 hp/.test(x)).length, 4);
+    assert.ok((await done(p)).includes('Gastar 3 ip'));
+  });
+  await run('Arcanista: funde, depois dispensa', { skills: [['bind-and-summon', 1]], features: { arcanum: [['forja', 'Arcano da Forja', { merge: '<p>You Gain: @EFFECT[pfu-forja]</p>', dismiss: '<p>Targets Suffer: @DMG[30 fire]</p>' }]] } }, async (p) => {
+    await skill(p, 'Invocar arcano'); await go(p);
+    assert.match((await rows(p)).join('\n'), /pfu-forja/i); await all(p);
+    await again(p); await skill(p, 'Dispensar'); await aim(p, 'f0');
+    assert.match((await rows(p)).join('\n'), /30 de dano de fogo/i);
+  });
+  await run('Mutante: paga um terço dos PV', { features: { therioform: [['lobo', 'Lobo', { description: 'a' }], ['urso', 'Urso', { description: 'b' }]] } }, async (p) => {
+    await skill(p, 'terioformas'); await mark(p, 'f', 'lobo'); await mark(p, 'f', 'urso'); await go(p);
+    assert.match((await rows(p)).join('\n'), /24 PV|24 hp/i);
+    assert.deepEqual(await p.evaluate(() => game.actors[0].system.equipped.therioforms), ['lobo', 'urso']);
+  });
+
+  await lab.close();
+  process.exit(failed ? 1 : 0);
+})();

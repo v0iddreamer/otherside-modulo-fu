@@ -574,6 +574,8 @@ export function chatTargetActions(msgId) {
       // actorId manda no id: é o botão de quem agiu (Agonia, Consumir), que não depende de acertar o alvo
       const own = a.dataset.actorId, uuid = own || a.dataset.id;
       if (action === 'targetSingle') continue; // ping no mapa, sem efeito a aplicar
+      // o dom que mudou o dano avança o Relógio Mental uma vez, não uma por alvo
+      if (action === 'advanceProgress' && out.some((r) => r.action === action && r.fields === a.dataset.fields)) continue;
       if (seen.has(key)) continue;
       seen.add(key);
       const target = uuid && !own ? a.closest('.flexrow')?.querySelector('.target') : null;

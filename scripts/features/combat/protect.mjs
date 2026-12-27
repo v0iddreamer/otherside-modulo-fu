@@ -53,8 +53,9 @@ export function protectable(msg, user = game.user) {
 }
 
 /** O mesmo teste contra a defesa de quem entrou no lugar. */
-function judged(check, actor) {
+export function judged(check, actor, defense = null) {
   const data = targetData(actor);
+  if (defense !== null) for (const k of ['def', 'mdef']) data[k] = data.defenses[k] = Math.max(data.defenses[k], defense);
   const kind = check.additionalData.targetedDefense ?? (check.type === 'accuracy' ? 'def' : null);
   if (check.critical) data.result = 'hit';
   else if (kind && Number.isFinite(check.result)) data.result = check.result >= data.defenses[kind] ? 'hit' : 'miss';

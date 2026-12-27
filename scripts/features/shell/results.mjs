@@ -15,8 +15,10 @@ import * as FU from '../../fu.mjs';
 import { protectable, askProtect } from '../combat/protect.mjs';
 import { damageDone, landed } from '../combat/hits.mjs';
 import { OWN, answers, askSpend as spendOpportunity, chance, panelHtml, spentOn } from '../combat/opportunity.mjs';
-import { applyText, groups, receivers, textEffects } from '../combat/chat-effects.mjs';
-import { choiceHtml, costRows, pay, payHtml, payerOf, settleCost } from '../combat/spend.mjs';
+import { applyText, groups, owner, receivers, textEffects } from '../combat/chat-effects.mjs';
+import { askApply, featureOf, featureRows, optionsHtml, ownsFeature } from '../classes/rows.mjs';
+import { offers, react } from '../classes/reactions.mjs';
+import { choiceHtml, costRows, extraCosts, pay, payHtml, payerOf, settleCost } from '../combat/spend.mjs';
 import { fail } from '../../core/log.mjs';
 import { Leque } from '../leque/hud.mjs';
 import { Mover } from '../leque/mover.mjs';
@@ -77,12 +79,16 @@ export const Results = {
     // o FU liga os botões dele quando desenha a mensagem: lemos depois disso
     Hooks.on('renderChatMessageHTML', (msg) => setTimeout(() => this._read(msg), 0));
     Hooks.on('createChatMessage', (msg) => {
+      const blow = landed(msg)?.msg;
+      // um dom que responde a dano sofrido aparece mesmo para quem não estava com o golpe na tela
+      if (blow && blow.id !== this.cur?.msgId && offers(blow).length) return this._read(blow, true);
       if (this.cur && settleCost(this.cur.rows, msg)) return this._next();
       const hit = this.cur && landed(msg);
       if (hit && hit.msg.id === this.cur?.msgId) this._read(hit.msg);
     });
     // alguém tomou o lugar do alvo: o painel volta com o alvo novo, mesmo já fechado
     Hooks.on('updateChatMessage', (msg, change) => {
+      if ((change.flags?.[MODULE_ID]?.featureDone || change.flags?.[MODULE_ID]?.reacted) && this.cur?.msgId === msg.id) return void setTimeout(() => this._read(msg), 0);
       if (change.flags?.[MODULE_ID]?.opportunity && this.cur?.msgId === msg.id) return void setTimeout(() => this._read(msg), 0);
       if (!change.flags?.[MODULE_ID]?.protectedBy) return;
       this._dismissed.delete(msg.id);
@@ -113,7 +119,7 @@ export const Results = {
 
   _mine(msg) {
     if (game.user.isGM) return true;
-    return msg.author?.id === game.user.id || msg.user?.id === game.user.id;
+    return ownsFeature(msg) || msg.author?.id === game.user.id || msg.user?.id === game.user.id;
   },
 
   /** Linhas da mensagem: os botões do FU e, depois, os efeitos que ele deixa só no texto. */
@@ -125,8 +131,19 @@ export const Results = {
     const crit = !!msg.getFlag?.('projectfu', 'Check')?.critical;
     // gasta com outra coisa, a oportunidade do feitiço não vale mais
     const gone = spentOn(msg) && spentOn(msg) !== OWN;
-    const extra = allMiss ? [] : textEffects(FU.chatNodes(msg.id), rows, { main, crit }).filter((r) => !(r.chance && gone));
-    return { rows: costRows([...rows, ...extra], payerOf(msg, item), item, msg.getFlag?.('projectfu', 'Check')?.additionalData?.targets?.length), allMiss };
+    // característica de classe: os alvos já foram escolhidos, então o texto dela não pergunta quem recebe
+    const own = featureOf(msg);
+    const skip = own ? (a) => !owner(a) : undefined;
+    const extra = allMiss ? [] : textEffects(FU.chatNodes(msg.id), rows, { main, crit, skip }).filter((r) => !(r.chance && gone));
+    const payer = payerOf(msg, item);
+    const list = [...rows, ...extraCosts(own?.costs, payer), ...featureRows(msg, FU.chatNodes(msg.id), () => this._redraw(msg)), ...extra];
+    return { rows: costRows(list, payer, item, msg.getFlag?.('projectfu', 'Check')?.additionalData?.targets?.length), allMiss };
+  },
+
+  /** Uma conta do texto ficou pronta: só troca o que está escrito nos botões. */
+  _redraw(msg) {
+    clearTimeout(this._late);
+    this._late = setTimeout(() => this.cur?.msgId === msg.id && this._read(msg), 30);
   },
 
   _read(msg, late = false) {
@@ -140,12 +157,13 @@ export const Results = {
     const found = mine ? this._rows(msg) : { rows: [], allMiss: false };
     const check = msg.getFlag?.('projectfu', 'Check');
     const opp = chance(msg);
+    const react = offers(msg);
     const none = found.allMiss || check?.fumble;
     // errou, mas o custo foi gasto do mesmo jeito
     const rows = none ? found.rows.filter((r) => r.spend) : found.rows;
-    if (none && !opp && !rows.length) return open || mine ? this.close() : undefined;
+    if (none && !opp && !rows.length && !react.length) return open || mine ? this.close() : undefined;
     const protect = protectable(msg);
-    if (!rows.length && !protect.length && !opp) return open ? this.close() : undefined;
+    if (!rows.length && !protect.length && !opp && !react.length) return open ? this.close() : undefined;
     // aviso de uma regra (Absorver PM, Muralha) não tira da tela o dano que ainda falta aplicar
     if (!check && this.cur && this.cur.msgId !== msg.id && this.cur.rows.some((r) => !r.done && !r.link)) {
       if (!this._wait.includes(msg.id)) this._wait.push(msg.id);
@@ -166,16 +184,17 @@ export const Results = {
       fumble: !!check?.fumble,
       rows: settle(ordered(rows).map((r) => {
         const old = prev?.rows.find((p) => p.key === r.key);
-        return { ...r, done: !!old?.done, open: !!old?.open, sent: old?.sent ?? [] };
+        return { ...r, done: !!r.done || !!old?.done, open: !!old?.open, sent: old?.sent ?? [] };
       }), msg.id),
       protect,
+      react,
       opp: opp && { ...opp, ui: prev?.opp?.ui ?? { open: false, id: '', vals: {}, sent: false } },
       item,
       actor: item?.actor?.uuid ?? ChatMessage.getSpeakerActor?.(msg.speaker)?.uuid ?? null,
       targets: (check?.additionalData?.targets ?? []).map((t) => t.uuid),
       t: msg.timestamp ?? Date.now(),
     };
-    if (!opp && rows.length && this.cur.rows.every((r) => r.done)) return this.close();
+    if (!opp && !react.length && rows.length && this.cur.rows.every((r) => r.done)) return this.close();
     this.render();
   },
 
@@ -199,16 +218,24 @@ export const Results = {
       if (spot) askProtect(c.msgId, spot, b.dataset.by);
       return;
     }
+    if (b.dataset.res === 'react') return this._react(c, i);
+    if (b.dataset.res === 'all') return this._all(c, ev);
     const r = c.rows[i];
     if (!r || r.done || waits(c.rows, r)) return;
+    if (r.feat) return b.dataset.res === 'feat' && this._feature(c, [[r, Number(b.dataset.n ?? 0)]]);
     if (r.choices) return b.dataset.res === 'pay' && this._pay(c, r, Number(b.dataset.n));
-    if (r.pick && b.dataset.res === 'apply') {
+    if (r.pick && !r.own && b.dataset.res === 'apply') {
       r.open = !r.open;
       return this.render();
     }
     // Uma nova rolagem pode ter alterado o alvo enquanto o painel estava aberto.
     const latest = r.link ? { rows: [r] } : FU.chatTargetActions(c.msgId);
     if ((latest.allMiss && !r.spend) || !latest.rows.some(row => row.key === r.key)) return this.close();
+    if (r.own) {
+      applyText(c.msgId, FU.chatNodes(c.msgId), r.key, [fromUuidSync(c.actor)].filter(Boolean)).catch((err) => fail('relógio', err));
+      r.done = true;
+      return this._next();
+    }
     if (r.pick) return this._give(c, r, b.dataset.to.split(' '), ev);
     const ok = FU.runChatTargetAction(c.msgId, r.key, ev);
     if (!ok) return ui.notifications?.warn('Otherside: não achei o botão no chat. Abra o chat e aplique por lá.');
@@ -218,22 +245,61 @@ export const Results = {
     this._next();
   },
 
+  /** Efeitos de uma característica, já nos alvos dela. */
+  _feature(c, picks) {
+    if (!picks.length || !askApply(c.msgId, picks.map(([r, n]) => [r.key, n]))) return;
+    for (const [r] of picks) r.done = true;
+    this._next();
+  },
+
+  /** Tudo o que não depende de escolha, custo junto. */
+  _all(c, ev) {
+    for (const r of c.rows.filter((x) => !x.done && x.spend)) {
+      if (r.choices?.length === 1) this._pay(c, r, r.choices[0]);
+      else if (!r.choices && FU.runChatTargetAction(c.msgId, r.key, ev)) r.done = true;
+    }
+    this._feature(c, c.rows.filter((r) => r.feat && !r.done && r.options.length === 1).map((r) => [r, 0]));
+  },
+
+  /** Dom, infusão ou outra resposta a este golpe. */
+  async _react(c, i) {
+    const pick = c.react?.[i];
+    if (!pick) return;
+    c.react = [];
+    this.render();
+    try {
+      const used = await react(pick);
+      // a infusão refaz o cartão do ataque: este aqui já não vale
+      if (used && pick.key === 'infusion') {
+        this._dismissed.add(c.msgId);
+        this._wait = this._wait.filter((id) => id !== c.msgId);
+        if (this.cur?.msgId === c.msgId) this.close();
+        return;
+      }
+      const msg = game.messages.get(c.msgId);
+      if (!used && msg && this.cur?.msgId === c.msgId) this._read(msg); // voltou atrás: o botão continua ali
+    } catch (err) {
+      fail(pick.label, err);
+    }
+  },
+
   /** Fecha quando não falta nada; senão, redesenha. */
   _next() {
-    if (!this.cur.opp && this.cur.rows.every((x) => x.done)) return this.close();
+    if (!this.cur) return;
+    if (!this.cur.opp && !this.cur.react?.length && this.cur.rows.every((x) => x.done)) return this.close();
     this.render();
   },
 
   async _pay(c, r, amount) {
-    if (c.paying) return; // um clique só
-    c.paying = true;
+    if (r.paying) return; // um clique só
+    r.paying = true;
     let spent = false;
     try {
       spent = await pay(r, amount, c.item);
     } catch (err) {
       fail('gastar recurso', err);
     } finally {
-      c.paying = false;
+      r.paying = false;
     }
     // o painel pode ter sido relido enquanto o sistema gastava
     const row = this.cur?.msgId === c.msgId && this.cur.rows.find((x) => x.key === r.key);
@@ -301,7 +367,7 @@ export const Results = {
       if (shown) Leque._draw(); // a descrição da opção volta ao lugar
       return;
     }
-    if (!c.opp) this._timer = setTimeout(() => this.close(), TTL);
+    if (!c.opp && !c.rows.some((r) => r.feat && !r.done)) this._timer = setTimeout(() => this.close(), TTL);
     const verdict = (result) => (result === 'hit' ? '<b class="is-hit">ACERTO</b>' : result === 'miss' ? '<b class="is-miss">ERROU</b>' : '');
     const shields = (p) => p.by.map((g) => `<button type="button" class="osc-sb" data-res="protect" data-i="${p.index}" data-by="${esc(g.uuid)}" title="${esc(`${g.name} toma o lugar de ${p.name}. O ataque passa a valer contra a defesa de ${g.name}.`)}">PROTEGER${game.user.isGM || p.by.length > 1 ? `: ${esc(g.name.toUpperCase())}` : ''}</button>`).join('');
     const shown = new Set();
@@ -313,21 +379,26 @@ export const Results = {
           ? '<span class="osc-ap-done">✓ ENVIADO</span>'
           : waits(c.rows, r)
           ? `<span class="osc-ap-wait" title="O efeito entra depois do dano, em quem o recebeu">${esc(r.label)}: APÓS O DANO</span>`
+          : r.feat
+          ? r.options.length > 1 ? '' : `<button type="button" class="osc-sb is-main" data-res="feat" data-i="${i}">${esc(r.label)}</button>`
           : r.choices
           ? r.choices.length > 1 ? '' : payHtml(r, i)
           : `<button type="button" class="osc-sb is-main" data-res="apply" data-i="${i}" ${r.pick ? `aria-expanded="${!!r.open}" ` : ''}title="${esc(String(r.tip ?? '').replace(/<br\s*\/?\s*>/gi, '\n'))}${r.action === 'applyDamage' ? ' · Shift: ignora resistências' : ''}">${esc(r.label)}</button>`;
-        const name = r.pick && !r.name ? 'QUEM RECEBE?' : r.name.toUpperCase();
-        return `<div class="osc-ap-row"><span class="osc-ap-name">${esc(name)}</span>${verdict(r.result)}${btn}</div>${r.pick && r.open ? this._choices(c, r, i) : ''}${r.choices?.length > 1 && !r.done ? choiceHtml(r, i) : ''}${spot ? `<div class="osc-ap-row"><span class="osc-ap-name">NO LUGAR DE ${esc(spot.name.toUpperCase())}</span>${shields(spot)}</div>` : ''}`;
+        const name = r.pick && !r.own && !r.name ? 'QUEM RECEBE?' : r.name.toUpperCase();
+        return `<div class="osc-ap-row"><span class="osc-ap-name">${esc(name)}</span>${verdict(r.result)}${btn}</div>${r.pick && r.open ? this._choices(c, r, i) : ''}${r.choices?.length > 1 && !r.done ? choiceHtml(r, i) : ''}${r.feat && r.options.length > 1 && !r.done ? optionsHtml(r, i) : ''}${spot ? `<div class="osc-ap-row"><span class="osc-ap-name">NO LUGAR DE ${esc(spot.name.toUpperCase())}</span>${shields(spot)}</div>` : ''}`;
       })
       .concat((c.protect ?? []).filter((p) => !shown.has(p.index)).map((p) => `<div class="osc-ap-row"><span class="osc-ap-name">${esc(p.name.toUpperCase())}</span>${verdict(p.result)}${shields(p)}</div>`))
+      .concat((c.react ?? []).map((r, i) => `<div class="osc-ap-row"><span class="osc-ap-name">${esc(r.name.toUpperCase())}</span><button type="button" class="osc-sb" data-res="react" data-i="${i}" title="${esc(r.tip)}">${esc(r.label)}</button></div>`))
       .join('');
+    const plainRows = c.rows.filter((r) => !r.done && (r.feat ? r.options.length === 1 : r.spend && !(r.choices?.length > 1)));
+    const all = plainRows.length > 1 && plainRows.some((r) => r.feat);
     el.hidden = false;
     const typing = el.contains(document.activeElement) ? document.activeElement.dataset.opp : null;
     // quem agiu já está em cena: aqui só o golpe, o total e o que falta aplicar
     const name = c.action || c.title.split(' → ').pop();
     el.innerHTML = `<div class="osc-ap-head"><b class="osc-ap-title">${esc(name)}</b><b class="osc-ap-total">${c.total ?? ''}</b></div>${c.crit || c.fumble ? `<p class="osc-ap-crit">${c.crit ? 'Crítico' : 'Falha crítica'}</p>` : ''}
       <div class="osc-ap-rows">${rows}${c.opp ? panelHtml(c.opp, c.opp.ui) : ''}</div>
-      <div class="osc-ap-foot"><button type="button" class="osc-ap-link" data-res="chat">Ver no chat</button><button type="button" class="osc-ap-link" data-res="close">Fechar</button></div>`;
+      <div class="osc-ap-foot">${all ? '<button type="button" class="osc-sb is-main" data-res="all">APLICAR TUDO</button>' : ''}<button type="button" class="osc-ap-link" data-res="chat">Ver no chat</button><button type="button" class="osc-ap-link" data-res="close">Fechar</button></div>`;
     if (typing) el.querySelector(`[data-opp="${typing}"]`)?.focus();
     Mover.apply();
     Leque._draw();

@@ -16,6 +16,7 @@ import { Results } from './features/shell/results.mjs';
 import { initInitiative } from './features/combat/initiative.mjs';
 import { initRecap } from './features/combat/recap.mjs';
 import { initChatEffects } from './features/combat/chat-effects.mjs';
+import { initClasses } from './features/classes/index.mjs';
 import { openForge } from './features/forge/ui.mjs';
 import { initStaging,renderPreparation } from './staging.mjs';
 import { initBattleStats, renderReview } from './battle-stats.mjs';
@@ -127,6 +128,7 @@ Hooks.once('ready', () => {
   initGuard();
   initInitiative();
   initChatEffects();
+  initClasses();
   initOpportunity(Explore.clocks, Results.opportunity);
   initRecap(() => Stage.refresh());
   quietTokenlessErrors();
