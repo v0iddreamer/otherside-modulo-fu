@@ -172,10 +172,19 @@
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-sa.lq-cur { color: #2a1f16; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-sa.lq-hd { color: #c3b48c; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-sa:not(:last-child):after { background: repeating-linear-gradient(90deg,#ead9b0 0 7px,#0000 7px 12px); height: 3px; margin-top: -1px; box-shadow: none; }
-#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-dq:before { content: ''; position: absolute; inset: -10px -10px; z-index: -1; background: url("leque/atlas-dq.webp") 0 0/100% 100%; }
-#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-dq .lq-ey { background: #3a5178; border: 2px solid #ead9b0; margin: 0; }
-#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-dq :is(b,u) { -webkit-text-stroke: 0; background: url("leque/atlas-bt0.webp") 0 0/100% 100%; color: #ead9b0; font-family: 'LQ Atlas'; padding: 6px 24px 10px; transform: none; font-size: 36px; bottom: -14px; left: -14px; }
-#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-dq u { left: auto; right: -14px; top: auto; background-image: url("leque/atlas-btc2.webp"); color: #2a1f16; bottom: 10px; font-size: 40px; }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-dq:before { content: ''; position: absolute; inset: -9px -12px; z-index: -1; background: url("leque/atlas-golpe-0.webp") 0 0/100% 100%; filter: drop-shadow(0 5px 0 #0004); }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-dq .lq-ey { margin: 0; background: none; border: 0; -webkit-mask: url("leque/atlas-golpe-0.webp") 0 0/100% 100%; mask: url("leque/atlas-golpe-0.webp") 0 0/100% 100%; }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-dq:nth-child(4n+2):before { background-image: url("leque/atlas-golpe-1.webp"); }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-dq:nth-child(4n+2) .lq-ey { -webkit-mask-image: url("leque/atlas-golpe-1.webp"); mask-image: url("leque/atlas-golpe-1.webp"); }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-dq:nth-child(4n+3):before { background-image: url("leque/atlas-golpe-2.webp"); }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-dq:nth-child(4n+3) .lq-ey { -webkit-mask-image: url("leque/atlas-golpe-2.webp"); mask-image: url("leque/atlas-golpe-2.webp"); }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-dq:nth-child(4n+4):before { background-image: url("leque/atlas-golpe-3.webp"); }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-dq:nth-child(4n+4) .lq-ey { -webkit-mask-image: url("leque/atlas-golpe-3.webp"); mask-image: url("leque/atlas-golpe-3.webp"); }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-dq :is(b,u) { filter: drop-shadow(0 3px 0 #0005); -webkit-text-stroke: 0; background: url("leque/atlas-tira-1.webp") 0 0/100% 100%; color: #ead9b0; font-family: 'LQ Atlas'; padding: 6px 30px 10px; transform: none; font-size: 36px; white-space: nowrap; bottom: -14px; left: -14px; }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-dq u { left: auto; right: -14px; top: auto; background-image: url("leque/atlas-tira-fim.webp"); color: #2a1f16; bottom: 10px; font-size: 40px; }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-dq.lq-es b { box-sizing: border-box; max-width: calc(100% - 258px); overflow: hidden; text-overflow: ellipsis; }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao #lq-df.lq-n6 .lq-dq.lq-es b { font-size: 31px; }
+#osc-root[data-lq-var="noite"] #lq-st.lq-constelacao #lq-df.lq-n6 .lq-dq.lq-es u { font-size: 34px; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-dq:not(.lq-es) u { font-size: 84px; font-style: normal; bottom: 14px; padding: 4px 30px 10px; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao .lq-num { font: 400 110px/1 'LQ Atlas'; color: #ead9b0; -webkit-text-stroke-color: #1b2a48; }
 

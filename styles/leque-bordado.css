@@ -140,8 +140,11 @@
 #osc-root[data-lq-var="linho"] #lq-st.lq-bordado .lq-sa:not(:last-child):after { background: repeating-linear-gradient(90deg,#eadfc6 0 7px,#0000 7px 12px); height: 3px; margin-top: -1px; box-shadow: none; }
 #osc-root[data-lq-var="linho"] #lq-st.lq-bordado .lq-dq:before { content: ''; position: absolute; inset: -10px -10px; z-index: -1; background: url("leque/bordado-dq.webp") 0 0/100% 100%; }
 #osc-root[data-lq-var="linho"] #lq-st.lq-bordado .lq-dq .lq-ey { background: #46557f; border: 2px solid #eadfc6; margin: 0; }
-#osc-root[data-lq-var="linho"] #lq-st.lq-bordado .lq-dq :is(b,u) { -webkit-text-stroke: 0; background: url("leque/bordado-bt0.webp") 0 0/100% 100%; color: #eadfc6; font-family: 'LQ Pontinho'; padding: 6px 24px 10px; transform: none; font-size: 36px; bottom: -14px; left: -14px; }
-#osc-root[data-lq-var="linho"] #lq-st.lq-bordado .lq-dq u { left: auto; right: -14px; top: auto; background-image: url("leque/bordado-btc2.webp"); color: #33283a; bottom: 10px; font-size: 40px; }
+#osc-root[data-lq-var="linho"] #lq-st.lq-bordado .lq-dq :is(b,u) { filter: drop-shadow(0 3px 0 #0005); -webkit-text-stroke: 0; background: url("leque/bordado-tira-1.webp") 0 0/100% 100%; color: #eadfc6; font-family: 'LQ Pontinho'; padding: 6px 30px 10px; transform: none; font-size: 36px; white-space: nowrap; bottom: -14px; left: -14px; }
+#osc-root[data-lq-var="linho"] #lq-st.lq-bordado .lq-dq u { left: auto; right: -14px; top: auto; background-image: url("leque/bordado-tira-fim.webp"); color: #33283a; bottom: 10px; font-size: 40px; }
+#osc-root[data-lq-var="linho"] #lq-st.lq-bordado .lq-dq.lq-es b { box-sizing: border-box; max-width: calc(100% - 258px); overflow: hidden; text-overflow: ellipsis; }
+#osc-root[data-lq-var="linho"] #lq-st.lq-bordado #lq-df.lq-n6 .lq-dq.lq-es b { font-size: 31px; }
+#osc-root[data-lq-var="linho"] #lq-st.lq-bordado #lq-df.lq-n6 .lq-dq.lq-es u { font-size: 34px; }
 #osc-root[data-lq-var="linho"] #lq-st.lq-bordado .lq-dq:not(.lq-es) u { font-size: 84px; font-style: normal; bottom: 14px; padding: 4px 30px 10px; }
 #osc-root[data-lq-var="linho"] #lq-st.lq-bordado .lq-num { font: 400 110px/1 'LQ Pontinho'; color: #eadfc6; -webkit-text-stroke-color: #2c3a63; }
 
