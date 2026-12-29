@@ -1,6 +1,6 @@
 /**
- * As sombras: gente sem imagem na conversa. Cada uma nasce de um retrato pintado de domínio público (The Met, CC0), guardado
- * em cinza e recortado (styles/sombras), e o tema da mesa a refaz no próprio material: tinta, ponto, papel, gravura, linha.
+ * As sombras: gente sem imagem na conversa. Cada uma é uma silhueta de lado, sem traços do rosto, guardada
+ * em cinza (styles/sombras), e o tema da mesa a refaz no próprio material: tinta, ponto, papel, gravura, linha.
  * Feita uma vez por pessoa, tema e cores (conversa.mjs guarda); depois é imagem parada.
  */
 import { TERROR } from './sombras-terror.mjs';

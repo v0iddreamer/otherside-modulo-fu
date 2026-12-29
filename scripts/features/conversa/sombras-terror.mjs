@@ -133,22 +133,22 @@ async function blinds(img, { p }, rest, { eye }) {
   return out;
 }
 
-/** Horror corporal: chapa de raio-X. O claro vira escuro, e a pele brilha só na beira. */
+/** Horror corporal: a pessoa impressa numa chapa de raio-X. Luz e sombra ficam no lugar; só a cor e a beira acesa são da chapa. */
 async function film(img, _colors, rest) {
-  const r = relief(img, W, H, 2);
-  const deep = relief(img, W, H, 9).l;
-  const tone = ramp([0, '#03090b'], [0.3, '#0f2a32'], [0.6, '#4f8390'], [0.85, '#bfe2e6'], [1, '#f4feff']);
+  const r = relief(img, W, H, 1.2);
+  const deep = relief(img, W, H, 10).l;
+  const tone = ramp([0, '#061317'], [0.22, '#123139'], [0.5, '#3f7480'], [0.78, '#a5d0d6'], [1, '#eefcfd']);
   const [out, ctx] = sheet(W, H);
   const px = ctx.createImageData(W, H);
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
       const i = y * W + x;
       if (!r.a[i]) continue;
-      // negativo só no detalhe: o volume continua aceso por dentro, como osso
-      const v = 0.42 + (deep[i] - r.l[i]) * 1.5 + (0.45 - deep[i]) * 0.55 * (1 - smooth(0.5, 0.95, y / H));
-      const skin = Math.max(r.lit[i], r.back[i]) ** 1.6 * 0.55;
+      // a chapa espalha a luz: o volume largo clareia e o detalhe fica nítido por cima
+      const v = 0.07 + deep[i] * 0.42 + r.l[i] * 0.8;
+      const skin = Math.max(r.lit[i], r.back[i]) ** 1.7 * 0.4;
       const grain = ((((x * 73856093) ^ (y * 19349663)) & 31) - 15) / 620;
-      px.data.set([...tone(v * (1 - 0.6 * smooth(0.55, 1, y / H)) + skin + grain), r.a[i] * 246], i * 4);
+      px.data.set([...tone(clamp(v + skin + grain)), r.a[i] * 246], i * 4);
     }
     await rest();
   }
