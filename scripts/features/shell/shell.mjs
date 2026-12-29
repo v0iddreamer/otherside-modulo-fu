@@ -6,6 +6,7 @@
  */
 import { MODULE_ID, setting, streamOn, isStreamUser, forgeOn } from '../../util.mjs';
 import { quiet, fail } from '../../core/log.mjs';
+import { hasVillain } from '../combat/villains.mjs';
 import { Leque } from '../leque/hud.mjs';
 import { Mover } from '../leque/mover.mjs';
 import { applyLeque } from '../leque/layout.mjs';
@@ -181,6 +182,7 @@ export const Shell = {
     const add = { act: 'addheroes', label: 'HERÓIS', text: 'Adiciona os heróis ausentes.', button: 'ABRIR' };
     const forge = forgeOn() ? [{ act: 'openforge', label: 'FORJA', text: 'Escreva um monstro e receba a ficha pronta.', button: 'ABRIR' }] : [];
     const check = { act: 'gcheck', label: 'PEDIR TESTE' };
+    const villain = { act: 'vilao', label: 'VILÃO EM CENA', title: 'Cada herói recebe 1 Ponto de Fabula' };
     const look = { act: 'personal', label: 'APARÊNCIA', text: 'Estilo, textura, cores, tamanho e sons.', button: 'ABRIR' };
     const tune = { label: 'AJUSTES', subs: [
       look,
@@ -189,15 +191,15 @@ export const Shell = {
       { act: 'migration', label: 'TRAZER DADOS DA V2', text: 'Copia mapas, criaturas e ajustes feitos com o OtherSide Combat V2 neste mundo.', button: 'ABRIR' },
       { act: 'diagnose', label: 'DIAGNÓSTICO', text: 'Confere se o Foundry, o Fabula Ultima e os outros módulos estão como o OtherSide precisa. Só lê, não muda nada.', button: 'ABRIR' },
       { act: 'settings', label: 'CONFIGURAÇÕES', text: 'Todas as opções do módulo.', button: 'ABRIR' }] };
-    if (fight) return [{ act: 'battlebg', label: 'CENÁRIO' }, { label: 'ADICIONAR', subs: [{ act: 'roster', label: 'CRIATURAS', text: 'Traz criaturas para esta cena.', button: 'ABRIR' }, add, ...forge] }, check, { act: 'ini', key: 'begin', label: 'NOVA INICIATIVA', title: 'Um vilão mudou de fase: a rodada acaba e o grupo testa a Iniciativa de novo' }, tune, { act: 'endcombat', label: 'ENCERRAR COMBATE', end: true }];
+    if (fight) return [{ act: 'battlebg', label: 'CENÁRIO' }, { label: 'ADICIONAR', subs: [{ act: 'roster', label: 'CRIATURAS', text: 'Traz criaturas para esta cena.', button: 'ABRIR' }, add, ...forge] }, check, ...(hasVillain() ? [{ act: 'viloes', label: 'VILÕES', title: 'Fuga e escalonamento' }] : []), { act: 'ini', key: 'begin', label: 'NOVA INICIATIVA', title: 'Um vilão mudou de fase: a rodada acaba e o grupo testa a Iniciativa de novo' }, tune, { act: 'endcombat', label: 'ENCERRAR COMBATE', end: true }];
     // na conversa, só o que aparece por cima dela
-    if (mode === 'conversa') return [{ act: look.act, label: look.label }, { act: 'addheroes', label: 'PREPARAR COMBATE' }, check, { ...tune, subs: tune.subs.filter((x) => x !== look) }, { act: 'endsession', label: 'FIM DA SESSÃO', end: true }];
+    if (mode === 'conversa') return [{ act: look.act, label: look.label }, { act: 'addheroes', label: 'PREPARAR COMBATE' }, check, villain, { ...tune, subs: tune.subs.filter((x) => x !== look) }, { act: 'endsession', label: 'FIM DA SESSÃO', end: true }];
     return [
       { act: 'exploremap', label: map ? 'FECHAR MAPA' : 'ABRIR MAPA' },
       { act: 'addheroes', label: 'PREPARAR COMBATE' },
       ...(mode === 'interlude' ? [] : [{ act: 'interlude', label: 'DESCANSO' }]),
       { act: 'conversa', label: 'CONVERSA', title: 'Cena de roleplay com NPCs' },
-      check, ...forge.map(({ act, label }) => ({ act, label })), tune,
+      check, villain, ...forge.map(({ act, label }) => ({ act, label })), tune,
       { act: 'endsession', label: 'FIM DA SESSÃO', end: true },
     ];
   },

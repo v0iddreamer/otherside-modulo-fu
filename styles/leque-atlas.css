@@ -262,3 +262,8 @@
 #osc-root[data-lq-var="noite"][data-leque-style="constelacao"][data-layout] .osc-ap :is(.osc-ap-row > *, .osc-ap-row button) { font-size: 23px !important; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao #lq-ac span { padding-inline: 30px; font-size: 32px; }
 #osc-root[data-lq-var="noite"] #lq-st.lq-constelacao #lq-ac .lq-q { font-size: 38px; }
+/* cartão do OBS: a costura da borda fica fora do nome e dos números */
+:is(.lq-ob.lq-constelacao[data-lq-var="noite"], [data-lq-var="noite"] .lq-ob.lq-constelacao).lq-ct .lq-chapa { background: none; border: 0 solid; border-image: url("leque/atlas-ctr.webp") 40 fill / 19px / 4px stretch; }
+:is(.lq-ob.lq-constelacao[data-lq-var="noite"], [data-lq-var="noite"] .lq-ob.lq-constelacao).lq-ct .lq-cab { left: 27px; top: 4px; width: 575px; height: 54px; }
+:is(.lq-ob.lq-constelacao[data-lq-var="noite"], [data-lq-var="noite"] .lq-ob.lq-constelacao).lq-ct.lq-esq .lq-cab { left: 375px; }
+:is(.lq-ob.lq-constelacao[data-lq-var="noite"], [data-lq-var="noite"] .lq-ob.lq-constelacao).lq-ct .lq-dados { bottom: 4px; padding: 0 14px; }

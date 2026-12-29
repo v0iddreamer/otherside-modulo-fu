@@ -13,6 +13,7 @@ import { initProtect } from './features/combat/protect.mjs';
 import { initGuard } from './features/combat/guard.mjs';
 import { initOpportunity } from './features/combat/opportunity.mjs';
 import { Results } from './features/shell/results.mjs';
+import { initVillains } from './features/combat/villains.mjs';
 import { initInitiative } from './features/combat/initiative.mjs';
 import { initRecap } from './features/combat/recap.mjs';
 import { initChatEffects } from './features/combat/chat-effects.mjs';
@@ -165,6 +166,7 @@ Hooks.once('ready', () => {
   BattleBg.init();
   initStaging();
   initScan();
+  initVillains(() => Explore.heroes());
   initBroadcast();
   shareGmPersonal();
   initFoeIdle();

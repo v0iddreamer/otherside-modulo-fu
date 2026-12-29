@@ -90,6 +90,7 @@
 .lq-pinceladas.lq-so .lq-s:not(.lq-s2) { display:none; }
 .lq-band { top:700px; width:880px; height:280px; }
 .lq-open .lq-cmd.lq-sh { opacity:.86; }
+#lq-st.lq-colagem.lq-solo .lq-cmd.lq-sh { opacity: 0; visibility: hidden; }
 .lq-esp #lq-hz { transform-origin:100% 100%; }
 .lq-esp.lq-m-mestre #lq-hz { transform:translateX(calc(-1*var(--lq-mx,-190px))) scale(.62); }
 .lq-esp #lq-art { position:absolute; inset:0; transform:scaleX(-1); }

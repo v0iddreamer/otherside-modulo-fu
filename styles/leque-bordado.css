@@ -9,6 +9,9 @@
 #osc-root[data-lq-var="linho"] #lq-st.lq-bordado,:is(#osc-root,#osc-prep,.osc-janela)[data-layout="leque"][data-lq-var="linho"][data-leque-style="bordado"],#osc-conversa[data-lq-var="linho"][data-leque-style="bordado"],[data-lq-var="linho"] .lq-bn.lq-bordado,:is(.lq-ob.lq-bordado[data-lq-var="linho"], [data-lq-var="linho"] .lq-ob.lq-bordado) { --lq-p: #f0c14e !important; --lq-b: #3a4a7a !important; --lq-k: #1c2440 !important; --lq-nb: #f0c14e !important; --lq-or: #eadfc6 !important; --lq-est: #eadfc6 !important; --lq-nv: #2c3a63 !important; --lq-nv1: #2c3a63 !important; --lq-nv2: #2c3a63 !important; --lq-nv3: #2c3a63 !important; --lq-tx: #eadfc6 !important; --lq-tx2: #cfc6b4 !important; --lq-ft: 'LQ Pontinho' !important; --lq-fx: 'LQ Pontinho' !important; --lq-sup: #2c3a63 !important; --lq-sup2: #222d50 !important; --lq-txt: #eadfc6 !important; --lq-txt2: #cfc6b4 !important; --lq-lin: #eadfc6 !important; --lq-acento: #f0c14e !important; --lq-sobre: #33283a !important; }
 
 #osc-root[data-lq-var="linho"] #lq-st.lq-bordado #lq-hero { filter: drop-shadow(-4px 5px 0 #0004); }
+/* Atrás do herói: bordado inglês em seda, com a moldura dele (The Met, 228716, domínio público). */
+#osc-root[data-lq-var="linho"] #lq-st.lq-bordado .lq-quadro { position: absolute; left: -150px; top: 20px; width: 910px; height: 1050px; background: url("leque/bordado-quadro.webp") 0 0/100% 100%; transform: scaleX(-1); filter: drop-shadow(-8px 12px 10px #0007); }
+#osc-root[data-lq-var="linho"] #lq-st.lq-bordado.lq-m-mestre .lq-quadro { display: none; }
 #osc-root[data-lq-var="linho"] #lq-st.lq-bordado .lq-cmd { height: 106px; padding: 0 calc(42px / var(--lq-ke, 1)); font: 400 58px/1 'LQ Pontinho' !important; color: #eadfc6; filter: drop-shadow(0 5px 0 #0004); }
 #osc-root[data-lq-var="linho"] #lq-st.lq-bordado .lq-cmd b { font: inherit !important; }
 #osc-root[data-lq-var="linho"] #lq-st.lq-bordado .lq-cmd small { font: 400 32px/1 'LQ Pontinho' !important; margin-left: 24px; color: #f0c14e; opacity: 1; }
@@ -312,3 +315,8 @@
 #osc-root[data-lq-var="linho"][data-leque-style="bordado"][data-layout] .osc-ap.osc-ap .osc-ap-row.osc-ap-row button { font-size: 27px !important; }
 #osc-root[data-lq-var="linho"] #lq-st.lq-bordado #lq-ac span { padding-inline: 28px; font-size: 35px; }
 #osc-root[data-lq-var="linho"] #lq-st.lq-bordado #lq-ac .lq-q { font-size: 42px; }
+/* cartão do OBS: a costura da borda fica fora do nome e dos números */
+:is(.lq-ob.lq-bordado[data-lq-var="linho"], [data-lq-var="linho"] .lq-ob.lq-bordado).lq-ct .lq-chapa { background: none; border: 0 solid; border-image: url("leque/bordado-ctr.webp") 40 fill / 19px / 4px stretch; }
+:is(.lq-ob.lq-bordado[data-lq-var="linho"], [data-lq-var="linho"] .lq-ob.lq-bordado).lq-ct .lq-cab { left: 27px; top: 4px; width: 575px; height: 54px; }
+:is(.lq-ob.lq-bordado[data-lq-var="linho"], [data-lq-var="linho"] .lq-ob.lq-bordado).lq-ct.lq-esq .lq-cab { left: 375px; }
+:is(.lq-ob.lq-bordado[data-lq-var="linho"], [data-lq-var="linho"] .lq-ob.lq-bordado).lq-ct .lq-dados { bottom: 4px; padding: 0 14px; }

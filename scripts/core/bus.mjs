@@ -9,6 +9,7 @@
  *   dmgtype      elemento do último dano (stage.mjs)
  *   view / view? câmera da Transmissão seguindo o mestre (broadcast.mjs)
  *   vj xevent xclose   Viagem (features/viagem, explore.mjs)
+ *   vj-espera    o pedido de viagem ficou guardado: o mestre está em outra cena (features/viagem)
  *   protect      tomar o lugar do alvo de um golpe (features/combat/protect.mjs)
  *   cover        dar cobertura a um aliado ao usar Guarda (features/combat/guard.mjs)
  *   opp / opp-no gastar uma oportunidade / recusa que devolve a escolha (features/combat/opportunity.mjs)

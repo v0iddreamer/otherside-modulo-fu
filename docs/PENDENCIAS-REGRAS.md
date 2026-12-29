@@ -12,14 +12,13 @@
 
 ## Pontos de regra que ainda precisam de arbitragem
 
-- **Estudo e Impedimento** — controlar a tentativa por PJ e ficha, distinguir uma fase nova de uma cópia da mesma ficha e conferir a oposição no Impedimento.
-- **Conclusão de conflitos** — resolver consequências de 0 PV, sacrifício, rendição, fuga, objetivos, Ultima e troca de fase antes de encerrar.
-- **Fim da cena** — retirar Aura, Barreira, voo, provocado e bônus de cena quando o conflito acaba (Livro Básico, p. 77). Hoje o ProjectFU só pergunta no chat.
+- **Impedimento** — conferir a oposição.
+- **Conclusão de conflitos** — resolver objetivos e troca de fase antes de encerrar.
 - **Trabalho em equipe** — ajudar em um teste gasta o turno e encerra ou renova os efeitos por turno de quem ajuda (pp. 76–77).
-- **Vilões** — dar 1 Ponto de Fabula ao grupo quando um vilão entra em cena, e oferecer fuga, recuperação e escalonamento (Livro Básico, pp. 101–103). Hoje é manual.
+- **Vilões** — a recuperação (uma ação e 1 Ponto de Ultima para curar condições e 50 PM) ainda é manual (Livro Básico, p. 101).
 - **Viagem e encontros** — conferir lotação, desgaste, aliados com turno próprio e restrições narrativas. Revisar tabelas autorais separadamente das tabelas publicadas.
 - **Interlúdio** — conferir atividades opcionais, expiração, efeitos de companheiros e a origem dos gastos registrados na sessão.
 
 ## Fora da cobertura desta rodada
 
-Relógios públicos e privados, projetos, diário, Laços, objetivos de masmorras e histórico de Estudo ainda não têm uma revisão completa. Permanecem na lista de suplementos os Poderes Zero, prosperidade do Mercador, veículos de grupo, Piloto e tecnosferas. O catálogo do Bestiário I foi conferido por amostra das funções implementadas.
+Relógios públicos e privados, projetos, diário, Laços e objetivos de masmorras ainda não têm uma revisão completa. Permanecem na lista de suplementos os Poderes Zero, prosperidade do Mercador, veículos de grupo, Piloto e tecnosferas. O catálogo do Bestiário I foi conferido por amostra das funções implementadas.

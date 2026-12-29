@@ -100,12 +100,14 @@ export const Interlude = {
     Hooks.on('createActor', (a) => this._seeFp(a));
     Hooks.on('createToken', (t) => this._seeFp(t.actor));
     Hooks.on('createCombatant', (c) => this._seeFp(c.actor));
-    const spent = (actor, ch) => {
+    const spent = (actor, ch, copy) => {
       const fp = ch?.system?.resources?.fp?.value;
+      // a ficha da barra lateral copiando o vilão da arena não é um gasto novo
+      if (copy && fp !== undefined) return this._fp.set(actor.uuid ?? actor.id, Number(fp));
       if (actor && fp !== undefined) this._countFp(actor, Number(fp));
     };
-    Hooks.on('updateActor', (actor, ch) => {
-      spent(actor, ch);
+    Hooks.on('updateActor', (actor, ch, options) => {
+      spent(actor, ch, options?.oscCopia);
       if (ch?.flags?.[MODULE_ID] || (this.st().on && ch?.system)) this.refresh();
     });
     // criatura da arena é ficha solta: no Foundry a mudança dela chega pelo token, e não pela ficha da barra lateral.

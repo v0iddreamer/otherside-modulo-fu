@@ -66,11 +66,12 @@ const calm = (s) => {
   return text.replace(/^[^\p{L}\p{N}]*\p{L}/u, (c) => c.toLocaleUpperCase('pt-BR'));
 };
 const isPixel = () => currentStyle().style === 'pixel';
-const natural = (s) => (isPixel() ? calm(String(s ?? '')) : String(s ?? ''));
+const soft = isPixel;
+const natural = (s) => (soft() ? calm(String(s ?? '')) : String(s ?? ''));
 /** Nome de gente e de lugar, que o painel do golpe manda em maiúsculas. */
 const SMALL = /^(de|da|do|das|dos|e|com|a|o|em)$/;
 const named = (s) => calm(s).replace(/\p{L}+/gu, (w, at) => (at && !SMALL.test(w) ? w.charAt(0).toLocaleUpperCase('pt-BR') + w.slice(1) : w));
-const upper = (s) => (isPixel() ? calm(String(s ?? '')) : String(s ?? '').toLocaleUpperCase('pt-BR'));
+const upper = (s) => (soft() ? calm(String(s ?? '')) : String(s ?? '').toLocaleUpperCase('pt-BR'));
 /** A Identidade da ficha, a frase que define o personagem; sem ela, Tema e Origem. */
 export function identityOf(actor) {
   const r = actor.system?.resources ?? {};
@@ -694,7 +695,7 @@ export const Leque = {
       const on = i === s.i;
       el.classList.toggle('lq-on', on && (open || !fan.quiet));
       el.classList.toggle('lq-sh', open && !on);
-      const c = st.pc(i + lo, s.i + lo, open, fan.so);
+      const c = st.pc(i + lo, s.i + lo, open, fan.so, fan.key === 'classico');
       c[0] += st.dx;
       if (on) c[3] *= Math.min(1, st.wide / Math.max(1, items[i].label.length));
       else c[3] *= Math.min(1, 16 / Math.max(1, items[i].label.length));

@@ -1,0 +1,154 @@
+/*
+ * O material dos menus em cada estilo do Leque: os botões do mestre no rodapé da conversa e os botões das janelas.
+ * As regras de forma ficam nos dois blocos comuns; cada estilo e variação só diz do que a peça é feita:
+ * --bt o fundo, --bt-tx a letra, --bt-m0/1/2 três recortes que se alternam (máscara), --bt-c o corte (clip-path);
+ * -on: aberto ou sob o mouse; -p: a ação principal. Entra por último no module.json.
+ */
+:where(#osc-conversa, #osc-root, #osc-prep, .osc-janela) {
+  --bt-m0: linear-gradient(#000, #000); --bt-m1: var(--bt-m0); --bt-m2: var(--bt-m0); --bt-c: none; --bt-ar: 22px;
+  --bt: var(--lq-k); --bt-tx: #fff; --bt-on: var(--lq-p); --bt-ontx: var(--lq-sobre); --bt-p: var(--bt); --bt-ptx: color-mix(in srgb, var(--lq-p) 70%, #fff);
+}
+
+/* ---- rodapé da conversa ---- */
+#osc-conversa .cv-rod { right: 40px; bottom: 12px; gap: 4px; }
+#osc-conversa .cv-rod :is(button[data-cv], span:not(.cv-rx)) { position: relative; isolation: isolate; display: grid; place-items: center; height: 52px; padding: 0 var(--bt-ar) 2px; background: none; color: var(--bt-tx); -webkit-text-stroke: 0; transform: none; overflow: visible; }
+#osc-conversa .cv-rod :is(button[data-cv], span:not(.cv-rx))::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--bt); clip-path: var(--bt-c); -webkit-mask: var(--bt-m0) 0 0/100% 100%; mask: var(--bt-m0) 0 0/100% 100%; }
+#osc-conversa .cv-rod button[data-cv]:nth-child(3n + 2)::before { -webkit-mask-image: var(--bt-m1); mask-image: var(--bt-m1); }
+#osc-conversa .cv-rod button[data-cv]:nth-child(3n)::before { -webkit-mask-image: var(--bt-m2); mask-image: var(--bt-m2); }
+#osc-conversa .cv-rod button.cv-pri { color: var(--bt-ptx); }
+#osc-conversa .cv-rod button.cv-pri::before { background: var(--bt-p); }
+#osc-conversa .cv-rod button[data-cv]:is(:hover, :focus-visible, [aria-expanded="true"]) { background: none; color: var(--bt-ontx); }
+#osc-conversa .cv-rod button[data-cv]:is(:hover, :focus-visible, [aria-expanded="true"])::before { background: var(--bt-on); }
+#osc-conversa .cv-rod button[data-cv]:focus-visible { outline-offset: -2px; }
+
+/* ---- botões das janelas: só nos estilos que ainda usavam retângulos lisos ---- */
+:is(:is(#osc-root[data-layout="leque"][data-leque-style="pinceladas"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-layout="leque"][data-leque-style="pinceladas"], .osc-janela[data-layout="leque"][data-leque-style="pinceladas"]),
+  :is(#osc-root[data-layout="leque"][data-leque-style="colagem"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-layout="leque"][data-leque-style="colagem"], .osc-janela[data-layout="leque"][data-leque-style="colagem"]),
+  :is(#osc-root[data-layout="leque"][data-leque-style="olhar"]:not([data-lq-var="lamina"]) :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-layout="leque"][data-leque-style="olhar"]:not([data-lq-var="lamina"]), .osc-janela[data-layout="leque"][data-leque-style="olhar"]:not([data-lq-var="lamina"])),
+  :is(#osc-root[data-layout="leque"][data-leque-style="constelacao"]:not([data-lq-var="noite"]) :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-layout="leque"][data-leque-style="constelacao"]:not([data-lq-var="noite"]), .osc-janela[data-layout="leque"][data-leque-style="constelacao"]:not([data-lq-var="noite"]))) :is(button:not(.osc-ap-link, .os-cri > button, .osc-sw, .os-grupo button, .lq-prontas button, .cv-foto), .j-op > span:not([data-op])) { clip-path: var(--bt-c); -webkit-mask: var(--bt-j, var(--bt-m0)) 0 0/100% 100%; mask: var(--bt-j, var(--bt-m0)) 0 0/100% 100%; }
+:is(:is(#osc-root[data-layout="leque"][data-leque-style="pinceladas"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-layout="leque"][data-leque-style="pinceladas"], .osc-janela[data-layout="leque"][data-leque-style="pinceladas"]),
+  :is(#osc-root[data-layout="leque"][data-leque-style="colagem"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-layout="leque"][data-leque-style="colagem"], .osc-janela[data-layout="leque"][data-leque-style="colagem"]),
+  :is(#osc-root[data-layout="leque"][data-leque-style="olhar"]:not([data-lq-var="lamina"]) :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-layout="leque"][data-leque-style="olhar"]:not([data-lq-var="lamina"]), .osc-janela[data-layout="leque"][data-leque-style="olhar"]:not([data-lq-var="lamina"])),
+  :is(#osc-root[data-layout="leque"][data-leque-style="constelacao"]:not([data-lq-var="noite"]) :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-layout="leque"][data-leque-style="constelacao"]:not([data-lq-var="noite"]), .osc-janela[data-layout="leque"][data-leque-style="constelacao"]:not([data-lq-var="noite"]))) :is(button:not(.osc-ap-link, .os-cri > button, .osc-sw, .os-grupo button, .cv-foto, .is-main, .hot, .on, .go, [data-do="release"], [aria-pressed="true"], [data-action="ok"], :hover), .j-op > :not(:checked) + span:not([data-op])) { background: var(--bt-jan, var(--bt)); color: var(--bt-jtx, var(--bt-tx)); }
+
+/* ==== Pinceladas: um traço de tinta por botão ==== */
+[data-leque-style="pinceladas"] { --bt-m0: var(--lq-m-linha); --bt-j: var(--lq-miolo-botao), var(--lq-m-barra); --bt-jan: color-mix(in srgb, var(--lq-b) 42%, var(--lq-sup)); --bt-jtx: #fff; --bt-p: var(--lq-p); --bt-ptx: var(--lq-k); --bt-on: var(--lq-b); --bt-ontx: #fff; }
+#osc-conversa[data-leque-style="pinceladas"] .cv-rod { gap: 24px; }
+#osc-conversa[data-leque-style="pinceladas"] .cv-rod :is(button, span)::before { inset: -6px -10px -6px -6px; rotate: -1.8deg; }
+#osc-conversa[data-leque-style="pinceladas"] .cv-rod button:nth-child(even)::before { rotate: 1.2deg; scale: 1 -1; }
+:is(#osc-root[data-layout="leque"][data-leque-style="pinceladas"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-layout="leque"][data-leque-style="pinceladas"], .osc-janela[data-layout="leque"][data-leque-style="pinceladas"]) :is(button:not(.osc-ap-link, .os-cri > button, .osc-sw, .os-grupo button, .lq-prontas button, .cv-foto), .j-op > span:not([data-op])) { padding-inline: 1.3em; }
+
+/* ==== Pixel: a plaquinha da variação, em pontos de 2 px ==== */
+#osc-conversa[data-leque-style="pixel"] .cv-rod { --bt-ar: 8px; gap: 6px; }
+#osc-conversa[data-leque-style="pixel"] .cv-rod :is(button[data-cv], span:not(.cv-rx)) { --px: 2px; height: auto; color: var(--tx); font: 400 28px/calc(var(--px) * 13) 'OSC Jersey'; text-shadow: var(--px) var(--px) 0 var(--so); border: 0 solid; border-image: var(--pj-placa) var(--s-placa) fill / calc(var(--s-placa) * var(--px)) round; image-rendering: pixelated; padding: calc(var(--px) * 4) calc(var(--px) * 8) calc(var(--px) * 5); }
+#osc-conversa[data-leque-style="pixel"] .cv-rod :is(button, span)::before { content: none; }
+#osc-conversa[data-leque-style="pixel"] .cv-rod button.cv-pri { color: var(--ou); }
+#osc-conversa[data-leque-style="pixel"] .cv-rod button[data-cv]:is(:hover, :focus-visible, [aria-expanded="true"]) { color: var(--marca); border-image-source: var(--pj-escolha); }
+#osc-conversa[data-leque-style="pixel"][data-lq-var="couro"] .cv-rod button[data-cv]:is(:hover, :focus-visible, [aria-expanded="true"]) { text-shadow: none; }
+
+/* ==== Olhar ==== */
+[data-leque-style="olhar"] { --bt-c: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); --bt-jtx: var(--lq-txt); --bt-jan: var(--lq-sup2); --bt-p: var(--lq-p); --bt-ptx: var(--lq-sobre); --bt-on: var(--lq-fio); --bt-ontx: var(--lq-k); }
+[data-leque-style="olhar"][data-lq-var="lamina"] { --bt-c: none; --bt-m0: url("leque/olhar-tira-0-m.webp"); --bt-m1: url("leque/olhar-tira-1-m.webp"); --bt-m2: url("leque/olhar-tira-2-m.webp"); --bt: url("leque/olhar-tira-0.webp") 0 0/100% 100% no-repeat, var(--lq-k); --bt-p: url("leque/olhar-botao.webp") 0 0/100% 100% no-repeat, var(--lq-p); --bt-on: url("leque/olhar-claro.webp") 0 0/100% 100% no-repeat, #f3efe6; }
+#osc-conversa[data-leque-style="olhar"][data-lq-var="lamina"] .cv-rod button[data-cv]:nth-child(even)::before { scale: 1 -1; }
+[data-leque-style="olhar"][data-lq-var="manga"] { --bt: linear-gradient(var(--lq-k) 0 0) 0 0/100% 5px no-repeat, linear-gradient(var(--lq-k) 0 0) 0 100%/100% 5px no-repeat, linear-gradient(90deg, #fff 62%, #fff0), var(--v-ret), #fff; --bt-jan: var(--bt); --bt-tx: var(--lq-k); --bt-jtx: var(--lq-k); --bt-on: var(--lq-k); --bt-ontx: #fff; --bt-p: radial-gradient(circle, #ffffff3d 1.8px, #0000 2.4px) 0 0/10px 10px, var(--lq-k); --bt-ptx: #fff; }
+[data-leque-style="olhar"][data-lq-var="aco"] { --bt-c: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%); --bt: linear-gradient(#dfe4ee 0 0) 0 0/100% 3px no-repeat, linear-gradient(#5b6278 0 0) 0 100%/100% 3px no-repeat, var(--v-metal); --bt-jan: var(--bt); --bt-jtx: #fff; }
+[data-leque-style="olhar"][data-lq-var="raio"] { --bt-c: polygon(0 0, 96% 0, 100% 34%, 95% 42%, 99% 100%, 60% 93%, 57% 100%, 0 96%); --bt: linear-gradient(90deg, var(--lq-nb) 0 6px, #0000 6px), var(--v-carga); --bt-jan: linear-gradient(90deg, var(--lq-nb) 0 4px, #0000 4px), repeating-linear-gradient(112deg, #ffffff14 0 3px, #0000 3px 26px), var(--lq-sup2); }
+
+/* Véu branco: tiras de névoa de miolo cheio, a mesma peça dos comandos e do menu do mestre */
+[data-leque-style="olhar"][data-lq-var="veu"] {
+  --bt-c: none; --bt-m0: url("leque/nevoa-placa-0.webp"); --bt-m1: url("leque/nevoa-placa-1.webp"); --bt-m2: url("leque/nevoa-placa-2.webp"); --bt-ar: 25px;
+  --v-azul: color-mix(in srgb, var(--lq-b) 62%, var(--lq-k)); --cv-leg: color-mix(in srgb, var(--lq-nb) 45%, #fff);
+  --bt: linear-gradient(180deg, var(--v-azul), color-mix(in srgb, var(--lq-b) 22%, var(--lq-k))); --bt-jan: color-mix(in srgb, var(--lq-b) 74%, var(--lq-k)); --bt-tx: #fff; --bt-jtx: #fff;
+  --bt-on: linear-gradient(90deg, #fff, var(--lq-nb)); --bt-p: var(--lq-p); --bt-ptx: var(--lq-k); --bt-ontx: var(--lq-k);
+  --v-fundo: linear-gradient(180deg, color-mix(in srgb, var(--lq-b) 34%, var(--lq-k)), color-mix(in srgb, var(--lq-b) 10%, var(--lq-k)));
+}
+#osc-conversa[data-leque-style="olhar"][data-lq-var="veu"] .cv-rod { gap: 0; }
+#osc-conversa[data-leque-style="olhar"][data-lq-var="veu"] .cv-rod :is(button[data-cv], span) { font-weight: 700; font-size: 23px; }
+:is(#osc-root[data-layout="leque"][data-leque-style="olhar"][data-lq-var="veu"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-layout="leque"][data-leque-style="olhar"][data-lq-var="veu"], .osc-janela[data-layout="leque"][data-leque-style="olhar"][data-lq-var="veu"]) :is(button:not(.osc-ap-link, .os-cri > button, .osc-sw, .os-grupo button, .lq-prontas button, .cv-foto), .j-op > span:not([data-op])) { padding-inline: 1.5em; font-weight: 700; }
+.osc-janela[data-leque-style="olhar"][data-lq-var="veu"] .cv-preparo button { padding-inline: 1.3em; font-size: .9em; }
+/* a faixa da fala: cor lisa atrás da letra; a névoa fica só na borda desfiada */
+[data-leque-style="olhar"][data-lq-var="veu"] .cv-caixa .cv-forma i:nth-child(2) { inset: -40px -90px -18px -30px; background: linear-gradient(180deg, color-mix(in srgb, var(--lq-b) 38%, var(--lq-k)), color-mix(in srgb, var(--lq-b) 10%, var(--lq-k))); }
+/* o nome alinha com a fala, direto sobre a noite; o traço de destaque e a faixa do lugar usam a tira de miolo cheio */
+#osc-conversa[data-leque-style="olhar"][data-lq-var="veu"] :is(.cv-tit, .cv-muda .cv-frase) { left: 150px; }
+#osc-conversa[data-leque-style="olhar"][data-lq-var="veu"] .cv-tit b { padding: 0 14px 14px 0; }
+#osc-conversa[data-leque-style="olhar"][data-lq-var="veu"] .cv-tit b::before { content: none; }
+#osc-conversa[data-leque-style="olhar"][data-lq-var="veu"] .cv-tit b::after { inset: auto -40px 0 -34px; height: 20px; -webkit-mask: var(--bt-m1) 0 0/100% 100%; mask: var(--bt-m1) 0 0/100% 100%; }
+#osc-conversa[data-leque-style="olhar"][data-lq-var="veu"] .cv-lugar b::before { inset: -8px -34px -6px; background: var(--bt); -webkit-mask: var(--bt-m2) 0 0/100% 100%; mask: var(--bt-m2) 0 0/100% 100%; }
+#osc-conversa[data-leque-style="olhar"][data-lq-var="veu"] .cv-lugar b::after { content: none; }
+#osc-conversa[data-leque-style="olhar"][data-lq-var="veu"] .cv-in { background: color-mix(in srgb, var(--lq-b) 18%, #fff); color: var(--lq-k); }
+
+/* ==== Colagem: tiras do papel da variação, cada uma colada de um jeito ==== */
+[data-leque-style="colagem"] { --bt-m0: var(--lq-r-tira-dentro); --bt: var(--lq-folha); --bt-tx: var(--lq-tx); --bt-p: var(--lq-p); --bt-ptx: #14101f; --bt-on: var(--lq-b); --bt-ontx: #fff; --bt-jan: var(--lq-sup2); --bt-jtx: var(--lq-txt); }
+#osc-conversa[data-leque-style="colagem"] .cv-rod button:nth-child(3n + 1)::before { rotate: -1.6deg; }
+#osc-conversa[data-leque-style="colagem"] .cv-rod button:nth-child(3n + 2)::before { rotate: 1.2deg; scale: -1 1; }
+#osc-conversa[data-leque-style="colagem"] .cv-rod button:nth-child(3n)::before { rotate: -.6deg; scale: 1 -1; }
+:is(#osc-root[data-layout="leque"][data-leque-style="colagem"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-layout="leque"][data-leque-style="colagem"], .osc-janela[data-layout="leque"][data-leque-style="colagem"]) :is(button:not([aria-label="Fechar"], .header-control, .osc-ap-link, .os-cri > button, .osc-sw, .os-grupo button, .lq-prontas button, .cv-foto), .j-op > span:not([data-op])) { padding-inline: 1.1em; }
+
+/* ==== Constelação ==== */
+[data-leque-style="constelacao"] { --bt-tx: var(--lq-tx); --bt: linear-gradient(90deg, #0000, var(--lq-or), #0000) 0 0/100% 2px no-repeat, linear-gradient(90deg, #0000, var(--lq-or), #0000) 0 100%/100% 2px no-repeat, linear-gradient(var(--lq-nv1), var(--lq-nv2)); --bt-m0: linear-gradient(90deg, #0000, #000 18px calc(100% - 18px), #0000); --bt-ptx: var(--lq-or); --bt-j: linear-gradient(#000, #000); --bt-jan: linear-gradient(var(--lq-or), var(--lq-or)) 0 0/100% 1px no-repeat, linear-gradient(var(--lq-or), var(--lq-or)) 0 100%/100% 1px no-repeat, var(--lq-nv0); --bt-jtx: var(--lq-tx); }
+[data-leque-style="constelacao"][data-lq-var="noite"] { --bt-m0: linear-gradient(#000, #000); --bt: url("leque/atlas-bt0.webp") 0 0/100% 100%; --bt-tx: #ead9b0; --bt-on: url("leque/atlas-btc1.webp") 0 0/100% 100%; --bt-ontx: #2a1f16; --bt-p: var(--bt); --bt-ptx: #e0a94a; }
+[data-leque-style="constelacao"][data-lq-var="vila"] { --bt-m0: url("leque/nevoa-placa-0.webp"); --bt-m1: url("leque/nevoa-placa-1.webp"); --bt-m2: url("leque/nevoa-placa-2.webp"); --bt: linear-gradient(var(--lq-nv1), var(--lq-nv2)); --bt-j: var(--bt-m0); --bt-jan: color-mix(in srgb, var(--lq-b) 70%, var(--lq-nv2)); --bt-ontx: var(--lq-k); }
+[data-leque-style="constelacao"][data-lq-var="carta"] { --bt-m0: var(--lq-r-tira-dentro); --bt: linear-gradient(var(--lq-nv0), var(--lq-nv2)); --bt-j: var(--bt-m0); --bt-jan: linear-gradient(var(--lq-nv0), var(--lq-nv2)); --bt-p: var(--lq-or); --bt-ptx: #fbf0d3; }
+:is(#osc-root[data-layout="leque"][data-leque-style="constelacao"][data-lq-var="vila"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-layout="leque"][data-leque-style="constelacao"][data-lq-var="vila"], .osc-janela[data-layout="leque"][data-leque-style="constelacao"][data-lq-var="vila"]) :is(button:not(.osc-ap-link, .os-cri > button, .osc-sw, .os-grupo button, .lq-prontas button, .cv-foto), .j-op > span:not([data-op])) { padding-inline: 1.4em; }
+/* as janelas: na Vila a borda se perde na névoa, na Carta o papel é rasgado, no céu a moldura liga estrelas */
+.osc-janela[data-layout="leque"][data-leque-style="constelacao"][data-lq-var="vila"] { padding: 1.8em 2.2em 2em; }
+:is(#osc-root[data-layout="leque"][data-leque-style="constelacao"][data-lq-var="vila"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-layout="leque"][data-leque-style="constelacao"][data-lq-var="vila"]:not(.waiting), .osc-janela[data-layout="leque"][data-leque-style="constelacao"][data-lq-var="vila"]) { border: 0; box-shadow: none; background: linear-gradient(180deg, var(--lq-nv1), var(--lq-nv) 55%, var(--lq-nv2)); -webkit-mask-box-image: url("leque/nevoa-folha.webp") 70 fill / 34px stretch; }
+.osc-janela[data-layout="leque"][data-leque-style="constelacao"][data-lq-var="carta"] { padding: 1.9em 2.2em 2.1em; }
+:is(#osc-root[data-layout="leque"][data-leque-style="constelacao"][data-lq-var="carta"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-layout="leque"][data-leque-style="constelacao"][data-lq-var="carta"]:not(.waiting), .osc-janela[data-layout="leque"][data-leque-style="constelacao"][data-lq-var="carta"]) { border: 0; box-shadow: none; -webkit-mask-box-image: url("leque/papel-folha-dentro.webp") 60 fill / 34px stretch; }
+.osc-janela[data-layout="leque"][data-leque-style="constelacao"]:is([data-lq-var="aurora"], [data-lq-var="eclipse"]) { padding: 2em 2.3em 2.2em; }
+:is(#osc-root[data-layout="leque"][data-leque-style="constelacao"]:is([data-lq-var="aurora"], [data-lq-var="eclipse"]) :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-layout="leque"][data-leque-style="constelacao"]:is([data-lq-var="aurora"], [data-lq-var="eclipse"]):not(.waiting), .osc-janela[data-layout="leque"][data-leque-style="constelacao"]:is([data-lq-var="aurora"], [data-lq-var="eclipse"])) {
+  --e: radial-gradient(circle, #fff 2.5px, var(--lq-or) 3px 5px, #0000 5.5px); --f: linear-gradient(var(--lq-or), var(--lq-or));
+   border: 0; box-shadow: none;
+  background: var(--e) 8px 8px/20px 20px no-repeat, var(--e) calc(100% - 8px) 8px/20px 20px no-repeat, var(--e) 8px calc(100% - 8px)/20px 20px no-repeat, var(--e) calc(100% - 8px) calc(100% - 8px)/20px 20px no-repeat, var(--e) 34% 8px/14px 20px no-repeat, var(--e) 71% calc(100% - 8px)/14px 20px no-repeat,
+    var(--f) 50% 17px/calc(100% - 50px) 1px no-repeat, var(--f) 50% calc(100% - 17px)/calc(100% - 50px) 1px no-repeat, var(--f) 17px 50%/1px calc(100% - 50px) no-repeat, var(--f) calc(100% - 17px) 50%/1px calc(100% - 50px) no-repeat,
+    var(--lq-ceu3) 50% 0/520px auto, linear-gradient(180deg, var(--lq-nv1), var(--lq-nv) 55%, var(--lq-nv2));
+}
+
+/* ==== Bordado: etiquetas de tecido costuradas ==== */
+[data-leque-style="bordado"] { --bt: url("leque/bordado-bt0.webp") 0 0/100% 100%; --bt-tx: #eadfc6; --bt-on: url("leque/bordado-btc1.webp") 0 0/100% 100%; --bt-ontx: #33283a; --bt-p: var(--bt); --bt-ptx: #f0c14e; }
+#osc-conversa:is([data-leque-style="bordado"], [data-leque-style="constelacao"][data-lq-var="noite"]) .cv-rod { gap: 6px; }
+/* Editar conversa: procurar e escolher ganham a linha deles, os botões vêm embaixo com o nome inteiro */
+.cv-preparo .cv-mais { display: flex; flex-wrap: wrap; }
+.cv-preparo .cv-mais > :is(input, select) { flex: 1 1 calc(50% - .25em); width: auto; }
+.cv-preparo .cv-cen { grid-template-columns: auto auto 1fr; }
+
+/* ==== placas do mapa de viagem: nas variações com material próprio, a mesma peça dos botões ==== */
+#osc-viagem:is([data-leque-style="olhar"]:not([data-lq-var="lamina"]), [data-leque-style="constelacao"]:not([data-lq-var="noite"])) .vj-et { --vj-tx: var(--bt-tx); --vj-s: var(--bt-tx); }
+#osc-viagem:is([data-leque-style="olhar"]:not([data-lq-var="lamina"]), [data-leque-style="constelacao"]:not([data-lq-var="noite"])) .vj-et::before { background: var(--bt); clip-path: var(--bt-c); -webkit-mask: var(--bt-m0) 0 0/100% 100%; mask: var(--bt-m0) 0 0/100% 100%; }
+#osc-viagem:is([data-leque-style="olhar"]:not([data-lq-var="lamina"]), [data-leque-style="constelacao"]:not([data-lq-var="noite"])) .vj-et.on::before { background: var(--bt-on); }
+#osc-viagem:is([data-leque-style="olhar"]:not([data-lq-var="lamina"]), [data-leque-style="constelacao"]:not([data-lq-var="noite"])) .vj-et.on :is(b, small) { color: var(--bt-ontx); }
+#osc-viagem:is([data-leque-style="olhar"]:not([data-lq-var="lamina"]), [data-leque-style="constelacao"]:not([data-lq-var="noite"])) .vj-et.es :is(b, small) { color: var(--bt-tx); }
+#osc-viagem[data-leque-style="constelacao"]:not([data-lq-var="noite"]) { --vj-f: 'LQ Philo'; --vj-t: 'LQ Philo'; }
+#osc-viagem[data-leque-style="constelacao"][data-lq-var="vila"] { --vj-f: 'LQ Fell'; }
+#osc-viagem[data-leque-style="olhar"][data-lq-var="veu"] { --vj-f: 'OSC Cinzel'; --vj-t: 'LQ Philo'; }
+#osc-viagem[data-leque-style="olhar"][data-lq-var="veu"] .vj-et { padding: 18px 48px 20px; }
+#osc-viagem[data-leque-style="olhar"][data-lq-var="veu"] :is(.vj-et b, .vj-ct h4, .vj-ct small) { font-weight: 700; }
+#osc-viagem[data-leque-style="olhar"][data-lq-var="veu"] :is(.vj-ct, .vj-dias > div)::before { background: var(--v-fundo); -webkit-mask: var(--v-folhan); mask: var(--v-folhan); }
+#osc-viagem[data-leque-style="olhar"][data-lq-var="veu"] .vj-ct::after { -webkit-mask: var(--v-folhan); mask: var(--v-folhan); }
+#osc-viagem[data-leque-style="pixel"] .vj-et::before { background: none; border: 0 solid; border-image: var(--pj-placa) var(--s-placa) fill / calc(var(--s-placa) * var(--px)) round; clip-path: none; image-rendering: pixelated; }
+#osc-viagem[data-leque-style="pixel"] .vj-et.on::before { border-image-source: var(--pj-escolha); }
+#osc-viagem[data-leque-style="pixel"] .vj-et.on :is(b, small) { color: var(--marca); }
+#osc-viagem[data-leque-style="pixel"] :is(.vj-ct, .vj-dias > div)::before { inset: -9px; background: linear-gradient(var(--fundo), var(--fundo)) center/calc(100% - 18px) calc(100% - 18px) no-repeat; border: 0 solid; border-image: var(--pj-janela) var(--s-janela) fill / calc(var(--s-janela) * var(--px)) / calc(var(--o-janela) * var(--px)) var(--r); clip-path: none; image-rendering: pixelated; }
+
+/* ==== Véu branco no palco: aba do mestre, etiqueta da rodada, comando escolhido e placa de quem age ==== */
+[data-lq-var="veu"] #lq-st.lq-olhar :is(#lq-aba > div, #lq-fx span) { padding-inline: 34px; clip-path: none; -webkit-mask: var(--bt-m1) 0 0/100% 100%; mask: var(--bt-m1) 0 0/100% 100%; }
+[data-lq-var="veu"] #lq-st.lq-olhar #lq-aba > .lq-mover { background: var(--bt); -webkit-mask-image: var(--bt-m2); mask-image: var(--bt-m2); }
+[data-lq-var="veu"] #lq-st.lq-olhar .lq-cmd.lq-on { background: none; clip-path: none; }
+[data-lq-var="veu"] #lq-st.lq-olhar .lq-cmd.lq-on::before { inset: -8px -30px; -webkit-mask: var(--bt-m0) 0 0/100% 100%; mask: var(--bt-m0) 0 0/100% 100%; }
+[data-lq-var="veu"] #lq-st.lq-olhar .lq-plV { padding: 18px 62px 24px 54px; clip-path: none; background: var(--bt); -webkit-mask: var(--bt-m2) 0 0/100% 100%; mask: var(--bt-m2) 0 0/100% 100%; }
+[data-lq-var="veu"] #lq-st.lq-olhar .lq-plV b { font: 700 64px/1 'OSC Cinzel'; text-shadow: none; transform: none; }
+[data-lq-var="veu"] #lq-st.lq-olhar .lq-plV small { color: var(--cv-leg); }
+/* muitas escolhas juntas: folga menor, para a lista não passar da janela */
+#osc-root[data-layout="leque"]:is([data-leque-style="olhar"]:not([data-lq-var="lamina"]), [data-leque-style="constelacao"][data-lq-var="vila"]) .osc-ap .osc-ap-pick > div button { padding-inline: .9em; font-size: 23px !important; }
+[data-lq-var="veu"] #lq-st.lq-olhar :is(#lq-ds b, #lq-ds span, #lq-ok b, #lq-ok span) { padding: 13px 34px 15px; clip-path: none; font: 700 30px/1.1 'OSC Cinzel' !important; -webkit-mask: var(--bt-m0) 0 0/100% 100%; mask: var(--bt-m0) 0 0/100% 100%; }
+[data-lq-var="veu"] #lq-st.lq-olhar :is(#lq-ds span, #lq-ok span) { background: var(--bt); -webkit-mask-image: var(--bt-m2); mask-image: var(--bt-m2); }
+[data-lq-var="veu"] #lq-st.lq-olhar #lq-ac span { padding-inline: 36px; clip-path: none; -webkit-mask: var(--bt-m1) 0 0/100% 100%; mask: var(--bt-m1) 0 0/100% 100%; }
+[data-lq-var="veu"] #lq-st.lq-olhar .lq-rib.lq-hot { background: none; clip-path: none; }
+[data-lq-var="veu"] #lq-st.lq-olhar .lq-rib.lq-hot::before { inset: -8px -34px; -webkit-mask: var(--bt-m1) 0 0/100% 100%; mask: var(--bt-m1) 0 0/100% 100%; }
+#osc-root[data-layout="leque"][data-leque-style="constelacao"]:not([data-lq-var="noite"]) :is(.osc-ap, .osc-z4) { padding: 40px 44px 44px; }
+#osc-root[data-layout="leque"][data-leque-style="constelacao"][data-lq-var="carta"] .osc-ap-total { color: var(--lq-or); }
+/* Vila na névoa: a fala também fica sobre cor lisa, sem riscos claros atrás da letra */
+#osc-conversa[data-leque-style="constelacao"][data-lq-var="vila"] .cv-forma i:nth-child(1) { background: linear-gradient(90deg, #0000, var(--lq-or) 14%, var(--lq-or) 86%, #0000) 0 0/100% 2px no-repeat, linear-gradient(var(--lq-nv1), var(--lq-nv) 45%, var(--lq-nv2)); }
+/* botões pequenos: a folga das peças de material não cabe no ✕ nem no − e + do tamanho */
+:is(.osc-janela, #osc-prep)[data-layout="leque"][data-leque-style] :is(.j-topo button, .window-header button, .cv-linha > button) { padding-inline: .5em !important; }
+#osc-prep[data-layout="leque"][data-leque-style] .lq-prep-tam button { padding-inline: 0 !important; }

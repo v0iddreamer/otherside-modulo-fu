@@ -34,7 +34,7 @@ exports.table = async ({ br, url }, { role = 'mestre', heroes = 4, foes = 'chefe
   await page.goto(url);
   await page.evaluate(async ({ role, heroes, foes, sidebar, style, texture, variant, palette, art }) => {
     const img = (f) => (art ? `/art/${f}` : '/styles/portrait.svg');
-    window.config = { enabled: true, sfxVolume: 0, chatCombat: false, lequeStyle: style, lequeTexture: texture, lequePixel: variant, lequeOlhar: variant, lequeColagem: variant, lequeConstelacao: variant, lequePalette: palette, lequeColors: ['#2f3cf2', '#ff2f9e', '#5ef0ff'], exploreOn: true, streamUser: 'cam', heroColors: true };
+    window.config = { enabled: true, sfxVolume: 0, chatCombat: false, lequeStyle: style, lequeTexture: texture, lequePixel: variant, lequeOlhar: variant, lequeColagem: variant, lequeConstelacao: variant, lequeTerror: variant, lequePalette: palette, lequeColors: ['#2f3cf2', '#ff2f9e', '#5ef0ff'], exploreOn: true, streamUser: 'cam', heroColors: true };
     window.CONFIG = { statusEffects: [] };
     const hooks = {};
     window.Hooks = { on: (n, f) => (hooks[n] ??= []).push(f), once() {}, callAll: (n, ...a) => hooks[n]?.forEach((f) => f(...a)), call: (n, ...a) => hooks[n]?.forEach((f) => f(...a)) };

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { expiring, removeAll, removeOwnedBy, fillSource, initDurations } from '../scripts/features/combat/durations.mjs';
+import { expiring, removeAll, removeOwnedBy, fillSource, fixDuration, initDurations } from '../scripts/features/combat/durations.mjs';
 
 function mesa({ systemRemoves = false } = {}) {
   const hooks = {};
@@ -157,4 +157,28 @@ test('se a mesa ligou a remoção do ProjectFU, o módulo não apaga de novo', a
   m.effect(ana, 'guard', guard);
   await m.fire(m.event('StartOfTurn', ana));
   assert.equal(ana.effects.size, 1);
+});
+
+test('durações do compêndio seguem o texto da habilidade: fim deste turno e próximo turno de quem canta', async () => {
+  const m = mesa();
+  const [ana, bia, orc] = [m.actor('ana'), m.actor('bia'), m.actor('orc')];
+  initDurations();
+  m.combat.combatant = m.combat.combatants[2];
+  const cria = (a, nome, duration, extra) => {
+    const e = m.effect(a, nome, duration, extra);
+    e.updateSource = (u) => { Object.assign(e.system.duration, u.system?.duration); Object.assign(e.flags, u.flags); };
+    fixDuration(e);
+    return e;
+  };
+  cria(ana, 'Broken Wing Tactic (Resistance)', guard);
+  cria(bia, 'Card Vanguard (Fire)', guard);
+  await m.fire(m.event('EndOfTurn', ana));
+  assert.deepEqual([ana.effects.size, bia.effects.size], [1, 1]);
+  await m.fire(m.event('EndOfTurn', orc));
+  assert.deepEqual([ana.effects.size, bia.effects.size], [0, 0]);
+  cria(bia, 'Energetic Tone (WLP)', { event: 'endOfScene' }, { flags: { projectfu: { Source: { actorUuid: ana.uuid } } } });
+  await m.fire(m.event('StartOfTurn', bia));
+  assert.equal(bia.effects.size, 1);
+  await m.fire(m.event('StartOfTurn', ana));
+  assert.equal(bia.effects.size, 0);
 });

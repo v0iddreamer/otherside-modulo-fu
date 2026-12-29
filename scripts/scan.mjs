@@ -11,6 +11,7 @@ import { MODULE_ID, esc, num, setting } from './util.mjs';
 import * as FU from './fu.mjs';
 import { sfx } from './sfx.mjs';
 import { Bus } from './core/bus.mjs';
+import { rememberStudy, checkTiers } from './features/combat/study.mjs';
 import { quiet } from './core/log.mjs';
 
 const ELEM = [
@@ -133,9 +134,12 @@ function fromPayload(m) {
 
 export function initScan() {
   Hooks.on('projectfu.events.study', (ev) => {
+    checkTiers().catch((err) => quiet('estudo: faixas', err));
+    // quem já estudou esta ficha fez outra pergunta: a ficha não se abre de novo
+    const fresh = rememberStudy(ev?.actor, (ev?.targets ?? []).map((t) => t?.actor).filter(Boolean), num(ev?.result));
     if (!scanEnabled()) return;
     try {
-      const targets = (ev?.targets ?? []).map((t) => t?.actor?.uuid).filter(Boolean);
+      const targets = fresh.map((a) => a.uuid).filter(Boolean);
       if (!targets.length) return;
       const m = { t: 'scan', targets, result: num(ev.result), who: ev.actor?.name ?? '' };
       fromPayload(m);

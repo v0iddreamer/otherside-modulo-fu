@@ -668,6 +668,7 @@ body.osc-combat :is(#chat-notifications,.chat-notifications,#chat-message-notifi
   & .osc-fallen {color:#8fecff;overflow-wrap:anywhere;max-height:4em;overflow:auto}
   & p {margin:10px 0 16px}
   & .osc-resolution-actions {display:flex;gap:10px}
+  & .osc-quedas {flex-wrap:wrap;margin-bottom:14px}
   & button {flex:1;min-width:0;white-space:normal;height:auto;background:#c7afff19;border:1px solid #c8adff77;
     border-radius:0;padding:9px;color:white;font:20px/1.15 var(--f-px);text-transform:uppercase}
   & button[data-decision="end"] {background:#aaffee;color:#100c24}

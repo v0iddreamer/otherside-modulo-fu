@@ -94,6 +94,7 @@ export function registerSessionSettings({ refreshMap, refreshCamp, refreshTalk, 
 
   game.settings.register(MODULE_ID, 'interlude', { scope: 'world', config: false, type: Object, default: {}, onChange: refreshCamp });
   game.settings.register(MODULE_ID, 'conversa', { scope: 'world', config: false, type: Object, default: {}, onChange: refreshTalk });
+  game.settings.register(MODULE_ID, 'vilaoPontos', { scope: 'world', config: false, type: Object, default: {} });
   game.settings.register(MODULE_ID, 'restPending', {scope:'world',config:false,type:Object,default:{}});
   game.settings.register(MODULE_ID, 'sessionPoints', { scope: 'world', config: false, type: Object, default: { fabula: 0, ultima: 0 }, onChange: refreshCamp });
 

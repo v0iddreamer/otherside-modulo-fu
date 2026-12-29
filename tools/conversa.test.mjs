@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readRows, crop, square, lock, faceOf } from '../scripts/features/conversa/medidas.mjs';
-import { figura, FIGURAS } from '../scripts/features/conversa/figuras.mjs';
+import { existsSync, readFileSync } from 'node:fs';
+import { figura, medida, FIGURAS } from '../scripts/features/conversa/figuras.mjs';
 
 const box = (o) => ({ w: 1000, h: 1000, x0: 0, x1: 1, y0: 0, y1: 1, top: 0, ...o });
 
@@ -49,11 +50,16 @@ test('quadrados: cabeças iguais, sem vão embaixo, e os dois grupos nunca se en
   for (let h = 1; h <= 8; h++) for (let n = 0; n <= 6; n++) assert.ok(square(1920, h, n) > 60 && 40 + Math.max(h, n) * (square(1920, h, n) + 14) <= 740.01);
 });
 
-test('todo personagem desenhado existe e recebe as cores da mesa', () => {
-  const colors = { k: '#000001', b: '#000002', m: '#000003', p: '#000004', c: '#000005' };
-  const all = Object.keys(FIGURAS).map((id) => decodeURIComponent(figura(id, colors)));
-  assert.equal(new Set(all).size, 5);
-  for (const s of all) assert.doesNotMatch(s, /\{\w\}|undefined/);
+test('toda sombra tem imagem, origem anotada e medidas; nome antigo ainda abre', () => {
+  const dir = new URL('../styles/sombras/', import.meta.url);
+  const source = readFileSync(new URL('ORIGEM.md', dir), 'utf8');
+  for (const id of Object.keys(FIGURAS)) {
+    assert.ok(existsSync(new URL(`${id}.webp`, dir)), id);
+    assert.ok(source.includes(`| ${id}.webp |`), `${id} sem origem`);
+    const m = medida(id);
+    assert.ok(m.top > 0 && m.top < m.face[1]);
+  }
+  for (const old of ['ferreiro', 'sacerdotisa', 'guarda', 'nobre', 'menina', '', undefined, 'constructor']) assert.ok(FIGURAS[figura(old)]);
 });
 
 test('o ajuste do mestre sempre muda o tamanho, mesmo em imagem que a trava já aumentou', () => {

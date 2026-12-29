@@ -5,7 +5,7 @@
  * ("Remove Expired Active Effects" vem desligada). Ligar aquela opção não serve: ela também apaga efeitos-modelo
  * que ficam dentro de itens da ficha. Aqui sai só o que foi aplicado em alguém.
  */
-import { setting, warn } from '../../util.mjs';
+import { MODULE_ID, setting, warn } from '../../util.mjs';
 import { quiet } from '../../core/log.mjs';
 import { isActiveGM } from '../../core/bus.mjs';
 import { members, outOfFight } from '../../state/combat.mjs';
@@ -39,6 +39,8 @@ function timed(actor, scene = false) {
 
 /** De quem é o turno que conta. A cobertura vale pelo turno de quem protege, não de quem está coberto. */
 function owner(e, actor) {
+  const turn = e.flags?.[MODULE_ID]?.turno;
+  if (turn) return turn;
   const source = e.system.duration.tracking === 'source' ? flag(e, 'Source')?.actorUuid : null;
   return source || actor.uuid;
 }
@@ -91,6 +93,21 @@ export function fillSource(effect) {
   effect.updateSource({ flags: { [FU]: { Source: { ...flag(effect, 'Source'), name: who.name, actorUuid: who.uuid } } } });
 }
 
+/**
+ * Efeitos que o compêndio do ProjectFU traz com a duração diferente do texto da própria habilidade:
+ *   Tom Energético: até o início do próximo turno de quem canta, e não a cena toda
+ *   Tática da Asa Quebrada e Vanguarda de Cartas: até o fim do turno em andamento, seja de quem for
+ */
+export function fixDuration(effect) {
+  if (effect.parent?.documentName !== 'Actor') return;
+  const name = String(effect.name ?? '');
+  if (/^Energetic Tone\b/i.test(name) && effect.system?.duration?.event === 'endOfScene') effect.updateSource({ system: { duration: { event: 'startOfTurn', tracking: 'source', interval: 1, remaining: 1 } } });
+  const turn = game.combat?.started && game.combat.combatant?.actor;
+  if (turn && /^(Broken Wing Tactic|Card Vanguard)\b/i.test(name) && effect.system?.duration?.event === 'startOfTurn') {
+    effect.updateSource({ system: { duration: { event: 'endOfTurn', interval: 1, remaining: 1 } }, flags: { [MODULE_ID]: { turno: turn.uuid } } });
+  }
+}
+
 export function initDurations() {
   // Só o computador que passa o turno (sempre um mestre) recebe este evento.
   Hooks.on('projectfu.events.combat', (event, register) => {
@@ -99,7 +116,9 @@ export function initDurations() {
     if (list.length) register(() => remove(list));
   });
   Hooks.on('preCreateActiveEffect', (effect) => {
-    if (on()) fillSource(effect);
+    if (!on()) return;
+    fixDuration(effect);
+    fillSource(effect);
   });
   const fallen = (actor) => {
     const combat = game.combat;

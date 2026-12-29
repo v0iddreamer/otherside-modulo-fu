@@ -59,7 +59,6 @@ function checks() {
     ['Foundry', 'canvas.interface.createScrollingText (esconder números)', () => !canvas?.ready || fn(canvas.interface, 'createScrollingText'), WARN],
     ['Foundry', 'canvas.canvasCoordinatesFromClient (cliques no mapa)', () => !canvas?.ready || fn(canvas, 'canvasCoordinatesFromClient'), WARN],
     ['Foundry', 'canvas.animatePan (câmera)', () => !canvas?.ready || fn(canvas, 'animatePan'), ERR],
-    ['Foundry', 'grade hexagonal disponível', () => !canvas?.ready || 'isHexagonal' in (canvas.grid ?? {}), WARN],
     // Fabula Ultima
     ['Fabula Ultima', 'sistema projectfu ativo', () => (game.system?.id === 'projectfu' ? `v${game.system.version}` : false), ERR],
     ['Regras', 'Estudo de NPCs · LB p. 319 · 7/10/13', () => game.settings.get('projectfu','useRevisedStudyRule') === true, WARN],

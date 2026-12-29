@@ -50,7 +50,7 @@ function borrao({ x, y }, R, seed) {
 const reta = (linha) => `M${dez(linha.map((p) => [p.x, p.y]))}`;
 /** Cada tema desenha a estrada no seu material: tinta, papel, linha de costura, luz ou ponto. */
 function traco(estilo, linha, w, cor, seed, fundo = false) {
-  if (['pinceladas', 'olhar', 'colagem'].includes(estilo)) return `<path d="${fita(linha, w, seed)}" fill="${cor}"/>`;
+  if (['pinceladas', 'olhar', 'colagem', 'terror'].includes(estilo)) return `<path d="${fita(linha, w, seed)}" fill="${cor}"/>`;
   const d = reta(estilo === 'pixel' ? linha.map((p) => ({ x: Math.round(p.x / 5) * 5, y: Math.round(p.y / 5) * 5 })) : linha);
   const pontos = !fundo && estilo === 'bordado' ? ' stroke-dasharray="15 8"' : !fundo && estilo === 'constelacao' ? ' stroke-dasharray="2 13"' : '';
   const ponta = estilo === 'pixel' ? 'butt' : 'round';
@@ -196,8 +196,8 @@ export const Mapa = {
     const volta = this.root.hidden;
     this.root.hidden = false;
     const { style, variant } = currentStyle();
-    this.root.dataset.estilo = style;
-    this.root.dataset.variante = variant;
+    // lequeStyle e lqVar trazem o material da variação (styles/leque-menus.css) para as placas do mapa
+    Object.assign(this.root.dataset, { estilo: style, variante: variant, lequeStyle: style, lqVar: variant ?? '' });
     this.root.classList.toggle('vj-mira', !!v.mira);
     this.root.classList.toggle('vj-live', !!v.live);
     this.root.classList.toggle('vj-calmo', reduceFx());

@@ -125,14 +125,20 @@ export const STYLES = {
   },
   olhar: {
     wide: 11, dx: 0, gap: 34, shift: 0, ds: 0, dsGm: 0, eye: true,
-    pc: (i, s, o, so) => (so ? [34, 640, -7, 1.15] : [34 + i * 3, 236 + i * 63 + (i < s ? -8 : i > s ? 10 : 0), -10 + i, 1.04]),
-    pr: (i, h) => [560 + i * 4, 290 + i * 74 + (i < h ? -6 : i > h ? 8 : 0), -8 + i * 1.2, i === h ? 1.22 : 1.06],
+    pc: (i, s, o, so) => (so ? [78, 640, -7, 1.15] : [78 + i * 3, 236 + i * 63 + (i < s ? -8 : i > s ? 10 : 0), -10 + i, 1.04]),
+    pr: (i, h) => [604 + i * 4, 290 + i * 74 + (i < h ? -6 : i > h ? 8 : 0), -8 + i * 1.2, i === h ? 1.22 : 1.06],
     art: ({ eye }) => `<div class="lq-band"><i class="lq-k"></i><i class="lq-w"></i><i class="lq-c">${eye ?? ''}</i></div>`,
   },
   colagem: {
-    wide: 11, dx: 0, gap: 34, shift: 0, ds: 95, dsGm: 0, dsFight: 120, paper: true,
-    pc: (i, s) => [[404, 452, 424, 462, 436, 470, 440][i] + (i === s ? 14 : 0), 396 + i * 93 + (i < s ? -9 : i > s ? 9 : 0), [-3, 2, -2, 2.4, -1.6, 1.8, -2.4][i], i === s ? 1.24 : 1],
-    pr: (i, h) => [870 + [0, 34, 8, 40, 14, 30][i % 6], 436 + i * 90, [2, -2.4, 1.6, -1.8, 2, -2][i % 6], i === h ? 1.14 : 1],
+    wide: 11, dx: 0, gap: 34, shift: 0, ds: 95, dsGm: 0, dsFight: 120, paper: true, solo: true,
+    // à esquerda do rosto; com a lista aberta só o comando escolhido fica, no alto dela
+    pc: (i, s, o, so, um) => {
+      if (so) return [610, 560, -2, 1.24];
+      if (um) return [400, 396, -2, 1.24]; // VOLTAR AO LEQUE: ninguém no canto, e a janela está à esquerda
+      if (o && i === s) return [620, 340, -2, 1.24];
+      return [[612, 604, 622, 606, 618, 602, 624][i] + (i === s ? 6 : 0), 396 + i * 93 + (i < s ? -9 : i > s ? 9 : 0), [-3, 2, -2, 2.4, -1.6, 1.8, -2.4][i], i === s ? 1.24 : 1];
+    },
+    pr: (i, h) => [620 + [0, 26, 8, 30, 14, 22][i % 6], 466 + i * 90, [2, -2.4, 1.6, -1.8, 2, -2][i % 6], i === h ? 1.14 : 1],
     art: () => '<div class="lq-bk"><i class="lq-fo lq-f3"></i><i class="lq-fo lq-f2"></i><i class="lq-fo lq-f1"></i></div>',
   },
   constelacao: {
@@ -150,7 +156,7 @@ export const STYLES = {
       return [SEAM[i], 1026 - (6 - i) * 124 - (i < s ? 50 : i === s ? 25 : 0), 0, 1];
     },
     pr: (i, h) => [630 + [0, 12, 4, 16, 8, 12][i % 6], 474 + i * 90, 0, i === h ? 1.06 : 1],
-    art: () => '',
+    art: () => '<i class="lq-quadro"></i>',
   },
 };
 /**
@@ -170,6 +176,22 @@ const ATLAS = {
   pr: (i, h) => [640 + [0, 16, -6, 20, 4, 14][i % 6], 466 + i * 84, [-1, 1.2, -0.8, 1, -1.2, 0.8][i % 6], i === h ? 1.08 : 1],
   art: () => `<i class="lq-retalho"></i>${svg('<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="lq-liga"/><path class="lq-liga lq-liga2"/></g>')}`,
 };
+/**
+ * Terror: a cena escurece inteira (#lq-st::before), um escuro só sustenta o herói e os comandos (lq-fundo) e a lista fica
+ * reta e quieta, encostada nele. Só o comando escolhido recebe matéria. slope: quanto cada linha recua para acompanhar a
+ * beira do escuro.
+ */
+const dread = (slope) => ({
+  wide: 9, long: 18, dx: 0, gap: 40, shift: 0, ds: 40, dsGm: 20, solo: true,
+  pc: (i, s, o, so) => {
+    if (so) return [686, 560, 0, 1];
+    if (o && i === s) return [736, 346, 0, 1];
+    return [736 + (6 - i) * slope + (i === s ? -12 : 0), 1022 - (6 - i) * 92 - (i < s ? 58 : i === s ? 29 : 0), 0, 1];
+  },
+  pr: (i, h) => [736, 478 + i * 82, 0, i === h ? 1.06 : 1],
+  art: () => '<i class="lq-fundo"></i>',
+});
+const TERROR = { espirito: dread(0), psi: dread(0), sla: dread(0), corpo: dread(0) };
 /** Olhar, variação Lâmina: tiras cortadas à goiva, alinhadas pela direita, em cima da fresta com os olhos. */
 const CUT_X = [70, 78, 68, 76, 70, 64, 78];
 const CUT_TILT = [1.6, 2, -1.5, 1.4, -1, 1.2, -1.6];
@@ -180,10 +202,11 @@ const CUT = {
   art: STYLES.olhar.art,
 };
 /** O desenho que vale para um estilo e a variação dele. */
-const SPECIAL = { 'constelacao noite': ATLAS, 'olhar lamina': CUT };
+STYLES.terror = TERROR.espirito;
+const SPECIAL = { 'constelacao noite': ATLAS, 'olhar lamina': CUT, ...Object.fromEntries(Object.entries(TERROR).map(([id, shape]) => [`terror ${id}`, shape])) };
 export const layoutOf = ({ style, variant }) => SPECIAL[`${style} ${variant}`] ?? STYLES[style];
 /** Estilos que usam a base de temas do CSS (.lq-tm). */
-export const THEMED = new Set(['colagem', 'constelacao', 'bordado']);
+export const THEMED = new Set(['colagem', 'constelacao', 'bordado', 'terror']);
 
 /* ------------------------------------------------------------------ símbolos dos comandos do mestre */
 const GLYPHS = {

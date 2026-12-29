@@ -5,6 +5,8 @@ import { isGamble, bet, fixedTargets, cast } from './features/combat/gamble.mjs'
 import { classAttacks, classEntries } from './features/classes/index.mjs';
 import { afterCast } from './features/classes/free.mjs';
 import { choiceOf } from './features/classes/choices.mjs';
+import { mayStudy } from './features/combat/study.mjs';
+import { announceVillain, openVillains } from './features/combat/villains.mjs';
 import { studyChoice } from './features/classes/mastery.mjs';
 import { specialOf } from './features/classes/command.mjs';
 import { afterHaste } from './features/classes/extra.mjs';
@@ -688,7 +690,7 @@ export class Stage {
       return ACTIONS.map((x) => ({
         key: x.key, cat, name: x.name, tag: '', cost: '', dim: false, summary: x.note, target: x.target ?? { rule: 'none', max: 0 }, offensive: x.key === 'study',
         ask: x.key === 'study' ? studyChoice(actor) : null,
-        run: (targets) => FU.basicAction(actor, x.key, targets),
+        run: async (targets) => (x.key !== 'study' || await mayStudy(actor, targets) ? FU.basicAction(actor, x.key, targets) : null),
       }));
     }
     return [];
@@ -1089,6 +1091,8 @@ export class Stage {
           const {Interlude}=await import('./features/interlude/interlude.mjs');
           return Interlude.openSession();
         }
+        case 'viloes': return openVillains();
+        case 'vilao': return announceVillain();
         case 'migration': return openMigration();
         case 'diagnose': return diagnose();
         case 'retratos': return openPortraits();

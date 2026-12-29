@@ -30,6 +30,7 @@ function fogTone({ style, variant, base, support, frame }) {
     pixel: { nevoa: { dark: 0x14292e, light: 0x27575c }, serpente: { dark: 0x0f2126, light: 0x1f474c }, couro: { dark: 0x2a1610, light: 0x5a3322 }, ruina: { dark: 0x17190f, light: 0x3c4030 } }[variant],
     olhar: frame ? night(0.95, 0.8) : { dark: 0x08060f, light: 0x211b33 },
     colagem: frame ? { dark: mixHex(base, 0x221d2e, 0.86), light: mixHex(base, 0x4a4360, 0.8) } : { dark: 0x2a2438, light: 0x443c58 },
+    terror: { espirito: { dark: 0x1a1006, light: 0x4a3319 }, psi: { dark: 0x17171a, light: 0x4c4b47 }, sla: { dark: 0x0b0a08, light: 0x2c2b25 }, corpo: { dark: 0x071014, light: 0x1d3a43 } }[variant],
     bordado: { dark: 0x222d50, light: 0x2c3a63 },
     constelacao: frame ? night(0.86, 0.5) : { dark: 0x080d30, light: 0x1c2768 },
   }[style];

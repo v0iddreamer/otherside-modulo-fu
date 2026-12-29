@@ -55,26 +55,68 @@ export const jornada = {
     Mapa.init(host, { toque: (p, ev) => this._toque(p, ev), clique: (ev) => this._onClick(ev) });
     Mapa.aoMedir = () => this.refresh();
     Bus.on('vj', (msg) => {
-      if (isActiveGM() && msg.s === canvas?.scene?.id) this._recebe(msg);
+      if (this._respondo(msg.s)) this._recebe(msg);
     });
+    Bus.on('vj-espera', (msg) => {
+      if (msg.u === game.user.id) ui.notifications.info('O mestre está em outra cena. Seu pedido ficou guardado e vale assim que ele voltar ao mapa.');
+    });
+    Hooks.on('canvasReady', () => this._soltar());
     Hooks.on('createChatMessage', (msg) => {
-      const r = isActiveGM() ? lerTeste(msg) : null;
-      if (r) this._recebe({ op: 'teste', u: game.user.id, v: r });
+      const r = game.user.isGM ? lerTeste(msg) : null;
+      const s = r && this._cenaDoTeste(r.id);
+      if (s && this._respondo(s)) this._recebe({ op: 'teste', u: msg.author?.id ?? game.user.id, v: r, s });
     });
+  },
+
+  /* ------------------------------------------------------------------ mestre em outra cena */
+  /** O mestre que cuida do mapa s: o responsável, se estiver nele; outro mestre que esteja; ou o responsável, que guarda o pedido. */
+  _respondo(s) {
+    const nele = (u) => (u.id === game.user.id ? canvas?.scene?.id : u.viewedScene) === s;
+    const ativo = game.users.activeGM;
+    if (!ativo || nele(ativo)) return isActiveGM();
+    const outro = game.users.filter((u) => u.active && u.isGM && nele(u)).sort((a, b) => (a.id < b.id ? -1 : 1))[0];
+    return (outro ?? ativo).id === game.user.id;
+  },
+  /** O mapa cuja cena de viagem espera este teste. */
+  _cenaDoTeste(uid) {
+    const e = (x) => x?.flags?.[MODULE_ID]?.explore?.trip?.scene?.uid === uid;
+    return (e(canvas?.scene) ? canvas.scene : game.scenes?.find?.(e))?.id ?? null;
+  },
+  /** Guarda o pedido até o mestre abrir o mapa. Pedir a mesma coisa de novo troca o anterior; os testes ficam todos. */
+  _reter(msg) {
+    const lista = (this._espera ??= new Map()).get(msg.s) ?? [];
+    const mesma = (m) => msg.op !== 'teste' && m.op === msg.op && m.u === msg.u && (msg.op === 'votar' || JSON.stringify(m.v) === JSON.stringify(msg.v));
+    this._espera.set(msg.s, [...lista.filter((m) => !mesma(m)), msg]);
+    if (msg.u !== game.user.id) Bus.emit('vj-espera', { u: msg.u });
+    const quem = game.users.get(msg.u)?.name ?? 'Um jogador';
+    const mapa = game.scenes?.get?.(msg.s)?.name ?? 'mapa da viagem';
+    ui.notifications.warn(`Viagem: ${quem} respondeu em ${mapa}. Ficou guardado: volte a essa cena para a jornada seguir.`);
+  },
+  _soltar() {
+    const s = canvas?.scene?.id;
+    const lista = this._espera?.get(s);
+    if (!lista) return;
+    this._espera.delete(s);
+    for (const m of lista) this._recebe(m);
   },
 
   /* ------------------------------------------------------------------ pedidos */
   /** Qualquer tela pede; só o mestre responsável faz. */
   _pede(op, v = null) {
     const msg = { op, v, u: game.user.id, s: canvas.scene.id };
-    if (isActiveGM()) return this._recebe(msg);
-    if (!streamOn()) Bus.emit('vj', msg);
+    if (game.user.isGM && this._respondo(msg.s)) return this._recebe(msg);
+    if (streamOn()) return Promise.resolve();
+    if (!game.users.activeGM) ui.notifications.warn('Nenhum mestre conectado: a viagem espera por um.');
+    else Bus.emit('vj', msg);
     return Promise.resolve();
   },
   _recebe(msg) {
+    const fora = () => !!msg.s && msg.s !== canvas?.scene?.id;
+    if (fora()) return Promise.resolve(this._reter(msg));
     // o pedido de lugar novo espera o mestre responder: não pode segurar a fila
     if (msg.op === 'lugar') return this._lugarNovo(msg).catch((err) => fail('viagem: lugar novo', err));
-    const run = this._fila.then(() => this._faz(msg));
+    // o mestre pode trocar de cena enquanto o pedido espera na fila
+    const run = this._fila.then(() => (fora() ? this._reter(msg) : this._faz(msg)));
     this._fila = run.catch((err) => {
       fail(`viagem: ${msg.op}`, err);
       ui.notifications.error(`Viagem · ${err.message}`);

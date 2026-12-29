@@ -392,7 +392,7 @@ async function main(){
     await p.waitForSelector('.os-adapta');
     assert.deepEqual(await broken(p,'.os-adapta'),[]);
   });
-  const VARIANTS={pixel:['nevoa','serpente','couro','ruina'],olhar:['lamina','manga','aco','raio','veu'],colagem:['creme','caderno','jornal','kraft','papelpreto'],bordado:['linho'],constelacao:['noite','aurora','eclipse','carta','vila']};
+  const VARIANTS={pixel:['nevoa','serpente','couro','ruina'],olhar:['lamina','manga','aco','raio','veu'],colagem:['creme','caderno','jornal','kraft','papelpreto'],bordado:['linho'],terror:['espirito','psi','sla','corpo'],constelacao:['noite','aurora','eclipse','carta','vila']};
   for(const [style,list] of Object.entries(VARIANTS))for(const [i,variant] of list.entries())run(`variação ${style} ${variant}`,{style,variant,palette:['cerejeira','abismo','osso','nanquim','veneno'][i],role:'jogador',foes:'grupo'},async p=>{
     const bad=[];
     const look=async name=>{await p.waitForTimeout(450);for(const x of await clashes(p))bad.push(`${name}: ${x}`)};
@@ -863,11 +863,11 @@ async function main(){
     p.errors=p.errors.filter(e=>!/token do OBS/.test(e));
     srv.close();
   });
-  for(const [style,variants] of Object.entries({pinceladas:['seca','nanquim','aquarela','giz','spray'],pixel:['nevoa','serpente','couro','ruina'],olhar:['lamina','manga','aco','raio','veu'],colagem:['creme','papelpreto'],bordado:['linho'],constelacao:['noite','carta','vila']}))run(`OBS: números inteiros e furo livre ${style}`,{style,role:'mestre'},async p=>{
+  for(const [style,variants] of Object.entries({pinceladas:['seca','nanquim','aquarela','giz','spray'],pixel:['nevoa','serpente','couro','ruina'],olhar:['lamina','manga','aco','raio','veu'],colagem:['creme','papelpreto'],bordado:['linho'],terror:['espirito','psi','sla','corpo'],constelacao:['noite','carta','vila']}))run(`OBS: números inteiros e furo livre ${style}`,{style,role:'mestre'},async p=>{
     await obsTable(p).then(srv=>srv.close());
     for(const variant of variants)for(const side of ['direita','esquerda']){
       const r=await p.evaluate(async({variant,side})=>{
-        for(const k of ['lequeTexture','lequePixel','lequeOlhar','lequeColagem','lequeConstelacao','lequeBordado'])config[k]=variant;
+        for(const k of ['lequeTexture','lequePixel','lequeOlhar','lequeColagem','lequeConstelacao','lequeBordado','lequeTerror'])config[k]=variant;
         const {snapshot}=await import('/scripts/features/obs/portraits.mjs'),{heroImage}=await import('/scripts/features/obs/card.mjs');
         const {tema,herois:[h]}=await snapshot();
         Object.assign(h,{pv:[128,140],pm:[100,110],pi:12,situacao:'',condicoes:[]});

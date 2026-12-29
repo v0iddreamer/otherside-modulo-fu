@@ -7,6 +7,7 @@ import { isActiveGM } from './core/bus.mjs';
 // à mensagem do ProjectFU, inclusive se quem aplicou foi outro cliente.
 const runs = new Map();
 const key = actor => actor.uuid || actor.id;
+import { pendingFalls, decideFall } from './features/combat/villains.mjs';
 import { members, outOfFight, outcomeOf } from './state/combat.mjs';
 export { outcomeOf };
 
@@ -40,12 +41,13 @@ export function renderReview(){
   const stage=globalThis.document?.getElementById('osc-stage');
   if(!stage)return;
   const gm=isActiveGM() && !streamOn();
+  const falls=gm?pendingFalls(combat):[];
   const title=titleOf[review.outcome];
   const names=members(combat).filter(c=>outOfFight(c)&&(!c.hidden||gm)).map(c=>esc(c.name??c.actor.name)).join(' · ');
   const html=`<small>RESOLUÇÃO PENDENTE</small><strong>${title}</strong>
     ${names?`<div class="osc-fallen">${names}</div>`:''}
-    <p>Resolva os efeitos de 0 PV, rendição ou sacrifício. Confira fuga, Ultima, objetivos e novas fases.</p>
-    ${gm?'<p>Herói que se rende recebe 2 Pontos de Fabula e volta em Crise na próxima cena. Vilão foge por 1 Ponto de Ultima; sem pontos, escalona ou se rende. (Livro Básico, pp. 87, 89 e 102)</p>':''}
+    ${gm?'<p>Resolva quem caiu e confira os objetivos e as novas fases antes de concluir.</p>':''}
+    ${gm&&falls.length?`<p>Falta decidir:</p><div class="osc-resolution-actions osc-quedas">${falls.map(c=>`<button type="button" data-queda="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div>`:''}
     ${gm?'<div class="osc-resolution-actions"><button type="button" data-decision="keep">Continuar na cena</button><button type="button" data-decision="end">Concluir combate</button></div>':'<small>AGUARDANDO O MESTRE</small>'}`;
   let el=stage.querySelector('#osc-resolution');
   if(el?.dataset.combat!==combat.id){
@@ -61,6 +63,8 @@ export function renderReview(){
   el.innerHTML=html;
   Mover.apply();
   el.onclick=async ev=>{
+    const fall=ev.target.closest('[data-queda]')?.dataset.queda;
+    if(fall&&gm)return decideFall(combat,fall);
     const decision=ev.target.closest('[data-decision]')?.dataset.decision;
     if(!decision||!gm||streamOn())return;
     await resolveReview(combat,review.outcome,decision);
