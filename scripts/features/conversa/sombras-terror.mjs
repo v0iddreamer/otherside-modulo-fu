@@ -19,7 +19,7 @@ async function plate(img, _colors, rest, { eye }) {
       const i = y * W + x;
       // o vulto da primeira exposição, deslocado para cima e para o lado
       const [gx, gy] = [Math.min(W - 1, Math.max(0, (x - 62) | 0)), Math.min(H - 1, y + 34)];
-      const ghost = r.a[gy * W + gx] * 0.34 * (1 - smooth(0.45, 0.8, y / H));
+      const ghost = r.a[gy * W + gx] * 0.62 * (1 - smooth(0.45, 0.8, y / H));
       if (!r.a[i] && ghost < 0.01) continue;
       // o rosto tremeu durante a pose: borra de lado na altura dos olhos
       const blurred = (at(x - 15, y) + at(x - 8, y + 1) + at(x, y) * 1.3 + at(x + 9, y) + at(x + 17, y - 1)) / 5.3;
