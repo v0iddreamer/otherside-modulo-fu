@@ -179,14 +179,14 @@ const state = (page) => page.evaluate(() => config.conversa);
   let tries = 0;
   let sent = 0;
   await slow.route('**/art/abominacao.png*', async (r) => {
-    sent++; await new Promise((ok) => setTimeout(ok, 7000)); await r.continue(); });
+    sent++; await new Promise((ok) => setTimeout(ok, 12000)); await r.continue(); });
   await slow.route('**/art/campo.jpg*', (r) => (tries++ ? r.continue() : r.abort()));
   await mesa.talk(slow, { npcs: [{ ...NPCS[0], img: '/art/abominacao.png' }], alvo: 'n1' });
   const front = () => slow.locator('.cv-fala img').getAttribute('src');
   await slow.waitForTimeout(5000);
   const shadow = () => slow.locator('.cv-fala.cv-sombra').count();
-  assert.equal(await shadow(), 1, 'enquanto não chega, a sombra da pessoa');
-  await slow.waitForTimeout(4000);
+  await slow.waitForSelector('.cv-fala.cv-sombra', { timeout: 6000 }).catch(() => assert.fail('enquanto não chega, a sombra da pessoa'));
+  await slow.waitForTimeout(8500);
   assert.match(await front(), /^blob:/);
   assert.equal(await shadow(), 0, 'a imagem entra quando chega');
   assert.equal(sent, 1, 'a imagem é baixada uma vez só');

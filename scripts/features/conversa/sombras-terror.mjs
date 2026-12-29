@@ -117,9 +117,9 @@ async function blinds(img, { p }, rest, { eye }) {
       // a luz entorta com o volume do corpo; uma fresta sempre cai nos olhos
       const at = y - eye + (x - 450) * 0.06 - r.l[i] * 5 + gap / 2 + 5;
       const off = Math.abs(((at % gap) + gap) % gap - gap / 2);
-      const slit = 1 - smooth(8, 14, off);
+      const slit = 1 - smooth(11, 16, off);
       const far = 1 - 0.8 * smooth(260, 620, Math.hypot(x - 430, y - eye));
-      const lit = slit * far * (0.06 + r.l[i] ** 1.1 * 1.05);
+      const lit = slit * far * (0.07 + r.l[i] ** 0.85 * 1.3);
       const base = body.map((v, j) => dark[j] + (v - dark[j]) * clamp(r.l[i] * 1.6 + r.lit[i] * 0.8));
       const red = smooth(0.45, 0.95, r.back[i]) * 0.75;
       px.data.set([...base.map((v, j) => {

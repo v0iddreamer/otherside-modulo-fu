@@ -24,7 +24,7 @@ export const FIGURAS = {
   encapuzado: ['Encapuzado', 'Quem é', 443, 299],
 };
 /** Nomes dos desenhos antigos, que ainda podem estar numa conversa guardada. */
-const ANTES = { ferreiro: 'trabalhador', sacerdotisa: 'curandeira' };
+const ANTES = { __proto__: null, ferreiro: 'trabalhador', sacerdotisa: 'curandeira' };
 export const figura = (nome) => (Object.hasOwn(FIGURAS, nome) ? nome : ANTES[nome] ?? 'encapuzado');
 /** As medidas que as travas de tamanho usam, em frações do quadro. */
 export const medida = (nome) => ({ w: 900, h: 1075, x0: 0, x1: 1, y0: FIGURAS[nome][3] / 1075, y1: 1, top: FIGURAS[nome][3] / 1075, face: [0.5, 0.437, 0.284] });
