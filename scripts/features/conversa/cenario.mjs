@@ -11,11 +11,11 @@ export const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 1
 export const mix = (a, b, t) => `#${rgb(a).map((v, i) => Math.round(v + (rgb(b)[i] - v) * t).toString(16).padStart(2, '0')).join('')}`;
 const lum = (r, g, b) => 0.3 * r + 0.59 * g + 0.11 * b;
 /** Sorteio com semente: todos os computadores pintam o mesmo quadro. */
-const dice = (seed) => () => {
+export const dice = (seed) => () => {
   seed = (Math.imul(seed ^ (seed >>> 15), 2246822519) + 0x9e3779b9) | 0;
   return (seed >>> 0) / 4294967296;
 };
-const sheet = (w, h) => {
+export const sheet = (w, h) => {
   const c = Object.assign(document.createElement('canvas'), { width: w, height: h });
   return [c, c.getContext('2d', { willReadFrequently: true })];
 };
@@ -31,7 +31,7 @@ function copy(img, w, h, filter = 'none') {
   return [c, ctx, ctx.getImageData(0, 0, w, h)];
 }
 /** Devolve o controle ao navegador quando a fatia passa do tempo. */
-function pacer() {
+export function pacer() {
   let at = performance.now();
   return async () => {
     if (performance.now() - at < SLICE) return;

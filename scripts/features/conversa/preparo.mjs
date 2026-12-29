@@ -1,28 +1,33 @@
 /** Janelas do mestre: montar a conversa (lugar, cenário e NPCs) e ajustar o tamanho de uma imagem. */
-import { esc, route, streamOn } from '../../util.mjs';
+import { MODULE_ID, esc, route, streamOn } from '../../util.mjs';
 import { Janela, dress, movable } from '../leque/janela.mjs';
-import { FIGURAS } from './figuras.mjs';
+import { FIGURAS, figura } from './figuras.mjs';
 import { asText, saveTexts } from './falas.mjs';
 
 export const MAX_NPCS = 6;
 export const VIDEO = /\.(webm|mp4|m4v|ogv|mov)(?:[?#]|$)/i;
 const real = (src) => !!src && !src.includes('*') && !VIDEO.test(src) && !/icons\/svg\/(mystery-man|cowled|item-bag)\.svg/.test(src);
-/** A imagem do ator que serve para a cena: o token e, sem ele, o retrato. Nada: entra um personagem desenhado. */
+/** A imagem do ator que serve para a cena: o token e, sem ele, o retrato. Nada: entra uma sombra. */
 export const npcArt = (actor, token = null) => [token?.texture?.src, actor?.prototypeToken?.texture?.src, actor?.img].find(real) ?? '';
 
 /** falas e aberta só existem enquanto a janela está aberta: não vão para o estado que os jogadores recebem. */
-const fresh = (data) => ({ id: foundry.utils.randomID(), actor: '', name: '', papel: '', img: '', figura: 'guarda', ...data });
+const fresh = (data) => ({ id: foundry.utils.randomID(), actor: '', name: '', papel: '', img: '', figura: 'homem', ...data });
 const fromActor = (actor, token = null) => fresh({ actor: actor.id, name: token?.name || actor.name, img: npcArt(actor, token), falas: asText({ actor: actor.id }) });
 /** Abre os arquivos do Foundry, onde também se envia uma imagem do computador. */
 export const pick = (current, done) => {
   const FP = foundry.applications?.apps?.FilePicker?.implementation ?? globalThis.FilePicker;
   new FP({ type: 'image', current, callback: done }).render(true);
 };
+/** As sombras em grupos, para o mestre achar pela idade ou por quem é. */
+const looks = (now) => {
+  const groups = Map.groupBy(Object.entries(FIGURAS), ([, f]) => f[1]);
+  return [...groups].map(([name, list]) => `<optgroup label="${name}">${list.map(([id, f]) => `<option value="${id}"${id === now ? ' selected' : ''}>${f[0]}</option>`).join('')}</optgroup>`).join('');
+};
 const row = (n) => `<div class="cv-linha" data-id="${esc(n.id)}">
-  <button type="button" class="cv-foto" data-p="img" title="Trocar a imagem">${n.img ? `<img src="${esc(route(n.img))}" alt="">` : '<span>sem token</span>'}</button>
+  <button type="button" class="cv-foto" data-p="img" title="Trocar a imagem">${n.img ? `<img src="${esc(route(n.img))}" alt="">` : `<img class="cv-vulto" src="${esc(route(`modules/${MODULE_ID}/styles/sombras/${figura(n.figura)}.webp`))}" alt="">`}</button>
   <label><span>Nome</span><input type="text" data-k="name" maxlength="40" value="${esc(n.name)}"></label>
   <label><span>Quem é (opcional)</span><input type="text" data-k="papel" maxlength="50" value="${esc(n.papel)}"></label>
-  <label><span>Aparência</span><select data-k="figura">${n.img ? '<option value="">Usar a imagem</option>' : ''}${Object.entries(FIGURAS).map(([id, name]) => `<option value="${id}"${!n.img && n.figura === id ? ' selected' : ''}>Desenho: ${name}</option>`).join('')}</select></label>
+  <label><span>Aparência</span><select data-k="figura">${n.img ? '<option value="">Usar a imagem</option>' : ''}${looks(n.img ? '' : figura(n.figura))}</select></label>
   <button type="button" data-p="sai" aria-label="Tirar ${esc(n.name)}" title="Tirar da cena">✕</button>
   <details${n.aberta ? ' open' : ''}><summary>Falas prontas${n.falas ? ` (${n.falas.split('\n').filter((t) => t.trim()).length})` : ''}</summary>
     <textarea data-k="falas" rows="3" placeholder="Uma fala por linha. Só você vê, até mostrar." aria-label="Falas prontas de ${esc(n.name)}">${esc(n.falas)}</textarea></details></div>`;
@@ -107,7 +112,7 @@ export async function prepare(state, preview) {
           cena: () => { draft.fundo = ''; scenery(); },
           img: () => pick(n.img, (path) => { n.img = path; list(); }),
           sai: () => { draft.npcs = draft.npcs.filter((x) => x !== n); list(); },
-          novo: () => add(fresh({ name: 'Desconhecido', figura: Object.keys(FIGURAS)[draft.npcs.length % 5] })),
+          novo: () => add(fresh({ name: 'Desconhecido', figura: ['homem', 'mulher', 'idoso', 'moca', 'encapuzado', 'menino'][draft.npcs.length % 6] })),
           ator: () => { const a = game.actors.get(q('[name=ator]').value); if (a) add(fromActor(a)); },
           tokens: () => {
             const chosen = (canvas?.tokens?.controlled ?? []).filter((t) => t.actor && t.actor.type !== 'character');

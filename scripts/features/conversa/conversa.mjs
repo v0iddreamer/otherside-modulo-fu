@@ -16,7 +16,8 @@ import { Leque, toneOf } from '../leque/hud.mjs';
 import { currentStyle, currentColors, tones } from '../leque/layout.mjs';
 import { letters } from '../leque/styles.mjs';
 import { eyesOf } from '../leque/eyes.mjs';
-import { figura, ROSTO_FIGURA } from './figuras.mjs';
+import { FIGURAS, figura, medida } from './figuras.mjs';
+import { shade } from './sombras.mjs';
 import { measure, faceOf, crop, square, lock } from './medidas.mjs';
 import { treat, mix } from './cenario.mjs';
 import { REACTIONS, reaction } from './reacoes.mjs';
@@ -52,6 +53,7 @@ export const Conversa = {
   els: {},
   /** Medidas prontas: endereço da imagem → caixa, ou null se não abriu. */
   _boxes: new Map(),
+  _shades: new Map(), // sombras prontas, por nome: { mark, url }
   _figs: new Map(),
   _reacting: new Map(),
   _last: new Map(),
@@ -284,23 +286,56 @@ export const Conversa = {
     return undefined;
   },
 
-  /** Quem é, com a imagem certa. Enquanto a imagem não abre, um personagem desenhado fica no lugar. */
-  _person(p, colors) {
+  /** A sombra de quem não tem imagem, feita no tema da mesa. Enquanto a nova não fica pronta, vale a anterior da mesma pessoa. */
+  _shade(name) {
+    const { style, variant } = currentStyle();
+    // Pixel, Bordado e Terror trocam as cores da mesa pelas do próprio material: vale o que está na tela
+    const seen = getComputedStyle(this.root);
+    const hue = (name, or) => (/^#[\da-f]{6}$/i.test(seen.getPropertyValue(name).trim()) ? seen.getPropertyValue(name).trim() : or);
+    const [b, p] = [hue('--lq-b', currentColors()[0]), hue('--lq-p', currentColors()[1])];
+    const colors = { b, p, k: hue('--lq-k', '#0a0716'), c: style === 'pixel' ? hue('--tx', '#fdf6e6') : '#ffffff', gold: hue('--lq-moldc', '#ffe0a0') };
+    if (style === 'pixel') colors.b = mix(b, hue('--ap', b), 0.5);
+    const mark = [style, variant, ...Object.values(colors)].join('|');
+    const had = this._shades.get(name);
+    if (had?.mark === mark) return had.url;
+    const now = { mark, url: had?.url };
+    this._shades.set(name, now);
+    arrive(`modules/${MODULE_ID}/styles/sombras/${name}.webp`)
+      .then((img) => shade(style, variant, img, colors, FIGURAS[name][2]))
+      .then((cv) => new Promise((done) => cv.toBlob(done)))
+      .then((blob) => {
+        if (this._shades.get(name) !== now) return; // o tema mudou de novo no meio do caminho
+        now.url = URL.createObjectURL(blob);
+        if (had?.url) setTimeout(() => URL.revokeObjectURL(had.url), 5000);
+        this.refresh();
+      }).catch((err) => {
+        quiet('conversa: sombra', err);
+        if (this._shades.get(name) === now) this._shades.delete(name);
+      });
+    return now.url;
+  },
+  /** Quem é, com a imagem certa. Quem não tem imagem, ou enquanto ela não abre, aparece como sombra. */
+  _person(p) {
     const src = p.src && this._box(p.src) !== null ? p.src : '';
-    if (!src) return { ...p, src: figura(p.figura || 'guarda', colors), box: { w: 640, h: 720, x0: 0, x1: 1, y0: 0, y1: 1, top: 0.17 }, face: ROSTO_FIGURA };
+    if (!src) {
+      const name = figura(p.figura);
+      const url = this._shade(name);
+      const box = medida(name);
+      return { ...p, src: url, box: url && box, face: box.face, sombra: true };
+    }
     const box = this._box(src);
     return { ...p, src: box?.url ?? src, box, face: box && faceOf(box, p.eyes) };
   },
-  _cast(s, colors) {
+  _cast(s) {
     const heroes = this.heroes().map((a) => {
       const token = npcArt(a);
       const src = token || artOf(a);
       // o olhar marcado na ficha vale para a imagem em que foi marcado
-      return this._person({ id: a.id, name: a.name, src, eyes: src === artOf(a) ? eyesOf(a) : null, fit: fitOf(a), tone: toneOf(a) }, colors);
+      return this._person({ id: a.id, name: a.name, src, eyes: src === artOf(a) ? eyesOf(a) : null, fit: fitOf(a), tone: toneOf(a) });
     });
     const npcs = s.npcs.map((n) => {
       const actor = game.actors.get(n.actor);
-      return this._person({ ...n, src: n.img, npc: true, eyes: actor && n.img === artOf(actor) ? eyesOf(actor) : null, fit: fitOf(actor) ?? n.fit }, colors);
+      return this._person({ ...n, src: n.img, npc: true, eyes: actor && n.img === artOf(actor) ? eyesOf(actor) : null, fit: fitOf(actor) ?? n.fit });
     });
     return { heroes, npcs };
   },
@@ -337,10 +372,7 @@ export const Conversa = {
     }
     const s = this.st();
     const { style, texture, variant } = currentStyle();
-    const [b, p] = currentColors();
     const vars = tones();
-    const k = vars['--lq-k'] ?? '#0a0716';
-    const colors = { b, k, p, m: mix(b, k, 0.52), c: '#ffffff' };
     Object.assign(root.dataset, { lequeStyle: style, lqTx: texture, lqVar: variant ?? '', papel: this.gm() ? 'mestre' : streamOn() ? 'live' : 'jogador', ajuste: this._fitting ? '1' : '0' });
     if (root._v !== JSON.stringify(vars)) {
       root._v = JSON.stringify(vars);
@@ -351,7 +383,7 @@ export const Conversa = {
     this._background(s);
 
     // Só quem fala aparece grande; todos em cena ficam nos quadrados do alto
-    const { heroes, npcs } = this._cast(s, colors);
+    const { heroes, npcs } = this._cast(s);
     const target = npcs.find((n) => n.id === s.alvo);
     const near = Math.min(NEAR, this._height / 560);
     const face = 190 * near;
@@ -597,6 +629,7 @@ export const Conversa = {
     const { node } = this._front;
     const f = lock(c.box, c.face, k, this._adjust(c));
     node.classList.toggle('cv-quadrado', !!c.box.solid);
+    node.classList.toggle('cv-sombra', !!c.sombra);
     node.style.cssText = `left:${(x - 1000).toFixed(0)}px;--teto:${f.roof.toFixed(0)}px;--rosto:${f.face.toFixed(0)}px`;
     paint(node.querySelector('img'), c, `width:${f.w.toFixed(1)}px;height:${f.h.toFixed(1)}px;left:${(1000 - f.x).toFixed(1)}px;bottom:${f.b.toFixed(1)}px`);
   },

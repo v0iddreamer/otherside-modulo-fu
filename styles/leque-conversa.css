@@ -47,6 +47,8 @@
 .cv-fala { position: absolute; bottom: 0; width: 2000px; height: 1400px; overflow: hidden; -webkit-mask: linear-gradient(0deg, #000 calc(var(--teto) - 50px), #0000 var(--teto)); mask: linear-gradient(0deg, #000 calc(var(--teto) - 50px), #0000 var(--teto)); }
 .cv-fala.cv-quadrado { -webkit-mask: radial-gradient(ellipse 360px 600px at 1000px calc(100% - var(--rosto) + 90px), #000 72%, #0000); mask: radial-gradient(ellipse 360px 600px at 1000px calc(100% - var(--rosto) + 90px), #000 72%, #0000); }
 .cv-luz { position: absolute; inset: 0; filter: drop-shadow(6px 0 0 var(--cv-corte, var(--lq-p))) drop-shadow(0 0 30px #000b); }
+/* a sombra já traz o contorno do tema no próprio desenho */
+#osc-conversa .cv-sombra .cv-luz { filter: drop-shadow(0 0 26px #0009); }
 .cv-luz img { position: absolute; max-width: none; max-height: none; border: 0; }
 #osc-conversa img.cv-px { image-rendering: pixelated; }
 /* ---- efeitos das falas importantes ---- */
@@ -202,6 +204,7 @@
 .cv-preparo .cv-linha { display: grid; grid-template-columns: 4.2em 1fr 1fr 1fr auto; gap: .6em; align-items: end; }
 .cv-preparo .cv-foto { width: 4.2em; height: 4.2em; padding: 0; overflow: hidden; white-space: normal; line-height: 1; }
 .cv-preparo .cv-foto img { display: block; width: 100%; height: 100%; border: 0; object-fit: contain; }
+.cv-preparo .cv-foto .cv-vulto { object-fit: cover; object-position: 50% 42%; transform: scale(1.9) translateY(4%); }
 .cv-preparo .cv-mais { display: grid; grid-template-columns: 1fr 1.2fr auto auto auto; gap: .5em; align-items: center; }
 .cv-preparo p { margin: 0; }
 @media (max-width: 900px) { .cv-preparo .cv-duas, .cv-preparo .cv-mais { grid-template-columns: 1fr 1fr; } .cv-preparo .cv-linha { grid-template-columns: 4.2em 1fr 1fr; } }
