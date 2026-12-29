@@ -47,6 +47,22 @@ D=dict(
  andarilha=dict(mochila=1,cab=[(PRESO,CAB)],tras=[(bola(-1.06,-.1,.34),CAB)],roupa=LENCO,esc=.98),
  encapuzado=dict(cab=[([[(1.06,-.36),(1.02,-.92),(.62,-1.32),(.0,-1.46),(-.66,-1.36),(-1.42,-.92)],[(-1.42,-.92),(-1.24,-.42),(-1.16,.3),(-1.36,1.2)],[(-1.36,1.2),(-.6,1.74),(.44,1.66)],[(.44,1.66),(.5,1.0),(.44,.4),(.62,.0),(1.06,-.36)]],104),([[(1.06,-.36),(.66,-.5),(.26,-.1),(.16,.5),(.2,1.1),(.44,1.66)],[(.44,1.66),(.5,1.0),(.44,.4),(.62,.0),(1.06,-.36)]],36)],roupa=MANTO,sombra=1),
 )
+# os pares: a mesma peça de cada função, na outra versão
+BASE.update(guardia='mulher',cleriga='idosa',curandeiro='homem',erudita='mulher',feiticeiro='homem',trabalhadora='mulher',musicista='moca',andarilho='homem',encapuzada='mulher')
+MEDIO=[[(.84,-.58),(.84,-.92),(.5,-1.16),(-.2,-1.2),(-.9,-.9),(-1.12,-.2),(-1.08,.5),(-1.24,1.02)],[(-1.24,1.02),(-.7,1.02),(-.3,.7)],[(-.3,.7),(-.14,.2),(.1,-.1),(.4,-.36),(.84,-.58)]]
+TRANCA=[[(-.7,.3),(-1.16,.5),(-1.34,1.1),(-1.22,1.7),(-1.36,2.2)],[(-1.36,2.2),(-.96,2.0),(-.82,1.3),(-.7,.3)]]
+CAVANHA=[[(.04,.1),(.2,.44),(.46,.56),(.72,.46),(.98,.5)],[(.98,.5),(1.02,.86),(.84,1.36)],[(.84,1.36),(.5,1.1),(.14,.74),(.04,.1)]]
+D.update(
+ guardia=dict(D['guarda'],tras=[(TRANCA,CAB)]),
+ cleriga=dict(cab=[(PRESO,CLARO),([[(.40,-1.14),(-.2,-1.28),(-.9,-1.02),(-1.24,-.3),(-1.2,.6),(-1.5,1.7)],[(-1.5,1.7),(-.7,1.86),(-.12,1.5)],[(-.12,1.5),(-.26,.7),(-.3,.0),(-.1,-.6),(.40,-1.14)]],60),(faixa([(.38,-1.12),(-.08,-.6),(-.27,.0),(-.24,.7),(-.12,1.46)],.12),190)],roupa=D['clerigo']['roupa'],meia=1),
+ curandeiro=dict(D['curandeira'],cab=[(CURTO,CAB),D['curandeira']['cab'][1],(BARBAC,CAB)]),
+ erudita=dict(tras=[(bola(-1.06,.28,.36),CAB)],cab=[(PRESO,CAB)]+D['erudito']['cab'][2:],roupa=V),
+ feiticeiro=dict(cab=[(MEDIO,CAB),(CAVANHA,CAB)],roupa=ALTA,orbes=1),
+ trabalhadora=dict(tras=[(TRANCA,CAB)],cab=[(PRESO,CAB)]+D['trabalhador']['cab'][1:],roupa=D['trabalhador']['roupa']),
+ musicista=dict(alaude=1,cab=[(LONGO,CAB)],roupa=[alca(170)]+V,esc=.98),
+ andarilho=dict(mochila=1,cab=[(CURTO,CAB),(BARBAC,CAB)],roupa=LENCO),
+ encapuzada=dict(cab=D['encapuzado']['cab']+[([[(.44,.2),(.62,.5),(.5,1.0),(.66,1.6),(.52,2.2)],[(.52,2.2),(.26,1.7),(.2,1.0),(.44,.2)]],CAB)],roupa=MANTO,sombra=1),
+)
 def figura(n):
     d=D[n];b=BASE.get(n,n);A,pele,olho=C.carrega('q',b);LU=C.LU;corpo=suave(A&~pele,7);pl=suave(pele,1.6)
     ys,xs=np.where(pele[:420*S]);y0=ys.min()/S;ey=np.where(olho)[0].mean()/S;yt=ys<(ey-20)*S;cx=(xs[yt].min()+xs[yt].max())/2/S;U=ey-y0
