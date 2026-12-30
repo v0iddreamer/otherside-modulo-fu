@@ -5,6 +5,7 @@
  * O mestre destaca o NPC que está falando; ninguém controla os jogadores, que só têm as reações.
  * Estado: configuração de mundo 'conversa' (só o mestre grava), igual para todos os computadores e para a live.
  * NPC com `oculto` fica sem quadrado para os jogadores e a live; o mestre o vê apagado e pode chamá-lo a qualquer momento.
+ * `loja` é a vitrine aberta de um NPC (loja.mjs); sem loja aberta, null.
  * Reações não são gravadas: passam pelo socket ('cvreage') e somem sozinhas.
  */
 import { MODULE_ID, esc, setting, streamOn, clamp } from '../../util.mjs';
@@ -26,6 +27,8 @@ import { prepare, adjust, npcArt, pick, VIDEO } from './preparo.mjs';
 import { arrive, LATE_MS } from './imagens.mjs';
 import { Falas, MAX_FALA, EFEITOS } from './falas.mjs';
 import { move, enter, leave, openBar, shutBar, popIn, popOut, accent } from './movimento.mjs';
+import { Loja } from './loja-tela.mjs';
+import { Balcao } from './loja-mestre.mjs';
 import { sfx } from '../../sfx.mjs';
 
 const WIDE = 1920;
@@ -39,6 +42,7 @@ const PACE = { '': 24, impacto: 12, revelacao: 62, sussurro: 48 };
 export const FLAG_FIT = 'conversa';
 
 const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="cv-risco" d="M4 21 20 3"/></svg>';
+const BAG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1.4 13H3.6z"/><path d="M8.5 11V7a3.5 3.5 0 0 1 7 0v4"/></svg>';
 const el = (cls, tag = 'div') => Object.assign(document.createElement(tag), { className: cls });
 const set = (node, html) => {
   if (node._h === html) return false;
@@ -81,6 +85,7 @@ export const Conversa = {
     host.appendChild(root);
     this.root = root;
     for (const k of ['fundo', 'palco', 'gente', 'caixa', 'frase', 'tit', 'npcs', 'lugar', 'herois', 'rod', 'clarao']) this.els[k] = root.querySelector(`.cv-${k}`);
+    Loja.init(this, this.els.palco);
     root.addEventListener('click', (ev) => {
       ev.stopPropagation();
       this._click(ev).catch((err) => fail('conversa', err));
@@ -104,6 +109,7 @@ export const Conversa = {
     });
     Hooks.on(`${MODULE_ID}.conversa`, () => this.open().catch((err) => fail('conversa', err)));
     Bus.on('cvreage', (msg) => this._receive(msg));
+    for (const h of ['createItem', 'updateItem', 'deleteItem']) Hooks.on(h, () => this.st().loja && this.refresh());
     for (const h of ['updateActor', 'createActor', 'deleteActor', 'updateCombat', 'deleteCombat', `${MODULE_ID}.redraw`]) Hooks.on(h, () => this.refresh());
     window.addEventListener('resize', () => this.refresh());
     document.fonts?.addEventListener?.('loadingdone', () => {
@@ -118,7 +124,7 @@ export const Conversa = {
   /* ------------------------------------------------------------------ estado */
   st() {
     const s = setting('conversa');
-    return { on: false, id: '', lugar: '', fundo: '', npcs: [], alvo: '', frase: '', efeito: '', vez: 0, ...(s && typeof s === 'object' ? s : {}) };
+    return { on: false, id: '', lugar: '', fundo: '', npcs: [], alvo: '', frase: '', efeito: '', vez: 0, loja: null, ...(s && typeof s === 'object' ? s : {}) };
   },
   /** O combate tem a tela dele: a conversa espera acabar. */
   visible() {
@@ -156,8 +162,10 @@ export const Conversa = {
     if (b?.dataset.cv === 'mesa') return;
     if (!b) return;
     if (b.dataset.r) return this._react(b.dataset.r);
+    if (b.dataset.lj) return Loja.clique(b.dataset.lj, b.dataset.v);
     if (b.dataset.cv) return this._do(b.dataset.cv);
     if (b.dataset.olho) return this._hide([b.dataset.olho]);
+    if (b.dataset.saco) return Balcao.toggle(this, b.dataset.saco);
     if (!b.dataset.id || !this.gm()) return;
     if (this._fitting) return this._fit(b.dataset.id);
     const s = this.st();
@@ -180,7 +188,7 @@ export const Conversa = {
     }
     if (what === 'fim') {
       this._fitting = this._writing = false;
-      return this.save({ on: false, alvo: '', frase: '', efeito: '' });
+      return this.save({ on: false, alvo: '', frase: '', efeito: '', loja: null });
     }
   },
 
@@ -253,13 +261,17 @@ export const Conversa = {
     const hero = this.heroes().find((a) => a.id === who);
     if (!user || user.isGM || !hero?.testUserPermission?.(user, 'OWNER') || Date.now() - (this._last.get(who) ?? 0) < PAUSE_MS) return false;
     this._last.set(who, Date.now());
+    this.selo(who, reaction(kind), SHOW_MS);
+    return true;
+  },
+  /** Um selo no canto do quadrado de alguém, que some sozinho: uma reação ou o que comprou. */
+  selo(who, html, ms) {
     clearTimeout(this._reacting.get(who)?.timer);
-    this._reacting.set(who, { kind, at: Date.now(), timer: setTimeout(() => {
+    this._reacting.set(who, { html, at: Date.now(), timer: setTimeout(() => {
       this._reacting.delete(who);
       this.refresh();
-    }, SHOW_MS) });
+    }, ms) });
     this.refresh();
-    return true;
   },
 
   /* ------------------------------------------------------------------ desenho */
@@ -277,6 +289,7 @@ export const Conversa = {
   /** O mestre mudou a cena: a casca troca de modo e o palco se redesenha. */
   changed() {
     Falas.refresh();
+    Balcao.recarrega();
     Shell.refresh();
     Hooks.callAll(`${MODULE_ID}.redraw`);
     Hooks.callAll(`${MODULE_ID}.conversaMudou`);
@@ -365,6 +378,7 @@ export const Conversa = {
     clearInterval(this._typing);
     for (const q of this._figs.values()) {
       q._olho?.remove();
+      q._saco?.remove();
       q.remove();
     }
     this._figs.clear();
@@ -380,6 +394,7 @@ export const Conversa = {
       this._fitting = this._writing = false;
       if (!root.hidden && !this._closing) {
         Falas.close();
+        Balcao.close();
         this._closing = true;
         move(root, [{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'none' }).then(() => this._clear());
       }
@@ -416,18 +431,21 @@ export const Conversa = {
       if (seen.has(id)) continue;
       this._figs.delete(id);
       q._olho?.remove();
+      q._saco?.remove();
       popOut(q).then(() => q.remove());
     }
     this._speaker(target, face, near, style);
+    Loja.desenha(s, this._height, size);
+    const item = this._writing ? '' : Loja.barra(s);
 
     const place = s.lugar || canvas?.scene?.navName || canvas?.scene?.name || '';
     if (set(els.lugar, place ? `<b>${esc(place)}</b>` : '')) if (place) shrink(els.lugar.firstChild, 400);
 
     const typing = this._writing && this.gm();
     // conversa falada não tem texto: a barra encolhe até virar a placa de quem fala
-    const mute = !typing && !s.frase;
-    root.dataset.efeito = mute || typing ? '' : s.efeito;
-    if (this._bar(!!target || !mute, target?.id ?? '')) this._words(s, target, { typing, mute, style, width, from: face + 70 * near });
+    const mute = !typing && !s.frase && !item;
+    root.dataset.efeito = mute || typing || item ? '' : s.efeito;
+    if (this._bar(!!target || !mute, target?.id ?? '')) this._words(s, target, { typing, mute, item, style, width, from: face + 70 * near });
     this._tools();
   },
 
@@ -455,18 +473,19 @@ export const Conversa = {
   },
 
   /** Nome, frase e tamanho da barra. */
-  _words(s, target, { typing, mute, style, width, from }) {
+  _words(s, target, { typing, mute, item, style, width, from }) {
     const { caixa, tit, frase } = this.els;
     const wide = target ? width - from - 56 : Math.min(1500, width - 200);
     const role = target?.papel ? `<small>${esc(target.papel)}</small>` : '';
+    const said = `${s.vez}|${target?.id ?? ''}|${s.frase}`;
+    if (item) this._tapada = this._said = said; // o item cobriu a fala: ela volta inteira, sem se escrever de novo
     const words = typing ? `<input class="cv-in" maxlength="${MAX_FALA}" placeholder="Escreva e aperte Enter" value="${esc(s.frase)}">`
-      : `${s.frase ? `<span aria-label="${esc(s.frase)}"><span></span><span class="cv-falta">${esc(s.frase)}</span></span>` : ''}${role}`;
+      : item || `${s.frase ? this._tapada === said ? `<span>${esc(s.frase)}</span>` : `<span aria-label="${esc(s.frase)}"><span></span><span class="cv-falta">${esc(s.frase)}</span></span>` : ''}${role}`;
     caixa.className = ['cv-caixa', mute && 'cv-muda', !target && 'cv-narra', !words && 'cv-so'].filter(Boolean).join(' ');
     caixa.style.left = `${(target ? from : (width - wide) / 2).toFixed(0)}px`;
     tit.hidden = !target;
     if (target && set(tit, `<b>${style === 'colagem' ? target.name.split(' ').map((w) => `<span>${letters(w)}</span>`).join(' ') : esc(target.name)}</b>`)) shrink(tit.firstChild, wide * (parseFloat(getComputedStyle(tit).getPropertyValue('--cv-nome')) || 0.7)); // cada visual diz quanto da barra o nome pode ocupar
-    const said = `${s.vez}|${target?.id ?? ''}|${s.frase}`;
-    const fresh = !typing && !!s.frase && this._said !== said;
+    const fresh = !typing && !item && !!s.frase && this._said !== said;
     if (fresh) frase._h = null; // a mesma frase, dita de novo, se escreve de novo
     set(frase, words);
     // sem frase, a barra tem a largura do nome ou do título de quem fala, o que for maior; o título fica numa linha só
@@ -479,6 +498,7 @@ export const Conversa = {
     caixa.style.width = `${room.toFixed(0)}px`;
     // frase comprida diminui a letra até caber na barra
     const fit = `${words}|${width}|${style}|${s.efeito}|${!!target}`;
+    if (item) clearInterval(this._typing);
     if (typing) {
       frase.style.fontSize = '';
       frase._fit = null;
@@ -624,15 +644,24 @@ export const Conversa = {
       q._bal = null;
       if (react) {
         q._bal = el('cv-bal', 'span');
-        q._bal.innerHTML = reaction(react.kind);
+        q._bal.innerHTML = react.html;
         q.append(q._bal);
       }
       q._at = react?.at;
     }
     return c.id;
   },
-  /** O botão do mestre no canto do quadrado: ocultar ou mostrar só este NPC. */
+  /** Os botões do mestre no canto do quadrado: ocultar ou mostrar só este NPC, e a loja dele. */
   _eye(q, c, i) {
+    if (!q._saco) {
+      q._saco = Object.assign(el('cv-olho cv-saco', 'button'), { type: 'button', innerHTML: BAG });
+      q._saco.dataset.saco = c.id;
+      q.after(q._saco);
+    }
+    const shop = `Loja de ${c.name}`;
+    Object.assign(q._saco, { title: shop, ariaLabel: shop });
+    q._saco.style.order = i;
+    q._saco.classList.toggle('is-aberta', this.st().loja?.npc === c.id);
     if (!q._olho) {
       q._olho = Object.assign(el('cv-olho', 'button'), { type: 'button', innerHTML: EYE });
       q._olho.dataset.olho = c.id;
@@ -675,7 +704,7 @@ export const Conversa = {
     const b = (what, label, cls = 'cv-sec') => `<button type="button" class="${cls}" data-cv="${what}">${label}</button>`;
     const list = live || !this.me() ? '' : REACTIONS.map((r) => `<button type="button" data-r="${r.id}" title="${r.name}" aria-label="${r.name}">${reaction(r.id)}</button>`).join('');
     const html = this._fitting ? `<span>Clique no quadrado de quem você quer ajustar</span>${b('ajustar', 'CANCELAR')}`
-      : this.gm() ? b('falas', 'FALAS PRONTAS') + b('frase', 'FRASE') + b('fundo', 'FUNDO') + (this.st().npcs.length ? b('ocultar', this.st().npcs.some((n) => !n.oculto) ? 'OCULTAR NPCS' : 'MOSTRAR NPCS') : '') + b('ajustar', 'AJUSTAR') + b('mover', 'MOVER') + b('editar', 'EDITAR CENA') + `<button type="button" class="cv-sec" data-cv="mesa" aria-expanded="${Leque.toolsOpen}" title="Aparência, teste, combate e ajustes">MESTRE</button>` + b('fim', 'ENCERRAR', 'cv-pri') : list;
+      : this.gm() ? b('falas', 'FALAS PRONTAS') + b('frase', 'FRASE') + b('fundo', 'FUNDO') + (this.st().npcs.length ? b('ocultar', this.st().npcs.some((n) => !n.oculto) ? 'OCULTAR NPCS' : 'MOSTRAR NPCS') : '') + b('ajustar', 'AJUSTAR') + b('mover', 'MOVER') + b('editar', 'EDITAR CENA') + `<button type="button" class="cv-sec" data-cv="mesa" aria-expanded="${Leque.toolsOpen}" title="Aparência, teste, combate e ajustes">MESTRE</button>` + b('fim', 'ENCERRAR', 'cv-pri') : Loja.botao(this.st()) + list;
     set(this.els.rod, html);
   },
 };

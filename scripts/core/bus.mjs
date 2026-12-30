@@ -21,6 +21,7 @@
  *   ilreq        pedido de jogador no Interlúdio (features/interlude)
  *   inilead      um jogador se oferece para liderar a Iniciativa (features/combat/initiative.mjs)
  *   cvreage      reação de um herói ou NPC na cena de conversa (features/conversa)
+ *   ljpede / ljfeito  compra ou venda na loja de um NPC: o pedido do jogador e a resposta do mestre (features/conversa/loja.mjs)
  *   ilscroll     o mestre rolou a lista do descanso: a live acompanha (features/leque/hud.mjs)
  *
  * O Foundry não entrega a mensagem para quem a enviou: quem emite aplica em si mesmo antes.

@@ -106,7 +106,11 @@ Tudo do módulo fica abaixo da interface do Foundry: o palco em `--osc-camada` (
 - `movimento.mjs`: entrada e saída do NPC (um gesto por estilo), da barra e dos quadrados, e o gesto de cada efeito. Só deslocamento e opacidade; com movimento reduzido, tudo é imediato.
 - `preparo.mjs`: janela de preparo e ajuste de tamanho. `figuras.mjs`: personagens sem token. `reacoes.mjs`: as reações.
 
-Conferência: `node prototype/telas/verify-conversa.cjs [pasta]`.
+- Loja: o saco no quadrado do NPC abre a janela do mestre (`loja-mestre.mjs`). O estoque, com o item completo, fica num diário com permissão NENHUMA (flag `lojas`), pela mesma chave das falas (`ownerOf`). Aberta, a vitrine vai em `conversa.loja` (`publica`, em `loja.mjs`): nome, preço, estoque e o resumo de cada item. Ela só aparece com o vendedor em destaque.
+- Quem joga pede por `ljpede`; `Trocas` confere tudo de novo no mestre responsável, uma troca por vez, e responde por `ljfeito`. Desfazer vale para as últimas 12 trocas da sessão, na tela do mestre que as gravou. Contas e textos em `loja-regras.mjs` (`tools/loja.test.mjs`).
+- As placas da loja reaproveitam `.cv-lugar` (comum) e `.cv-tit` (escolhida): tema novo na conversa já veste a loja. O resto está em `styles/leque-loja.css`.
+
+Conferência: `node prototype/telas/verify-conversa.cjs [pasta]` e `verify-loja.cjs [pasta]`.
 
 ## Constelação (0.22.0)
 
