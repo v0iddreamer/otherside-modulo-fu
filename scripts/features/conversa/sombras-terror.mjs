@@ -166,4 +166,49 @@ async function film(img, _colors, rest) {
   return out;
 }
 
-export const TERROR = { espirito: plate, psi: typed, sla: blinds, corpo: film };
+const FROST = new URL('../../../styles/leque/terror-branca-geada.webp', import.meta.url).href;
+const picture = (src) => new Promise((done, fail) => {
+  const im = new Image();
+  im.onload = () => done(im);
+  im.onerror = fail;
+  im.src = src;
+});
+
+/** Noite Branca: a pessoa do outro lado da vidraça. O frio come o detalhe e a geada sobe pela roupa. */
+async function pane(img, _colors, rest, { eye }) {
+  const r = relief(img, W, H, 2.4);
+  const tone = ramp([0, '#0a1420'], [0.3, '#1a2e3e'], [0.6, '#48667a'], [1, '#c4d8e2']);
+  const [out, ctx] = sheet(W, H);
+  const px = ctx.createImageData(W, H);
+  for (let y = 0; y < H; y++) {
+    const fog = smooth(eye + 120, H, y) * 0.24;
+    for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      if (!r.a[i]) continue;
+      px.data.set([...tone(clamp(0.05 + r.l[i] * 0.62 + r.back[i] * 0.34 + fog)), r.a[i] * 255], i * 4);
+    }
+    await rest();
+  }
+  ctx.putImageData(px, 0, 0);
+  const frost = await picture(FROST).catch(() => null);
+  if (!frost) return out;
+  // a geada nasce embaixo e some antes do rosto
+  const top = eye + 130;
+  const [ice, ictx] = sheet(W, H);
+  ictx.translate(0, H);
+  ictx.scale(1, -1);
+  ictx.drawImage(frost, 0, 0, W, H - top);
+  ictx.setTransform(1, 0, 0, 1, 0, 0);
+  ictx.globalCompositeOperation = 'destination-in';
+  const fade = ictx.createLinearGradient(0, top, 0, top + 330);
+  fade.addColorStop(0, '#0000');
+  fade.addColorStop(1, '#000');
+  ictx.fillStyle = fade;
+  ictx.fillRect(0, 0, W, H);
+  ctx.globalCompositeOperation = 'source-atop';
+  ctx.globalAlpha = 0.85;
+  ctx.drawImage(ice, 0, 0);
+  return out;
+}
+
+export const TERROR = { espirito: plate, psi: typed, sla: blinds, corpo: film, branca: pane };

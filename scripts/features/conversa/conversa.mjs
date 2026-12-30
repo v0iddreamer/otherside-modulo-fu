@@ -518,9 +518,9 @@ export const Conversa = {
   _scenery(fundo) {
     const scene = canvas?.scene;
     const src = fundo || scene?.background?.src || scene?.levels?.get?.(scene.initialLevel)?.background?.src || scene?.levels?.contents?.[0]?.background?.src;
-    const { style, variant } = currentStyle();
+    const { style } = currentStyle();
     const vars = tones();
-    const colors = { k: vars['--lq-k'] ?? '#0a0716', b: currentColors()[0], gold: vars['--lq-moldc'] ?? '#ffe0a0', neblina: variant === 'vila' };
+    const colors = { k: vars['--lq-k'] ?? '#0a0716', b: currentColors()[0], gold: vars['--lq-moldc'] ?? '#ffe0a0' };
     return { src: src && !VIDEO.test(src) ? src : `modules/${MODULE_ID}/styles/camp.png`, style, colors };
   },
   /** A prévia da janela de preparo: a imagem na hora e, em seguida, como ela fica no tema da mesa. */

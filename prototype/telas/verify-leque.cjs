@@ -265,7 +265,7 @@ async function main(){
     assert.ok(r.off<=60,`frase a ${r.off}px do centro`);
     assert.equal(r.cut,0,'nome cortando o contorno');
   });
-  for(const texture of ['seca','nanquim','aquarela','giz','spray'])run(`janelas inteiras na textura ${texture}`,{role:'mestre',texture},async p=>{
+  for(const texture of ['seca','aquarela','giz','spray'])run(`janelas inteiras na textura ${texture}`,{role:'mestre',texture},async p=>{
     await mesa.dialogs(p);
     for(const [file,fn] of [['/scripts/personal.mjs','openPersonalize'],['/scripts/features/obs/portraits.mjs','openPortraits']]){
       await p.evaluate(async([file,fn])=>{await (await import(file))[fn](()=>mesa.Stage.refresh())},[file,fn]);
@@ -392,7 +392,7 @@ async function main(){
     await p.waitForSelector('.os-adapta');
     assert.deepEqual(await broken(p,'.os-adapta'),[]);
   });
-  const VARIANTS={pixel:['nevoa','serpente','couro','ruina'],olhar:['lamina','manga','aco','raio','veu'],colagem:['creme','caderno','jornal','kraft','papelpreto'],bordado:['linho'],terror:['espirito','psi','sla','corpo'],constelacao:['noite','aurora','eclipse','carta','vila']};
+  const VARIANTS={pixel:['nevoa','serpente','couro','ruina'],olhar:['lamina','manga'],colagem:['creme','caderno','jornal'],bordado:['linho'],terror:['espirito','psi','sla','corpo','branca'],constelacao:['noite']};
   for(const [style,list] of Object.entries(VARIANTS))for(const [i,variant] of list.entries())run(`variação ${style} ${variant}`,{style,variant,palette:['cerejeira','abismo','osso','nanquim','veneno'][i],role:'jogador',foes:'grupo'},async p=>{
     const bad=[];
     const look=async name=>{await p.waitForTimeout(450);for(const x of await clashes(p))bad.push(`${name}: ${x}`)};
@@ -413,7 +413,7 @@ async function main(){
     const look=()=>p.evaluate(()=>{const r=document.querySelector('#osc-root');return [r.dataset.lequeStyle,r.dataset.lqVar??'',r.style.getPropertyValue('--lq-p')]});
     const before=await look();
     const all=await p.locator('[data-pronta]').count();
-    assert.ok(all>=18);
+    assert.ok(all>=11);
     const seen=new Set();
     for(let i=0;i<all;i++){await p.locator('[data-pronta]').nth(i).click();await p.waitForTimeout(40);seen.add((await look()).join())}
     assert.ok(seen.size>=all-1,`só ${seen.size} visuais diferentes`);
@@ -863,7 +863,7 @@ async function main(){
     p.errors=p.errors.filter(e=>!/token do OBS/.test(e));
     srv.close();
   });
-  for(const [style,variants] of Object.entries({pinceladas:['seca','nanquim','aquarela','giz','spray'],pixel:['nevoa','serpente','couro','ruina'],olhar:['lamina','manga','aco','raio','veu'],colagem:['creme','papelpreto'],bordado:['linho'],terror:['espirito','psi','sla','corpo'],constelacao:['noite','carta','vila']}))run(`OBS: números inteiros e furo livre ${style}`,{style,role:'mestre'},async p=>{
+  for(const [style,variants] of Object.entries({pinceladas:['seca','aquarela','giz','spray'],pixel:['nevoa','serpente','couro','ruina'],olhar:['lamina','manga'],colagem:['creme','caderno','jornal'],bordado:['linho'],terror:['espirito','psi','sla','corpo','branca'],constelacao:['noite']}))run(`OBS: números inteiros e furo livre ${style}`,{style,role:'mestre'},async p=>{
     await obsTable(p).then(srv=>srv.close());
     for(const variant of variants)for(const side of ['direita','esquerda']){
       const r=await p.evaluate(async({variant,side})=>{

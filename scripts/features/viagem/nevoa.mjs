@@ -18,28 +18,23 @@ const rgb = (n) => [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 
 /** Beirada clara da névoa em cada variação; as que não estão aqui usam a moldura da paleta. */
 const RIM = {
-  janela: 0xffffff, lamina: 0xffffff, manga: 0xffffff, aco: 0xc6ccdb,
+  janela: 0xffffff, lamina: 0xffffff, manga: 0xffffff,
   nevoa: 0xc3dfb7, serpente: 0xe0b45a, couro: 0xe7c48c, ruina: 0x8fc05a,
-  creme: 0xf3e9d2, caderno: 0xf6f8f6, jornal: 0xf0ede5, kraft: 0xcda673, papelpreto: 0x8a81a6,
+  creme: 0xf3e9d2, caderno: 0xf6f8f6, jornal: 0xf0ede5,
 };
 /** dark e light: os dois tons da névoa; rim: a luz do mapa na beirada. A Tinta de OtherSide tem tons próprios. */
-function fogTone({ style, variant, base, support, frame }) {
+function fogTone({ style, variant, base, frame }) {
   const night = (a, b) => ({ dark: mixHex(base, 0x070512, a), light: mixHex(base, 0x17123a, b) });
   const shades = {
     pinceladas: night(0.93, 0.76),
     pixel: { nevoa: { dark: 0x14292e, light: 0x27575c }, serpente: { dark: 0x0f2126, light: 0x1f474c }, couro: { dark: 0x2a1610, light: 0x5a3322 }, ruina: { dark: 0x17190f, light: 0x3c4030 } }[variant],
     olhar: frame ? night(0.95, 0.8) : { dark: 0x08060f, light: 0x211b33 },
     colagem: frame ? { dark: mixHex(base, 0x221d2e, 0.86), light: mixHex(base, 0x4a4360, 0.8) } : { dark: 0x2a2438, light: 0x443c58 },
-    terror: { espirito: { dark: 0x1a1006, light: 0x4a3319 }, psi: { dark: 0x17171a, light: 0x4c4b47 }, sla: { dark: 0x0b0a08, light: 0x2c2b25 }, corpo: { dark: 0x071014, light: 0x1d3a43 } }[variant],
+    terror: { espirito: { dark: 0x1a1006, light: 0x4a3319 }, psi: { dark: 0x17171a, light: 0x4c4b47 }, sla: { dark: 0x0b0a08, light: 0x2c2b25 }, corpo: { dark: 0x071014, light: 0x1d3a43 }, branca: { dark: 0x0d1a27, light: 0x3c5566 } }[variant],
     bordado: { dark: 0x222d50, light: 0x2c3a63 },
     constelacao: frame ? night(0.86, 0.5) : { dark: 0x080d30, light: 0x1c2768 },
   }[style];
-  if (variant === 'eclipse') Object.assign(shades, { dark: 0x060509, light: 0x1d1822 });
-  if (variant === 'carta') Object.assign(shades, { dark: 0x3a2716, light: 0x614428 });
-  if (variant === 'vila') Object.assign(shades, { dark: 0x46606f, light: 0x8fa5b1, plain: true });
-  if (variant === 'veu') Object.assign(shades, { dark: 0x0a1630, light: 0x2c4470 });
-  const line = ['raio', 'aurora'].includes(variant) ? support : null;
-  const rim = style === 'pinceladas' ? 0xaeb8ff : RIM[variant] ?? line ?? frame ?? 0xffe0a0;
+  const rim = style === 'pinceladas' ? 0xaeb8ff : style === 'terror' && variant === 'branca' ? 0xd3e4ec : RIM[variant] ?? frame ?? 0xffe0a0;
   return { ...shades, rim };
 }
 
@@ -233,7 +228,7 @@ async function pintar(look, alto) {
       }
     }
   }
-  if (look.style === 'constelacao' && !fogTone(look).plain) {
+  if (look.style === 'constelacao') {
     g.fillStyle = '#f0e4c2';
     for (let n = 0; n < 130; n++) {
       const [x, y] = [rand() * LARGURA, rand() * H];

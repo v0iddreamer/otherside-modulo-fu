@@ -203,7 +203,7 @@ const state = (page) => page.evaluate(() => config.conversa);
 
   // cinco estilos e três tamanhos: nada sai da tela e nenhum texto passa por cima do outro
   const jobs = ['pinceladas', 'pixel', 'olhar', 'colagem', 'constelacao','bordado'].flatMap((style) => [[1920, 1080], [2560, 1600], [1366, 768]].map((size) => [style, '', ...size]));
-  jobs.push(['constelacao', 'vila', 1920, 1080], ['pixel', 'serpente', 1920, 1080], ['pixel', 'couro', 1920, 1080], ['pixel', 'ruina', 1920, 1080], ['olhar', 'veu', 1920, 1080]);
+  jobs.push(['pixel', 'serpente', 1920, 1080], ['pixel', 'couro', 1920, 1080], ['pixel', 'ruina', 1920, 1080], ['olhar', 'manga', 1920, 1080], ['terror', 'branca', 1920, 1080]);
   await Promise.all([0, 1].map(async () => {
     while (jobs.length) {
       const [style, variant, width, height] = jobs.shift();

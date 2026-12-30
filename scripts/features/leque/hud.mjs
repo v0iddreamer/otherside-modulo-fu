@@ -25,6 +25,7 @@ import { colorOf } from '../../hero-color.mjs';
 import { STYLES, THEMED, layoutOf, letters, element, glyph, spritesFor, emblem } from './styles.mjs';
 import { currentStyle, statusRing, readable, outlineFor, inkOn } from './layout.mjs';
 import { eyes, eyesOf, fitEyes } from './eyes.mjs';
+import { newsprint } from './manga.mjs';
 import { outline } from './contorno.mjs';
 import { Mover } from './mover.mjs';
 
@@ -588,6 +589,7 @@ export const Leque = {
       hero._h = shown;
       if (this.style.list) for (const el of hero.querySelectorAll('.lq-arte')) outline(el, PORTRAIT_FIT);
       else fitAll(hero, '.lq-arte', PORTRAIT_FIT);
+      if (img && currentStyle().variant === 'jornal') newsprint(hero.querySelector('.lq-arte'));
     }
     const identity = a ? identityOf(a) : '';
     const plate = a ? `<div class="lq-plV" data-id="${esc(fan.id ?? a.id)}" data-actor="${esc(a.id)}"><small>${esc(fan.small ?? 'Vez de')}</small><b class="lq-nome">${esc(upper(a.name))}</b>${identity ? `<i>${esc(identity)}</i>` : ''}</div>`
@@ -645,7 +647,7 @@ export const Leque = {
     const lo = this.style.list ? 0 : firstSlot(n, this.style);
     const { texture, variant } = currentStyle();
     const s = this._cur();
-    const html = fan.gm && this.style.eye ? '' : this.style.art({ s: s.i + lo, lo, n, texture, variant, eye: this._eye, order: fan.order ?? 0 });
+    const html = fan.gm && this.style.eye ? '' : this.style.art({ s: s.i + lo, lo, n, texture, variant, eye: this._eye, order: fan.order ?? 0, len: fan.items.map((x) => x.label.length + (fan.gm ? 2 : 0) + String(x.small ?? '').length * 0.45) });
     const el = this.els.art;
     if (el._h === html) return;
     el.innerHTML = html;

@@ -19,13 +19,13 @@ const palettes = {
 };
 const fields = {
   lequeStyle: ['Estilo',{pinceladas:'Pinceladas',pixel:'Pixel',olhar:'Olhar',colagem:'Colagem',constelacao:'Constelação',bordado:'Bordado',terror:'Terror'}],
-  lequeTexture: ['Textura',{seca:'Seca',nanquim:'Nanquim',aquarela:'Aquarela',giz:'Giz',spray:'Spray'}],
+  lequeTexture: ['Textura',{seca:'Seca',aquarela:'Aquarela',giz:'Giz',spray:'Spray'}],
   lequePixel: ['Variação',{nevoa:'Névoa',serpente:'Serpente',couro:'Couro e frascos',ruina:'Ruína com hera'}],
-  lequeOlhar: ['Variação',{lamina:'Lâmina',manga:'Mangá',aco:'Aço',raio:'Raio',veu:'Véu branco'}],
-  lequeColagem: ['Papel',{creme:'Creme',caderno:'Caderno',jornal:'Jornal',kraft:'Kraft',papelpreto:'Papel preto'}],
-  lequeConstelacao: ['Céu',{noite:'Noite',aurora:'Aurora',eclipse:'Eclipse',carta:'Carta antiga',vila:'Vila na névoa'}],
+  lequeOlhar: ['Variação',{lamina:'Lâmina',manga:'Mangá'}],
+  lequeColagem: ['Papel',{creme:'Creme',caderno:'Caderno',jornal:'Jornal'}],
+  lequeConstelacao: ['Céu',{noite:'Noite'}],
   lequeBordado: ['Tecido',{linho:'Linho e linha'}],
-  lequeTerror: ['Tipo de terror',{espirito:'Sobrenatural',psi:'Psicológico',sla:'Slasher',corpo: 'Horror corporal'}],
+  lequeTerror: ['Tipo de terror',{espirito:'Sobrenatural',psi:'Psicológico',sla:'Slasher',corpo:'Horror corporal',branca:'Noite Branca'}],
   lequePalette: ['Paleta',{tinta:'Tinta de OtherSide',vinho:'Vinho e ouro',mata:'Mata e brasa',noite:'Noite e menta',abismo:'Abismo',cerejeira:'Cerejeira',deserto:'Deserto e turquesa',veneno:'Veneno',coroa:'Coroa',osso:'Sangue e osso',nanquim:'Preto e branco',neblina:'Névoa e lampião',ferrugem:'Metal e sinal',geada:'Geada',propria:'Própria'}],
   lequeRing: ['Borda dos status',{heroi:'Cor do herói',mesa:'Cor da mesa',tipo:'Ruim ou bom',ouro:'Dourada',branca:'Branca',propria:'Própria'}],
   lequeRingFx: ['Efeito da borda',{brilho:'Brilho',linha:'Linha',dupla:'Linha dupla',nada:'Sem borda'}]
@@ -36,12 +36,12 @@ const VARIANT={pinceladas:'lequeTexture',pixel:'lequePixel',olhar:'lequeOlhar',c
 const SETS=[
   ['OtherSide','pinceladas','seca','tinta'],['Mural','pinceladas','spray','veneno'],['Quadro-negro','pinceladas','giz','abismo'],
   ['Clássico de RPG','pixel','nevoa','coroa'],['Serpente','pixel','serpente','mata'],['Couro e frascos','pixel','couro','deserto'],
-  ['Mangá','olhar','manga','nanquim'],['Cavaleiro','olhar','aco','osso'],['Tempestade','olhar','raio','abismo'],
-  ['Diário de viagem','colagem','kraft','deserto'],['Caderno','colagem','caderno','cerejeira'],['Manchete','colagem','jornal','osso'],
-  ['Aurora','constelacao','aurora','noite'],['Eclipse','constelacao','eclipse','vinho'],['Navegante','constelacao','carta','abismo'],
-  ['Arandu na Névoa','constelacao','vila','neblina'],['Ruína com hera','pixel','ruina','ferrugem'],['Noite Branca','olhar','veu','geada']
+  ['Ruína com hera','pixel','ruina','ferrugem'],['Mangá','olhar','manga','nanquim'],['Noite Branca','terror','branca','geada'],
+  ['Caderno','colagem','caderno','cerejeira'],['Manchete','colagem','jornal','osso']
 ];
 const RING='#ffd93b';
+/** Tudo o que o mestre grava ao salvar a Aparência. O estilo vai por último: a mesa troca de uma vez. */
+const KEYS=['lequeRingColor','lequeRing','lequeRingFx','lequeColors',...Object.values(VARIANT),'lequePalette','lequeStyle'];
 export const LEQUE_STYLES=fields.lequeStyle[1];
 export function registerLeque(onChange){
   function choice(key){
@@ -67,7 +67,13 @@ function ownLook(){
 }
 /** As opções que valem nesta tela; com own=null, as da mesa. */
 function read(own=ownLook()){
-  const pick=key=>own?.[key]??setting(key);
+  const gone=(own?.lequeStyle??setting('lequeStyle'))==='olhar'&&(own?.lequeOlhar??setting('lequeOlhar'))==='veu';
+  const pick=key=>{
+    const v=own?.[key]??setting(key);
+    // o Véu branco saiu do Olhar e virou a Noite Branca do Terror: quem o usava continua nela
+    if(gone)return {lequeStyle:'terror',lequeTerror:'branca'}[key]??v;
+    return v;
+  };
   const values={};
   for(const [key,[,opts]] of Object.entries(fields)){
     const v=pick(key);
@@ -177,7 +183,9 @@ export const lequeForm=()=>`<div class="lq-mesa-toda">
 export function lequePick(panel,refresh){
   const form=panel.querySelector('.lq-mesa-toda');
   if(!form||streamOn())return;
-  const personal=mayOwn(), original=read(), draft=structuredClone(original);
+  const personal=mayOwn(), draft=structuredClone(read());
+  // compara com o que está gravado, e não com o que se vê: um tema que saiu aparece trocado, e a troca precisa ir junto
+  const stored=Object.fromEntries(KEYS.map(k=>[k,structuredClone(setting(k))]));
   let mine=!!ownLook(), kept=null;
   const inputs=[...form.querySelectorAll('.lq-cores input')];
   const preview=()=>{
@@ -231,8 +239,8 @@ export function lequePick(panel,refresh){
       return;
     }
     if(!game.user.isGM)return;
-    for(const k of ['lequeRingColor','lequeRing','lequeRingFx','lequeColors',...Object.values(VARIANT),'lequePalette','lequeStyle']){
-      if(JSON.stringify(draft[k])!==JSON.stringify(original[k]))await game.settings.set(MODULE_ID,k,draft[k]);
+    for(const k of KEYS){
+      if(JSON.stringify(draft[k])!==JSON.stringify(stored[k]))await game.settings.set(MODULE_ID,k,draft[k]);
     }
   };
 }

@@ -1,0 +1,145 @@
+/*
+ * Olhar · Mangá: uma página impressa. Os olhos do personagem são um quadro da página (scripts/features/leque/manga.mjs passa a
+ * arte para retícula), a lista são caixas de quadro e o comando escolhido é um balão de grito. A montagem é a da Lâmina
+ * (leque-olhar.css); aqui só muda o material. Cor só na vida, para o preto e branco continuar sendo preto e branco.
+ */
+@font-face { font-family: 'LQ Grito'; src: url("../fonts/ReggaeOne.woff2"); font-display: swap; }
+.lq-olho[data-pagina="1"] { filter: grayscale(1) contrast(1.25); }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar { --papel: #fbfaf6; --k: #111; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar :is(.lq-cmd,.lq-rib) { color: var(--k); font: 400 44px/1 'LQ Grito'; filter: none; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar :is(.lq-cmd,.lq-rib,.lq-cd,.lq-ln) :is(b,small),#osc-root[data-lq-var="manga"] #lq-st.lq-olhar #lq-fx :is(b,span),#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-plV b { transform: none; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar :is(.lq-cmd,.lq-rib) small { font: 400 .62em/1 'LQ Grito'; opacity: 1; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar :is(.lq-cmd,.lq-rib)::before,#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-cmd.lq-end::before { background: url("leque/manga-cx0.svg") 0 0/100% 100% no-repeat!important; -webkit-mask: none!important; mask: none!important; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar :is(.lq-cmd,.lq-rib):nth-of-type(3n+2)::before { background: url("leque/manga-cx1.svg") 0 0/100% 100% no-repeat!important; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar :is(.lq-cmd,.lq-rib):nth-of-type(3n)::before { background: url("leque/manga-cx2.svg") 0 0/100% 100% no-repeat!important; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-cmd { height: 86px; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-cmd.lq-on { color: var(--k); font-size: 84px; height: 200px; padding: 0 74px; margin-top: -14px; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-cmd.lq-on::before,#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-rib.lq-hot::before { background: url("leque/manga-grito.svg") 0 0/100% 100% no-repeat!important; -webkit-mask: none!important; mask: none!important; inset: -10px -26px; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-rib.lq-hot { z-index: 3; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-rib.lq-hot::before { inset: -14px -30px; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-cmd.lq-end { font-size: 32px; height: 70px; color: var(--papel); }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-cmd.lq-end::before { background: url("leque/manga-cxk1.svg") 0 0/100% 100% no-repeat!important; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-rib.lq-hot { color: var(--k); }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-rib.lq-hot small { color: var(--k); }
+/* o quadro dos olhos: plano fechado, sem sobra, com as linhas de foco no mesmo traço */
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-band { left: -54px; top: 690px; width: 1000px; height: 372px; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-band .lq-w { background: #fbfaf6; -webkit-mask: none!important; mask: none!important; clip-path: polygon(0 0,100% 9%,95.5% 100%,0 100%); transform: none; inset: 0; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-band .lq-w::after { content: ''; position: absolute; inset: 11px; background: #111; clip-path: polygon(0 0,100% 9%,95.5% 100%,0 100%); }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-band .lq-c { inset: 18px 20px 18px 0; clip-path: polygon(0 0,99.4% 9%,94.8% 100%,0 100%); background: url("leque/manga-foco.svg") 0 0/100% 100% no-repeat!important; transform: none; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-band img { scale: 1.32; translate: 62px -34px; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-plV { background: url("leque/manga-cxk0.svg") 0 0/100% 100% no-repeat!important; -webkit-mask: none!important; mask: none!important; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-plV b { font: 400 38px/1.2 'LQ Grito'; }
+/* criaturas: preto chapado, hachura e retícula */
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-ln { filter: none; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-ln::before { background: url("leque/manga-lin-m.svg") 0 0/100% 100% no-repeat!important; -webkit-mask: none!important; mask: none!important; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-ln.lq-tc::before { background: url("leque/manga-chefe-m.svg") 0 0/100% 100% no-repeat!important; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-ln b { color: var(--k); font: 400 22px/1.35 'LQ Grito'; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-ln.lq-tc b { font-size: 38px; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-ln small,#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-ln.lq-tc small { color: #333; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-bx { border: 3px solid var(--k); background: var(--papel); overflow: hidden; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-bx::after { -webkit-mask: none!important; mask: none!important; background: var(--lq-c)!important; inset: 0 auto 0 0; width: var(--lq-v); border-right: 3px solid var(--k); }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-rk-elite .lq-bx::after { background: url("leque/manga-hachura.svg") 0 0/560px 100%,var(--lq-c)!important; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar :is(.lq-rk-soldier .lq-bx,.lq-bx.lq-m)::after { background: radial-gradient(circle at 50% 50%,#111 1.5px,#0000 2.1px) 0 0/6px 6px,var(--lq-c)!important; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-ln:not(.lq-tc) .lq-bx { height: 19px; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar #lq-fx { filter: none; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar #lq-fx::before { background: url("leque/manga-cxk2.svg") 0 0/100% 100% no-repeat!important; -webkit-mask: none!important; mask: none!important; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar #lq-fx b { font: 400 30px/1.2 'LQ Grito'; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar #lq-fx span { font: 400 26px/1.2 'LQ Grito'; color: var(--papel); }
+/* grupo: dois quadros por herói */
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-cd { color: var(--k); }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-cd::before { background: url("leque/manga-ficha0.svg") 0 0/100% 100% no-repeat!important; -webkit-mask: none!important; mask: none!important; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-cd:nth-child(even)::before { background: url("leque/manga-ficha1.svg") 0 0/100% 100% no-repeat!important; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-cd::after { -webkit-mask: none!important; mask: none!important; background: #111; left: 0; right: 0; clip-path: polygon(0 6%,100% 0,100% 96%,0 100%); }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-cd .lq-ey { background: url("leque/manga-foco-c.svg") 0 0/100% 100% no-repeat!important; -webkit-mask: none!important; mask: none!important; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-cd.lq-cz .lq-ey { background: url("leque/manga-foco-ck.svg") 0 0/100% 100% no-repeat!important; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-cd>b { font: 400 26px/1.2 'LQ Grito'; color: var(--k); }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-cd :is(.lq-ro>span,.lq-ro u,.lq-ro u s) { color: var(--k); }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-cd.lq-off { filter: none; opacity: 1; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-cd.lq-off .lq-bx { filter: saturate(.2); }
+
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-cd em { font: 400 19px/1.1 'LQ Grito'; color: var(--papel); background: url("leque/manga-cxk0.svg") 0 0/100% 100% no-repeat!important; -webkit-mask: none!important; mask: none!important; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-cd.lq-on em { color: var(--lq-p); }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-cd.lq-cz em { color: #ffb31a; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar #lq-ds :is(b,span) { font: 400 27px/1.1 'LQ Grito'; color: var(--papel); background: url("leque/manga-cxk1.svg") 0 0/100% 100% no-repeat!important; -webkit-mask: none!important; mask: none!important; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar #lq-ds b { color: var(--k); }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar #lq-ds b { background: url("leque/manga-cx1.svg") 0 0/100% 100% no-repeat!important; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-rib { margin-top: 6px; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-info { background: none!important; isolation: isolate; -webkit-mask: none!important; mask: none!important; color: #111; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-info::before { content: ''; position: absolute; inset: 0; z-index: -1; clip-path: none; background: url("leque/manga-ficha1.svg") 0 0/100% 100% no-repeat!important; -webkit-mask: none!important; mask: none!important; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-info * { color: #111!important; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-info b { font-family: 'LQ Grito'; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-rib.lq-hot { margin-top: -12px; }
+
+/* ---- Crise: o quadro vira noite (preto com traço branco), as linhas de foco invertem e o nome grita ---- */
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-cd.lq-cz { color: #fbfaf6; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-cd.lq-cz:nth-child(n)::before { background: url("leque/manga-quadro-k.svg") 0 0/100% 100% no-repeat !important; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-cd.lq-cz > b, #osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-cd.lq-cz :is(.lq-ro > span, .lq-ro u, .lq-ro u s) { color: #fbfaf6; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-cd.lq-cz .lq-bx { border-color: #fbfaf6; background: #111; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-cd.lq-cz .lq-bx::after { border-color: #fbfaf6; }
+/* ---- quadro do meio, resultado e atingidos ---- */
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar #lq-ctr::before { background: url("leque/manga-caixa.svg") 0 0/100% 100% no-repeat; -webkit-mask: none; mask: none; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar #lq-res::before { background: url("leque/manga-janela.svg") 0 0/100% 100% no-repeat; -webkit-mask: none; mask: none; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar :is(#lq-ctr, #lq-res) :is(b, h2, h3) { font-family: 'LQ Grito'; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-dq::before, #osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-dq:not(.lq-es)::before { background: url("leque/manga-dado.svg") 0 0/100% 100% no-repeat; -webkit-mask: none; mask: none; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-dq .lq-ey { background: url("leque/manga-foco-c.svg") 0 0/100% 100% no-repeat; clip-path: polygon(1.5% 13%, 98.5% 8%, 97.5% 92%, 2.5% 90%); }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-dq b { font-family: 'LQ Grito'; font-size: 26px; background: url("leque/manga-cxk0.svg") 0 0/100% 100% no-repeat; -webkit-mask: none; mask: none; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar #lq-df .lq-dq.lq-es u { font-family: 'LQ Grito'; font-size: 32px; background: url("leque/manga-cx1.svg") 0 0/100% 100% no-repeat; -webkit-mask: none; mask: none; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-sa::before, #osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-sa.lq-dn::before { background: url("leque/manga-sala.svg") 0 0/100% 100% no-repeat; -webkit-mask: none; mask: none; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-sa.lq-cur::before { background: url("leque/manga-sala-c.svg") 0 0/100% 100% no-repeat; -webkit-mask: none; mask: none; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar #lq-ok :is(b, span) { font: 400 28px/1.15 'LQ Grito'; background: url("leque/manga-cxk1.svg") 0 0/100% 100% no-repeat; -webkit-mask: none; mask: none; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar #lq-ok b { background: url("leque/manga-cx1.svg") 0 0/100% 100% no-repeat; -webkit-mask: none; mask: none; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar #lq-ok .lq-fora { filter: brightness(.7); background: url("leque/manga-cxk1.svg") 0 0/100% 100% no-repeat; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar #lq-aba > div { font: 400 24px/1.15 'LQ Grito'; background: url("leque/manga-cx2.svg") 0 0/100% 100% no-repeat; -webkit-mask: none; mask: none; }
+/* ---- janelas: a página preta, com o traço branco da pena e a retícula só no canto ---- */
+:is(#osc-root[data-layout="leque"][data-leque-style="olhar"][data-lq-var="manga"] :is(.osc-z4, .osc-ap, .osc-ctx), #osc-prep[data-leque-style="olhar"][data-lq-var="manga"]:not(.waiting)) { background: url("leque/manga-janela.svg") 0 0/100% 100% no-repeat; -webkit-mask: none; mask: none; }
+:is(#osc-root[data-layout="leque"][data-leque-style="olhar"][data-lq-var="manga"] :is(.osc-z4, .osc-ap, .osc-ctx), #osc-prep[data-leque-style="olhar"][data-lq-var="manga"]:not(.waiting)) button:not(.osc-ap-link) { background: url("leque/manga-cxk0.svg") 0 0/100% 100% no-repeat; -webkit-mask: none; mask: none; color: #fbfaf6; }
+:is(#osc-root[data-layout="leque"][data-leque-style="olhar"][data-lq-var="manga"] :is(.osc-z4, .osc-ap, .osc-ctx), #osc-prep[data-leque-style="olhar"][data-lq-var="manga"]:not(.waiting)) button:not(.osc-ap-link):is(:hover, .hot, .on, .go, .is-main, [data-do="release"]) { background: url("leque/manga-cx0.svg") 0 0/100% 100% no-repeat; -webkit-mask: none; mask: none; color: #111; }
+.osc-janela[data-layout="leque"][data-leque-style="olhar"][data-lq-var="manga"] { background: url("leque/manga-janela.svg") 0 0/100% 100% no-repeat; -webkit-mask: none; mask: none; }
+[data-leque-style="olhar"][data-lq-var="manga"] { --bt-m0: none; --bt-m1: none; --bt-m2: none; --bt: url("leque/manga-cxk0.svg") 0 0/100% 100% no-repeat; --bt-p: url("leque/manga-cx0.svg") 0 0/100% 100% no-repeat; --bt-ptx: #111; --bt-on: url("leque/manga-cx1.svg") 0 0/100% 100% no-repeat; --bt-ontx: #111; }
+/* ---- conversa: a fala é um balão, e quem está em cena é impresso como o resto ---- */
+#osc-conversa[data-leque-style="olhar"][data-lq-var="manga"] { --cv-ft: 'LQ Grito'; --cv-leg: #444; }
+#osc-conversa[data-leque-style="olhar"][data-lq-var="manga"] .cv-forma i:nth-child(1) { inset: -72px -40px -20px -40px; background: url("leque/manga-balao.svg") 0 0/100% 100% no-repeat; -webkit-mask: none; mask: none; }
+#osc-conversa[data-leque-style="olhar"][data-lq-var="manga"] .cv-narra .cv-forma i:nth-child(1) { inset: -30px -40px -20px; background: url("leque/manga-narra.svg") 0 0/100% 100% no-repeat; -webkit-mask: none; mask: none; }
+#osc-conversa[data-leque-style="olhar"][data-lq-var="manga"] .cv-frase { color: #111; }
+#osc-conversa[data-leque-style="olhar"][data-lq-var="manga"] .cv-tit b { font-size: 46px; color: #fbfaf6; background: url("leque/manga-cxk0.svg") 0 0/100% 100% no-repeat; -webkit-mask: none; mask: none; }
+#osc-conversa[data-leque-style="olhar"][data-lq-var="manga"] .cv-lugar b { font-size: 28px; color: #111; background: url("leque/manga-cx0.svg") 0 0/100% 100% no-repeat; -webkit-mask: none; mask: none; }
+#osc-conversa[data-leque-style="olhar"][data-lq-var="manga"] .cv-sq::before { background: url("leque/manga-sala-c.svg") 0 0/100% 100% no-repeat; -webkit-mask: none; mask: none; }
+#osc-conversa[data-leque-style="olhar"][data-lq-var="manga"] .cv-on .cv-sq::before { inset: -8px; background: var(--lq-p); clip-path: polygon(0 9%, 100% 0, 94% 94%, 6% 100%); }
+#osc-conversa[data-leque-style="olhar"][data-lq-var="manga"] .cv-rosto { background: #fbfaf6 url("leque/manga-foco-c.svg") 0 0/100% 100% no-repeat; }
+#osc-conversa[data-leque-style="olhar"][data-lq-var="manga"] .cv-rosto img, #osc-conversa[data-leque-style="olhar"][data-lq-var="manga"] .cv-fala img { filter: grayscale(1) contrast(1.5) brightness(1.08); }
+#osc-conversa[data-leque-style="olhar"][data-lq-var="manga"] .cv-q b { font-size: 19px; transform: translateX(-50%); }
+/* ---- avisos de tela cheia ---- */
+:is(.lq-bn.lq-olhar[data-lq-var="manga"], [data-lq-var="manga"] .lq-bn.lq-olhar) .lq-b2, :is(.lq-bn.lq-olhar[data-lq-var="manga"], [data-lq-var="manga"] .lq-bn.lq-olhar):is(.lq-bn-short, .lq-bn-skill) .lq-b2 { background: url("leque/manga-foco.svg") 0 0/100% 100% no-repeat; -webkit-mask: none; mask: none; clip-path: polygon(0 12%, 100% 0, 100% 86%, 0 100%); }
+:is(.lq-bn.lq-olhar[data-lq-var="manga"], [data-lq-var="manga"] .lq-bn.lq-olhar).is-foe .lq-b2 { background-image: url("leque/manga-foco-k.svg"); }
+:is(.lq-bn.lq-olhar[data-lq-var="manga"], [data-lq-var="manga"] .lq-bn.lq-olhar) .lq-bn-faixa::before { content: ''; position: absolute; inset: -9px 0; background: #111; clip-path: polygon(0 12%, 100% 0, 100% 86%, 0 100%); }
+:is(.lq-bn.lq-olhar[data-lq-var="manga"], [data-lq-var="manga"] .lq-bn.lq-olhar) .lq-bn-txt b { font-family: 'LQ Grito'; color: #fbfaf6; -webkit-text-stroke-color: #111; transform: rotate(-2deg); }
+:is(.lq-bn.lq-olhar[data-lq-var="manga"], [data-lq-var="manga"] .lq-bn.lq-olhar) .lq-bn-txt small { font-family: 'LQ Grito'; color: #111; background: url("leque/manga-cx1.svg") 0 0/100% 100% no-repeat; -webkit-mask: none; mask: none; }
+:is(.lq-bn.lq-olhar[data-lq-var="manga"], [data-lq-var="manga"] .lq-bn.lq-olhar) .lq-bn-lista li { background: url("leque/manga-cxk0.svg") 0 0/100% 100% no-repeat; -webkit-mask: none; mask: none; }
+/* ---- retratos do OBS ---- */
+:is(.lq-ob.lq-olhar[data-lq-var="manga"], [data-lq-var="manga"] .lq-ob.lq-olhar) { --papel: #fbfaf6; --vazio: #fbfaf6; color: #111; }
+:is(.lq-ob.lq-olhar[data-lq-var="manga"], [data-lq-var="manga"] .lq-ob.lq-olhar) :is(.lq-nome, .lq-ro u) { font-family: 'LQ Grito'; color: #111; transform: none; }
+:is(.lq-ob.lq-olhar[data-lq-var="manga"], [data-lq-var="manga"] .lq-ob.lq-olhar) :is(.lq-ro > span:not(.lq-bx), .lq-ro u s, .lq-idt) { color: #333; }
+:is(.lq-ob.lq-olhar[data-lq-var="manga"], [data-lq-var="manga"] .lq-ob.lq-olhar) .lq-st span:not(.lq-cn) { font-family: 'LQ Grito'; color: #fbfaf6; background: url("leque/manga-cxk0.svg") 0 0/100% 100% no-repeat; -webkit-mask: none; mask: none; }
+:is(.lq-ob.lq-olhar[data-lq-var="manga"], [data-lq-var="manga"] .lq-ob.lq-olhar) .lq-bx { border: 3px solid #111; background: #fbfaf6; overflow: hidden; }
+:is(.lq-ob.lq-olhar[data-lq-var="manga"], [data-lq-var="manga"] .lq-ob.lq-olhar) .lq-ro.lq-v .lq-bx::after, :is(.lq-ob.lq-olhar[data-lq-var="manga"], [data-lq-var="manga"] .lq-ob.lq-olhar) .lq-ro.lq-m .lq-bx::after { inset: 0 auto 0 0; width: var(--lq-v); border-right: 3px solid #111; background: var(--lq-c); -webkit-mask: none; mask: none; }
+:is(.lq-ob.lq-olhar[data-lq-var="manga"], [data-lq-var="manga"] .lq-ob.lq-olhar) .lq-ro.lq-m .lq-bx::after { background: radial-gradient(circle at 50% 50%, #111 1.5px, #0000 2.1px) 0 0/6px 6px, var(--lq-c); }
+:is(.lq-ob.lq-olhar[data-lq-var="manga"], [data-lq-var="manga"] .lq-ob.lq-olhar):not(.lq-wc, .lq-ct) { background: url("leque/manga-quadro.svg") 0 0/100% 100% no-repeat; -webkit-mask: none; mask: none; }
+:is(.lq-ob.lq-olhar[data-lq-var="manga"], [data-lq-var="manga"] .lq-ob.lq-olhar).lq-wc .lq-faixa > i { background: url("leque/manga-ficha.svg") 0 0/100% 100% no-repeat; -webkit-mask: none; mask: none; }
+:is(.lq-ob.lq-olhar[data-lq-var="manga"], [data-lq-var="manga"] .lq-ob.lq-olhar).lq-ct .lq-chapa { background: url("leque/manga-quadro.svg") 0 0/100% 100% no-repeat; -webkit-mask: none; mask: none; }
+:is(.lq-ob.lq-olhar[data-lq-var="manga"], [data-lq-var="manga"] .lq-ob.lq-olhar):not(.lq-wc, .lq-ct) .lq-foto, :is(.lq-ob.lq-olhar[data-lq-var="manga"], [data-lq-var="manga"] .lq-ob.lq-olhar).lq-ct .lq-fundo { background: #fbfaf6 url("leque/manga-foco-c.svg") 0 0/100% 100% no-repeat; outline-color: #111; }
+:is(.lq-ob.lq-olhar[data-lq-var="manga"], [data-lq-var="manga"] .lq-ob.lq-olhar).is-crise .lq-foto, :is(.lq-ob.lq-olhar[data-lq-var="manga"], [data-lq-var="manga"] .lq-ob.lq-olhar).lq-cz .lq-foto { background-image: url("leque/manga-foco-ck.svg"); }
+/* o resto do quadro dos olhos e os textos sobre o papel */
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-ln p { color: #333; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-ln p em { color: #111; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-rib.lq-hot + .lq-rib { margin-top: 16px; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-dq .lq-ey img { margin-top: 10px; }
+:is(.lq-bn.lq-olhar[data-lq-var="manga"], [data-lq-var="manga"] .lq-bn.lq-olhar) .lq-bn-txt p { display: table; margin-inline: auto; padding: 4px 26px 8px; background: #111; color: #fbfaf6; -webkit-text-stroke: 0; }
+/* viagem.css vem depois desta folha */
+#osc-viagem[data-estilo="olhar"][data-variante="manga"] { --vj-f: 'LQ Grito'; }
+#osc-viagem[data-estilo="olhar"][data-variante="manga"] .vj-et::before { background: url("leque/manga-cxk0.svg") 0 0/100% 100% no-repeat; -webkit-mask: none; mask: none; }
+#osc-viagem[data-estilo="olhar"][data-variante="manga"] .vj-et.on::before { background-image: url("leque/manga-cx0.svg"); }
+#osc-viagem[data-estilo="olhar"][data-variante="manga"] .vj-et.on { --vj-tx: #111; --vj-s: #333; }
+#osc-viagem[data-estilo="olhar"][data-variante="manga"] :is(.vj-ct, .vj-dias > div)::before { background: url("leque/manga-janela.svg") 0 0/100% 100% no-repeat; -webkit-mask: none; mask: none; }
+#osc-viagem[data-estilo="olhar"][data-variante="manga"] .vj-ct::after { -webkit-mask: none; mask: none; }
+#osc-root[data-lq-var="manga"] #lq-st.lq-olhar .lq-rib.lq-hot { padding-inline: 58px; }
+:is(.lq-ob.lq-olhar[data-lq-var="manga"], [data-lq-var="manga"] .lq-ob.lq-olhar) .lq-foto > img { filter: grayscale(1) contrast(1.4); }

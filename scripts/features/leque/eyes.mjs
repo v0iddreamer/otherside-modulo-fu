@@ -3,6 +3,8 @@
  * x = centro do rosto, y = alto da faixa, h = altura da faixa, em frações da imagem.
  * Sem ajuste, parte da altura dos olhos de um personagem em pé, medida na parte visível da arte.
  */
+import { currentStyle } from './layout.mjs';
+import { print } from './manga.mjs';
 import { dress, movable } from './janela.mjs';
 import { MODULE_ID, esc } from '../../util.mjs';
 import { artOf } from '../../fu.mjs';
@@ -47,7 +49,10 @@ async function fit(img) {
     return;
   }
   const [x, y, h] = (img.dataset.olhar ?? '').split(',').map(Number);
-  cropEyes(img, h > 0 ? { x, y, h } : await guessEyes(img));
+  const cut = h > 0 ? { x, y, h } : await guessEyes(img);
+  cropEyes(img, cut);
+  const { style, variant } = currentStyle();
+  if (style === 'olhar' && variant === 'manga') print(img, cut);
 }
 
 export function fitEyes(root) {

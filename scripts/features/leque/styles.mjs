@@ -18,20 +18,22 @@ export const letters = (text) => [...text].map((c) => (c === ' ' ? '<i class="lq
 
 /* ------------------------------------------------------------------ Pinceladas */
 /**
- * Os traços já vêm prontos em styles/leque/<textura>-tracos.webp (tools/pinceladas.cjs): três comuns e o do escolhido.
+ * Os traços já vêm prontos em styles/leque/tinta-<textura>-tracos.webp (tools/temas): três comuns e o do escolhido.
  * Aqui cada um só ganha lugar, ângulo e cor. Nada de filtro na hora: abrir um comando não pode travar a mesa.
  */
 const BRUSH = [-420, 790];
 const REACH = [1230, 1300, 1290, 1270, 1290, 1250, 1290];
 
-function brushArt({ s, lo, n }) {
+function brushArt({ s, lo, n, len = [] }) {
   const strokes = (off, cls, grain = '') => range(7).filter((i) => i >= lo && i < lo + n).map((i) => {
     const big = i === s;
-    const x = 240 + (big ? 0 : REACH[i] - 1290);
+    // o traço alcança o nome inteiro: comando comprido, traço mais comprido
+    const more = 24 + Math.max(0, (len[i - lo] ?? 0) - (big ? 8 : 10)) * (big ? 20 : 30);
+    const x = 240 + more + (big ? 0 : REACH[i] - 1290);
     const a = -20 + i * 5 + (i < s ? -2.6 : i > s ? 2.2 : 0);
     return `<i class="lq-s${big ? ' lq-s2' : ''} ${cls}" style="--lq-fila:${big ? 3 : i % 3};transform:translate(${BRUSH[0] + off}px,${BRUSH[1] + off}px) rotate(${a}deg) translate(${x}px,-50%)">${grain}</i>`;
   }).join('');
-  return strokes(12, 'lq-kk') + strokes(0, '', '<i class="lq-tx"></i>');
+  return '<i class="lq-roda"></i>' + strokes(12, 'lq-kk') + strokes(0, '', '<i class="lq-tx"></i>');
 }
 
 /* ------------------------------------------------------------------ Constelação */
@@ -61,47 +63,12 @@ function nightSky() {
   return `<rect x="-60" y="0" width="1200" height="1200" fill="url(#lq-noite)"/><rect x="-60" y="0" width="1200" height="1200" fill="url(#lq-nevoa)"/>${night}`;
 }
 
-/** Vila na névoa: três fileiras de telhados com janelas acesas, cada uma mais apagada que a da frente. Desenhada uma vez só. */
-let village = null;
-const STRIP = new URL('../../../styles/leque/nevoa-fita.webp', import.meta.url).href;
-const arch = (x, y, w, h) => `M${f1(x - w)} ${f1(y + h)}V${f1(y - h * 0.3)}Q${f1(x - w)} ${f1(y - h)} ${f1(x)} ${f1(y - h)}Q${f1(x + w)} ${f1(y - h)} ${f1(x + w)} ${f1(y - h * 0.3)}V${f1(y + h)}Z`;
-function roofs(row, base, size, fill, lit) {
-  let x = -40;
-  let walls = '';
-  let panes = '';
-  for (let i = 0; x < 900; i++) {
-    const r = (k) => noise(row * 97 + i * 7 + k);
-    const w = size * (0.8 + r(1) * 0.7);
-    const top = base - size * (0.5 + r(2) * 0.9);
-    const peak = top - w * (0.55 + r(3) * 0.35);
-    const spire = i % 4 === 2;
-    walls += `M${f1(x - 10)} ${f1(top)}L${f1(x + w / 2)} ${f1(spire ? peak - size * 0.9 : peak)}L${f1(x + w + 10)} ${f1(top)}H${f1(x + w)}V1200H${f1(x)}V${f1(top)}Z`;
-    if (!spire) walls += `M${f1(x + w * 0.68)} ${f1(top)}V${f1(peak - 4)}h${f1(size * 0.13)}V${f1(top)}Z`;
-    for (let k = 0; k < 4; k++) if (r(4 + k) > 0.42) panes += arch(x + w * (k % 2 ? 0.7 : 0.3), top + size * (0.28 + (k >> 1) * 0.5), size * 0.07, size * 0.12);
-    x += w + size * (r(9) * 0.5 - 0.12);
-  }
-  return `<path d="${walls}" fill="${fill}"/><path d="${panes}" fill="var(--lq-p)" opacity="${lit}"/>`;
-}
-function villageArt({ s, lo, n }) {
-  const veil = (y, h, o) => `<image href="${STRIP}" x="-120" y="${y}" width="1300" height="${h}" preserveAspectRatio="none" opacity="${o}"/>`;
-  village ??= `<g mask="url(#lq-vm)"><rect x="-60" width="1200" height="1200" fill="url(#lq-vc)"/>${roofs(1, 610, 74, 'var(--lq-v1)', 0.55)}${veil(430, 330, 1)}${roofs(2, 800, 104, 'var(--lq-v2)', 0.85)}${veil(640, 330, 0.95)}${roofs(3, 1010, 140, 'var(--lq-v3)', 1)}${veil(820, 340, 0.9)}</g>`;
-  const nodes = range(7).filter((i) => i >= lo && i < lo + n).map((i) => [starX(i, s), starY(i, s), i]);
-  const [first, last] = [nodes[0], nodes.at(-1)];
-  return svg(`<defs><radialGradient id="lq-vg" gradientUnits="userSpaceOnUse" cx="270" cy="800" r="760"><stop offset="0" stop-color="#fff"/><stop offset=".56" stop-color="#fff" stop-opacity=".94"/><stop offset=".78" stop-color="#fff" stop-opacity=".42"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="lq-vm" maskUnits="userSpaceOnUse" x="-60" y="0" width="1200" height="1200"><rect x="-60" width="1200" height="1200" fill="url(#lq-vg)"/></mask><linearGradient id="lq-vc" x1="0" y1="0" x2="0" y2="1"><stop offset=".1" stop-color="var(--lq-v0)"/><stop offset=".9" stop-color="var(--lq-v2)"/></linearGradient></defs>
-    <g class="lq-bk">${village}</g>
-    <path d="M${first[0]} ${first[1] - 70}${nodes.map(([x, y]) => `L${x} ${y}`).join('')}L${last[0]} ${last[1] + 60}" fill="none" stroke="${GOLD}" stroke-width="2" opacity=".7"/>
-    ${nodes.map(([x, y, i]) => (i === s
-      ? `<path d="${arch(x, y, 19, 32)}" style="fill:var(--lq-p)" stroke="var(--lq-nv3)" stroke-width="5" paint-order="stroke"/><path d="M${x} ${y - 32}V${y + 32}M${x - 19} ${y + 2}h38" stroke="var(--lq-nv3)" stroke-width="4"/>`
-      : `<path d="${arch(x, y, 12, 20)}" fill="var(--lq-nv2)" stroke="${GOLD}" stroke-width="3"/><path d="M${x} ${y - 20}V${y + 20}" stroke="${GOLD}" stroke-width="2"/>`)).join('')}`);
-}
-
-function skyArt({ s, lo, n, variant }) {
-  if (variant === 'vila') return villageArt({ s, lo, n });
+function skyArt({ s, lo, n }) {
   const nodes = range(7).filter((i) => i >= lo && i < lo + n).map((i) => [starX(i, s), starY(i, s), i]);
   const [first, last] = [nodes[0], nodes.at(-1)];
   const stops = [[0, 0.98], [0.42, 0.94], [0.62, 0.7], [0.8, 0.32], [0.92, 0.08], [1, 0]].map(([o, a]) => `<stop offset="${o}" stop-color="var(--lq-nv${o < 0.4 ? 1 : 2})" stop-opacity="${a}"/>`).join('');
-  return svg(`<defs><radialGradient id="lq-noite" gradientUnits="userSpaceOnUse" cx="290" cy="830" r="800">${stops}</radialGradient><radialGradient id="lq-nevoa" gradientUnits="userSpaceOnUse" cx="330" cy="560" r="330"><stop offset="0" stop-color="var(--lq-b)" stop-opacity=".55"/><stop offset="1" stop-color="var(--lq-b)" stop-opacity="0"/></radialGradient><radialGradient id="lq-coroa"><stop offset=".66" stop-color="#fff"/><stop offset=".71" stop-color="var(--lq-or)" stop-opacity=".75"/><stop offset="1" stop-color="var(--lq-or)" stop-opacity="0"/></radialGradient></defs>
-    <g class="lq-bk">${nightSky()}<g class="lq-eclipse"><circle cx="345" cy="480" r="430" fill="url(#lq-coroa)"/><circle cx="345" cy="480" r="290" fill="var(--lq-nv3)"/></g></g>
+  return svg(`<defs><radialGradient id="lq-noite" gradientUnits="userSpaceOnUse" cx="290" cy="830" r="800">${stops}</radialGradient><radialGradient id="lq-nevoa" gradientUnits="userSpaceOnUse" cx="330" cy="560" r="330"><stop offset="0" stop-color="var(--lq-b)" stop-opacity=".55"/><stop offset="1" stop-color="var(--lq-b)" stop-opacity="0"/></radialGradient></defs>
+    <g class="lq-bk">${nightSky()}</g>
     <path d="M${first[0] - 30} ${first[1] - 84}L${nodes.map(([x, y]) => `${x} ${y}`).join('L')}L${last[0] + 26} ${last[1] + 84}" fill="none" stroke="${GOLD}" stroke-width="3"/><path d="${star(first[0] - 30, first[1] - 84, 15)}${star(last[0] + 26, last[1] + 84, 15)}" fill="${GOLD}"/>
     ${nodes.map(([x, y, i]) => (i === s
       ? `<path d="${star(x, y, 58)}" fill="#fff"/><path d="${star(x, y, 30, 0.3)}" style="fill:var(--lq-p)"/>`
@@ -191,7 +158,7 @@ const dread = (slope) => ({
   pr: (i, h) => [736, 478 + i * 82, 0, i === h ? 1.06 : 1],
   art: () => '<i class="lq-fundo"></i>',
 });
-const TERROR = { espirito: dread(0), psi: dread(0), sla: dread(0), corpo: dread(0) };
+const TERROR = { espirito: dread(0), psi: dread(0), sla: dread(0), corpo: dread(0), branca: dread(0) };
 /** Olhar, variação Lâmina: tiras cortadas à goiva, alinhadas pela direita, em cima da fresta com os olhos. */
 const CUT_X = [70, 78, 68, 76, 70, 64, 78];
 const CUT_TILT = [1.6, 2, -1.5, 1.4, -1, 1.2, -1.6];
@@ -203,7 +170,7 @@ const CUT = {
 };
 /** O desenho que vale para um estilo e a variação dele. */
 STYLES.terror = TERROR.espirito;
-const SPECIAL = { 'constelacao noite': ATLAS, 'olhar lamina': CUT, ...Object.fromEntries(Object.entries(TERROR).map(([id, shape]) => [`terror ${id}`, shape])) };
+const SPECIAL = { 'constelacao noite': ATLAS, 'olhar lamina': CUT, 'olhar manga': CUT, ...Object.fromEntries(Object.entries(TERROR).map(([id, shape]) => [`terror ${id}`, shape])) };
 export const layoutOf = ({ style, variant }) => SPECIAL[`${style} ${variant}`] ?? STYLES[style];
 /** Estilos que usam a base de temas do CSS (.lq-tm). */
 export const THEMED = new Set(['colagem', 'constelacao', 'bordado', 'terror']);

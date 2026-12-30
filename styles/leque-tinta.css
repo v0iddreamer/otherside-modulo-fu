@@ -1,0 +1,186 @@
+/*
+ * Pinceladas · as quatro texturas. Em cada uma a letra, a vida, a Crise e quem já agiu saem do mesmo material:
+ *   seca     pincel com pouca tinta. A vida perdida é a marca seca; na Crise a tinta escorre.
+ *   aquarela água. O pigmento junta na beira; a vida perdida é a mancha lavada; na Crise a água leva o rosto.
+ *   giz      quadro-negro. A vida perdida foi apagada com a mão e o pó ficou; na Crise riscam o retrato.
+ *   spray    muro. Molde vazado e lata; a vida perdida é o respingo; na Crise a tinta escorre.
+ * Peças geradas por código, em preto: a cor vem da paleta e o "-tom" traz o claro e o escuro do material.
+ */
+@font-face { font-family: 'LQ Pincel'; src: url("../fonts/ProtestRevolution.woff2"); font-display: swap; }
+@font-face { font-family: 'LQ Agua'; src: url("../fonts/AveriaSerifLibre-700.woff2"); font-display: swap; }
+@font-face { font-family: 'LQ Giz'; src: url("../fonts/LondrinaSolid.woff2"); font-display: swap; }
+@font-face { font-family: 'LQ Molde'; src: url("../fonts/SairaStencilOne.woff2"); font-display: swap; }
+/* nas janelas e no mapa, a mesma letra na largura que os botões esperam */
+@font-face { font-family: 'LQ Pincel J'; src: url("../fonts/ProtestRevolution.woff2"); size-adjust: 79%; font-display: swap; }
+@font-face { font-family: 'LQ Agua J'; src: url("../fonts/AveriaSerifLibre-700.woff2"); size-adjust: 71%; font-display: swap; }
+@font-face { font-family: 'LQ Giz J'; src: url("../fonts/LondrinaSolid.woff2"); size-adjust: 91%; font-display: swap; }
+@font-face { font-family: 'LQ Molde J'; src: url("../fonts/SairaStencilOne.woff2"); size-adjust: 71%; font-display: swap; }
+@font-face { font-family: 'LQ Assina'; src: url("../fonts/SedgwickAveDisplay.woff2"); font-display: swap; }
+:root, [data-lq-tx="seca"] { --lq-m-barra: url("leque/tinta-seca-barra.webp"); --lq-m-tracos: url("leque/tinta-seca-tracos.webp"); --lq-m-linha: url("leque/tinta-seca-linha.webp"); --lq-m-carta: url("leque/tinta-seca-carta.webp"); --lq-m-olho: url("leque/tinta-seca-olho.webp"); --lq-m-grao: none; --tn-linha-tom: url("leque/tinta-seca-linha-tom.webp"); --tn-linha2: url("leque/tinta-seca-linha2.webp"); --tn-linha2-tom: url("leque/tinta-seca-linha2-tom.webp"); --tn-faixa: url("leque/tinta-seca-faixa.webp"); --tn-faixa-tom: url("leque/tinta-seca-faixa-tom.webp"); --tn-chefe: url("leque/tinta-seca-chefe.webp"); --tn-chefe-tom: url("leque/tinta-seca-chefe-tom.webp"); --tn-barra-tom: url("leque/tinta-seca-barra-tom.webp"); --tn-gasta: url("leque/tinta-seca-gasta.webp"); --tn-fina: url("leque/tinta-seca-fina.webp"); --tn-fina-tom: url("leque/tinta-seca-fina-tom.webp"); --tn-carta-tom: url("leque/tinta-seca-carta-tom.webp"); --tn-borda: url("leque/tinta-seca-borda.webp"); --tn-roda: url("leque/tinta-seca-roda.webp"); --tn-roda-tom: url("leque/tinta-seca-roda-tom.webp"); --tn-escorre: url("leque/tinta-seca-escorre.webp"); --tn-escorre-tom: url("leque/tinta-seca-escorre-tom.webp"); --tn-tracos-tom: url("leque/tinta-seca-tracos-tom.webp"); }
+[data-lq-tx="aquarela"] { --lq-m-barra: url("leque/tinta-aquarela-barra.webp"); --lq-m-tracos: url("leque/tinta-aquarela-tracos.webp"); --lq-m-linha: url("leque/tinta-aquarela-linha.webp"); --lq-m-carta: url("leque/tinta-aquarela-carta.webp"); --lq-m-olho: url("leque/tinta-aquarela-olho.webp"); --lq-m-grao: none; --tn-linha-tom: url("leque/tinta-aquarela-linha-tom.webp"); --tn-linha2: url("leque/tinta-aquarela-linha2.webp"); --tn-linha2-tom: url("leque/tinta-aquarela-linha2-tom.webp"); --tn-faixa: url("leque/tinta-aquarela-faixa.webp"); --tn-faixa-tom: url("leque/tinta-aquarela-faixa-tom.webp"); --tn-chefe: url("leque/tinta-aquarela-chefe.webp"); --tn-chefe-tom: url("leque/tinta-aquarela-chefe-tom.webp"); --tn-barra-tom: url("leque/tinta-aquarela-barra-tom.webp"); --tn-gasta: url("leque/tinta-aquarela-gasta.webp"); --tn-fina: url("leque/tinta-aquarela-fina.webp"); --tn-fina-tom: url("leque/tinta-aquarela-fina-tom.webp"); --tn-carta-tom: url("leque/tinta-aquarela-carta-tom.webp"); --tn-borda: url("leque/tinta-aquarela-borda.webp"); --tn-roda: url("leque/tinta-aquarela-roda.webp"); --tn-roda-tom: url("leque/tinta-aquarela-roda-tom.webp"); --tn-escorre: url("leque/tinta-aquarela-escorre.webp"); --tn-escorre-tom: url("leque/tinta-aquarela-escorre-tom.webp"); --tn-tracos-tom: url("leque/tinta-aquarela-tracos-tom.webp"); }
+[data-lq-tx="giz"] { --lq-m-barra: url("leque/tinta-giz-barra.webp"); --lq-m-tracos: url("leque/tinta-giz-tracos.webp"); --lq-m-linha: url("leque/tinta-giz-linha.webp"); --lq-m-carta: url("leque/tinta-giz-carta.webp"); --lq-m-olho: url("leque/tinta-giz-olho.webp"); --lq-m-grao: none; --tn-linha-tom: url("leque/tinta-giz-linha-tom.webp"); --tn-linha2: url("leque/tinta-giz-linha2.webp"); --tn-linha2-tom: url("leque/tinta-giz-linha2-tom.webp"); --tn-faixa: url("leque/tinta-giz-faixa.webp"); --tn-faixa-tom: url("leque/tinta-giz-faixa-tom.webp"); --tn-chefe: url("leque/tinta-giz-chefe.webp"); --tn-chefe-tom: url("leque/tinta-giz-chefe-tom.webp"); --tn-barra-tom: url("leque/tinta-giz-barra-tom.webp"); --tn-gasta: url("leque/tinta-giz-gasta.webp"); --tn-fina: url("leque/tinta-giz-fina.webp"); --tn-fina-tom: url("leque/tinta-giz-fina-tom.webp"); --tn-carta-tom: url("leque/tinta-giz-carta-tom.webp"); --tn-borda: url("leque/tinta-giz-borda.webp"); --tn-roda: url("leque/tinta-giz-roda.webp"); --tn-roda-tom: url("leque/tinta-giz-roda-tom.webp"); --tn-escorre: url("leque/tinta-giz-escorre.webp"); --tn-escorre-tom: url("leque/tinta-giz-escorre-tom.webp"); --tn-tracos-tom: url("leque/tinta-giz-tracos-tom.webp"); --tn-base: url("leque/tinta-giz-base.webp"); --tn-grao: url("leque/tinta-giz-grao.webp"); }
+[data-lq-tx="spray"] { --lq-m-barra: url("leque/tinta-spray-barra.webp"); --lq-m-tracos: url("leque/tinta-spray-tracos.webp"); --lq-m-linha: url("leque/tinta-spray-linha.webp"); --lq-m-carta: url("leque/tinta-spray-carta.webp"); --lq-m-olho: url("leque/tinta-spray-olho.webp"); --lq-m-grao: none; --tn-linha-tom: url("leque/tinta-spray-linha-tom.webp"); --tn-linha2: url("leque/tinta-spray-linha2.webp"); --tn-linha2-tom: url("leque/tinta-spray-linha2-tom.webp"); --tn-faixa: url("leque/tinta-spray-faixa.webp"); --tn-faixa-tom: url("leque/tinta-spray-faixa-tom.webp"); --tn-chefe: url("leque/tinta-spray-chefe.webp"); --tn-chefe-tom: url("leque/tinta-spray-chefe-tom.webp"); --tn-barra-tom: url("leque/tinta-spray-barra-tom.webp"); --tn-gasta: url("leque/tinta-spray-gasta.webp"); --tn-fina: url("leque/tinta-spray-fina.webp"); --tn-fina-tom: url("leque/tinta-spray-fina-tom.webp"); --tn-carta-tom: url("leque/tinta-spray-carta-tom.webp"); --tn-borda: url("leque/tinta-spray-borda.webp"); --tn-roda: url("leque/tinta-spray-roda.webp"); --tn-roda-tom: url("leque/tinta-spray-roda-tom.webp"); --tn-escorre: url("leque/tinta-spray-escorre.webp"); --tn-escorre-tom: url("leque/tinta-spray-escorre-tom.webp"); --tn-tracos-tom: url("leque/tinta-spray-tracos-tom.webp"); }
+/* o que muda de um material para o outro: letra, tamanho, folga, cor de trás e ajuste fino da altura */
+:root, [data-lq-tx="seca"] { --tn-f: 'LQ Pincel'; --tn-fj: 'LQ Pincel J'; --tn-s: .88; --tn-ls: .5px; --tn-peso: 2.2px; --tn-y: 0px; --tn-roda-c: var(--lq-k); --tn-agiu: .45; --tn-fg: 0px; }
+[data-lq-tx="aquarela"] { --tn-f: 'LQ Agua'; --tn-fj: 'LQ Agua J'; --tn-s: .84; --tn-ls: 0px; --tn-peso: 0px; --tn-y: -1px; --tn-roda-c: color-mix(in srgb, var(--lq-b) 55%, var(--lq-k)); --tn-agiu: .35; --tn-fg: 14px; }
+[data-lq-tx="giz"] { --tn-f: 'LQ Giz'; --tn-fj: 'LQ Giz J'; --tn-s: 1.02; --tn-ls: 1px; --tn-peso: 0px; --tn-y: 1px; --tn-roda-c: var(--lq-k); --tn-agiu: .4; --tn-fg: 14px; }
+[data-lq-tx="spray"] { --tn-f: 'LQ Molde'; --tn-fj: 'LQ Molde J'; --tn-s: .84; --tn-ls: 0px; --tn-peso: 0px; --tn-y: 0px; --tn-roda-c: var(--lq-k); --tn-agiu: .45; --tn-fg: 18px; }
+
+:is([data-lq-tx="giz"]:is([data-leque-style="pinceladas"], .lq-pinceladas), [data-lq-tx="giz"] .lq-pinceladas) { --lq-k: #14211f !important; --lq-k2: #22332f !important; }
+
+/* ---- comandos e opções ---- */
+#lq-st.lq-pinceladas .lq-s .lq-tx { background: var(--tn-tracos-tom) 0 calc(var(--lq-fila) * -240px)/1280px 960px no-repeat; opacity: 1; }
+#lq-st.lq-pinceladas .lq-s.lq-kk { background: var(--lq-k); translate: 0 10px; }
+#lq-st.lq-pinceladas .lq-s.lq-s2:not(.lq-kk) { background: var(--lq-p); }
+:is([data-lq-tx="spray"], [data-lq-tx="aquarela"]) #lq-st.lq-pinceladas .lq-s.lq-kk { display: none; }
+[data-lq-tx="giz"] #lq-st.lq-pinceladas .lq-s.lq-kk { translate: 0 0; -webkit-mask-image: var(--tn-base); mask-image: var(--tn-base); }
+[data-lq-tx="giz"] #lq-st.lq-pinceladas .lq-s:not(.lq-kk, .lq-s2) { background: color-mix(in srgb, var(--lq-b) 82%, #fff); }
+[data-lq-tx="giz"] #lq-st.lq-pinceladas .lq-s.lq-s2:not(.lq-kk) { background: color-mix(in srgb, var(--lq-p) 82%, #fff); }
+#lq-st.lq-pinceladas .lq-roda { position: absolute; left: -350px; top: 90px; width: 1200px; height: 1200px; background: var(--tn-roda-c); -webkit-mask: var(--tn-roda) 0 0/100% 100%; mask: var(--tn-roda) 0 0/100% 100%; }
+#lq-st.lq-pinceladas .lq-roda::after { content: ''; position: absolute; inset: 0; background: var(--tn-roda-tom) 0 0/100% 100%; }
+[data-lq-tx="seca"] #lq-st.lq-pinceladas .lq-roda { rotate: 84deg; }
+[data-lq-tx="seca"] #lq-st.lq-pinceladas .lq-roda::after { opacity: .55; }
+#lq-st.lq-pinceladas:is(.lq-m-mestre, .lq-so, .lq-nofan) .lq-roda { display: none; }
+#lq-st.lq-pinceladas :is(.lq-cmd, .lq-rib) { font-family: var(--tn-f); font-size: calc(62px * var(--tn-s)); }
+#lq-st.lq-pinceladas :is(.lq-cmd, .lq-rib) b { font-family: var(--tn-f); -webkit-text-stroke: var(--tn-peso) currentColor; text-shadow: 0 3px 0 #0007; letter-spacing: var(--tn-ls); color: #fff; filter: none; }
+#lq-st.lq-pinceladas :is(.lq-cmd, .lq-rib) small { font: 600 28px/1 'LQ Barlow'; -webkit-text-stroke: 0; color: #fff; }
+#lq-st.lq-pinceladas .lq-cmd :is(b, small) { position: relative; top: calc(-12px + var(--tn-y)); }
+#lq-st.lq-pinceladas .lq-cmd:not(.lq-on, .lq-end) { margin-right: 104px; }
+#lq-st.lq-pinceladas .lq-cmd.lq-on { margin-right: 112px; }
+#lq-st.lq-pinceladas .lq-cmd.lq-on b { top: calc(-23px + var(--tn-y)); color: var(--lq-k); -webkit-text-stroke: var(--tn-peso) currentColor; text-shadow: none; font-size: calc(57px * var(--tn-s)); }
+#lq-st.lq-pinceladas .lq-cmd.lq-on small { left: -16px; top: -62px; margin-left: 4px; color: var(--lq-k); font: 700 22px/1 'LQ Barlow'; }
+#lq-st.lq-pinceladas .lq-cmd.lq-end { isolation: isolate; margin-right: 64px; }
+#lq-st.lq-pinceladas .lq-rib { isolation: isolate; margin-right: 64px; }
+#lq-st.lq-pinceladas :is(.lq-cmd.lq-end, .lq-rib) :is(b, small) { top: var(--tn-y); }
+#lq-st.lq-pinceladas :is(.lq-cmd.lq-end, .lq-rib)::before, #lq-st.lq-pinceladas :is(#lq-ds, #lq-ok) :is(b, span)::before { content: ''; position: absolute; inset: -10px -34px -10px -44px; z-index: -1; transform: scaleX(-1); clip-path: none; background: var(--tn-faixa-tom) 0 0/100% 100%, var(--lq-k); -webkit-mask: var(--tn-faixa) 0 0/100% 100% no-repeat; mask: var(--tn-faixa) 0 0/100% 100% no-repeat; }
+#lq-st.lq-pinceladas .lq-rib.lq-hot::before { background: var(--tn-faixa-tom) 0 0/100% 100%, var(--lq-p); }
+#lq-st.lq-pinceladas .lq-rib.lq-hot :is(b, small) { color: var(--lq-k); text-shadow: none; -webkit-text-stroke: var(--tn-peso) currentColor; }
+#lq-st.lq-pinceladas .lq-rib.lq-hot small { -webkit-text-stroke: 0; }
+#lq-st.lq-pinceladas .lq-rib.lq-no b { color: #b9b4c9; }
+#lq-st.lq-pinceladas :is(#lq-ds, #lq-ok) :is(b, span) { position: relative; isolation: isolate; clip-path: none; background: none; font: 400 calc(38px * var(--tn-s))/1.1 var(--tn-f); -webkit-text-stroke: 0; margin-left: 34px; color: #fff; }
+#lq-st.lq-pinceladas :is(#lq-ds, #lq-ok) b { color: var(--lq-k); }
+#lq-st.lq-pinceladas :is(#lq-ds, #lq-ok) b::before { background: var(--tn-faixa-tom) 0 0/100% 100%, var(--lq-p); }
+
+/* ---- criaturas, rodada e placa de quem age ---- */
+#lq-st.lq-pinceladas :is(.lq-ln b, .lq-plV b, .lq-cd > b, .lq-dq b, .lq-dq u), #lq-st.lq-pinceladas #lq-fx :is(b, span) { font-family: var(--tn-f); font-size-adjust: none; -webkit-text-stroke: calc(var(--tn-peso) * .5) currentColor; text-shadow: none; }
+#lq-st.lq-pinceladas .lq-ln b { font-size: calc(38px * var(--tn-s)); }
+#lq-st.lq-pinceladas .lq-ln.lq-tc b { font-size: calc(58px * var(--tn-s)); }
+#lq-st.lq-pinceladas :is(.lq-ln small, .lq-ln.lq-tc small, .lq-plV small, .lq-ro > span) { font-family: 'LQ Barlow'; font-weight: 600; -webkit-text-stroke: 0; font-size: 24px; }
+#lq-st.lq-pinceladas .lq-ln::before, #lq-st.lq-pinceladas .lq-ln:not(.lq-tc)::before { inset: -9px -78px -7px -26px; background: var(--tn-linha-tom) 0 0/100% 100%, var(--lq-k); -webkit-mask: var(--lq-m-linha) 0 0/100% 100% no-repeat; mask: var(--lq-m-linha) 0 0/100% 100% no-repeat; }
+#lq-st.lq-pinceladas .lq-ln:not(.lq-tc):is(.lq-hv, .lq-al)::before { background: var(--tn-linha-tom) 0 0/100% 100%, var(--lq-b); }
+#lq-st.lq-pinceladas .lq-ln:not(.lq-tc):nth-child(3)::before { -webkit-mask-image: var(--tn-linha2); mask-image: var(--tn-linha2); }
+#lq-st.lq-pinceladas .lq-ln.lq-tc::before { inset: -22px -90px -20px -34px; background: var(--tn-chefe-tom) 0 0/100% 100%, var(--lq-b); -webkit-mask: var(--tn-chefe) 0 0/100% 100%; mask: var(--tn-chefe) 0 0/100% 100%; }
+[data-lq-tx="giz"] #lq-st.lq-pinceladas .lq-ln.lq-tc::before { background: var(--tn-chefe-tom) 0 0/100% 100%, var(--lq-k); }
+[data-lq-tx="giz"] #lq-st.lq-pinceladas .lq-ln:not(.lq-tc):is(.lq-hv, .lq-al)::before { background: var(--tn-linha-tom) 0 0/100% 100%, #2c4440; }
+[data-lq-tx="spray"] #lq-st.lq-pinceladas .lq-ln.lq-tc::before { bottom: -44px; }
+#lq-st.lq-pinceladas #lq-fx::before { inset: -14px -120px -12px -22px; background: var(--tn-faixa-tom) 0 0/100% 100%, var(--lq-k); -webkit-mask: var(--tn-faixa) 0 0/100% 100% no-repeat; mask: var(--tn-faixa) 0 0/100% 100% no-repeat; }
+:is([data-lq-tx="aquarela"], [data-lq-tx="giz"], [data-lq-tx="spray"]) #lq-st.lq-pinceladas #lq-fx::before { inset: -14px -34px -12px -34px; }
+:is([data-lq-tx="aquarela"], [data-lq-tx="giz"], [data-lq-tx="spray"]) #lq-st.lq-pinceladas .lq-ln:not(.lq-tc)::before { inset: -7px -34px -5px -14px; }
+:is([data-lq-tx="aquarela"], [data-lq-tx="giz"], [data-lq-tx="spray"]) #lq-st.lq-pinceladas .lq-ln.lq-tc::before { right: -44px; }
+#lq-st.lq-pinceladas #lq-fx b { font-size: calc(38px * var(--tn-s)); }
+#lq-st.lq-pinceladas #lq-fx span { color: var(--lq-p); font-size: calc(38px * var(--tn-s)); transform: none; }
+#lq-st.lq-pinceladas .lq-plV { clip-path: none; background: none; isolation: isolate; }
+#lq-st.lq-pinceladas .lq-plV::before { content: ''; position: absolute; inset: -14px -40px -14px -22px; z-index: -1; background: var(--tn-chefe-tom) 0 0/100% 100%, var(--lq-k); -webkit-mask: var(--tn-chefe) 0 0/100% 100%; mask: var(--tn-chefe) 0 0/100% 100%; }
+
+/* ---- vida: a barra é feita do material, e o que se perdeu é a marca que ele deixou ---- */
+#lq-st.lq-pinceladas .lq-bx::before { display: none; }
+#lq-st.lq-pinceladas .lq-bx::after { inset: -3px -6px; background: #fff; opacity: .42; -webkit-mask: var(--tn-gasta) 0 0/100% 100%; mask: var(--tn-gasta) 0 0/100% 100%; }
+#lq-st.lq-pinceladas .lq-bx i { inset: -6px auto -6px -6px; width: calc(var(--lq-w) + 12px); height: auto; background: var(--tn-barra-tom) 0 0/100% 100%, var(--lq-c); -webkit-mask: var(--lq-m-barra) 0 0/100% 100%; mask: var(--lq-m-barra) 0 0/100% 100%; }
+#lq-st.lq-pinceladas :is(.lq-ln:not(.lq-tc) .lq-bx, .lq-bx.lq-m) i { background: var(--tn-fina-tom) 0 0/100% 100%, var(--lq-c); -webkit-mask-image: var(--tn-fina); mask-image: var(--tn-fina); }
+[data-lq-tx="aquarela"] #lq-st.lq-pinceladas .lq-bx::after { background: color-mix(in srgb, var(--lq-c) 45%, #fff); opacity: .6; }
+[data-lq-tx="giz"] #lq-st.lq-pinceladas .lq-bx::after { opacity: .5; }
+[data-lq-tx="spray"] #lq-st.lq-pinceladas .lq-bx::after { background: var(--lq-c); opacity: .8; }
+
+/* ---- grupo ---- */
+#lq-st.lq-pinceladas .lq-cd::before { inset: 12px -20px -18px -14px; background: var(--tn-carta-tom) 0 0/100% 100%, var(--lq-k); }
+#lq-st.lq-pinceladas .lq-cd > * { z-index: 1; }
+#lq-st.lq-pinceladas .lq-cd > b { font-size: calc(38px * var(--tn-s)); letter-spacing: 0; }
+#lq-st.lq-pinceladas .lq-ro :is(u, u s) { font-family: 'LQ Barlow'; font-weight: 700; }
+#lq-st.lq-pinceladas .lq-ro u { font-size: 27px; }
+#lq-st.lq-pinceladas .lq-cd em { top: 58px !important; right: -8px; transform: none; padding: 3px 26px 4px 14px; background: var(--lq-k) !important; font: 400 calc(22px * var(--tn-s) + 2px)/1.1 var(--tn-f); -webkit-text-stroke: 0; color: #fff; -webkit-mask: var(--tn-faixa) 0 0/118% 100%; mask: var(--tn-faixa) 0 0/118% 100%; }
+:is([data-lq-tx="aquarela"], [data-lq-tx="giz"], [data-lq-tx="spray"]) #lq-st.lq-pinceladas .lq-cd em { padding: 4px 14px 5px; -webkit-mask: var(--tn-faixa) 50% 50%/112% 118%; mask: var(--tn-faixa) 50% 50%/112% 118%; }
+#lq-st.lq-pinceladas .lq-cd.lq-on em { color: var(--lq-p); }
+#lq-st.lq-pinceladas .lq-cd.lq-cz:not(.lq-on) em { color: #ffb31a; }
+#lq-st.lq-pinceladas .lq-cd.lq-cz::after { content: ''; position: absolute; left: -6px; right: -10px; top: -6px; bottom: auto; height: 250px; z-index: 1; background: var(--tn-escorre-tom) 0 0/100% 100%, #ff9d1c; -webkit-mask: var(--tn-escorre) 0 0/100% 100%; mask: var(--tn-escorre) 0 0/100% 100%; pointer-events: none; }
+#lq-st.lq-pinceladas .lq-cd.lq-cz > :not(.lq-ey) { z-index: 2; }
+/* a água sobe pelos dois lados e leva a cor do rosto */
+[data-lq-tx="aquarela"] #lq-st.lq-pinceladas .lq-cd.lq-cz::after { top: 2px; height: 108px; opacity: .92; }
+[data-lq-tx="aquarela"] #lq-st.lq-pinceladas .lq-cd.lq-cz .lq-ey img { filter: saturate(.6) brightness(1.1) blur(.7px); }
+/* já agiu: a mesma peça com menos cor */
+#lq-st.lq-pinceladas .lq-cd.lq-off { filter: saturate(var(--tn-agiu)); opacity: 1; }
+#lq-st.lq-pinceladas .lq-cd.lq-off :is(.lq-ey, .lq-bx) { filter: none; }
+#lq-st.lq-pinceladas .lq-cd.lq-off::before { background: var(--tn-carta-tom) 0 0/100% 100%, color-mix(in srgb, var(--lq-k) 80%, #8f93a8); }
+
+/* ---- painéis: resultado, teste, ficha da opção ---- */
+#lq-st.lq-pinceladas :is(#lq-ctr, #lq-res)::before { background: var(--tn-carta-tom) 0 0/100% 100%, var(--lq-k); }
+#lq-st.lq-pinceladas :is(#lq-ctr h2, #lq-ctr h3, #lq-res h4, .lq-info h4) { font-family: var(--tn-f); }
+#lq-st.lq-pinceladas #lq-ctr h2 { color: #fff; -webkit-text-stroke: 0; font-size: calc(88px * var(--tn-s)); }
+#lq-st.lq-pinceladas :is(#lq-ctr, #lq-res, .lq-info) :is(p, span, small, em, i, u, li, h5) { font-family: 'LQ Barlow'; font-weight: 600; }
+
+/* ---- giz: a letra tem o grão da lousa ---- */
+[data-lq-tx="giz"] #lq-st.lq-pinceladas :is(.lq-cmd b, .lq-rib b, .lq-ln b, #lq-fx b, #lq-fx span, .lq-plV b, .lq-cd > b) { -webkit-mask: var(--tn-grao) 0 0/360px 180px; mask: var(--tn-grao) 0 0/360px 180px; text-shadow: none; }
+[data-lq-tx="giz"] #lq-st.lq-pinceladas .lq-cmd.lq-on b { -webkit-mask: none; mask: none; }
+/* ---- spray: o nome do herói é a assinatura no muro ---- */
+[data-lq-tx="spray"] #lq-st.lq-pinceladas .lq-plV b { font: 400 70px/.9 'LQ Assina'; color: var(--lq-p); transform: rotate(-4deg); }
+[data-lq-tx="spray"] #lq-st.lq-pinceladas .lq-cd > b { font: 400 36px/1 'LQ Assina'; }
+
+/* ---- a mesma letra nas janelas, na conversa, na viagem e nas faixas ---- */
+#osc-conversa[data-leque-style="pinceladas"] { --cv-ft: var(--tn-f); --cv-fx: 'LQ Barlow'; }
+#osc-viagem[data-leque-style="pinceladas"] { --vj-f: var(--tn-fj); --vj-t: 'LQ Barlow'; }
+:is(#osc-root, #osc-prep, .osc-janela)[data-layout="leque"][data-leque-style="pinceladas"] { --lq-ft: var(--tn-fj); --lq-fx: 'LQ Barlow'; }
+.osc-janela[data-layout="leque"][data-leque-style="pinceladas"] .lq-prontas button { font-size: .8em; }
+#lq-st.lq-pinceladas :is(.lq-ln p, #lq-fx small, .lq-nota) { font-family: 'LQ Barlow'; font-weight: 600; }
+#lq-st.lq-pinceladas .lq-ln p { font-size: 25px; }
+/* o claro e o escuro da beira acompanham o recorte da janela, nas mesmas fatias */
+:is(#osc-root[data-layout="leque"][data-leque-style="pinceladas"] :is(.osc-z4, .osc-ap, .osc-ctx, .lq-info), #osc-prep[data-leque-style="pinceladas"]:not(.waiting), .osc-janela[data-layout="leque"][data-leque-style="pinceladas"]) { border: 0 solid; border-image: var(--tn-borda) 60 / 46px / 0 stretch; }
+/* a frase do golpe e a aba do mestre */
+#lq-st.lq-pinceladas #lq-ac { filter: none; font: 400 calc(36px * var(--tn-s))/1.1 var(--tn-f); }
+#lq-st.lq-pinceladas #lq-ac span { padding: 9px 30px 10px; margin-left: -10px; clip-path: none; background: var(--tn-faixa-tom) 0 0/100% 100%, var(--lq-k); color: #fff; -webkit-mask: var(--tn-faixa) 0 0/100% 100%; mask: var(--tn-faixa) 0 0/100% 100%; }
+#lq-st.lq-pinceladas #lq-ac .lq-q { background: var(--tn-faixa-tom) 0 0/100% 100%, var(--lq-p); color: var(--lq-k); font-size: calc(43px * var(--tn-s)); }
+[data-lq-tx="seca"] #lq-st.lq-pinceladas #lq-ac span { padding-right: 58px; }
+#lq-st.lq-pinceladas #lq-aba > div { clip-path: none; padding: 10px 28px 12px; font: 400 calc(38px * var(--tn-s))/1 var(--tn-f); background: var(--tn-barra-tom) 0 0/100% 100%, var(--lq-p); -webkit-mask: var(--tn-faixa) 100% 0/104% 100%; mask: var(--tn-faixa) 100% 0/104% 100%; }
+#lq-st.lq-pinceladas #lq-aba > .lq-mover { background: var(--tn-faixa-tom) 0 0/100% 100%, var(--lq-k); }
+/* quem recebe o golpe: nome e resultado em peças próprias, não direto sobre o rosto */
+#lq-st.lq-pinceladas .lq-dq :is(b, u) { padding: 7px 26px 9px 22px; -webkit-text-stroke: 0; transform: none; line-height: 1; background: var(--tn-faixa-tom) 0 0/100% 100%, var(--lq-k); -webkit-mask: var(--tn-faixa) 0 0/100% 100%; mask: var(--tn-faixa) 0 0/100% 100%; }
+#lq-st.lq-pinceladas .lq-dq b { left: -14px; bottom: -14px; font-size: calc(40px * var(--tn-s)); }
+#lq-st.lq-pinceladas .lq-dq u { right: -8px; top: auto; bottom: 14px; background: var(--tn-faixa-tom) 0 0/100% 100%, var(--lq-p); color: var(--lq-k); font-size: calc(76px * var(--tn-s)); }
+#lq-st.lq-pinceladas .lq-dq.lq-es u { font-size: calc(48px * var(--tn-s)); }
+[data-lq-tx="seca"] #lq-st.lq-pinceladas .lq-dq :is(b, u) { padding-right: 46px; }
+/* a caixa da fala: peça cheia atrás da letra */
+#osc-conversa[data-leque-style="pinceladas"] .cv-forma i:nth-child(1) { background: var(--tn-faixa-tom) 0 0/100% 100%, linear-gradient(90deg, var(--lq-b) 45%, var(--lq-p) 70%); -webkit-mask-image: var(--tn-faixa); mask-image: var(--tn-faixa); }
+#osc-conversa[data-leque-style="pinceladas"] .cv-forma i:nth-child(2) { background: var(--tn-carta-tom) 0 0/100% 100%, var(--lq-k); -webkit-mask-image: var(--lq-m-carta); mask-image: var(--lq-m-carta); }
+#osc-conversa[data-leque-style="pinceladas"] .cv-lugar b::before { background: var(--tn-faixa-tom) 0 0/100% 100%, var(--lq-k); -webkit-mask-image: var(--tn-faixa); mask-image: var(--tn-faixa); }
+/* faixas de aviso */
+.lq-bn.lq-pinceladas .lq-bn-faixa i { background-image: var(--tn-tracos-tom); background-size: 100% 400%; background-position: 0 100%; }
+.lq-bn.lq-pinceladas .lq-bn-faixa .lq-b3 { background-position: 0 0; }
+[data-lq-tx="seca"] #osc-conversa[data-leque-style="pinceladas"] .cv-lugar b::before { right: -96px; }
+/* tiras com texto embaixo do nome (viagem, moradores): mais folga em cima e embaixo */
+:is([data-lq-tx="aquarela"], [data-lq-tx="giz"], [data-lq-tx="spray"]) #lq-st.lq-pinceladas .lq-ln:not(.lq-tc):has(p) { margin-bottom: 14px; }
+:is([data-lq-tx="aquarela"], [data-lq-tx="giz"], [data-lq-tx="spray"]) #lq-st.lq-pinceladas .lq-ln:not(.lq-tc):has(p)::before { inset: -14px -34px -12px -14px; }
+/* sozinho, ou nas ferramentas do mestre, o escolhido não tem cabelo na frente: o nome volta ao meio do traço */
+#lq-st.lq-pinceladas:is(.lq-so, .lq-m-mestre) .lq-cmd.lq-on b { top: calc(-14px + var(--tn-y)); }
+#lq-st.lq-pinceladas:is(.lq-so, .lq-m-mestre) .lq-cmd.lq-on small { top: -30px; }
+#lq-st.lq-pinceladas #lq-ctr h3 { margin-bottom: 16px; }
+#lq-st.lq-pinceladas .lq-tt div { font-family: 'LQ Barlow'; font-weight: 600; }
+#osc-root[data-layout="leque"][data-leque-style="pinceladas"] .osc-ap .osc-ap-pick > div button { padding-inline: .8em; font-size: 22px !important; }
+
+/* ---- cartões do OBS ---- */
+.lq-ob.lq-pinceladas .lq-nome { font-family: var(--tn-f); }
+.lq-ob.lq-pinceladas .lq-nome { font-size: calc(38px * var(--tn-s)); }
+.lq-ob.lq-pinceladas :is(.lq-ro > span, .lq-ro u, .lq-ro u s) { font-family: 'LQ Barlow'; font-weight: 700; }
+.lq-ob.lq-pinceladas .lq-bx::before { display: none; }
+.lq-ob.lq-pinceladas .lq-bx::after { background: #fff; opacity: .45; -webkit-mask-image: var(--tn-gasta); mask-image: var(--tn-gasta); }
+.lq-ob.lq-pinceladas .lq-bx i { background: var(--tn-barra-tom) 0 0/100% 100%, var(--lq-c); }
+.lq-ob.lq-pinceladas .lq-bx.lq-m i { background: var(--tn-fina-tom) 0 0/100% 100%, var(--lq-c); }
+.lq-ct.lq-pinceladas .lq-chapa i:first-child { border: 0 solid; border-image: var(--tn-borda) 40 / 26px / 0 stretch; }
+.lq-ct.lq-pinceladas .lq-chapa i:last-child { background: var(--tn-faixa-tom) 0 0/100% 100%, var(--lq-b); -webkit-mask-image: var(--tn-faixa); mask-image: var(--tn-faixa); }
+.lq-wc.lq-pinceladas .lq-faixa > i { background: var(--tn-carta-tom) 0 0/100% 100%, var(--lq-sup); }
+[data-lq-tx="giz"].lq-ct.lq-pinceladas .lq-chapa i:last-child { background: var(--tn-faixa-tom) 0 0/100% 100%, var(--lq-k); }
+.lq-ob.lq-pinceladas .lq-st > span { padding: 5px 20px 7px 15px; background: var(--tn-faixa-tom) 0 0/100% 100%, var(--lq-k); font-family: var(--tn-f); font-size: calc(32px * var(--tn-s)); -webkit-mask: var(--tn-faixa) 0 0/100% 100%; mask: var(--tn-faixa) 0 0/100% 100%; }
+/* no menu do mestre a lista de magias encosta no comando escolhido: os botões dela saem de baixo dele */
+#lq-st.lq-pinceladas.lq-m-mestre #lq-ds { translate: -34px 0; }
+/* a faixa da câmera não pode ter furo no meio, só na beira */
+.lq-wc.lq-pinceladas .lq-faixa > i { -webkit-mask: var(--lq-m-carta) 0 0/100% 100%, linear-gradient(#000, #000) 50% 50%/calc(100% - 40px) calc(100% - 36px) no-repeat; mask: var(--lq-m-carta) 0 0/100% 100%, linear-gradient(#000, #000) 50% 50%/calc(100% - 40px) calc(100% - 36px) no-repeat; }
+.lq-ct.lq-pinceladas .lq-chapa { background: linear-gradient(var(--lq-k), var(--lq-k)) 50% 50%/calc(100% - 36px) calc(100% - 22px) no-repeat; }
+#osc-root[data-layout="leque"][data-leque-style="pinceladas"] .osc-ctx { padding-block: 40px 44px; }
+#osc-root[data-layout="leque"][data-leque-style="pinceladas"][data-lq-classico="1"] #lq-st.lq-m-mestre .lq-cmd.lq-on b { font-size: calc(38px * var(--tn-s)); }

@@ -31,7 +31,7 @@
 
 /* ------------------------------------------------------------------ placas: a mesma folga dos dois lados */
 .vj-et { position: absolute; width: max-content; padding: 9px 28px 11px; isolation: isolate; text-align: center; white-space: nowrap; color: var(--vj-tx); }
-.vj-et::before { content: ''; position: absolute; inset: -8px -10px; z-index: -1; background: var(--lq-k); -webkit-mask: url("leque/seca-linha.webp") 0 0/100% 100%; mask: url("leque/seca-linha.webp") 0 0/100% 100%; }
+.vj-et::before { content: ''; position: absolute; inset: -8px -10px; z-index: -1; background: var(--lq-k); -webkit-mask: var(--tn-faixa, url("leque/tinta-seca-faixa.webp")) 0 0/100% 100%; mask: var(--tn-faixa, url("leque/tinta-seca-faixa.webp")) 0 0/100% 100%; }
 .vj-et b { display: block; font: 400 36px/1 var(--vj-f); text-transform: uppercase; }
 .vj-et small { display: block; font: 400 28px/1.05 var(--vj-t); color: var(--vj-s); }
 .vj-et.lu b { font-size: 42px; }
@@ -50,8 +50,8 @@
 /* ------------------------------------------------------------------ cartões */
 .vj-quadro { transform-origin: 0 0; pointer-events: none; }
 .vj-ct { position: relative; box-sizing: border-box; margin: 0; padding: 34px 32px; isolation: isolate; color: var(--vj-tx); pointer-events: auto; cursor: pointer; transition: transform .15s; }
-.vj-ct::before { content: ''; position: absolute; inset: -14px -20px; z-index: -1; background: var(--lq-k); -webkit-mask: var(--lq-m-carta, url("leque/seca-carta.webp")) 0 0/100% 100%; mask: var(--lq-m-carta, url("leque/seca-carta.webp")) 0 0/100% 100%; }
-.vj-ct::after { content: ''; position: absolute; inset: -27px -35px; z-index: -2; background: var(--lq-p); opacity: 0; -webkit-mask: var(--lq-m-carta, url("leque/seca-carta.webp")) 0 0/100% 100%; mask: var(--lq-m-carta, url("leque/seca-carta.webp")) 0 0/100% 100%; }
+.vj-ct::before { content: ''; position: absolute; inset: -14px -20px; z-index: -1; background: var(--lq-k); -webkit-mask: var(--lq-m-carta, url("leque/tinta-seca-carta.webp")) 0 0/100% 100%; mask: var(--lq-m-carta, url("leque/tinta-seca-carta.webp")) 0 0/100% 100%; }
+.vj-ct::after { content: ''; position: absolute; inset: -27px -35px; z-index: -2; background: var(--lq-p); opacity: 0; -webkit-mask: var(--lq-m-carta, url("leque/tinta-seca-carta.webp")) 0 0/100% 100%; mask: var(--lq-m-carta, url("leque/tinta-seca-carta.webp")) 0 0/100% 100%; }
 .vj-ct.on::after { opacity: 1; }
 .vj-ct.on { transform: translateY(-14px); }
 .vj-ct:not(.on):is(:hover, :focus-visible) { transform: translateY(-7px); outline: none; }
@@ -74,7 +74,7 @@
 .vj-mapas h4 { margin-bottom: 6px; font-size: 38px; }
 .vj-dias { position: absolute; left: 1210px; top: 150px; width: 640px; display: grid; gap: 38px; }
 .vj-dias > div { position: relative; padding: 20px 30px 22px; isolation: isolate; color: var(--vj-tx); }
-.vj-dias > div::before { content: ''; position: absolute; inset: -10px -14px; z-index: -1; background: var(--lq-k); -webkit-mask: var(--lq-m-carta, url("leque/seca-carta.webp")) 0 0/100% 100%; mask: var(--lq-m-carta, url("leque/seca-carta.webp")) 0 0/100% 100%; }
+.vj-dias > div::before { content: ''; position: absolute; inset: -10px -14px; z-index: -1; background: var(--lq-k); -webkit-mask: var(--lq-m-carta, url("leque/tinta-seca-carta.webp")) 0 0/100% 100%; mask: var(--lq-m-carta, url("leque/tinta-seca-carta.webp")) 0 0/100% 100%; }
 .vj-dias b { display: block; margin-bottom: 6px; font: 400 38px/1 var(--vj-f); }
 .vj-dias span { font: 400 30px/1.08 var(--vj-t); }
 .vj-dias .pe b { color: var(--vj-d); }
