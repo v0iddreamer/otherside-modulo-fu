@@ -29,6 +29,7 @@ const row = (n) => `<div class="cv-linha" data-id="${esc(n.id)}">
   <label><span>Quem é (opcional)</span><input type="text" data-k="papel" maxlength="50" value="${esc(n.papel)}"></label>
   <label><span>Aparência</span><select data-k="figura">${n.img ? '<option value="">Usar a imagem</option>' : ''}${looks(n.img ? '' : figura(n.figura))}</select></label>
   <button type="button" data-p="sai" aria-label="Tirar ${esc(n.name)}" title="Tirar da cena">✕</button>
+  <label class="cv-ocultar"><input type="checkbox" data-k="oculto"${n.oculto ? ' checked' : ''}><span>Oculto dos jogadores</span></label>
   <details${n.aberta ? ' open' : ''}><summary>Falas prontas${n.falas ? ` (${n.falas.split('\n').filter((t) => t.trim()).length})` : ''}</summary>
     <textarea data-k="falas" rows="3" placeholder="Uma fala por linha. Só você vê, até mostrar." aria-label="Falas prontas de ${esc(n.name)}">${esc(n.falas)}</textarea></details></div>`;
 
@@ -44,7 +45,7 @@ export async function prepare(state, preview) {
     <h3>NPCs em cena</h3><div class="cv-lista"></div>
     <div class="cv-mais"><input type="search" name="busca" placeholder="Procurar NPC do mundo" aria-label="Procurar NPC do mundo"><select name="ator" aria-label="NPC do mundo"></select>
       <button type="button" data-p="ator">Adicionar</button><button type="button" data-p="tokens">Tokens selecionados</button><button type="button" data-p="novo">Sem ficha</button></div>
-    <small>Os jogadores veem os nomes como estão aqui. Para esconder alguém, escreva “???”.</small></section>`;
+    <small>Os jogadores veem os nomes como estão aqui. Para esconder só o nome, escreva “???”.</small></section>`;
   const ok = await Janela.wait({
     window: { title: state.on ? 'Editar conversa' : 'Preparar conversa' }, position: { width: 660 }, content, rejectClose: false,
     buttons: [{ action: 'ok', label: state.on ? 'Aplicar' : 'Começar', default: true, callback: () => true }, { action: 'cancel', label: 'Cancelar', callback: () => false }],
@@ -74,7 +75,8 @@ export async function prepare(state, preview) {
       const add = (...people) => {
         const room = MAX_NPCS - draft.npcs.length;
         if (people.length > room) ui.notifications.info(`Cabem ${MAX_NPCS} NPCs na cena.`);
-        draft.npcs.push(...people.slice(0, Math.max(0, room)));
+        const oculto = state.on && draft.npcs.length > 0 && draft.npcs.every((n) => n.oculto); // com todos ocultos, quem chega no meio da cena não se entrega
+        draft.npcs.push(...people.slice(0, Math.max(0, room)).map((n) => ({ ...n, oculto })));
         list();
       };
       const of = (node) => draft.npcs.find((n) => n.id === node.closest('[data-id]')?.dataset.id);
@@ -90,7 +92,8 @@ export async function prepare(state, preview) {
         if (t.name === 'busca') search();
         const n = of(t);
         if (!n || !t.dataset.k) return;
-        if (t.dataset.k === 'falas') n.falas = t.value;
+        if (t.dataset.k === 'oculto') n.oculto = t.checked;
+        else if (t.dataset.k === 'falas') n.falas = t.value;
         else if (t.dataset.k !== 'figura') n[t.dataset.k] = t.value.trim();
         else if (t.value) {
           Object.assign(n, { figura: t.value, img: '' });

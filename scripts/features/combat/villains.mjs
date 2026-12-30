@@ -84,7 +84,7 @@ function present() {
   const combat = activeCombat();
   if (combat) return combat.started ? members(combat).filter((c) => shown(c) && isVillain(c.actor)).map((c) => c.actor) : [];
   const talk = setting('conversa');
-  return talk?.on ? (talk.npcs ?? []).map((n) => game.actors.get(n.id)).filter(isVillain) : [];
+  return talk?.on ? (talk.npcs ?? []).filter((n) => !n.oculto || n.id === talk.alvo).map((n) => game.actors.get(n.actor)).filter(isVillain) : [];
 }
 
 /** Botão do mestre: qualquer vilão do mundo, para cenas do mestre e surpresas. */
