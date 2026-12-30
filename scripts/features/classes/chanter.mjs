@@ -1,6 +1,10 @@
 /** Bardo: um verso junta volume (custo e alcance), tom (efeito) e escala (tipo, condição, atributo e recuperação). */
-import { ATTR, COND, DMG, RES, alliesOf, ask, dataOf, dropLines, featuresOf, feature, foesOf, has, have, keepLinks, post, raw, step, SPEND_LINE } from './base.mjs';
-import { num } from '../../util.mjs';
+import { ATTR, COND, DMG, RES, alliesOf, ask, dataOf, dropLines, featuresOf, feature, foesOf, has, have, keepLinks, levelOf, markUsed, post, raw, step, usedNow, SPEND_LINE } from './base.mjs';
+import { MODULE_ID, num } from '../../util.mjs';
+import { isActiveGM } from '../../core/bus.mjs';
+import { fail } from '../../core/log.mjs';
+import { suffered } from '../combat/hits.mjs';
+import { arcaneArmed } from './extra.mjs';
 import { grantFree } from './free.mjs';
 import { follow, mine, playing } from './theme-song.mjs';
 
@@ -56,8 +60,9 @@ export function chanter(actor) {
         return null;
       }
       const chord = has(actor, 'power-chord', 'trilha épica|acorde poderoso|power chord');
-      const theme = has(actor, 'theme-song', 'canção tema|canção-tema|música tema|theme song');
-      const boosts = [chord && ['chord', 'Trilha Épica: dobra o custo'], chord && ['chordfp', 'Trilha Épica: 1 PF', have(actor, 'fp') < 1], theme && !mine(actor) && ['theme', 'Começar a canção-tema depois deste verso']].filter(Boolean);
+      const theme = has(actor, 'theme-song', 'canção tema|canção-tema|música tema|música-tema|theme song');
+      const boosts = [chord && ['chord', 'Trilha Épica: dobra o custo'], chord && ['chordfp', 'Trilha Épica: 1 PF', have(actor, 'fp') < 1], theme && !mine(actor) && !usedNow(actor, 'theme', 'scene') && ['theme', 'Começar a canção-tema depois deste verso']].filter(Boolean);
+      const echo = arcaneArmed(actor) && has(actor, 'resonance', 'harmonia|ressonância|resonance');
       const song = playing(actor);
       const find = (list, id) => list.find((i) => i.id === id);
       const price = (v) => {
@@ -71,6 +76,7 @@ export function chanter(actor) {
           { name: 'tone', label: 'Tom', value: (find(tones, dataOf(verse).tone?.id) ?? tones[0]).id, options: tones.map((i) => [i.id, i.name]) },
           { name: 'key', label: 'Escala', value: (find(keys, dataOf(verse).key?.id) ?? keys[0]).id, options: keys.map((i) => [i.id, i.name]) },
           boosts.length && { name: 'boost', label: 'Reforço', multi: boosts.length, options: boosts },
+          echo && { name: 'echo', label: `${echo.name}: se o verso afetar inimigos`, value: 'dano', options: [['dano', `Aliados causam +${levelOf(echo)} de dano neles`], ['pm', `Você recupera ${levelOf(echo)} PM a cada dano neles`]] },
         ].filter(Boolean),
         preview: (v) => {
           const tone = find(tones, v.tone), key = find(keys, v.key);
@@ -88,7 +94,7 @@ export function chanter(actor) {
 }
 
 /** Volume baixo pede a mira; médio e alto já sabem quem ouve. */
-function sing(actor, verse, { volume, tone, key, cost, boost = [] }) {
+function sing(actor, verse, { volume, tone, key, cost, boost = [], echo = null }) {
   const fuid = tone.system?.fuid;
   const k = dataOf(key);
   const chord = boost.some((b) => b.startsWith('chord'));
@@ -98,17 +104,24 @@ function sing(actor, verse, { volume, tone, key, cost, boost = [] }) {
     // quem lê a ficha vê o último verso cantado, como na janela do sistema
     dataOf(verse).updateSource?.({ key: key.uuid, tone: tone.uuid });
     const { targets: to } = feature(actor, reached);
+    const foes = echo ? foesOf(actor).map((a) => a.uuid).filter((u) => to.includes(u)) : [];
+    const extra = [
+      chord && { id: 'acorde', label: 'Trilha Épica', to: [actor, ...alliesOf(actor)].map((a) => a.uuid) },
+      foes.length && { id: `harmonia-${echo}`, label: echo === 'pm' ? 'Harmonia: PM a cada dano' : 'Harmonia: mais dano', to: foes },
+    ].filter(Boolean);
     await post({
       actor, item: verse, text: verseText(tone, key), tags: [`Volume ${VOLUMES[volume][0].toLowerCase()}`, tone.name, key.name], targets: reached, trait: 'verse', skill: true,
       cost: { resource: 'mp', amount: cost },
       data: {
         kind: 'verse', targets: to,
         ...(fuid === 'solemn-tone' && COND[k.status] ? { cure: [{ statuses: [k.status] }] } : {}),
-        ...(chord ? { extra: [{ id: 'acorde', label: 'Trilha Épica', to: [actor, ...alliesOf(actor)].map((a) => a.uuid) }] } : {}),
+        ...(extra.length ? { extra } : {}),
         ...(boost.includes('chordfp') ? { costs: [{ name: 'Trilha Épica', resource: 'fp', amount: 1 }] } : {}),
       },
     });
     await follow(actor, k.damageType, boost.includes('theme'));
+    if (boost.includes('theme')) await markUsed(actor, 'theme', 'scene');
+    if (volume !== 'low') await wall(actor);
     const vibrato = volume !== 'high' && has(actor, 'vibrato');
     if (vibrato) grantFree(actor, { name: vibrato.name, hrZero: true });
   };
@@ -121,4 +134,52 @@ function sing(actor, verse, { volume, tone, key, cost, boost = [] }) {
     return null;
   }
   return { ...base, target: { rule: 'none', max: 0 }, fixed };
+}
+
+/** Barreira Sonora: depois de um verso médio ou alto, menos dano físico até o início do próximo turno. */
+async function wall(actor) {
+  const skill = has(actor, 'sound-barrier', 'barreira sonora|sound barrier');
+  if (!skill) return;
+  // a de um verso anterior ainda pode estar valendo: elas não se somam
+  for (const e of Array.from(actor.effects ?? []).filter((x) => x.flags?.[MODULE_ID]?.barreira || x.system?.fuid === 'pfu-sound-barrier')) await e.delete();
+  await actor.createEmbeddedDocuments('ActiveEffect', [{
+    name: skill.name, img: 'icons/svg/shield.svg', flags: { [MODULE_ID]: { barreira: true }, projectfu: { Source: { name: skill.name, actorUuid: actor.uuid } } },
+    system: {
+      duration: { event: 'startOfTurn', tracking: 'self', interval: 1, remaining: 1 },
+      changes: [{ key: 'system.bonuses.incomingDamage.physical', type: 'add', value: String(-levelOf(skill)) }],
+    },
+  }]);
+}
+
+/** Harmonia: o inimigo afetado leva mais dano, ou devolve PM ao Bardo cada vez que sofre dano. Quem grava é o mestre. */
+export async function resound(foe, actor, kind) {
+  const skill = has(actor, 'resonance', 'harmonia|ressonância|resonance');
+  const n = levelOf(skill);
+  if (!n) return;
+  for (const e of Array.from(foe.effects ?? []).filter((x) => x.flags?.[MODULE_ID]?.harmonia?.by === actor.uuid)) await e.delete();
+  await foe.createEmbeddedDocuments('ActiveEffect', [{
+    name: skill.name, img: 'icons/svg/sound.svg', flags: { [MODULE_ID]: { harmonia: { by: actor.uuid, pm: kind === 'pm' ? n : 0 } }, projectfu: { Source: { name: skill.name, actorUuid: actor.uuid } } },
+    system: {
+      duration: { event: 'startOfTurn', tracking: 'source', interval: 1, remaining: 1 },
+      changes: kind === 'pm' ? [] : [{ key: 'system.bonuses.incomingDamage.all', type: 'add', value: String(n) }],
+    },
+  }]);
+}
+
+/** Um inimigo marcado sofreu dano: os PM voltam na ordem, um de cada vez. */
+let work = Promise.resolve();
+async function refund(foe) {
+  for (const e of Array.from(foe.effects ?? [])) {
+    const { by, pm } = e.flags?.[MODULE_ID]?.harmonia ?? {};
+    const bard = pm && !e.disabled ? fromUuidSync(by) : null;
+    const actor = bard?.actor ?? bard;
+    const mp = actor?.system?.resources?.mp;
+    if (mp && num(mp.value) < num(mp.max)) await actor.update({ 'system.resources.mp.value': Math.min(num(mp.max), num(mp.value) + pm) });
+  }
+}
+export function initChanter() {
+  Hooks.on('createChatMessage', (msg) => {
+    const foe = isActiveGM() ? suffered(msg) : null;
+    if (foe) work = work.then(() => refund(foe)).catch((err) => fail('Harmonia', err));
+  });
 }

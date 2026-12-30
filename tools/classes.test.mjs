@@ -143,3 +143,30 @@ test('Dosagem Precisa: até 150%, e a cura comum não derruba quem já passou', 
   assert.equal(heal(target(40), 60, 'outra'), null);
   assert.equal(heal(target(70), 20, 'outra'), 70);
 });
+
+test('Sal e Pimenta: troca só o ingrediente escolhido, e por outro sabor', async () => {
+  const { season } = await import('../scripts/features/classes/gourmet.mjs');
+  const used = [{ item: { id: 'a' }, taste: 'bitter' }, { item: { id: 'b' }, taste: 'sweet' }, { item: { id: 'b' }, taste: 'sweet' }];
+  assert.deepEqual(season(used, 'a', 'sour'), ['sour', 'sweet', 'sweet']);
+  assert.deepEqual(season(used, 'b', 'sour'), ['bitter', 'sour', 'sweet']);
+  assert.equal(season(used, 'b', 'sweet'), null);
+  assert.equal(season(used, 'c', 'sour'), null);
+});
+
+test('receita que causa condição oferece as seis do livro', () => assert.equal(openChoices(2, new Set()).length, 6));
+
+test('dons: a soma dos níveis entra na recuperação e na perda, não em outros códigos', async () => {
+  const { raise } = await import('../scripts/features/classes/esper.mjs');
+  assert.equal(raise('@GAIN[5+(2*5) hp] @LOSS[5 mp] @EFFECT[slow]', 16, 10), '@GAIN[(5+(2*5))+16 hp] @LOSS[(5)+10 mp] @EFFECT[slow]');
+  assert.equal(raise('@GAIN[5 hp]', 0, 0), '@GAIN[5 hp]');
+});
+
+test('duas armas: mesma categoria, ou Ambidestria', async () => {
+  const { pairOf } = await import('../scripts/features/classes/two-weapons.mjs');
+  const w = (id, category) => ({ id, type: 'weapon', system: { category: { value: category } } });
+  const who = (items, equipped, heroic = []) => ({ type: 'character', items, itemTypes: { heroic }, system: { equipped } });
+  assert.ok(pairOf(who([w('a', 'sword'), w('b', 'sword')], { mainHand: 'a', offHand: 'b' })));
+  assert.equal(pairOf(who([w('a', 'sword'), w('b', 'dagger')], { mainHand: 'a', offHand: 'b' })), null);
+  assert.equal(pairOf(who([w('a', 'sword')], { mainHand: 'a', offHand: 'a' })), null);
+  assert.equal(pairOf(who([w('a', 'sword'), { id: 'b', type: 'shield', system: {} }], { mainHand: 'a', offHand: 'b' })), null);
+});
