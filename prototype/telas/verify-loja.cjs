@@ -120,10 +120,11 @@ const stock = (page) => page.evaluate(async () => {
   await pl.evaluate(() => receive({ t: 'ljfeito', u: 'jogador', who: 'h0', op: 'compra', nome: 'Vestes de sábio', img: '', total: -200 }));
   await pl.waitForTimeout(150);
   assert.equal(await pl.locator('.cv-heroi[data-id=h0] .lj-selo').count(), 1);
-  assert.equal(await pl.locator('.cv-frase').textContent().then((t) => t.startsWith('Pode olhar.')), true, 'a fala volta inteira');
+  await pl.waitForFunction(() => document.querySelector('.cv-frase').textContent.startsWith('Pode olhar.'), null, { timeout: 3000 }); // a fala volta inteira
   await pl.click('.lj-item >> nth=1');
   assert.match(await pl.locator('.lj-muda').textContent(), /não pode equipar/);
   await pl.click('[data-lj=aba][data-v=venda]');
+  await pl.waitForFunction(() => document.querySelector('[data-lj=aba][data-v=venda]').classList.contains('lj-on')); // a tela redesenha no quadro seguinte
   assert.equal(await pl.locator('.lj-item').count(), 1);
   await pl.click('[data-lj=guarda]');
   await pl.waitForTimeout(150);
