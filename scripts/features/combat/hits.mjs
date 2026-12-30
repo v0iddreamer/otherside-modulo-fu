@@ -16,6 +16,9 @@ function sufferer(msg) {
   return c?.actor ?? game.actors?.get(actor) ?? null;
 }
 
+/** Quem perdeu PV, se esta mensagem é de dano aplicado maior que zero. */
+export const suffered = (note) => (!fu(note).Check && Number(fu(note).Damage) > 0 ? sufferer(note) : null);
+
 /** @returns {{ msg, check, actor } | null} O golpe e quem sofreu, se esta mensagem é de dano aplicado (inclusive zero). */
 export function landed(note) {
   const { Damage, Source, Check } = fu(note);

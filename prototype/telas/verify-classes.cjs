@@ -318,6 +318,7 @@ const SYSTEM = `
   });
 
   await run('Psiônico: a cura aparece depois de causar dano, com alguém em Crise', { ...USER, features: { psychicGift: [['life-transference', 'Transferência Vital', { trigger: '', description: "<p>Target Recovers: @GAIN[5+(&cs('brainwave-clock')*5) hp]</p>" }]] } }, async (p) => {
+    await p.evaluate(() => { const { hp } = game.actors[0].system.resources; hp.value = 5; delete hp.inCrisis; });
     await strike(p);
     assert.doesNotMatch((await rows(p)).join('\n'), /TRANSFERÊNCIA/i);
     await p.evaluate(async () => {
@@ -559,6 +560,72 @@ const SYSTEM = `
       await go(p);
       assert.ok((await done(p)).includes(want), JSON.stringify(await done(p)));
     }
+  });
+  const armed = async (p, first, second) => {
+    await hit(p, `const kit = [['mainHand', 'd1', ${JSON.stringify(first)}], ['offHand', 'd2', ${JSON.stringify(second)}]].map(([s, id, [n, cat]]) => [s, arm(a, id, n, cat, 'melee')]); a.items = Object.assign([...a.items.filter((i) => i.type !== 'weapon'), ...kit.map(([, i]) => i)], { get: (k) => a.items.find((x) => x.id === k) }); a.itemTypes.weapon = kit.map(([, i]) => i); a.system.equipped = Object.fromEntries(kit.map(([s, i]) => [s, i.id]));`);
+    await p.click('[data-act="cat"][data-cat="attack"]'); await p.waitForTimeout(300);
+  };
+  await run('Duas armas: a mesma categoria dá dois ataques, um com cada arma, sem Resultado Alto', { setup: ARMS }, async (p) => {
+    await armed(p, ['Espada', 'sword'], ['Sabre', 'sword']); await shot(p, 'duas-armas-lista');
+    await p.locator('[data-act="use"]', { hasText: /duas armas/i }).first().click(); await p.waitForTimeout(200); await p.click('text=/^usar$/i'); await p.waitForTimeout(300);
+    await mark(p, 'com', 'w:d2'); await p.locator('input[name="alvo"]').first().check({ force: true }); await shot(p, 'duas-armas'); await go(p); await p.waitForTimeout(150);
+    assert.equal(await p.locator('input[name="com"]').count(), 1);
+    await p.locator('input[name="alvo"]').nth(1).check({ force: true }); await go(p);
+    const got = (await done(p)).filter((x) => /ataca/.test(x));
+    assert.ok(got.length === 2 && got.every((x) => /RA0/.test(x)) && /Sabre/.test(got[0]) && /Espada/.test(got[1]), JSON.stringify(got));
+  });
+  await run('Duas armas: categorias diferentes só com Ambidestria', { setup: ARMS }, async (p) => {
+    await armed(p, ['Espada', 'sword'], ['Adaga', 'dagger']);
+    assert.equal(await p.locator('[data-act="use"]', { hasText: /duas armas/i }).count(), 0);
+  });
+  await run('Gourmet: arma multi leva a iguaria a dois, e Garfo e Faca causa dano', { ...COOK, skills: [...COOK.skills, ['knife-and-fork', 1, 'Garfo e Faca']], setup: ARMS }, async (p) => {
+    await hit(p, "for (const id of ['sal', 'mel']) a.items.get(id).system.data.quantity = 2; const keep = [...a.items]; const w = arm(a, 'chicote', 'Chicote', 'flail', 'melee'); w.system.quality = { value: 'Multi (2)' }; game.projectfu.CheckConfiguration.initHrZero = (z) => (c) => { c.additionalData.hrZero = z; }; const roll = game.projectfu.Checks.accuracyCheck; game.projectfu.Checks.accuracyCheck = async (x, i, cb) => { const c = { additionalData: {} }; cb?.(c); done.push('RA ' + (c.additionalData.hrZero ? 'zero' : 'normal')); return roll(x, i); };");
+    await skill(p, 'Cozinhar');
+    await mark(p, 'itens', 'sal#0'); await mark(p, 'itens', 'mel#0'); await mark(p, 'modo', 'chicote');
+    assert.match(await p.locator('.osc-cl-previa').innerText(), /também causa dano/);
+    await shot(p, 'garfo-e-faca'); await go(p); await aim(p, 'f0', 'f1');
+    const [hitting, dish] = await p.evaluate(() => [game.messages.at(-2).flags.projectfu.Check, game.messages.at(-1).flags['otherside-modulo-fu'].feature]);
+    assert.ok(hitting.additionalData.damage); assert.equal(dish.targets.length, 2);
+    assert.ok((await done(p)).includes('RA zero'));
+  });
+  await run('Gourmet: Sal e Pimenta troca o ingrediente escolhido', { ...COOK, skills: [...COOK.skills, ['salt-and-pepper', 1, 'Sal e Pimenta']], setup: () => { const r = game.actors[0].system.resources; r.ip = { value: 6, max: 6 }; } }, async (p) => {
+    await skill(p, 'Cozinhar');
+    await mark(p, 'itens', 'raiz#0'); await mark(p, 'itens', 'mel#0'); await mark(p, 'troca', 'sal');
+    assert.match(await p.locator('.osc-cl-previa').innerText(), /marque também/);
+    await mark(p, 'troca', 'mel'); await mark(p, 'sabor', 'salty'); await shot(p, 'sal-e-pimenta');
+    assert.match(await p.locator('.osc-cl-previa').innerText(), /Amargo \+ Salgado/);
+    await mark(p, 'troca', 'raiz');
+    assert.match(await p.locator('.osc-cl-previa').innerText(), /Salgado \+ Doce/);
+  });
+  const FOCUS = "ally.effects = [{ statuses: new Set(['focus']), flags: { projectfu: { Source: { actorUuid: a.uuid } } } }];";
+  const LIFE = { ...MIND, skills: [['psychic-gifts', 5], ['cognitive-focus', 3, 'Foco Cognitivo']], features: { psychicGift: [['life-transference', 'Transferência Vital', { trigger: '', description: "<p>Target Recovers: @GAIN[5+(&cs('brainwave-clock')*5) hp]</p>" }], ['reassuring-presence', 'Presença Reconfortante', { trigger: '', description: "<p>Ally Recovers: @GAIN[10+(&cs('brainwave-clock')*5) mp]</p>" }]] } };
+  await run('Psiônico: aliado em Crise só recebe a Transferência se for o foco, com a cura maior', LIFE, async (p) => {
+    const list = (focus) => p.evaluate(`(async () => { const { lifeTargets, giftAmount } = await import('/scripts/features/classes/esper.mjs'); const a = game.actors[0], ally = game.actors[1]; a.system.level = { value: 20 }; ally.effects = []; for (const x of [a, ally]) { x.system.resources.hp.value = 5; x.system.resources.hp.max = 60; delete x.system.resources.hp.inCrisis; } ${focus ? FOCUS : ''} return lifeTargets(a).map((x) => x.name + ' ' + giftAmount(a, 'life-transference', x)); })()`);
+    assert.deepEqual(await list(false), ['Cain 25']);
+    assert.deepEqual(await list(true), ['Cain 25', 'Sorreio 31']);
+    await skill(p, 'Dons psíquicos'); await go(p); await aim(p, 'h1');
+    assert.match((await rows(p)).join('\n'), /Recuperar 31 PV/i);
+  });
+  await run('Psiônico: Presença Reconfortante no foco recupera mais e cura uma condição', LIFE, async (p) => {
+    await hit(p, `${FOCUS} ally.statuses.add('dazed'); ally.statuses.add('slow'); const m = await import('/scripts/features/classes/reactions.mjs'); m.afterCover(a, ally);`);
+    await go(p); await shot(p, 'presenca-foco');
+    const text = (await rows(p)).join('\n');
+    assert.match(text, /26 PM/); assert.match(text, /Curar Atordoado/i); assert.doesNotMatch(text, /Lento/i);
+  });
+  await run('Bardo: Barreira Sonora entra sozinha e a Harmonia vai aos inimigos', { ...BARD, skills: [...BARD.skills, ['sound-barrier', 4, 'Barreira Sonora'], ['resonance', 2, 'Harmonia'], ['theme-song', 1, 'Música Tema']], setup: ARMS }, async (p) => {
+    await hit(p, "const all = [...a.items]; const w = arm(a, 'cajado', 'Cajado', 'arcane', 'melee'); game.actors[0].getFlag = (_, k) => a.marks?.[k]; a.setFlag = async (_, k, v) => { (a.marks ??= {})[k] = v; }; for (const { actor } of mesa.cs) { actor.effects = []; actor.createEmbeddedDocuments = async (_, l) => l.forEach((e) => { actor.effects.push({ ...e, delete: async () => { actor.effects.splice(0); }, update: async () => {} }); done.push(actor.name + ' ' + e.name + ' ' + (e.system.changes ?? []).map((c) => c.key.split('.').pop() + c.value)); }); }");
+    await skill(p, 'Cantar verso');
+    await mark(p, 'volume', 'high'); await mark(p, 'tone', 'frantic-tone'); await mark(p, 'echo', 'pm'); await mark(p, 'boost', 'theme');
+    await shot(p, 'bardo-harmonia'); await go(p);
+    assert.ok((await done(p)).includes('Cain Barreira Sonora physical-4'), JSON.stringify(await done(p)));
+    await all(p);
+    assert.equal((await done(p)).filter((x) => /Harmonia/.test(x)).length, 3);
+    const mp = await p.evaluate(async () => { const a = game.actors[0], foe = mesa.cs.find((c) => c.id === 'cf0').actor; a.system.resources.mp.value = 10; a.system.resources.mp.max = 50; const old = window.fromUuidSync; window.fromUuidSync = (u) => (u === a.uuid ? a : old(u)); const m = (await import('/systems/projectfu/tudo.mjs')).say(foe, null, { projectfu: { Damage: 10, Source: {} } }, 'dano'); await new Promise((r) => setTimeout(r, 100)); return a.system.resources.mp.value; });
+    assert.equal(mp, 12);
+    assert.equal(await p.evaluate(async () => (await import('/scripts/features/classes/base.mjs')).usedNow(game.actors[0], 'theme', 'scene')), true);
+    await p.evaluate(() => { game.actors[0].effects = []; });
+    await again(p); await skill(p, 'Cantar verso');
+    assert.equal(await p.locator('input[name="boost"][value="theme"]').count(), 0);
   });
   await run('Contra-ataque: só com resultado par, contra quem atacou', { skills: [['counterattack', 1, 'Contra-ataque']], setup: ARMS }, async (p) => {
     await hit(p, "arm(a, 'faca', 'Faca', 'dagger', 'melee'); window.claw = arm(foe, 'garra', 'Garra', 'brawling', 'melee'); await blow(foe, a, claw, 11, { verdict: 'miss' });");

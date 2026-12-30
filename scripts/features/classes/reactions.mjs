@@ -13,7 +13,7 @@ import { basicAction, costOf, damageTypeOf } from '../../fu.mjs';
 import { COND, DMG, ask, clockOf, dataOf, featuresOf, foesOf, has, have, levelOf, load, partyOf, plain, post } from './base.mjs';
 import { act, categoryOf, rangeOf, tell, weaponsFor, withRoll } from './extra.mjs';
 import { breakWeapon, breaksNow } from './mastery.mjs';
-import { giftCost, giftNamed, mind, shieldOf, useGift } from './esper.mjs';
+import { giftAmount, giftCost, giftNamed, isFocus, lifeTargets, shieldOf, useGift } from './esper.mjs';
 
 const own = (msg) => msg?.flags?.[MODULE_ID] ?? {};
 const used = (msg, key) => (own(msg).reacted ?? []).includes(key);
@@ -158,9 +158,10 @@ export function offers(msg) {
     const shield = foe && gift('psychic-shield');
     if (shield && shielded(check, a, hurt).length) add('shield', a, `${shield.name.toUpperCase()} · ${giftCost(a)} PM`, `A Defesa vira ${shieldOf(a)} e este golpe erra.`);
     const back = foe && hurt.has(a.uuid) && gift('psychic-backlash');
-    if (back) add('backlash', a, `${back.name.toUpperCase()} · ${giftCost(a)} PM`, `${attacker.name} perde ${5 + mind(a) * 5} PM e fica Atordoado ou Abalado.`);
+    if (back) add('backlash', a, `${back.name.toUpperCase()} · ${giftCost(a)} PM`, `${attacker.name} perde ${giftAmount(a, 'psychic-backlash')} PM e fica Atordoado ou Abalado.`);
     const life = attacker.uuid === a.uuid && hurt.size && gift('life-transference');
-    if (life && partyOf(a).some(inCrisis)) add('life', a, `${life.name.toUpperCase()} · ${giftCost(a)} PM`, `Alguém em Crise recupera ${5 + mind(a) * 5} PV.`);
+    const saved = life ? lifeTargets(a) : [];
+    if (saved.length) add('life', a, `${life.name.toUpperCase()} · ${giftCost(a)} PM`, `${saved.map((x) => `${x.name} recupera ${giftAmount(a, 'life-transference', x)} PV`).join(' ou ')}.`);
     if (attacker.uuid === a.uuid && !hurt.size) onOwnHit(check, a, add);
     if (foe) onFoeHit(check, a, attacker, hurt, add);
     const type = check.additionalData?.damage?.type;
@@ -412,7 +413,7 @@ export async function react(pick) {
   }
   if (pick.key === 'backlash') ok = await useGift(actor, giftNamed(actor, 'psychic-backlash'), [actorAt(checkOf(msg).actorUuid)]);
   if (pick.key === 'life') {
-    const who = await pickOne('Transferência de vida', partyOf(actor).filter(inCrisis));
+    const who = await pickOne('Transferência de vida', lifeTargets(actor));
     ok = !!who && await useGift(actor, giftNamed(actor, 'life-transference'), [who]);
   }
   if (pick.key === 'hydra') {
@@ -471,7 +472,7 @@ function send(m) {
 export async function afterCover(actor, ally) {
   const gift = giftNamed(actor, 'reassuring-presence');
   if (!gift || !ally || have(actor, 'mp') < giftCost(actor)) return;
-  const got = await ask({ title: gift.name, ok: `Usar · ${giftCost(actor)} PM`, text: `${ally.name} recupera ${10 + mind(actor) * 5} PM.`, fields: [] });
+  const got = await ask({ title: gift.name, ok: `Usar · ${giftCost(actor)} PM`, text: `${ally.name} recupera ${giftAmount(actor, 'reassuring-presence', ally)} PM${isFocus(actor, ally) ? ' e se cura de Atordoado, Furioso ou Abalado, à escolha' : ''}.`, fields: [] });
   if (got) await useGift(actor, gift, [ally]);
 }
 

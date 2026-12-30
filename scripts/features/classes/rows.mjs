@@ -11,6 +11,7 @@ import { Bus, isActiveGM } from '../../core/bus.mjs';
 import { fail } from '../../core/log.mjs';
 import { amountOf, anchors, applyText, kindOf, linkKey, owner } from '../combat/chat-effects.mjs';
 import { COND, DMG, RES } from './base.mjs';
+import { resound } from './chanter.mjs';
 
 const own = (msg) => msg?.flags?.[MODULE_ID] ?? {};
 /** bare: só leva um custo a mais; os efeitos seguem pelo caminho comum. */
@@ -156,6 +157,8 @@ const EXTRA = {
     name: 'Trilha Épica', img: 'icons/svg/sound.svg', statuses: ['osc-acorde'], flags: { [MODULE_ID]: { acorde: true }, projectfu: { Source: { name: 'Trilha Épica', actorUuid: source?.uuid } } },
     system: { duration: { event: 'startOfTurn', tracking: 'source', interval: 1, remaining: 1 } },
   }]),
+  'harmonia-dano': (actor, source) => resound(actor, source, 'dano'),
+  'harmonia-pm': (actor, source) => resound(actor, source, 'pm'),
 };
 
 async function run(msg, row, option) {
