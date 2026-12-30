@@ -142,6 +142,32 @@ const state = (page) => page.evaluate(() => config.conversa);
   assert.equal(s.alvo + s.frase, '', 'clicar de novo tira o destaque e a frase');
   await gm.waitForTimeout(700);
   assert.equal(await gm.locator('.cv-fala').count(), 0, 'sem destaque, o NPC sai');
+  // ocultar e mostrar: todos pelo rodapé, um por um pelo olho; chamar um oculto não devolve o quadrado dele
+  const hidden = async () => (await state(gm)).npcs.map((n) => !!n.oculto);
+  await gm.click('.cv-npc >> nth=1');
+  await gm.click('[data-cv=ocultar]');
+  await gm.waitForTimeout(700);
+  assert.deepEqual([await hidden(), (await state(gm)).alvo], [[true, true], ''], 'ocultar todos também tira quem falava');
+  assert.equal(await gm.locator('.cv-oculto').count(), 2, 'o mestre continua vendo quem está oculto');
+  assert.equal(await gm.locator('[data-cv=ocultar]').textContent(), 'MOSTRAR NPCS');
+  await shot(gm, 'ocultos-mestre');
+  await gm.click('.cv-npc >> nth=1');
+  await gm.waitForTimeout(600);
+  assert.equal(await gm.locator('.cv-fala').count(), 1, 'um clique chama o oculto');
+  assert.deepEqual(await hidden(), [true, true]);
+  await gm.click('.cv-olho >> nth=0');
+  assert.deepEqual(await hidden(), [false, true]);
+  await gm.waitForTimeout(200);
+  await gm.click('[data-cv=editar]');
+  assert.deepEqual(await gm.locator('.cv-preparo [data-k=oculto]').evaluateAll((l) => l.map((n) => n.checked)), [false, true]);
+  await gm.waitForTimeout(500);
+  await shot(gm, 'ocultar-preparo');
+  await gm.click('.cv-preparo [data-k=oculto] >> nth=1');
+  await gm.click('dialog [data-action=ok]');
+  await gm.waitForTimeout(300);
+  assert.deepEqual(await hidden(), [false, false]);
+  await gm.click('.cv-npc >> nth=1');
+  await gm.waitForTimeout(300);
   await gm.click('[data-cv=fim]');
   await gm.waitForTimeout(600);
   s = await state(gm);
@@ -173,6 +199,33 @@ const state = (page) => page.evaluate(() => config.conversa);
   assert.equal(await pl.locator('#osc-conversa').isVisible(), false, 'o combate tem a tela dele');
   assert.deepEqual(pl.errors, []);
   await pl.close();
+
+  // ocultos: nem o jogador nem a live recebem sinal de quem está na cena, até o mestre chamar
+  for (const role of ['jogador', 'transmissao']) {
+    const page = await mesa.table(table, { role });
+    const secret = NPCS.slice(0, 3).map((n) => ({ ...n, oculto: true }));
+    await mesa.talk(page, { npcs: secret });
+    await page.waitForTimeout(1200);
+    const text = () => page.evaluate(() => document.querySelector('#osc-conversa').innerHTML);
+    assert.equal(await page.locator('.cv-npc, .cv-olho, .cv-fala, .cv-caixa:visible').count(), 0, `${role}: só o cenário`);
+    const html = await text();
+    assert.ok(NPCS.every((n) => !html.includes(n.name)), `${role}: nenhum nome escapa`);
+    await shot(page, `ocultos-${role}`);
+    const change = (st) => page.evaluate((st) => { config.conversa = { ...config.conversa, ...st }; mesa.Conversa.refresh(); }, st);
+    await change({ alvo: 'n2' });
+    await page.waitForSelector('.cv-fala', { timeout: 8000 }).catch(() => assert.fail('chamado, o NPC aparece grande'));
+    await page.waitForTimeout(700);
+    assert.equal(await page.locator('.cv-npc').count(), 0, 'e continua sem quadrado');
+    await shot(page, `chamado-${role}`);
+    await change({ alvo: '', npcs: secret.map((n) => ({ ...n, oculto: n.id !== 'n3' })) });
+    await page.waitForTimeout(900);
+    await change({ npcs: secret.map((n) => ({ ...n, oculto: n.id === 'n2' })) });
+    await page.waitForTimeout(500);
+    const xs = await page.locator('.cv-npc').evaluateAll((l) => l.map((n) => [n.dataset.id, n.getBoundingClientRect().left]).sort((a, b) => a[1] - b[1]).map((n) => n[0]));
+    assert.deepEqual(xs, ['n1', 'n3'], 'quem volta, volta ao próprio lugar');
+    assert.deepEqual(page.errors, []);
+    await page.close();
+  }
 
   // conexão ruim: o retrato demora, o fundo falha na primeira vez; ninguém recarrega a página e tudo chega
   const slow = await mesa.table(table, { role: 'jogador' });

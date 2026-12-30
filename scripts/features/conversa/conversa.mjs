@@ -4,6 +4,7 @@
  *
  * O mestre destaca o NPC que está falando; ninguém controla os jogadores, que só têm as reações.
  * Estado: configuração de mundo 'conversa' (só o mestre grava), igual para todos os computadores e para a live.
+ * NPC com `oculto` fica sem quadrado para os jogadores e a live; o mestre o vê apagado e pode chamá-lo a qualquer momento.
  * Reações não são gravadas: passam pelo socket ('cvreage') e somem sozinhas.
  */
 import { MODULE_ID, esc, setting, streamOn, clamp } from '../../util.mjs';
@@ -37,6 +38,7 @@ const NEAR = 2;
 const PACE = { '': 24, impacto: 12, revelacao: 62, sussurro: 48 };
 export const FLAG_FIT = 'conversa';
 
+const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="cv-risco" d="M4 21 20 3"/></svg>';
 const el = (cls, tag = 'div') => Object.assign(document.createElement(tag), { className: cls });
 const set = (node, html) => {
   if (node._h === html) return false;
@@ -142,7 +144,8 @@ export const Conversa = {
     this._preparing = true;
     const next = await prepare(s, (cv, fundo) => this._preview(cv, fundo)).finally(() => { this._preparing = false; });
     if (!next) return;
-    const keep = s.on && next.npcs.some((n) => n.id === s.alvo);
+    const was = s.npcs.find((n) => n.id === s.alvo);
+    const keep = s.on && next.npcs.some((n) => n.id === s.alvo && (!n.oculto || was?.oculto)); // ocultar quem fala também o tira de cena
     await this.save({ ...next, on: true, id: s.on ? s.id : foundry.utils.randomID(), alvo: keep ? s.alvo : '', frase: keep ? s.frase : '', efeito: keep ? s.efeito : '' });
   },
 
@@ -154,6 +157,7 @@ export const Conversa = {
     if (!b) return;
     if (b.dataset.r) return this._react(b.dataset.r);
     if (b.dataset.cv) return this._do(b.dataset.cv);
+    if (b.dataset.olho) return this._hide([b.dataset.olho]);
     if (!b.dataset.id || !this.gm()) return;
     if (this._fitting) return this._fit(b.dataset.id);
     const s = this.st();
@@ -167,6 +171,7 @@ export const Conversa = {
     if (what === 'mover') return Mover.toggle();
     if (what === 'editar') return this.open();
     if (what === 'fundo') return pick(this.st().fundo, (fundo) => this.save({ fundo }).catch((err) => fail('conversa: fundo', err)));
+    if (what === 'ocultar') return this._hide(this.st().npcs.map((n) => n.id));
     if (what === 'frase') return this._write(!this._writing);
     if (what === 'falas') return Falas.toggle(() => this.st(), (npc, line) => this.say(npc, line));
     if (what === 'ajustar') {
@@ -177,6 +182,17 @@ export const Conversa = {
       this._fitting = this._writing = false;
       return this.save({ on: false, alvo: '', frase: '', efeito: '' });
     }
+  },
+
+  /** Tira ou devolve os quadrados destes NPCs para os jogadores. Quem sai deixa de falar; quem está oculto ainda pode ser chamado por um clique. */
+  _hide(ids) {
+    if (!this.gm()) return;
+    const s = this.st();
+    const oculto = s.npcs.some((n) => ids.includes(n.id) && !n.oculto);
+    const npcs = s.npcs.map((n) => (ids.includes(n.id) ? { ...n, oculto } : n));
+    if (!oculto || !ids.includes(s.alvo)) return this.save({ npcs });
+    this._writing = false;
+    return this.save({ npcs, alvo: '', frase: '', efeito: '' });
   },
 
   _write(open) {
@@ -347,7 +363,10 @@ export const Conversa = {
     this._closing = false;
     this.root.hidden = true;
     clearInterval(this._typing);
-    for (const q of this._figs.values()) q.remove();
+    for (const q of this._figs.values()) {
+      q._olho?.remove();
+      q.remove();
+    }
     this._figs.clear();
     this.els.gente.replaceChildren();
     this._front = this._said = null;
@@ -389,12 +408,14 @@ export const Conversa = {
     const near = Math.min(NEAR, this._height / 560);
     const face = 190 * near;
     root.classList.toggle('cv-dialogo', !!target);
-    const size = square(width, heroes.length, npcs.length);
+    const seated = this.gm() ? npcs : npcs.filter((n) => !n.oculto);
+    const size = square(width, heroes.length, seated.length);
     els.palco.style.setProperty('--q', `${size.toFixed(1)}px`);
-    const seen = new Set([...npcs, ...heroes].map((c, i) => this._square(c, size, c === target, i)));
+    const seen = new Set([...seated, ...heroes].map((c, i) => this._square(c, size, c === target, i)));
     for (const [id, q] of this._figs) {
       if (seen.has(id)) continue;
       this._figs.delete(id);
+      q._olho?.remove();
       popOut(q).then(() => q.remove());
     }
     this._speaker(target, face, near, style);
@@ -576,9 +597,11 @@ export const Conversa = {
       side.append(q);
       popIn(q, 40 * i);
     }
+    q.style.order = i; // quem volta à cena volta ao próprio lugar
+    if (c.npc && this.gm()) this._eye(q, c, i);
     const react = this._reacting.get(c.id);
-    q.className = ['cv-q', c.npc ? 'cv-npc' : 'cv-heroi', on && 'cv-on', react && 'cv-reagiu'].filter(Boolean).join(' ');
-    q.setAttribute('aria-label', c.name);
+    q.className = ['cv-q', c.npc ? 'cv-npc' : 'cv-heroi', on && 'cv-on', c.oculto && 'cv-oculto', react && 'cv-reagiu'].filter(Boolean).join(' ');
+    q.setAttribute('aria-label', c.oculto ? `${c.name}, oculto dos jogadores` : c.name);
     q.tabIndex = this.gm() && (c.npc || this._fitting) ? 0 : -1;
     q.style.setProperty('--cv-tom', c.tone ?? 'var(--lq-p)');
     const name = q.querySelector('b');
@@ -607,6 +630,18 @@ export const Conversa = {
       q._at = react?.at;
     }
     return c.id;
+  },
+  /** O botão do mestre no canto do quadrado: ocultar ou mostrar só este NPC. */
+  _eye(q, c, i) {
+    if (!q._olho) {
+      q._olho = Object.assign(el('cv-olho', 'button'), { type: 'button', innerHTML: EYE });
+      q._olho.dataset.olho = c.id;
+      q.after(q._olho);
+    }
+    const label = `${c.oculto ? 'Mostrar' : 'Ocultar'} ${c.name}`;
+    Object.assign(q._olho, { title: label, ariaLabel: label });
+    q._olho.style.order = i;
+    q._olho.classList.toggle('is-oculto', !!c.oculto);
   },
   _adjust(c) {
     return this.trial?.id === c.id ? this.trial : c.fit ?? {};
@@ -640,7 +675,7 @@ export const Conversa = {
     const b = (what, label, cls = 'cv-sec') => `<button type="button" class="${cls}" data-cv="${what}">${label}</button>`;
     const list = live || !this.me() ? '' : REACTIONS.map((r) => `<button type="button" data-r="${r.id}" title="${r.name}" aria-label="${r.name}">${reaction(r.id)}</button>`).join('');
     const html = this._fitting ? `<span>Clique no quadrado de quem você quer ajustar</span>${b('ajustar', 'CANCELAR')}`
-      : this.gm() ? b('falas', 'FALAS PRONTAS') + b('frase', 'FRASE') + b('fundo', 'FUNDO') + b('ajustar', 'AJUSTAR') + b('mover', 'MOVER') + b('editar', 'EDITAR CENA') + `<button type="button" class="cv-sec" data-cv="mesa" aria-expanded="${Leque.toolsOpen}" title="Aparência, teste, combate e ajustes">MESTRE</button>` + b('fim', 'ENCERRAR', 'cv-pri') : list;
+      : this.gm() ? b('falas', 'FALAS PRONTAS') + b('frase', 'FRASE') + b('fundo', 'FUNDO') + (this.st().npcs.length ? b('ocultar', this.st().npcs.some((n) => !n.oculto) ? 'OCULTAR NPCS' : 'MOSTRAR NPCS') : '') + b('ajustar', 'AJUSTAR') + b('mover', 'MOVER') + b('editar', 'EDITAR CENA') + `<button type="button" class="cv-sec" data-cv="mesa" aria-expanded="${Leque.toolsOpen}" title="Aparência, teste, combate e ajustes">MESTRE</button>` + b('fim', 'ENCERRAR', 'cv-pri') : list;
     set(this.els.rod, html);
   },
 };
